@@ -125,6 +125,8 @@ var saved := 0.0
 var _bot: Bot
 var _player: Player
 var _level: Level
+## So many seconds without getting nearer, with nobody about, and it is helped on.
+var patience := 12.0
 var _last := 100.0
 var _pressed := 0.0
 ## Fell down a hole in a fight: what hunts them waits at its head, so they climb before it is over.
@@ -289,7 +291,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		else:
 			still = 0.0
 			best = INF
-		if still > 12.0 or seconds > 300.0:
+		if still > patience or seconds > 300.0:
 			_help(goal, title)
 			break
 	_bot.goal = Vector3.INF

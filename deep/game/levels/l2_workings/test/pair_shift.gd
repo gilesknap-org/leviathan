@@ -74,6 +74,7 @@ func play(args: PackedStringArray) -> void:
 	seed(number * 2 + int(host))
 	Settings.volatile = true
 	steps = SHIFT
+	patience = 30.0
 	if host:
 		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
@@ -140,19 +141,21 @@ func _take_over() -> void:
 ## Out of two places a person gets out of in other ways than on foot. On the rock wall of the Bore: a person goes on over the edge, and the level puts them back up.
 func _climb_out(goal: Vector3, title: String) -> bool:
 	var at := _player.global_position
-	# Fell off the deck of the Timber Store, where two have no stair. The other hauls them up, which pair_rooms.gd plays with the Line
-	if at.x < -45.0 and at.y < PairStore.DECK - 1.0 and goal.y > PairStore.DECK - 1.0 and _pal().global_position.y > PairStore.DECK - 1.0:
-		_say("   fell off the deck at %s; put back up beside the other" % _here())
-		_player.global_position = _pal().global_position + Vector3(0.6, 0.2, 0)
+	# Fell off the deck of the Timber Store, where two have no stair. The other hauls them up, or the hoist is worked again when both
+	# are down: pair_rooms.gd plays that, rooms=store+store
+	if at.x < -45.0 and at.y < PairStore.DECK - 1.0 and goal.y > PairStore.DECK - 1.0:
+		_say("   fell off the deck at %s; put back up" % _here())
+		_player.global_position = Vector3(-63.1, 5.6, 36.7 if host else 38.0)
 		return true
-	if at.y > -3.0 or at.y < -9.0 or Vector2(at.x, at.z).length() > 22.0 or goal.y < -3.0:
+	var ground := NavigationServer3D.map_get_closest_point(_level.get_world_3d().navigation_map, at)
+	if at.y > -3.0 or at.y < -9.0 or Vector2(at.x, at.z).length() > 22.0 or goal.y < -3.0 or ground.distance_to(at) < 0.7:
 		return await super(goal, title)
 	_say("   slid off to %s; on over the edge" % _here())
-	_bot.careful = false
+	_bot.careful = 0.0
 	_bot.straight = Vector3(0, at.y, 0)
 	await _ticks_until(func() -> bool: return _player.global_position.y > -1.0, 8.0)
 	_bot.straight = Vector3.INF
-	_bot.careful = true
+	_bot.careful = 25.0
 	return _player.global_position.y > -1.0
 
 ## What two do in one place: the host's hands and the guest's, from one plan.
