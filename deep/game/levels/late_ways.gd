@@ -24,8 +24,9 @@ static func join(level: Level) -> void:
 	for there: StringName in STOPS[here]:
 		var stop := Checkpoint.new()
 		stop.name = _stop(there)
-		# Only the doors make use of it: nothing is saved by walking past
+		# Only the doors make use of it: nothing is saved by standing there, which is where the story arrives too
 		stop.size = Vector3.ONE * 0.1
+		stop.ready.connect(stop.set_physics_process.bind(false))
 		stop.position = STOPS[here][there][0]
 		stop.rotation_degrees.y = STOPS[here][there][1]
 		level.add_child(stop)
