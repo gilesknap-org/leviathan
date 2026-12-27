@@ -11,14 +11,16 @@ extends SceneTree
 #   ... -- level=l1_station only=first  what each has in the first seconds of a level: the objective, the enemies, the scene
 # delay is milliseconds each way; loss is per cent of packets, each way. Which ones get lost is drawn from `dice`: the same
 # number loses much the same ones, so several runs with one number are not several tries. still=<seconds>, with only=first:
-# both games stand still for so long while they load, as real ones do.
+# both games stand still for so long while they load, as real ones do. ways=new+saved+again, with only=first: a new game; then one
+# carried on from its save; then the guest leaves and comes back. blink=0.1: the line fails for so long just as the host tells the
+# guest where the game is, which is what losing a packet there does to them.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
 ## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
 const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0, dice = 7.0, still = 0.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0, dice = 7.0, still = 0.0, ways = "new", blink = 0.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -33,6 +35,8 @@ func _run() -> void:
 			options[bits[0]] = bits[1] if options[bits[0]] is String else float(bits[1])
 	started = Time.get_ticks_msec()
 	OS.set_environment("STILL", str(options.still))
+	OS.set_environment("WAYS", options.ways)
+	OS.set_environment("BLINK", str(options.blink))
 	folder = OS.get_cache_dir().path_join("coop_pair_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := _free_ports()
