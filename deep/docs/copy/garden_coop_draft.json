@@ -11,7 +11,7 @@
    "id": "pz_duet_hint_2_d",
    "who": "tully",
    "when": "second hint, for two, the first four words",
-   "text": "Each of you has half the flowers. Tell each other what the snails hum. Then play, one straight after the other."
+   "text": "Each of you has half the flowers. Tell your partner which note your snail hums. Then play one note each, one straight after the other."
   },
   {
    "id": "pz_duet_hint_1_e",
@@ -23,13 +23,13 @@
    "id": "pz_duet_hint_2_e",
    "who": "tully",
    "when": "second hint, for two, the last word",
-   "text": "Vance never found that note, and no more has the snail. No instrument she made has it."
+   "text": "Vance never found that note. Neither has the snail. No instrument Vance made has it."
   },
   {
    "id": "pz_duet_hint_3_e",
    "who": "tully",
    "when": "third hint, for two, the last word",
-   "text": "Try the flower that has never opened. I believe it was waiting to be asked. And let the other one join it."
+   "text": "Try the flower that has never opened. I believe it was waiting to be asked. Your partner still has a note to play."
   }
  ]
 }
