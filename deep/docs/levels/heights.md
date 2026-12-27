@@ -69,8 +69,10 @@ is on is kept for each of them, so whoever is out there, after a load or a fall 
 10.5 s after the parade, when the music and the rockets are done, it folds back for good: a bell, lamps round it, `dh_leave`. The level ends at the far end of the Staff Passage (`WayOut`), for two when both stand there.
 The cable station is only to look at: the car hangs behind a closed rail with its gate shut. The hole in the sky and the tunnel behind it stay. `heights_paid` is no longer set or read here.
 Test: `proof.gd -- gate old_saves` for one, `pair.gd -- level=heights only=end` for two.
+Up again later (`Game.looking`): `Play/CheckStairs` is where one stands, the gate is open, `WayOut` does not watch, and the call plate by the door
+(`Play/ToKettle`, the shared `WayBack`) leads down to the Kettle's `StopStaff`. Tried by `test/proof.gd arrive`.
 
-**Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s. After that the wheel turns by itself and can be ridden: the view of the level.
+**Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s, or ride along. Nobody is left hanging: with somebody in a shut car the wheel goes on until they are down. After that the wheel turns by itself and can be ridden: the view of the level.
 
 **Toys.** Piano, coin telescope (finds Dobbs), photograph board, strength tester (the bell drops amber), slide, fortune teller, 39 cabinets (six games that nearly work; the first of each talks back), gramophone, ponies, dodgem floor.
 Scores: flags `score_gallery`, `score_strength`, `score_golf`.
@@ -137,7 +139,8 @@ By a bot that cannot be hurt, in one go from the turnstile to the end of the lev
 - `test/proof.gd held`, `held2` and `held3` walk single spots with held keys. Forward alone does not get on to the lifeguard's tower or the jetty from the lake, nor past the turret on the tunnel's staff ledge; a jump does.
 - A swan boat pushes a walker along the lake bed until it has passed.
 - No trench at the railway room's threshold: rays every 5 cm from 0.8 m inside to 3 m outside, in seven lines across the door, find nothing below the floor (`test/proof.gd sill`).
-- `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers all but one, near (64.8, 6.2, 1.8).
+- `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers all but one, near (64.8, 6.2, 1.8), on the roof of the way in. Nobody gets there: the only place high
+  enough to jump from is the helter-skelter, and it falls short (`test/proof.gd roof`); the grapple holds only on its own points, and there are none here.
 
 By bots that can be hurt, which use no ponies, rink or fireworks:
 - The parade on Standard, twelve tries each: average skill won 8, competent 11. A fight lasts one to two minutes. Won or lost, they get rivets and injectors dropped within six metres when short of them, which the bot
@@ -313,6 +316,7 @@ Prompts, notices and refusals:
 - `toys.gd`: Lovely. One for the file
 - `toys.gd`: Lovely. One for the other file
 - `toys.gd`: You blinked. They always blink
+- `play.py`, the call plate: to go down to the Kettle
 - `wheel.gd`: Pull the lever
 - `wheel.gd`: Mr Dobbs has gone to put the kettle on
 - `play.py`: Halden Heights

@@ -1066,3 +1066,132 @@ func _old_saves(level: Level) -> void:
 			_say(_bearing(p) == "BearingOut", when + " the way leads out from the station too")
 		else:
 			await _leave_on_foot(level, when, Vector3(6, 3.5, -27))
+
+## Up the stairs again after it all, to look round: nothing begins anew, and the plate by the door leads down again.
+func _arrive(_level: Level) -> void:
+	for flag: StringName in [&"heights_seen", &"heights_arcade_done", &"heights_gallery_won", &"heights_token_arcade", &"heights_token_lake", &"puzzle_railway", &"heights_token_golf", &"heights_all_tokens", &"heights_parade_done", &"said_dh_parade", &"said_dh_leave", &"saved_dobbs"]:
+		Game.set_flag(flag)
+	Game.note_cleared(&"heights", Vector2i.ZERO)
+	Game.start_level(&"kettle", Game.place_of("kettle", 1))
+	await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level_id == &"kettle" and not Game.is_busy() and Game.checkpoint_id != "", 30.0)
+	var below := Game.checkpoint_id
+	print("PROOF the Kettle, visit %s, at %s" % [Game.level.get(&"visit"), below])
+	await _until(func() -> bool: return Game.leads_back(&"heights", "Play/CheckStairs"), 10.0)
+	Game.go_through(&"heights", "Play/CheckStairs", below)
+	await _until(func() -> bool: return Game.level_id == &"heights" and is_instance_valid(Game.level) and not Game.is_busy(), 30.0)
+	var level: Level = Game.level
+	var p := level.player
+	for i in 300:
+		await get_tree().physics_frame
+	_say(not level.finished and Game.level == level and p.global_position.distance_to(Vector3(81.6, 0, 0)) < 1.0, "come again one stands in the passage, at %s, and is not taken out" % p.global_position.snapped(Vector3.ONE * 0.1))
+	_say((level.get_node("Play/Gate") as HeightsGate).open, "the gate is open")
+	for to: Vector3 in [Vector3(70, 0, 0), Vector3(56, 0, 0), Vector3(2, 0, 0)]:
+		await _walk_to(p, to)
+	_say(p.global_position.x < 4.0, "in to the middle of the promenade, at %s" % p.global_position.snapped(Vector3.ONE * 0.1))
+	for i in 240:
+		await get_tree().physics_frame
+	var fights := level.find_children("*", "EncounterZone", true, false).filter(func(z: EncounterZone) -> bool: return z.running)
+	_say(not fights and not (level.get_node("Play/Parade") as HeightsParade)._started and not Story.in_cutscene and not level.finished, "nothing has begun anew: %s" % [fights])
+	for to: Vector3 in [Vector3(30, 0, 0), Vector3(56, 0, 0), Vector3(70, 0, 0), Vector3(82.4, 0, 0.6)]:
+		await _walk_to(p, to)
+	for i in 60:
+		await get_tree().physics_frame
+	_say(not level.finished and not Game.is_busy(), "at the door again nobody is taken out unasked")
+	var back := level.get_node("Play/ToKettle") as WayBack
+	var at := back.use_point() - p.view.aim_origin()
+	p.view.set_facing(atan2(-at.x, -at.z), atan2(at.y, Vector2(at.x, at.z).length()))
+	for i in 10:
+		await get_tree().physics_frame
+	_say(p.interact.target == back, "the plate is in reach: '%s'" % back.prompt(p))
+	_key(true)
+	await _until(func() -> bool: return Game.is_busy(), 3.0)
+	_key(false)
+	_say(await _until(func() -> bool: return Game.level_id == &"kettle" and not Game.is_busy(), 30.0) and not Game.looking and Game.checkpoint_id == below, "and leads down to the Kettle, at %s" % Game.checkpoint_id)
+
+func _walk_to(p: Player, to: Vector3) -> void:
+	var t := 0.0
+	while Vector2(p.global_position.x - to.x, p.global_position.z - to.z).length() > 1.2 and t < 20.0:
+		var off := to - p.global_position
+		p.view.set_facing(atan2(-off.x, -off.z), 0.0)
+		Input.action_press(&"move_forward")
+		Input.action_press(&"sprint")
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+
+## Up in a car during the rescue, with nobody left at the lever, one comes down again.
+func _rider(level: Level) -> void:
+	var p := level.player
+	var w := get_tree().get_first_node_in_group(&"heights_wheel") as HeightsWheel
+	w.fight = null
+	p.global_position = w.to_global(w.booth) + Vector3(0, 0.1, 1.5)
+	await get_tree().physics_frame
+	w._pull(p)
+	# In by the open gate, at the bottom
+	await _until(func() -> bool: return w._cars.any(func(c: Node3D) -> bool: return c.position.y < -HeightsWheel.RADIUS + 0.15 and c.position.z < 0.0), 30.0)
+	var car: AnimatableBody3D = w._cars.filter(func(c: Node3D) -> bool: return c.position.y < -HeightsWheel.RADIUS + 0.15)[0]
+	p.global_position = car.global_position + Vector3(0, -HeightsWheel.HANG + 0.05, 0)
+	p.velocity = Vector3.ZERO
+	var far := 0.0
+	var high := 0.0
+	var stood := 0.0
+	var worst := 0.0
+	var t := 0.0
+	while t < 170.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		far = maxf(far, p.global_position.distance_to(w.to_global(w.booth)))
+		high = maxf(high, p.global_position.y)
+		stood = stood + 1.0 / 60.0 if w.speed == 0.0 else 0.0
+		worst = maxf(worst, stood)
+		if high > 15.0 and car.position.y < -HeightsWheel.RADIUS + 0.9:
+			break
+	_say(far > HeightsWheel.LEASH and high > 18.0 and Game.flag(&"saved_dobbs"), "a rider goes %.0f m from the lever, %.0f m up, and Mr Dobbs is saved" % [far, high])
+	_say(worst < 8.0 and (w._gates[w._cars.find(car)][0] as CollisionShape3D).disabled and p.global_position.y < 2.0, "it stands at most %.1f s, and after %.0f s they are down with the gate open, at %.1f" % [worst, t, p.global_position.y])
+
+## Left to itself with somebody up in a car, it brings them down before it stops.
+func _coast(level: Level) -> void:
+	var p := level.player
+	var w := get_tree().get_first_node_in_group(&"heights_wheel") as HeightsWheel
+	p.global_position = Vector3(-10, 0.1, 0)
+	var car := w._cars[8]
+	for i in 10:
+		await get_tree().physics_frame
+	_say(w.speed == 0.0, "nobody has pulled the lever, and it stands")
+	p.global_position = car.global_position + Vector3(0, -HeightsWheel.HANG + 0.05, 0)
+	p.velocity = Vector3.ZERO
+	var from := p.global_position.y
+	var down := await _until(func() -> bool: return car.position.y < -HeightsWheel.RADIUS + 1.0, 130.0)
+	for i in 180:
+		await get_tree().physics_frame
+	_say(down and p.global_position.y < 2.5, "somebody up at %.1f with nobody at the lever is brought down, to %.1f; speed %.3f" % [from, p.global_position.y, w.speed])
+
+## The roof of the way in, behind the front, has no way out: nobody may get there, and the only place high enough is the helter-skelter.
+func _roof(level: Level) -> void:
+	var p := level.player
+	var best := Vector3.ZERO
+	var on_top := 0
+	for aim: Vector3 in [Vector3(59.6, 0, 9.2), Vector3(59.6, 0, 8.0), Vector3(59.6, 0, 6.0), Vector3(61.5, 0, 10.0)]:
+		for run: int in [8, 14, 20, 26]:
+			var off := (aim - Vector3(50, 0, 14.5)).normalized()
+			p.global_position = Vector3(50, 7.3, 14.5) - off * 1.2
+			p.velocity = Vector3.ZERO
+			p.view.set_facing(atan2(-off.x, -off.z), 0.0)
+			Input.action_press(&"move_forward")
+			Input.action_press(&"sprint")
+			for i in 200:
+				if i > 2 and i % run == 0:
+					Input.action_press(&"jump")
+				else:
+					Input.action_release(&"jump")
+				await get_tree().physics_frame
+				if p.global_position.y < 4.0:
+					break
+				if p.global_position.x > best.x:
+					best = p.global_position
+			Input.action_release(&"move_forward")
+			Input.action_release(&"sprint")
+			Input.action_release(&"jump")
+			on_top += int(p.global_position.y > 4.0 and p.global_position.x > 58.5)
+	_say(on_top == 0, "of 16 jumps from the helter-skelter %d end up on the front, the farthest above 4 m at %s" % [on_top, best])

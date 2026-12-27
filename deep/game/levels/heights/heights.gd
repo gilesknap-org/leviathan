@@ -214,13 +214,15 @@ func _on_parade_won() -> void:
 	show.global_position = Vector3(0, 2, 24)
 	keep_progress()
 
-## The end of the passage, where everybody came in. One starts there, so it watches only once the parade is
-## over. Then it notices whoever stands in it already.
+## The end of the passage, where everybody comes in. One starts there, so it watches only once the parade is over, and not at all
+## when somebody has come up again to look round: then the call plate by the door leads back (WayBack).
 func _mind_the_way_out() -> void:
-	if Game.flag(&"heights_parade_done"):
+	if not Game.flag(&"heights_parade_done"):
+		return
+	for handle: Node in find_child("DoorKettle", true, false).find_children("*", "Interactable", false, false):
+		(handle as Interactable).enabled = false
+	if not Game.looking:
 		_node("WayOut").set_deferred(&"monitoring", true)
-		for handle: Node in find_child("DoorKettle", true, false).find_children("*", "Interactable", false, false):
-			(handle as Interactable).enabled = false
 
 # ---- falls --------------------------------------------------------------
 

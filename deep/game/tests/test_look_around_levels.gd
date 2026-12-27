@@ -6,7 +6,7 @@ extends "res://tests/test_order.gd"
 const DONE := {
 	l1_station = ["l1_gun", "l1_breakers", "l1_live", "l1_power", "l1_lift"],
 	kettle = [],
-	heights = ["heights_parade_done", "heights_paid", "heights_lights_out"],
+	heights = ["heights_parade_done", "heights_lights_out"],
 	l2_workings = ["l2_seen_yard", "l2_fuse_east", "l2_fuse_sump", "l2_fuse_timber", "l2_fitted_east", "l2_fitted_timber", "l2_power", "l2_foreman_dead", "l2_met_foreman"],
 	l3_cisterns = ["l3_upper", "l3_middle", "l3_at_her", "l3_in_lab", "puzzle_cards", "l3_found", "l3_fork", "l3_lake", "revealed"],
 	topside = ["puzzle_lens", "topside_drill", "topside_rope", "topside_biscuit", "topside_open"],
@@ -95,8 +95,8 @@ func _level(id: StringName) -> void:
 			break
 		await get_tree().create_timer(0.5, true, false, true).timeout
 	campaign.free()
-	if id == &"l1_station":
-		check(Game.level_id == &"kettle" and Game.looking and SaveFile.read().level == "l5_engine", "the lift does not lead to the Kettle")
+	if id in [&"l1_station", &"heights"]:
+		check(Game.level_id == &"kettle" and Game.looking and SaveFile.read().level == "l5_engine", "the lift or the stairs do not lead to the Kettle")
 		return
 	check(Game.level_id == &"l5_engine" and Game.looking.is_empty() and Game.step == 9 and not Game._busy and Game.level != level, "the way out does not lead back")
 
@@ -124,6 +124,12 @@ func _way_out(campaign: Node, id: StringName) -> String:
 		if not shore or not shore.can_use(Game.level.player):
 			return "the shore does not lead back"
 		shore.use(Game.level.player)
+		return ""
+	if id == &"heights":
+		var plate := Game.level.get_node("Play/ToKettle") as Interactable
+		if not plate.can_use(Game.level.player):
+			return "the stairs do not lead down"
+		plate.use(Game.level.player)
 		return ""
 	if id == &"l2_workings":
 		# Down twice with the lift, as on foot
