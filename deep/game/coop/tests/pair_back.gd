@@ -3,6 +3,7 @@ extends "res://coop/tests/pair_begins.gd"
 # again. Only one of them once came through there, so nothing that takes two was ever done. They fall there, one goes and comes back, one
 # is left alone for long, and the story stands where it stood throughout.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=600 rooms=up+pieces+copy+death+rejoin+alone+kill+down+again
+#   rooms=car  by the cable car instead: its cabin up, down again, up, and by the staff stairs to the Heights
 
 const STORY := &"l2_workings"
 const THERE := &"l1_station"
@@ -19,7 +20,7 @@ func play(args: PackedStringArray) -> void:
 		if not _good(await _until(func() -> bool: return Coop.link.other != 0, 60.0), "somebody joins"):
 			return
 		_what_station_nine_gave()
-		for id: StringName in [THERE, &"kettle"]:
+		for id: StringName in [THERE, &"kettle", &"heights"]:
 			Game.note_cleared(id, Vector2i.ZERO)
 		# One got away down in the tunnel
 		Game.level_states[String(THERE)] = {dead = [], items = {"Play/TunnelFight": {left = [["skitter", 5.0, -5.5, -29.0, 0.0]]}}}
@@ -62,6 +63,27 @@ func act_up(_port: int) -> void:
 	_good(Coop.cleared(), "this one knows that it is only a visit")
 	await _one_left()
 	_good(Game.objective == Game.looking.objective and Game.objective != "", "and what the story wants: %s" % Game.objective)
+
+func act_car(_port: int) -> void:
+	for turn in 2:
+		retries += 1      # the same places again: what was noted there the first time does not count
+		await _by(_level.get_node(^"BackToKettle") as Interactable, &"kettle")
+		if not await _in(&"kettle"):
+			return
+		_good((_level as Kettle).visit == 3, "the cabin goes up to the Kettle: visit %d" % (_level as Kettle).visit)
+		await _side_by_side("by the car")
+		_good(_player.global_position.distance_to(Vector3(-8.4, 0, 6.7)) < 2.5, "in the hall behind the door: %s" % _here())
+		if turn == 0:
+			retries += 1
+			await _by(_level.get_node(^"BackToWorkings") as Interactable, STORY)
+			if not await _in(STORY):
+				return
+			_good(Game.looking.is_empty() and Game.checkpoint_id == "CheckCar", "and down into the story: %s" % Game.checkpoint_id)
+			await _side_by_side("in the cabin")
+	retries += 1
+	await _by(_level.get_node(^"BackToHeights") as Interactable, &"heights")
+	if await _in(&"heights"):
+		_good(str(Game.looking.get("level")) == STORY, "the story still stands in the Workings")
 
 ## All that takes two there, though none of it was ever done by two.
 func act_pieces(_port: int) -> void:

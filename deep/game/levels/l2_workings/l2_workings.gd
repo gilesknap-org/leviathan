@@ -16,6 +16,11 @@ const SLEEPERS := {
 	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
+const LIFT := "Take the lift down"
+## The cable car they came in, and where its button is.
+const CAR := Transform3D(Basis(Vector3(-0.70710678, 0, 0.70710678), Vector3.UP, Vector3(-0.70710678, 0, -0.70710678)), Vector3(-21.9203, 11.8, -21.9203))
+const CAR_STOP := "CheckCar"
+const SUPPER := "Take the food hoist up to the Kettle or the lift down"
 const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Three fuses missing"]
 
 @onready var lift: WorkingsLift = $Play/Lift
@@ -54,6 +59,26 @@ func _enter_tree() -> void:
 		if deck:
 			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
 			deck.reparent.call_deferred(get_node("Play/Lift"), false)
+	_car_up()
+
+## The cable car goes back up to the Kettle, from a button outside on its corner post. One stands in it at the start and after a ride.
+func _car_up() -> void:
+	var stop := Checkpoint.new()
+	stop.name = CAR_STOP
+	stop.size = Vector3(2.2, 2.2, 2.6)
+	stop.transform = CAR * Transform3D(Basis(), Vector3(0, 1.2, 0))
+	var mark := Marker3D.new()
+	mark.position = Vector3(0, -1.15, 0)
+	stop.add_child(mark)
+	add_child(stop)
+	var up := WayBack.new()
+	up.name = "BackToKettle"
+	up.to = &"kettle"
+	up.arrive = "Play/StopCar"
+	up.stop = CAR_STOP
+	up.verb = "to go up to the Kettle"
+	up.transform = CAR * Transform3D(Basis(), Vector3(1.33, 1.3, -1.8))
+	add_child(up)
 
 func _start() -> void:
 	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
@@ -140,6 +165,7 @@ func _restore() -> void:
 		_asleep.append(id)
 		_rouse(_fight(id), false)
 	_begun = true
+	_mark_hoist()
 
 func _fight(id: StringName) -> EncounterZone:
 	return get_node("Play/" + id) as EncounterZone
@@ -393,13 +419,63 @@ func _fit() -> void:
 	_label_board()
 	if _fitted() == 3:
 		Game.set_flag(&"l2_power")
-		Game.set_objective("Take the lift down")
+		Game.set_objective(LIFT)
 		Fx.shake(0.3, board.global_position, 30.0)
+		_ring_for_supper()
 	else:
 		Game.set_objective(COUNT_LEFT[3 - _fitted()])
 		# The other two fuses have a checkpoint each by the board
 		if alone:
 			keep_progress($Play/CheckFitEast)
+
+# ---- supper --------------------------------------------------------------
+
+## The hoist's bell, once there is nothing left to do up here but leave: home is up there, and after the lift it is a long way off.
+## Nobody has to go. Flags: l2_supper once it has rung, l2_supped once somebody has been up, or has taken the lift instead.
+func _mark_hoist() -> void:
+	var hoist := get_node_or_null("Play/KettleHoist") as Interactable
+	if not hoist:
+		return
+	var mark := ObjectiveMarker.new()
+	mark.name = "BearingHoist"
+	mark.when_flag = &"l2_supper"
+	mark.until_flag = &"l2_supped"
+	add_child(mark)
+	mark.global_position = hoist.global_position
+	if Game.flag(&"l2_supped") and Game.objective == SUPPER:
+		Game.set_objective(LIFT)
+	elif Game.flag(&"l2_power") and lift.stop == 0:
+		_ring_for_supper()
+
+func _ring_for_supper() -> void:
+	if Coop.guest or Game.flag(&"l2_supped") or not Game.has_level(&"kettle"):
+		return
+	for turn in 4:
+		var calm := 0.0
+		while calm < (3.0 if turn == 0 else 14.0):
+			await get_tree().create_timer(0.5, false).timeout
+			if not is_inside_tree() or Game.flag(&"l2_supped"):
+				return
+			calm = 0.0 if Game.in_combat() or Story.in_cutscene else calm + 0.5
+		if turn == 0:
+			Game.set_flag(&"l2_supper")
+			Game.set_objective(SUPPER)
+		Coop.tell(self, &"supper")
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what != &"supper":
+		return
+	var hoist := get_node("Play/KettleHoist") as Node3D
+	for i in 3:
+		var ring := HouseSound.play(&"desk_bell", hoist, 6.0)
+		if ring:		# across the whole yard
+			ring.unit_size = 10.0
+			ring.max_distance = 90.0
+		await get_tree().create_timer(0.45, false).timeout
+
+func _supped() -> void:
+	Game.set_flag(&"l2_supped")
+	Game.set_objective(LIFT)
 
 func _on_zone(entered: Zone, first: bool) -> void:
 	if entered.name == "ZoneYard":
@@ -428,6 +504,7 @@ func _on_lever(_player: Player) -> void:
 		return
 	if lift.stop == 0:
 		Game.set_flag(&"l2_riding")
+		_supped()
 		lever.enabled = false
 		lift.go(1)
 	elif foreman_fight.done:

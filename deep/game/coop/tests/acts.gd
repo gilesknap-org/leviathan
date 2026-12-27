@@ -1438,6 +1438,34 @@ func _cast() -> int:
 
 # ---- ways out ----------------------------------------------------------
 
+## The cable car behind the Kettle on the way back from the Heights: the guest pays, both see it open, and it goes with both.
+func cable_down() -> void:
+	if not await _in_there():
+		return
+	if host:
+		Game.start_level(&"kettle", 3)
+	check(await until(func() -> bool: return settled_now() and level is Kettle and (level as Kettle).visit == 2, 60.0), "both are there in the evening")
+	await sit_through()
+	await meet("evening")
+	me.invulnerable = true
+	var far := me.global_transform
+	var car: HeightsCableCar = level.find_child("CableCar", true, false)
+	var slot: KettleSlot = level.find_child("TokenSlot", true, false)
+	check(not car.open, "shut before it is paid")
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	if not host:
+		_stand(slot.global_position + Vector3(0.3, -1.1, 0.9))
+		await wait(1.0)
+		Coop.people.use(slot)
+	check(await until(func() -> bool: return bool(Game.flag(KettleSlot.PAID))), "the guest puts in the tokens")
+	check(await until(func() -> bool: return car.open), "its gate opens on both machines")
+	check(not slot.can_use(me), "and nobody is asked again")
+	await wait(1.5)
+	await _on_foot(car._pad, far, func() -> bool: return car.away)
+	check(await until(func() -> bool: return me.global_position.y < -2.0, 8.0), "it takes both down, here to %.1f" % me.global_position.y)
+	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 60.0), "to the Workings")
+	await meet("below")
+
 ## The way out of a level waits until both are there and on their feet.
 func way_out() -> void:
 	if not await _in_there():
