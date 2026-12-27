@@ -118,6 +118,8 @@ where it cannot go on. It logs every place it was held up (STICK) and every clim
 `way=lock out=0..5` measures how long it takes to get out of the drowned stair's two locks from three places at eight states of the tide. The first lock can be left
 at any tide by a rock stair on the shore side (at most 5 s); up to the far ledge it takes the raft and high water. The second lock is left on the water, at most half a minute's wait.
 A raft lets whoever is under it come up through it, so that the falling tide cannot press a swimmer into the bed.
+Below its edge a collar that only players feel keeps a swimmer beside it, where Jump finds the rim. `test/rafts.gd` swims at every raft from eight sides
+at three states of the tide, `test/pair_rafts.gd` does it with a guest.
 
 ## Secrets, easiest first
 
