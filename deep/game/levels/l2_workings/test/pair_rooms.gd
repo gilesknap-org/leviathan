@@ -220,9 +220,10 @@ func _yard() -> void:
 			var was := yard.hooked()
 			var to: Vector3 = cab.call(Vector3(-0.86, 0, 1.45))
 			if room.cells[0][0] == "L" and (room.cells[1][0] == "M" or room.cells[2][0] == "M"):
-				# On the far road, and something on the near one: in between them from the end that is free
+				# On the far road, and something on the near one: in between them from the end that is free, only as far as an arm
+				# reaches, for the roads run together there
 				var end := -1.0 if "P" not in room.cells and "W0" not in room.cells else 1.0
-				await p.go(p.a, [Vector3(end * (room._long * 0.5 + 0.3), 0, -6.4), Vector3(end * (room._long * 0.5 + 0.3), 0, SwitchyardPuzzle.MIDDLE), Vector3(to.x, 0, SwitchyardPuzzle.MIDDLE)])
+				await p.go(p.a, [Vector3(end * (room._long * 0.5 + 0.3), 0, -6.4), Vector3(end * (room._long * 0.5 + 0.3), 0, SwitchyardPuzzle.MIDDLE), Vector3(room.to_local(yard._hook.global_position).x + end * 0.6, 0, SwitchyardPuzzle.MIDDLE)])
 			else:
 				await p.go(p.a, [Vector3(to.x, 0, -5.9), to])
 			await p.use(p.a, yard._hook)

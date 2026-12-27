@@ -90,6 +90,19 @@ func eye(p: Pilot) -> Vector3:
 func fork(p: Pilot) -> Node:
 	return p.fork_tool()
 
+## What stands against somebody who cannot get on.
+func _touching(p: Pilot) -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.5
+	body.height = 1.5
+	ask.shape = body
+	ask.transform = Transform3D(Basis(), p.player.global_position + Vector3.UP * 0.95)
+	ask.collision_mask = p.player.collision_mask
+	ask.exclude = [p.player.get_rid()]
+	return p.player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
+		return "%s at %s" % ["/".join(String((hit.collider as Node).get_path()).split("/").slice(-3)), room.to_local((hit.collider as Node3D).global_position)])
+
 ## Walk through each point in turn.
 func go(p: Pilot, path: Array, most := 10.0, run := false) -> bool:
 	p.look = Vector3.INF
@@ -104,7 +117,7 @@ func go(p: Pilot, path: Array, most := 10.0, run := false) -> bool:
 			var t := tool(p)
 			var why := "" if not t is LineTool else " (alive %s, health %.0f, mode %s, braced %s, plug '%s', pins %s, hanging %s, stick %s, speed %s)" % [
 				p.player.alive, p.player.health, p.player.motor.mode, t.braced, t.plug, t.pins, t.hanging, p.player.motor.input_vector(), p.player.velocity]
-			fail("%s could not walk to %s, stuck at %s%s" % [p.player.name, step, where, why])
+			fail("%s could not walk to %s, stuck at %s, touching %s%s" % [p.player.name, step, where, _touching(p), why])
 			return false
 	p.goal = Vector3.INF
 	p.run_to = false
