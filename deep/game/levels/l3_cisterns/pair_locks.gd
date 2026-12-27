@@ -48,18 +48,21 @@ var _swing := 0.0
 var _handles: Array[Handle] = []
 var _beams: Array[Node3D] = []
 var _afloat: Array[Array] = [[], []]
+## Which pumps have a hand on them, a bit each: the water alone does not tell once it stands at its height.
+var _worked := 0
 var _raft: CisternRaft
 var _rush: Array[AudioStreamPlayer3D] = [null, null]
 
 # ---- the truth ---------------------------------------------------------
 
 func state() -> Variant:
-	return [snappedf(q, 0.005), one, been]
+	return [snappedf(q, 0.005), one, been, _worked]
 
 func take(value: Variant, now: bool) -> void:
 	q = value[0]
 	one = value[1]
 	been = value[2]
+	_worked = value[3]
 	if now:
 		_shown = q
 		_aside = float(one)
@@ -76,10 +79,11 @@ func run(delta: float) -> void:
 	been = been or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and BEYOND.any(func(at: AABB) -> bool: return at.has_point(p.global_position)))
 	one = been or not Coop.together() and (one or _alone >= CoopTale.ALONE)
 	var want := 0.0
-	if not one:
-		for pump: Array in PUMPS:
-			if hands(pump[0]) > 0:
-				want += 1.0 if pump[1] == 0 else -1.0
+	_worked = 0
+	for i in PUMPS.size() if not one else 0:
+		if hands(PUMPS[i][0]) > 0:
+			_worked |= 1 << i
+			want += 1.0 if PUMPS[i][1] == 0 else -1.0
 	want = clampf(want, -1.0, 1.0)
 	# Both still in the first lock. Trying a pump does not cost them the clue
 	var below := Coop.together() and Coop.players().all(func(p: Player) -> bool: return FIRST.has_point(p.global_position))
@@ -107,12 +111,8 @@ func follow(delta: float) -> void:
 	_swing += delta * 5.0
 	for i in _beams.size():
 		_handles[i].enabled = not one
-		var worked: bool = hands(PUMPS[i][0]) > 0 if not Coop.guest else _flow > 0.3 and (q > 0.0) == (PUMPS[i][1] == 0) and _near(_handles[i])
+		var worked := _worked & 1 << i != 0
 		_beams[i].rotation.x = lerpf(_beams[i].rotation.x, sin(_swing) * 0.32 if worked else 0.3, 1.0 - exp(-12.0 * delta))
-
-## The guest is not told whose hand is on which: whoever stands at it.
-func _near(handle: Handle) -> bool:
-	return Coop.players().any(func(p: Player) -> bool: return p.global_position.distance_to(handle.global_position) < 2.2)
 
 func _place() -> void:
 	if not WorldFx.current:
