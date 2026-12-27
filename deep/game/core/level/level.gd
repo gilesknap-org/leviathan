@@ -227,11 +227,11 @@ func secrets() -> Vector2i:
 	return Vector2i(found, all.size())
 
 ## A way out that is walked into: `go` once everyone stands in it. Alone that is at once; of two, whoever comes first is told
-## to wait, and whoever is down has to be fetched.
-func way_out(door: TriggerVolume, go: Callable) -> void:
+## to wait, and whoever is down has to be fetched. Nobody waits while `open` says no.
+func way_out(door: TriggerVolume, go: Callable, open := func() -> bool: return true) -> void:
 	var waiting := [false]
 	door.player_entered.connect(func(_p: Player) -> void:
-		if waiting[0]:
+		if waiting[0] or not open.call():
 			return
 		waiting[0] = true
 		var told: Array[Node3D] = []

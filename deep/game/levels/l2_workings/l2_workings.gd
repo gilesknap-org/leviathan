@@ -73,7 +73,7 @@ func _start() -> void:
 		var pull: Interactable = get_node("Play/PullSkip" + side)
 		var swing: SkipSwing = get_node("Play/Swing" + side)
 		pull.used.connect(func(_p: Player) -> void: _drop(swing))
-	($Play/PumpWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _pump_scene())
+	way_out($Play/PumpWatch as TriggerVolume, _pump_scene, _pump_waits)
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
 	_quiet_rooms()
@@ -484,8 +484,11 @@ func _drop(swing: SkipSwing) -> void:
 
 # ---- things to see -------------------------------------------------------
 
+func _pump_waits() -> bool:
+	return not (Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat())
+
 func _pump_scene() -> void:
-	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat() or not player.alive:
+	if not _pump_waits() or not player.alive:
 		return
 	Game.set_flag(&"l2_pump_seen")
 	var fx := WorldFx.current
