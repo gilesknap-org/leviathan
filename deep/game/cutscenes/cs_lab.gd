@@ -65,6 +65,8 @@ func _direct() -> void:
 		act(on(&"lab_04", -0.6), func() -> void:
 			cast[1].position = _floor(30.75, 30.95)
 			cast[1].rotation_degrees.y = 165.0)
+		# A dark suit before a dark wall: a little of the cave's light on it
+		light(on(&"lab_04", -0.6), on(&"lab_07", -1.9), _floor(30.75, 30.95) + Vector3(-1.0, 1.6, 1.1), Color("9fd3e8"), 0.5, 2.6).light_specular = 0.25
 	act(on(&"lab_04", -0.2), tully.settle_into.bind(&"idle"))
 	act(on(&"lab_04", 0.3), marlow_.look.bind(tin + Vector3.UP))
 	shot(on(&"lab_05", -0.45), Vector3(29.95, 34.45, 33.05), down + Vector3(0.02, 1.33, 0.0), {to = Vector3(30.05, 34.47, 32.95), fov = 34.0, ease = 1.0})
