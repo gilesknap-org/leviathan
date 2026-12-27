@@ -111,8 +111,10 @@ func load_scene(path: String, id: StringName, title: String, needs: Array[Resour
 		await get_tree().process_frame
 	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
 	if scene and _opens_with_scene(scene.get_state()):
-		# It begins under the black, before the rest is read (Warmup), and whoever plays may be in it: half a second each
-		wanted.append_array([Staging.SUIT_MARLOW, Staging.SUIT_MOSS])
+		# It begins under the black, before the rest is read (Warmup), and whoever plays is in it: half a second each
+		wanted.append(Staging.SUIT_MARLOW)
+		if Coop.active:
+			wanted.append(Staging.SUIT_MOSS)
 	_done = 0
 	var reader := Thread.new()
 	reader.start(_read.bind(wanted))
