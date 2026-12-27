@@ -218,8 +218,14 @@ func film(args: PackedStringArray) -> void:
 	print("  %6.2f  handed back at %s, facing %.0f, controlled %s, weapon %s; was at %s" % [_clock, player.global_position.snapped(Vector3.ONE * 0.1),
 		rad_to_deg(player.view.yaw), player.controlled, Game.loadout.current, (before[0] as Vector3).snapped(Vector3.ONE * 0.1)])
 	print("  flags set: %s" % [Game.flags.keys().filter(func(f: Variant) -> bool: return Game.flags[f] != before[1].get(f))])
+	# Each picture from now on is seen from the player's own head, the first one too
+	var off := 0.0
 	for i in 45:
+		await RenderingServer.frame_pre_draw
+		var eye := player.global_position + Vector3.UP * player.motor.eye
+		off = maxf(off, get_viewport().get_camera_3d().global_position.distance_to(eye))
 		await get_tree().process_frame
+	print("EYE %s: at most %.2f m from the head after the scene" % [id, off])
 	print("FILM ends at frame %d" % Engine.get_frames_drawn())
 	if not whole:
 		await _snap(opt.out, shot)
