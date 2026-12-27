@@ -70,7 +70,7 @@ def ground(L, B):
         for i in range(20):
             t0, t1 = math.tau * i / 20, math.tau * (i + 1) / 20; ring = lambda R, t: (x + R * math.cos(t), 0.008, z + R * math.sin(t)); quad(g, [c, "white"][i % 2], [ring(r, t0), ring(r, t1), ring(r * 0.62, t1), ring(r * 0.62, t0)], (0, 1, 0)); quad(g, ["butter", c][i % 2], [ring(r * 0.55, t0), ring(r * 0.55, t1), (x, 0.008, z)], (0, 1, 0))
     for i in range(8):                                                    # hopscotch
-        x = -21.6 + i * 0.5; [box(g, "white", (x + a, 0.004, -5.9 + b), (x + c, 0.009, -5.9 + d), 0.0) for w in ((-0.25, 0.25) if i % 3 == 2 else (0,)) for a, b, c, d in ((0, w - 0.24, 0.48, w - 0.215), (0, w + 0.215, 0.48, w + 0.24), (0, w - 0.24, 0.025, w + 0.24), (0.455, w - 0.24, 0.48, w + 0.24))]
+        x = -21.6 + i * 0.5; [box(g, "white", (x + a, 0.004, -5.9 + b), (x + c, 0.009, -5.9 + d), 0.0) for w in ((-0.25, 0.25) if i % 3 == 2 else (0,)) for a, b, c, d in ((0, w - 0.24, 0.48, w - 0.215), (0, w + 0.215, 0.48, w + 0.24), (0, w - 0.215, 0.025, w + 0.215), (0.455, w - 0.215, 0.48, w + 0.215))]
     for x, z in ((-7.4, 1.2), (28.4, 0.8), (51.6, -1.6), (-25.4, 0.2)):   # drains, with a wet patch
         g.cyl(M("steel"), 0.34, 0.012, (x, 0.0, z), seg=18); [box(g, "ink", (x - 0.24, 0.012, z - 0.21 + k * 0.1), (x + 0.24, 0.015, z - 0.17 + k * 0.1), 0.0) for k in range(5)]
 
