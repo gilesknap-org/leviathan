@@ -28,6 +28,9 @@ const HOT := Color("ff9434")
 ## Valves of the wound, and how far down it everybody must be for each to shut behind them.
 const CLOSING := {Closing0 = 71.0, Closing1 = 125.0, Closing2 = 173.0}
 
+## So near to the middle of the court both must be before the wardens stir.
+const COURT := 17.0
+
 ## Set by the view renderer: nobody is playing.
 var viewing := false
 var healed: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -40,6 +43,7 @@ var _lamps: Array[MeshInstance3D] = []
 var _footing := Vector3(0, 0.2, 22)
 var _wait := 0.0
 var _met := false
+var _asking := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _siege_wait := 0.0
 # How far down the wound the last valve is that has closed behind everybody
@@ -138,12 +142,14 @@ func _kin() -> void:
 		elif truce:
 			_tend(w, id)
 		else:
-			w.damaged.connect(func(_h: Hit) -> void: _meet())
+			w.damaged.connect(func(_h: Hit) -> void:
+				w.health = w.max_health
+				_meet_together())
 	if truce:
 		await get_tree().physics_frame
 		escort.bring_back()
 	else:
-		_hook(&"Meeting", _meet)
+		_hook(&"Meeting", _meet_together)
 
 ## Two stay behind and see to the wounds.
 func _tend(w: Warden, id: String) -> void:
@@ -152,6 +158,27 @@ func _tend(w: Warden, id: String) -> void:
 	# After a reload nobody has woken the model yet
 	w.model.freeze(false)
 	w.model.release()
+
+## Of two, whoever is first waits until the other has come into the court: nobody is fetched out of some other place for it.
+func _meet_together() -> void:
+	if _met or _asking or Coop.guest:
+		return
+	_asking = true
+	var court := (_part("Meeting") as Node3D).global_position
+	var told := false
+	while not Coop.gathered(court, COURT):
+		var first := Coop.nearest(court)
+		if first.global_position.distance_to(court) > COURT:
+			_asking = false                      # gone away again
+			return
+		if not told and Coop.all_up():
+			told = true
+			Coop.tale.ask_to_wait(first)
+		await get_tree().create_timer(0.25, false).timeout
+		if not is_inside_tree():
+			return
+	_asking = false
+	_meet()
 
 func _meet() -> void:
 	if _met or Story.in_cutscene or not player.alive:
@@ -171,6 +198,9 @@ func _meet() -> void:
 	player.velocity = Vector3.ZERO
 	create_tween().tween_property(player, "global_position", here, 0.6)
 	player.view.yaw = 0.0
+	var other := Coop.partner_of(player)
+	if other:
+		other.place(Transform3D(Basis.IDENTITY, here + Vector3(1.5, 0, 0.9)))
 	var scene: Cutscene = _part("WardenScene")
 	# They close in while nobody dares to speak
 	_walk(kin.A, here + Vector3(-2.2, 0, -3.4), here, 3.6, 0.6)
@@ -212,12 +242,7 @@ func _strike(kin: Dictionary, here: Vector3) -> void:
 	await get_tree().create_timer(2.4, false).timeout
 	if not Story.in_cutscene:
 		return
-	var hand := Node3D.new()
-	add_child(hand)
-	hand.global_position = here + Vector3(0.38, 1.7, -0.55)
-	FeverSound.once("fork", hand, 2.0, 14.0)
-	Fx.flash(hand.global_position, BLUE, 1.6, 5.0, 2.4)
-	get_tree().create_timer(6.0, false).timeout.connect(hand.queue_free)
+	Coop.tell(self, &"fork", here + Vector3(0.38, 1.7, -0.55))
 	await get_tree().create_timer(1.7, false).timeout
 	for id: String in ["A", "B", "D", "C"]:
 		var w: Warden = kin[id]
@@ -230,6 +255,16 @@ func _strike(kin: Dictionary, here: Vector3) -> void:
 		else:
 			create_tween().set_trans(Tween.TRANS_SINE).tween_property(w, "rotation:x", -0.3 if id == "A" else -0.2, 1.5)
 		await get_tree().create_timer(1.2 if id == "A" else 0.5, false).timeout
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"fork" and value is Vector3:
+		var hand := Node3D.new()
+		add_child(hand)
+		hand.global_position = value
+		FeverSound.once("fork", hand, 2.0, 14.0)
+		if not Coop.guest:
+			Fx.flash(hand.global_position, BLUE, 1.6, 5.0, 2.4)
+		get_tree().create_timer(6.0, false).timeout.connect(hand.queue_free)
 
 # ---- healing -------------------------------------------------------------
 
@@ -278,7 +313,8 @@ func _show_gate() -> void:
 
 func _mind_biscuit() -> void:
 	var canal: FeverCanal = _part("Canal")
-	var afloat := player.motor.water != null or (canal and canal.rafts.any(func(c: FeverClot) -> bool: return is_instance_valid(c.rider)))
+	var whose := biscuit.friend if is_instance_valid(biscuit.friend) else player
+	var afloat := whose.motor.water != null or (canal and canal.rafts.any(func(c: FeverClot) -> bool: return whose in c.riders))
 	if biscuit.following == afloat:
 		biscuit.set_following(not afloat)
 
@@ -376,11 +412,11 @@ func _say_again(entered: Zone) -> void:
 		Game.set_objective(TO_HEAL[burnt()] if burnt() else entered.objective)
 
 ## Leaving a zone for one the player was inside all along.
-func _out_of(_p: Player, z: Zone) -> void:
-	if zone != z:
+func _out_of(p: Player, z: Zone) -> void:
+	if zone != z or not Coop.mine(p):
 		return
 	for other: Zone in find_children("*", "Zone", true, false):
-		if other != z and other.has_player():
+		if other != z and other.has_player() and (not Coop.active or other.overlaps_body(player)):
 			other._entered(player)
 			return
 
@@ -402,7 +438,7 @@ func _physics_process(delta: float) -> void:
 	if not Coop.guest:
 		_give_up()
 		_call_the_last()
-	_mind_biscuit()
+		_mind_biscuit()
 	_siege()
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
 		var under := find_child("Underneath", true, false) as EncounterZone
