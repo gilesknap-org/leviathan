@@ -32,7 +32,7 @@ func run() -> Array[String]:
 	SaveFile.erase()
 	var ids := _only
 	if not ids:
-		for entry: Dictionary in Game.LEVELS:
+		for entry: Dictionary in Game.LEVELS + [Game.COURSE]:
 			if Game.has_level(entry.id) and String(entry.id) not in ids:
 				ids.append(entry.id)
 	for id in ids:
