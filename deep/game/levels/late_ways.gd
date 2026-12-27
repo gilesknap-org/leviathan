@@ -59,7 +59,7 @@ static func _stop(there: StringName) -> String:
 ## The rope that goes on up, out of sight.
 static func _rope() -> Node3D:
 	var line := MeshInstance3D.new()
-	line.name = "Rope"
+	line.name = "WayUp"
 	var m := CylinderMesh.new()
 	m.top_radius = 0.035
 	m.bottom_radius = 0.035
