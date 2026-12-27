@@ -34,7 +34,7 @@ def zones(L):
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
     # The hint leads to whichever way up is nearest, and never says which is best
     for name, x, y, z in (("ToStair", -24, 3, 5), ("ToChoir", 24, 3, 5.5), ("ToThreads", -8.5, 6, -13)): M(name, x, y, z, until_flag="l3_middle")
-    M("ToRibs", -15.5, 19, -24, when_flag="l3_middle", until_flag="l3_upper"); M("ToCards", 23, 34.8, 19.4, when_flag="l3_upper", until_flag="puzzle_cards"); M("ToLab", 29, 34.5, 32.4, when_flag="puzzle_cards", until_flag="l3_found"); M("ToFork", 28.9, 34, 34, when_flag="l3_found", until_flag="l3_wall_open"); M("ToLake", 8, 24, 86, when_flag="l3_wall_open")
+    M("ToRibs", -15.5, 19, -24, when_flag="l3_middle", until_flag="l3_upper"); M("ToCards", 23, 34.8, 19.4, when_flag="l3_upper", until_flag="puzzle_cards"); M("ToLab", 29, 34.5, 32.4, when_flag="puzzle_cards", until_flag="l3_found"); M("ToFork", 28.9, 34, 34, when_flag="l3_found", until_flag="l3_wall_open"); M("ToLake", 6, 24, 92, when_flag="l3_wall_open")
     L.node("CisternFlag", (0, 22, -27), name="AtMiddle", size=[40, 9, 24], flag="l3_middle"); L.node("CisternFlag", (0, 36, 20), name="AtUpper", size=[36, 7, 24], flag="l3_upper")
 
 
@@ -168,7 +168,8 @@ def laboratory(L):
 
 
 def finale(L):
-    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake", together=18.0)
+    # The strip along the water, not the mouth of the passage; and only for somebody who looks out from there, or stays right at the water
+    L.node("CisternFlag", (3.5, 24, 95.25), name="AtLake", size=[45, 10, 13.5], flag="l3_lake", together=26.0, gaze=1.2, stay=10.0, brink=3.75)
     ways = [("InWest", -40.5, 24.1, 102, -60), ("InEast", 40.5, 24.1, 102, 60), ("InWest2", -34, 23.7, 98, -60), ("InEast2", 34, 23.7, 98, 60)]
     L.node("CisternFinale", (0, 0, 0), name="Finale", eye="@Eye", stand="@Stand", children=[dict(type="Marker3D", name=n, pos=(x, y, z), yaw=float(a)) for n, x, y, z, a in ways] + [
         dict(type="Node3D", name="Way", pos=(0, 0, 0), yaw=0.0, children=[spot("Out", 27.6, 30.2, 51)]), spot("Watch", 3.0, 24.3, 95.5)])
