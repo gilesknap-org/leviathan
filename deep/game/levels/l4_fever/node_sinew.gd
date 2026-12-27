@@ -102,7 +102,7 @@ func _ready() -> void:
 	k.hoop("mat_cartilage", 0.12, 0.028, Mold.along(Vector3.ZERO, away.cross(Vector3.UP)), 24, 8)
 	k.build(_knob, "Mesh")
 	_ring.name = "Ring"
-	_ring.verb = "to hold it open"
+	_ring.verb = "to keep the node open"
 	_ring.extra_reach = 0.4
 	_ring.enabled = false
 	_ring.position = _rest

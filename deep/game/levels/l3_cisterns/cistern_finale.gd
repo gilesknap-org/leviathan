@@ -5,6 +5,8 @@ class_name CisternFinale extends Node3D
 
 const LENGTH := 64.0
 const MOST := 13
+## Seconds of her one slow blink.
+const BLINK := 7.4
 
 @export var eye: CisternEye
 @export var stand: EncounterZone
@@ -20,23 +22,29 @@ var _rumble: AudioStreamPlayer3D
 var _player: Player
 var _ended := false
 var _lids: Tween
+## Host: the last thing said of it and when, for somebody who comes in the middle.
+var _said := &""
+var _said_at := 0.0
 
 func _ready() -> void:
 	_way = get_node("Way")
 	for child in get_children():
 		if child.name.begins_with("In"):
 			_doors.append(child)
+	Coop.tale.readied.connect(_tell_newcomer)
 
-func begin(player: Player) -> void:
+## `at`: how far it has gone already, for somebody who comes late.
+func begin(player: Player, at := 0.0) -> void:
 	if running or _ended:
 		return
 	running = true
+	time = at
 	_player = player
 	Music.set_state(&"silence")
 	_rumble = CisternSound.loop("stampede", self, -40.0, 16.0, &"Sfx")
 	if _rumble:
 		_rumble.position = to_local(Vector3(0, 27, 122))
-	await get_tree().create_timer(4.0, false).timeout
+	await get_tree().create_timer(maxf(4.0 - at, 0.0), false).timeout
 	if not is_inside_tree() or _ended:
 		return
 	if time < LENGTH:
@@ -160,9 +168,40 @@ func reveal() -> void:
 	Game.set_flag(&"revealed")
 	Coop.tell(self, &"awake")
 
+## Host: whoever is let in now has heard nothing of what was said before.
+func _tell_newcomer() -> void:
+	if Coop.host and Coop.together() and (running or _said):
+		Coop.world.tell(self, &"late", [time, _said, Coop.clock() - _said_at], false)
+
+## Guest: how far it is, and what has been said of it last. A scene that is on is shown by CoopTale.
+func _catch_up(at: float, said: StringName, since: float) -> void:
+	var me := (Game.level as Level).player
+	if not said:
+		begin(me, at)
+		return
+	time = at
+	_ended = true
+	if said != &"over":
+		_hush()
+	if said in [&"smooth", &"slow", &"awake"]:
+		eye.lake.set_shader_parameter("ripple", 0.012)
+	if said in [&"slow", &"awake"]:
+		WorldFx.current.interval = 9.0
+	if said == &"awake":
+		settle()
+		_awake(since)
+	else:
+		Music.set_state(&"silence")
+
 ## What the host says of it, and alone what follows from one to the next.
 func coop_told(what: StringName, value: Variant) -> void:
+	if what not in [&"at", &"late"]:
+		_said = what
+		_said_at = Coop.clock()
 	match what:
+		&"late":
+			if Coop.guest and value is Array and value.size() == 3 and value[0] is float and value[1] is StringName and value[2] is float:
+				_catch_up(value[0], value[1], maxf(value[2], 0.0))
 		&"at":
 			# Somebody who joined in the middle of it
 			if value is float and absf(time - value) > 0.5:
@@ -187,7 +226,8 @@ func _hush() -> void:
 		_rumble.queue_free()
 		_rumble = null
 
-func _awake() -> void:
+## `late`: seconds of it that somebody who has just come has missed.
+func _awake(late := 0.0) -> void:
 	if not _player:
 		_player = (Game.level as Level).player
 	var level := Game.level as Level
@@ -201,25 +241,29 @@ func _awake() -> void:
 	blink.tween_interval(4.0)
 	blink.tween_property(eye, "open", 1.0, 1.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	blink.parallel().tween_property(eye, "wake", 1.0, 1.5)
+	if late > 0.0:
+		# The name is still shown, however late
+		blink.custom_step(minf(late, BLINK - 0.05))
 	await blink.finished
-	await get_tree().create_timer(1.6, false).timeout
-	await _exhale()
+	await get_tree().create_timer(maxf(1.6 - maxf(late - BLINK, 0.0), 0.0), false).timeout
+	await _exhale(maxf(late - BLINK - 1.6, 0.0))
 	level.finish()
 
 ## The breath that throws Marlow up and out of her, and into the next level.
-func _exhale() -> void:
+func _exhale(late := 0.0) -> void:
 	WorldFx.current.interval = 9.0
 	CisternSound.once("breath_out", eye, 8.0, 40.0)
 	var air := CisternExhale.new()
 	add_child(air)
 	air.setup(_player)
+	air.time = minf(late, CisternExhale.LENGTH)
 	var tween := create_tween()
 	tween.tween_property(eye, "pupil", 0.8, 1.6).set_trans(Tween.TRANS_SINE)
 	tween.parallel().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.012, 0.004, 1.6)
 	tween.tween_property(eye, "open", 0.62, 4.0).set_trans(Tween.TRANS_SINE)
 	tween.parallel().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.02, 0.35, 5.0)
 	_player.invulnerable = true
-	await get_tree().create_timer(CisternExhale.LENGTH, false).timeout
+	await get_tree().create_timer(maxf(CisternExhale.LENGTH - late, 0.0), false).timeout
 
 ## Called by the cutscene as it starts. Nine seconds pass before anyone speaks.
 func open_eye() -> void:
