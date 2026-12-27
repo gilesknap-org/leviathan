@@ -58,9 +58,12 @@ func _direct() -> void:
 		_walker.rest = &"lookout"
 		_walker.look(Vector3(0.0, 26.0, 0.0))
 		var way := PackedVector3Array()
-		for i in 9:
-			var at := Vector3(-0.8, DECK, 45.35).lerp(MARK, (i + 1) / 9.0)
-			way.append(floor_at(at.x, at.z, DECK))
+		# The rock comes up through the deck at the end, a hand's breadth in one step: up it goes half a step early, or the
+		# foot in front is in it.
+		for i in 28:
+			var at := Vector3(-0.8, DECK, 45.35).lerp(MARK, (i + 1) / 28.0)
+			var here := floor_at(at.x, at.z, DECK)
+			way.append(Vector3(at.x, maxf(here.y, floor_at(at.x, maxf(at.z - 0.11, MARK.z), DECK).y), at.z))
 		_walker.walk(way))
 	for i in 4:
 		sound(up + 0.25 + i * 0.5, &"step_metal", Vector3(-0.7, DECK, 44.6 - i * 0.78), -8.0)

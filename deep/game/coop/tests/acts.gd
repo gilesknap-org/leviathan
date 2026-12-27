@@ -1226,6 +1226,52 @@ func _process(_delta: float) -> void:
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene
 
+# ---- the ending --------------------------------------------------------
+
+## Skipped by the two at the start, among friends, while she rises, at the rail, as she dives and by the radio; then as the
+## level itself plays it.
+func ending() -> void:
+	if not await _in_there():
+		return
+	_impatient = false
+	me.invulnerable = true
+	for at: float in [0.5, 9.0, 36.0, 45.5, 60.0, 72.0]:
+		await _skip_ending(at, func() -> void: Story.cutscene(&"cs_ending"))
+		check(await until(func() -> bool: return me.controlled), "both can move again")
+		check(get_viewport().get_camera_3d() == me.view.camera, "and see with their own eyes")
+	await compare("after")
+	await _skip_ending(20.0, func() -> void: level._aboard())
+	check(await until(func() -> bool:
+		if Engine.get_process_frames() % 30 == 0:
+			key(KEY_E, Engine.get_process_frames() % 60 == 0)
+		return level.hud._open is Summary, 60.0), "both come to the summary")
+	key(KEY_E, false)
+
+func _skip_ending(at: float, begin: Callable) -> void:
+	await meet("begin%d" % at)
+	var before := _cast()
+	if host:
+		begin.call()
+	if not check(await until(func() -> bool: return Story.in_cutscene, 30.0), "the ending plays for both"):
+		return
+	Engine.time_scale = 4.0
+	await get_tree().create_timer(at, true).timeout
+	Engine.time_scale = 1.0
+	await meet("there%d" % at)
+	if host:
+		key(KEY_E, true)
+		await wait(1.5)
+	check(Story.in_cutscene, "one alone cannot skip it at %.1f s" % at)
+	await meet("alone%d" % at)
+	key(KEY_E, true)
+	check(await until(func() -> bool: return not Story.in_cutscene, 6.0), "both together can")
+	key(KEY_E, false)
+	await wait(0.3)
+	check(_cast() == before and not (level.get("ending") as Node3D).visible, "nothing of it is left")
+
+func _cast() -> int:
+	return level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is CoopExtra or n is Actor or n is Staging).size()
+
 # ---- ways out ----------------------------------------------------------
 
 ## The way out of a level waits until both are there and on their feet.
