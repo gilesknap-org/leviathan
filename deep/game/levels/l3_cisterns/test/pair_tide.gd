@@ -1,6 +1,6 @@
 extends "res://levels/heights/test/pair_day.gd"
 # Two games go through what the Cisterns share by a clock, a flag or a moment: the pools, the wall, the lake and what comes after.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=pools+wall+lake    or cards, locks, lost
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=pools+wall+lake    or cards, locks, lost, spoiled
 
 func play(args: PackedStringArray) -> void:
 	host = args[0] == "host"
@@ -14,10 +14,13 @@ func play(args: PackedStringArray) -> void:
 			return
 		_what_station_nine_gave()
 		Game.loadout.give_weapon(&"grapple")
+		if args[2].begins_with("spoiled"):
+			for id: StringName in [&"puzzle_cards", &"l3_at_her", &"l3_lake"]:
+				Game.set_flag(id)
 		Game.start_level(&"l3_cisterns")
 	elif not _good(await _join(int(args[1])), "the guest is let in"):
 		return
-	if not _good(await _until(func() -> bool: return _both() and Game.level_id == &"l3_cisterns", 120.0), "both are in the Cisterns"):
+	if not _good(await _until(func() -> bool: return _both() and Game.level_id == &"l3_cisterns", 120.0 if DisplayServer.get_name() == "headless" else 400.0), "both are in the Cisterns"):
 		return
 	_skip_scenes()
 	_take_over()
@@ -144,6 +147,20 @@ func _wall() -> void:
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l3_wall_open")), 3.0), "and known to be")
 	await _meet("open")
 
+# ---- a save from in between -------------------------------------------
+
+## Saved when somebody had reached her, or the lake, and what comes of it had not come: it comes when they are there again.
+func _spoiled() -> void:
+	await _secs(1.0)
+	_good(not Game.flag(&"l3_at_her") and not Game.flag(&"l3_lake"), "neither counts as reached")
+	await _meet("not reached")
+	if host:
+		_put((_find("AtHer") as Node3D).global_position)
+	_good(await _until(func() -> bool: return bool(Game.flag(&"l3_found")) and not Story.in_cutscene, 60.0), "the scene comes to both")
+	await _meet("found")
+	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90))
+	_good(await _ticks_until(func() -> bool: return (_find("Finale") as CisternFinale).running, 10.0), "and the last stand begins")
+
 # ---- the lake, lost ----------------------------------------------------
 
 ## Both fall in the last stand: it can be begun once more, and nothing of the first time is left over.
@@ -235,10 +252,13 @@ func _lake() -> void:
 
 # ---- her word cards ----------------------------------------------------
 
+func _come_to(room: PuzzleRoom) -> void:
+	_player.place(Transform3D(room.global_basis, room.to_global(Vector3(0.5 if host else -0.5, 0.2, 1.6))))
+
 ## One at the switch, the other behind the sheet; after three strips they change places.
 func _cards() -> void:
 	var room := _find("Puzzle_cards") as PuzzleRoom
-	_player.place(Transform3D(room.global_basis, room.to_global(Vector3(0.5 if host else -0.5, 0.2, 1.6))))
+	await _come_to(room)
 	_good(await _until(func() -> bool: return room.built() and room.get_child(0) is CardsPuzzle, 20.0), "the room is there")
 	var p := room.get_child(0) as CardsPuzzle
 	if not _good(p.lamp != null and not p.lamp.one, "it is laid out for two"):
@@ -286,7 +306,17 @@ func _cards() -> void:
 	await _meet("cards done")
 
 func _take(fingers: Fingers, what: PuzzlePiece) -> bool:
-	if not _good(await fingers.aim(what), "%s is under the eye, from %s: %s" % [what.name, _here(), _player.interact.target]):
+	var there := false
+	for i in 6:
+		there = await fingers.aim(what)
+		# On a slow machine several ticks go by between two pictures, and what the mouse did in them comes later, all at once
+		for k in 3:
+			await get_tree().process_frame
+		await fingers.tick(2)
+		there = there and _player.interact.target == what
+		if there:
+			break
+	if not _good(there, "%s is under the eye, from %s: %s" % [what.name, _here(), _player.interact.target]):
 		_note("hung 0")
 		_note("hung 1")
 		return false
