@@ -1,5 +1,5 @@
 class_name WayBack extends Interactable
-# A way to a level the story has come through, or from there on towards the story: see Game.go_through. Origin on the wall, facing
+# A way to a level that has been played, or from there on towards the story: see Game.go_through. Origin on the wall, facing
 # the player at -Z. It offers nothing while the way is not open.
 
 const VERBS := {&"l1_station": "to go up to Station Nine"}
@@ -31,5 +31,5 @@ func _use(player: Player) -> void:
 
 ## A call plate with one button.
 func _build() -> void:
-	Build.part(self, Build.block(Vector3(0.16, 0.26, 0.03), 0.008), WorldMaterials.find("brass"))
-	Build.part(self, Build.tube(0.032, 0.032, 0.03, 16), WorldMaterials.find("steel_dark"), Vector3(0, 0, -0.02), Vector3(90, 0, 0))
+	Build.part(self, Build.block(Vector3(0.16, 0.26, 0.03), 0.008), WorldMaterials.find("steel_dark"))
+	Build.part(self, Build.tube(0.032, 0.032, 0.03, 16), Build.paint("c23a24", 0.0, 0.4, 0.6), Vector3(0, 0, -0.02), Vector3(90, 0, 0))

@@ -15,7 +15,7 @@ const ARRIVALS: Array[String] = ["StopDoor", "StopStaff", "StopHoist"]
 const GOALS := {
 	"up": "Get warm. Then go up to the Heights",
 	"down": "See who's home. Then take the cable car",
-	"": "See who's home. Then take the food hoist back down",
+	"": "",
 }
 const Outside := preload("outside.gd")
 const ChartsTalk := preload("charts_talk.gd")
@@ -35,8 +35,8 @@ func _enter_tree() -> void:
 func _which_visit() -> int:
 	if chatter_stage:
 		return clampi(int(String(chatter_stage).trim_prefix("k")), 1, 3)
-	# Looking round, it is as it was on the way up to the Heights, and as it is from the Workings once the story has got there.
-	if Game.away or Game.looking and Game.place_of("kettle", 1) in range(Game.step):
+	# Come back to, it is as it was on the way up to the Heights, and as it is from the Workings once the story has got there.
+	if Game.looking and Game.place_of("kettle", 1) in range(Game.step):
 		return 3
 	if Game.looking:
 		return 1
@@ -59,8 +59,8 @@ func _ready() -> void:
 	first_objective = GOALS[next_way]
 	super()
 	# Where the pointer leads: to whichever way on is open
-	var way := find_child({"up": "ToHeights", "down": "ToCableCar", "": "Hoist"}[next_way], true, false) as Node3D
-	if way:
+	var way := find_child("ToHeights" if next_way == "up" else "ToCableCar", true, false) as Node3D
+	if way and not Game.looking:
 		var mark := ObjectiveMarker.new()
 		mark.position.y = 1.4
 		way.add_child(mark)

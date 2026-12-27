@@ -21,7 +21,8 @@ func run() -> Array[String]:
 	SaveFile.path = "user://test_look_%s.json" % (only.replace(",", "_") if only else "all")
 	copies = "look_" + (only.replace(",", "_") if only else "all")
 	Game.level_paths = {l5_engine = copy_as(&"l5_engine")}
-	for id: String in only.split(",") if only else PackedStringArray(DONE.keys()):
+	# From nowhere does a way lead back to the two that end with a fall
+	for id: String in only.split(",") if only else PackedStringArray(DONE.keys().filter(func(k: String) -> bool: return k not in ["l2_workings", "l3_cisterns"])):
 		await _level(StringName(id))
 	DirAccess.remove_absolute(Game.level_paths.l5_engine)
 	SaveFile.erase()
@@ -50,7 +51,6 @@ func _level(id: StringName) -> void:
 	Game.completed = {}
 	Game.behind = {}
 	Game.level_states = {}
-	Game.away = {}
 	for entry: Dictionary in Game.LEVELS.slice(0, 9):
 		for flag: String in DONE[String(entry.id)]:
 			Game.flags[flag] = true
@@ -95,8 +95,8 @@ func _level(id: StringName) -> void:
 			break
 		await get_tree().create_timer(0.5, true, false, true).timeout
 	campaign.free()
-	if id in [&"l1_station", &"heights"]:
-		check(Game.level_id == &"kettle" and Game.looking and SaveFile.read().level == "l5_engine", "the lift or the stairs do not lead to the Kettle")
+	if id in [&"l1_station", &"heights", &"kettle"]:
+		check(Game.level_id == (&"l2_workings" if id == &"kettle" else &"kettle") and Game.looking and SaveFile.read().level == "l5_engine", "the way out leads to %s" % Game.level_id)
 		return
 	check(Game.level_id == &"l5_engine" and Game.looking.is_empty() and Game.step == 9 and not Game._busy and Game.level != level, "the way out does not lead back")
 
@@ -119,32 +119,11 @@ func _way_out(campaign: Node, id: StringName) -> String:
 				hoist.use(Game.level.player)
 				return ""
 		return "no hoist goes back"
-	if id == &"l3_cisterns":
-		var shore := Game.level.get_node_or_null("WayBack") as Interactable
-		if not shore or not shore.can_use(Game.level.player):
-			return "the shore does not lead back"
-		shore.use(Game.level.player)
-		return ""
 	if id == &"heights":
 		var plate := Game.level.get_node("Play/ToKettle") as Interactable
 		if not plate.can_use(Game.level.player):
 			return "the stairs do not lead down"
 		plate.use(Game.level.player)
-		return ""
-	if id == &"l2_workings":
-		# Down twice with the lift, as on foot
-		var lift: WorkingsLift = Game.level.get(&"lift")
-		var lever: Interactable = Game.level.get(&"lever")
-		if lift.stop != 0:
-			lift.load_state(0)
-		if not lever.enabled:
-			return "the lift cannot be used in the yard"
-		Game.level.player.place(Transform3D(Basis.IDENTITY, lift.global_position + Vector3.UP * 0.1))
-		lever.use(Game.level.player)
-		await lift.arrived
-		if not lever.enabled:
-			return "the lift goes no further than its floor"
-		lever.use(Game.level.player)
 		return ""
 	return await campaign._leave(id)
 

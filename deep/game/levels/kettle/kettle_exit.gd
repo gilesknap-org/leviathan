@@ -29,7 +29,7 @@ func prompt(_player: Player) -> String:
 		if not everyone_here():
 			return Coop.wait_for_them()
 		return "Hold {interact} " + SAY[way][0]
-	return HOIST if Game.away or Game.looking else SAY[way][1]
+	return HOIST if Game.level is Kettle and Game.level.visit == 3 else SAY[way][1]
 
 func use(player: Player) -> void:
 	if not is_the_way():

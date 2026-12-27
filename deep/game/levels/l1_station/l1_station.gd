@@ -52,6 +52,7 @@ func _start() -> void:
 		var way_on: Switch = $Play/LiftSwitch
 		way_on.is_on = false
 		way_on.spent = false
+		way_on.verb = "to go down to the Kettle"
 		way_on.used.connect(func(p: Player) -> void:
 			p.set_control(false)
 			Game.go_through(&"kettle", "Play/StopDoor", "Play/CheckLift"))

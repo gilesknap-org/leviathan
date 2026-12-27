@@ -1,5 +1,5 @@
 {
-  "about": "Ways back to levels the story has come through. Proposed, not yet read by Astra.",
+  "about": "Ways back to levels already played, as Astra left them.",
   "lines": [
     {
       "id": "kettle_lift",
@@ -8,11 +8,18 @@
       "new": "to go up to Station Nine"
     },
     {
+      "id": "station_lift",
+      "where": "deep/game/levels/l1_station/l1_station.gd",
+      "when": "Station Nine's lift lever, come back to; follows 'Hold E'",
+      "old": "Take the lift down",
+      "new": "to go down to the Kettle"
+    },
+    {
       "id": "kettle_lift_sign",
-      "where": "deep/game/levels/kettle/layout.py, kettle.tscn (not changed yet)",
+      "where": "deep/game/levels/kettle/layout.py, kettle.tscn",
       "when": "sign above that plate",
       "old": "LIFT:  up only.\nThen not up.",
-      "new": "LIFT:  up.\nThen down."
+      "new": "LIFT\nUp and down.\nNever at the same time."
     },
     {
       "id": "pause_checkpoint",
@@ -32,7 +39,7 @@
       "id": "guide_back",
       "where": "deep/docs/PLAYER_GUIDE.md",
       "when": "paragraph under 'Playing a chapter again'",
-      "new": "In single player, you can also walk back: the lift outside the Kettle goes up to Station Nine and down again. Everything is as you left it, and there’s nobody left to fight. What you find is saved straight away, and what you use up stays used up. Continue always picks up the story where you left it."
+      "new": "You can walk back to places you’ve already visited. With two players, go through the door together. Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title screen to pick up the story where you left off."
     },
     {
       "id": "new_game_yes",
@@ -40,6 +47,12 @@
       "when": "the button that confirms a new game over an old one; as Astra left it",
       "old": "Start again",
       "new": "Start new game"
+    },
+    {
+      "id": "pause_place",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "under the heading, while away from the story",
+      "new": "Your story continues in {place}"
     }
   ]
 }
