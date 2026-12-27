@@ -1,6 +1,6 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # What goes wrong between two in the Cisterns when one of them comes late, stands elsewhere, or reaches for the same thing.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip   or pump, her, stand, awake, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip   or rest, pump, her, stand, awake, joined by +
 
 var _port := 0
 
@@ -64,6 +64,40 @@ func _strip() -> void:
 		_put(p.to_global(Vector3(0.5, 0.1, 6.0)))
 	await _secs(1.0)
 	_good(two.is_visible_in_tree() and two.value == 6, "left behind it hangs where it was")
+
+# ---- a hunter in a place to think ---------------------------------------
+
+func _spared() -> Array:
+	return super() + [&"Nave"]
+
+func _rest() -> void:
+	var room := _find("Puzzle_cards") as PuzzleRoom
+	await _come_to(room)
+	_good(await _until(func() -> bool: return room.built() and room.get_child(0) is CardsPuzzle, 20.0), "the room is there")
+	var p := room.get_child(0) as CardsPuzzle
+	_put(p.to_global(Vector3(1.6 if host else -1.6, 0.1, -4.0)))
+	_good(await _ticks_until(func() -> bool: return p._inside.size() == 2, 6.0), "both are in it")
+	var arms := _player.arsenal
+	_good(arms.current != &"", "with a weapon: %s" % arms.current)
+	await _secs(1.5)
+	_good(not arms._ready_to_fire(), "which stays down while nothing happens")
+	await _meet("at rest")
+	var foe := _level.get_node(^"Play/Nave/Stalker0") as Enemy
+	if host:
+		foe.global_position = p.to_global(Vector3(0, 0.1, 2.5))
+		foe.reset_physics_interpolation()
+		foe.alert(_player.global_position)
+	var came := [false]
+	var up := await _ticks_until(func() -> bool:
+		came[0] = came[0] or p.to_local(foe.global_position).z < -0.5
+		return arms._ready_to_fire(), 12.0)
+	_good(up, "something hunts them in here (inside: %s), and the weapon is up" % came[0])
+	await _meet("up")
+	if host:
+		foe.take_hit(Hit.make(99999.0, &"bullet", _player, foe.global_position, Vector3.UP))
+	_good(await _ticks_until(func() -> bool: return not foe.alive, 6.0), "it is dead")
+	await _secs(6.0)
+	_good(not arms._ready_to_fire(), "and the weapon rests again")
 
 # ---- a pump that is held -----------------------------------------------
 
