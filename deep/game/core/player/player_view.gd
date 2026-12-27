@@ -23,6 +23,8 @@ var lamp_on := true
 var _set_down := -1
 ## With the lamp out, this much of it is left: a low, wide light for a face close by. See MeasureDoor.
 var lamp_low := 0.0
+## The physics step in which the player was last set down somewhere.
+var _set_down := -1
 ## Radians the player has turned this frame, for weapon sway.
 var turned := Vector2.ZERO
 var bob := Vector3.ZERO
