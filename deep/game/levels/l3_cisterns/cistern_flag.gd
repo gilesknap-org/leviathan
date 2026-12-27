@@ -45,7 +45,7 @@ func _gazed() -> Player:
 	while is_inside_tree() and has_player():
 		var who: Player = null
 		for p in Coop.players():
-			if p.alive and overlaps_body(p) and -p.global_basis.z.dot(ahead) > 0.6:
+			if p.alive and overlaps_body(p) and -Basis(Vector3.UP, p.view.yaw).z.dot(ahead) > 0.6:
 				who = p
 		since = since + 0.1 if who else 0.0
 		if since >= gaze:
