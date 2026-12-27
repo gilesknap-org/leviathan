@@ -80,6 +80,7 @@ so that board has to stay at (-38.45, 1.02, 4.9), facing south.
 | `make.py`, `palette.py`, `signs.py`, `sounds.py` | mesh helpers, materials, sign atlases, synthesised sounds |
 | `play.py` | what happens; `heights.gd` runs it |
 | `test/walk.gd`, `test/proof.gd` | a bot from start to exit; golf and wheel by number |
+| `test/strays.gd` | whoever gets lost in the arcade's fight comes back |
 
 The sky is a mesh with its own shader (`sky.gd`): colour, sun position, sun light and fog per stage, and separate moods for the arcade, the tunnel, backstage and the passage.
 The light, the shaders and the palette are being tuned on a real graphics card on branch `look/heights`. SDFGI is on in `sky.gd`; on a machine without a card it cannot see the painted sky and
@@ -145,6 +146,10 @@ Not tested: a person, a controller, how anything sounds, two players, frame rate
   the name.
 - `CisternGround._walks` takes an enemy under a floor for one beside the player when the storeys are less than 3 m apart, so it is never brought back. `HeightsGround` adds
   `absf(path[-1].y - player.global_position.y) < 1.4`; the original may want it too.
+- The gallery's range behind the counter is an island in the walking map: near() in `enemy.gd` sends an enemy there, no way leads in, and it ends on the sand 2.2 m below. `HeightsGround._keep_in` turns
+  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone. `test/strays.gd` puts
+  them where they got lost. In the shared code two things remain, not changed: `EncounterZone._makes_way` takes the player's steps, or each new lap of a loop, for headway, so that its 25 s start again;
+  and `CisternGround._bring_back` gives up when no entrance suits.
 - `Keepsake` lives in `levels/l2_workings`; the stamp and the darts use it here too, so it might move to `core`.
 
 ## Words the player reads (draft, for the copy editor)
