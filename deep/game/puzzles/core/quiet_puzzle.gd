@@ -44,8 +44,9 @@ var _music_was := &""
 ## Guest: piece -> when its own hand last moved it.
 var _moved_at := {}
 var _lamp_was := true
-## Two players: seconds the weapons stay up, because something hunts within sight.
+## Seconds the weapons stay up, because something hunts within sight.
 var _danger := 0.0
+var _resting := false
 var _look_wait := 0.0
 
 func _ready() -> void:
@@ -131,6 +132,8 @@ func _enter(player: Player) -> void:
 	_inside.append(player)
 	if not Coop.mine(player):
 		return
+	# Look about before the weapon goes down
+	_look_wait = 0.0
 	_lamp_was = player.view.lamp_on
 	player.view.lamp_on = false
 	if music:
@@ -146,12 +149,13 @@ func _leave(player: Player) -> void:
 		player.view.lamp_on = _lamp_was
 	if music and Music._base == music and _music_was:
 		Music.set_state(_music_was)
-	if _danger > 0.0:
-		_danger = 0.0
-	else:
-		_draw(player)
+	_danger = 0.0
+	_draw(player)
 
 func _draw(player: Player) -> void:
+	if not _resting:
+		return
+	_resting = false
 	var arms := player.arsenal
 	if arms.has_method(&"holster"):
 		arms.call(&"holster", false)
@@ -163,6 +167,7 @@ func _came_in(_player: Player) -> void:
 
 ## Weapons stay down in a quiet room. Uses Arsenal.holster(on) if core has one.
 func _rest_weapons(player: Player) -> void:
+	_resting = true
 	var arms := player.arsenal
 	if arms.has_method(&"holster"):
 		arms.call(&"holster", true)
@@ -171,22 +176,21 @@ func _rest_weapons(player: Player) -> void:
 	arms._trigger = 0.0
 	arms.hands.lower()
 
-## One of two may be in here while the other fights outside, and what hunts them comes in. Whoever sees it has their weapon back,
-## until nothing has been seen for a while. One player alone brings nobody along but by their own feet, and has it as it was.
+## Something may follow a player in here, or come for the one of two who fights outside. Whoever sees it has their weapon back,
+## until nothing has been seen for a while.
 func _watch(player: Player, delta: float) -> void:
 	_look_wait -= delta
 	if _look_wait <= 0.0:
 		_look_wait = 0.2
-		if Coop.together() and _hunted(player):
-			if _danger <= 0.0:
-				_draw(player)
+		if _hunted(player):
+			_draw(player)
 			_danger = 4.0
 	_danger = maxf(_danger - delta, 0.0)
 
 func _hunted(player: Player) -> bool:
 	var eye := player.view.aim_origin()
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
-		if not e.alive or not e.is_hunting() or not e.is_visible_in_tree():
+		if not e.alive or not e.is_hunting() or not e.hostile_to_player() or not e.is_visible_in_tree():
 			continue
 		var at := e.global_position + Vector3.UP * e.body_height * 0.6
 		var gap := eye.distance_to(at)

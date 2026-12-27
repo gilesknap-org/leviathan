@@ -409,6 +409,13 @@
      {"id": "msr_18", "who": "lamb", "wait": 0.8, "text": "He apologises to it."}
     ]
    ],
+   "moss": [
+    [
+     {"id": "msr_24", "who": "lamb", "wait": 0.6, "text": "Back against the door, please. It's for the lifejackets."},
+     {"id": "msr_25", "who": "lamb", "wait": 2.0, "text": "One metre eighty. Five foot eleven."},
+     {"id": "msr_26", "who": "lamb", "wait": 0.8, "text": "That's average. I haven't had an average one all year."}
+    ]
+   ],
    "camp": [
     [
      {"id": "msr_19", "who": "lamb", "wait": 0.6, "text": "Biscuit is forty-three centimetres. Forty-one at breakfast."},

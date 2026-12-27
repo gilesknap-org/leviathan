@@ -8,6 +8,8 @@ const WORD := &"hello"
 var board: EchoBoard
 var voice: PhraseVoice
 var instrument: VanceInstrument
+## The phrase on a strip of paper, pegged under the slate once it is learned. It stays, whatever is played afterwards.
+var kept: Node3D
 var _made: Array[StringName] = []
 ## The longest beginning of the phrase the wall has had from the player.
 var reached := 0
@@ -34,6 +36,7 @@ func _build() -> void:
 	for s: float in [-0.8, 0.8]:
 		cords.tube("rope", [Vector3(s, 2.92, -5.0), Vector3(s, 4.0, -5.0)], 0.006, 6, false)
 	cords.build(self, "Cords")
+	_strip()
 	instrument = VanceInstrument.new()
 	instrument.position = Vector3(0, 0, -3.35)
 	add_child(instrument)
@@ -94,6 +97,7 @@ func _judge(run: Array[StringName]) -> void:
 	if not _made.is_empty():
 		# They went on playing: listen first.
 		_waiting = false
+		check()
 		return
 	_column = 0
 	voice.volume_db = 3.0 if n else -9.0
@@ -129,12 +133,20 @@ func _until_still() -> void:
 
 func _celebrate(now: bool) -> void:
 	reached = Phrases.notes(WORD).size()
+	kept.visible = true
 	if now:
 		Phrases.learn(WORD)
 		board.write(Phrases.notes(WORD))
 		return
-	await get_tree().create_timer(0.6, false).timeout
-	PhraseStrip.show_learned(self, WORD)
+	# No echo does any of this.
+	Sfx.play(&"objective")
+	if _made.is_empty():
+		board.write(Phrases.notes(WORD))
+	PuzzleSound.play(&"paper", kept.global_position)
+	create_tween().tween_property(kept, "scale", Vector3.ONE, 0.45).from(Vector3(1.0, 0.02, 1.0)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.45, false).timeout
+	PuzzleSound.play(&"peg", kept.global_position)
+	PhraseStrip.show_learned(self, WORD, true)
 
 func _hint_branch() -> String:
 	return "_b" if reached > 0 else ""
@@ -159,6 +171,33 @@ func _more_back(data: Dictionary) -> void:
 				board.mark(list[i], i, true)
 
 # ---- the room ----------------------------------------------------------
+
+## Like the strips on the screen: ink on paper, a shape for each note at its height.
+func _strip() -> void:
+	const WIDE := 0.8
+	const TALL := 0.34
+	kept = Node3D.new()
+	kept.name = "Kept"
+	kept.position = Vector3(-0.44, -board.height * 0.5 - 0.05, 0.035)
+	kept.visible = false
+	board.add_child(kept)
+	var m := Mold.new()
+	m.grime = 0.0
+	m.block("paper", Vector3(WIDE, TALL, 0.004), Vector3(0, -TALL * 0.5, 0), 0.0)
+	for s: float in [-0.32, 0.32]:
+		m.block("wood", Vector3(0.022, 0.08, 0.02), Vector3(s, 0.0, 0.006), 0.004)
+	m.build(kept, "Paper", {"paper": Build.paint("d6cbac", 0.0, 0.95)})
+	var ink: StandardMaterial3D = Build.paint("2a2430", 0.0, 0.9).duplicate()
+	# The shapes are wound to be seen from behind.
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var notes := Phrases.notes(WORD)
+	for i in notes.size():
+		var shape := MeshInstance3D.new()
+		shape.mesh = NoteShape.mesh(notes[i], 0.13)
+		shape.material_override = ink
+		shape.position = Vector3((i - (notes.size() - 1) * 0.5) * 0.23, lerpf(0.09 - TALL, -0.09, Phrases.height(notes[i])), 0.004)
+		shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		kept.add_child(shape)
 
 ## The back wall was panelled once. She had the panels taken off.
 func _back(m: Mold) -> void:

@@ -141,6 +141,9 @@ func playing_recording() -> StringName:
 
 # ---- cutscenes ---------------------------------------------------------
 
+## The scene that has just been asked for is over at once.
+var passing := false
+
 ## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
 func cutscene(id: StringName, seen := false) -> void:
 	if Coop.guest and not Coop.telling:
@@ -152,6 +155,7 @@ func cutscene(id: StringName, seen := false) -> void:
 	stop_recording()
 	_pending = &""
 	in_cutscene = true
+	passing = seen
 	cutscene_started.emit(id)
 	Music.duck(true)
 	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []), seen)

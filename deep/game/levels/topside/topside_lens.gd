@@ -42,7 +42,7 @@ func _ready() -> void:
 			_glints.append(_glint(mark))
 	if Game.flag(&"puzzle_lens"):
 		_crank.enabled = false
-		_show(0.35)
+		_show(0.35 if Game.flag(&"topside_turned") else 0.0)
 
 ## Whether somebody is still in the lamp room, where none of it can be seen.
 func indoors() -> bool:
