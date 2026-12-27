@@ -103,7 +103,6 @@ func _thin_daylight() -> void:
 			lamp.light.light_volumetric_fog_energy = 0.18
 
 func _restore() -> void:
-	# A restart comes back to before the bore was pulled, or to the way out.
 	if Game.flag(&"l5_answered"):
 		heart.already_well()
 		bore.gone()
@@ -117,7 +116,6 @@ func _restore() -> void:
 			return
 		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
-	Game.set_flag(&"l5_pulled", false)
 	# Put back on the balcony, the zone has spoken before anyone here listened
 	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
 		_first_sight()
@@ -125,12 +123,27 @@ func _restore() -> void:
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
 		heart.bare_wound(true)
-		bore.still()
-		Game.set_objective("Go to the wound")
+		if Game.flag(&"l5_pulled"):
+			_still_silent()
+		else:
+			bore.still()
+			pull.enabled = bool(Game.flag(&"l5_told"))
+			Game.set_objective("Pull the bore" if pull.enabled else "Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
 		_call_allies("ShelfAlly", $Play)
+
+## Come back to with the bore out and nothing said yet: she is as still as she was.
+func _still_silent() -> void:
+	bore.gone()
+	heart.stop()
+	_nobody_left()
+	_hush(true)
+	if Game.flag(&"l5_kept"):
+		_chimes()
+	else:
+		_collar()
 
 func _hide(ids: Array) -> void:
 	for id: String in ids:
@@ -301,6 +314,7 @@ func _at_the_wound() -> void:
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
 	await Story.cutscene(&"cs_bore")
+	Game.set_flag(&"l5_told")
 	pull.enabled = true
 	Game.set_objective("Pull the bore")
 
@@ -331,6 +345,9 @@ func _pulled() -> void:
 	await Story.cutscene(&"cs_bore")
 	# What a host let out as it fell
 	_all_fall()
+	_collar()
+
+func _collar() -> void:
 	rhythm.begin()
 	Game.set_objective("Strike the collar three times, nine seconds apart")
 
@@ -354,6 +371,10 @@ func _on_stroke(count: int) -> void:
 func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
+	Game.set_flag(&"l5_kept")
+	_chimes()
+
+func _chimes() -> void:
 	words.begin()
 	Game.set_objective("Play the words on the chimes")
 
