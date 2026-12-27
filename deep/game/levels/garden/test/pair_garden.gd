@@ -214,7 +214,13 @@ func _duet() -> void:
 
 func _strider() -> void:
 	var s := _level.get("strider") as GardenStrider
-	_put(s.to_global(Vector3(0, 0.3, 0.6)) if host else s.to_global(Vector3(0, 0.3, 9.0)))
+	# First the one who is only near, or it goes off with the other as if nobody were there
+	if not host:
+		_put(s.to_global(Vector3(0, 0.3, 9.0)))
+	await _secs(1.0)
+	await _meet("one is near")
+	if host:
+		_put(s.to_global(Vector3(0, 0.3, 0.6)))
 	await _meet("one is on it")
 	await _secs(6.0)
 	_good(not s.moving and s.along < 1.0, "it waits for the other: %.1f" % s.along)

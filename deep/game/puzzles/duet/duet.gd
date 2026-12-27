@@ -478,10 +478,11 @@ func _fade(m: MeshInstance3D) -> void:
 
 func _clear() -> void:
 	for m in _air:
-		_fade(m)
+		if is_instance_valid(m):                      # a note may have gone out by itself
+			_fade(m)
 	_air.clear()
 	for m in _rings:
-		if m:
+		if is_instance_valid(m):
 			_fade(m)
 	_rings.clear()
 
