@@ -190,6 +190,8 @@ As now, every train throws the points behind it, so each train finds them differ
 - *Telescope, slide, photograph:* for each their own. The wheel hears of a look through the telescope from either.
 - *Strength tester:* one swings, the other sees the puck and the score. One thing extra for two, on the same spot: if the other one swings a spanner at the plate in the same moment, the bell rings, and the card says "Two foremen", which it can say already.
 
+*Built* (`levels/heights/golf.gd`, `toys.gd`, `strength.gd`). All five are in `coop_local`, as the table games are. In golf the one who plays sends the ball thirty times a second and says each stroke, and the host counts it. A tee is closed to the other one for as long as somebody stands at it; if both reach for it at once, the host was first. The photograph's flash is seen by both. "In the same moment" is 0.45 s either way; the blow counts as a hundred and rings like any bell, with its one piece of amber. No new words. Tried by `pair.gd level=heights only=toys` (two processes, real keys: the guest uses each while the host walks) and, for one player, by `levels/heights/test/proof.gd -- five`. Not handled: a second player who joins while the first is in the middle of a hole sees that ball at its tee until the hole is finished or left.
+
 **Built besides** (branch `coop/heights`), each found by letting the guest use it while the host was elsewhere (`pair.gd level=heights only=pastimes`, `level=kettle only=pastimes`):
 
 - *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
@@ -207,4 +209,4 @@ As now, every train throws the points behind it, so each train finds them differ
 
 **Also there:** falls are minded by each machine already; the parade and the arcade are fights and pass the test with two machines. The swans and the wheel are to be ridden by two in the test from start to end.
 
-**By whom.** I build the railway for two, the shared pieces and the test that plays all three from start to end. If the Heights builder is free: the three toys above, from this list, on a branch of their own from `coop/heights`.
+**By whom.** I build the railway for two, the shared pieces and the test that plays all three from start to end. The Heights builder mended the toys above, on `fix/heights-pastimes`.

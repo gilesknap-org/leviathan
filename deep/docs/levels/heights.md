@@ -49,7 +49,8 @@ in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, d
    score for the Kettle's board, and hole nine opens the sky panel to the backstage.
 3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
 
-Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. A board by the first tees says where the golf token is.
+A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over.
+Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. With three tokens the marker leads to the promenade, after the parade to the slot, and then to the cable car. If somebody stands in the parade's way when the third token is taken, it begins at once. A board by the first tees says where the golf token is.
 
 **The finale.** With three tokens, crossing the middle of the promenade starts the parade: the shed opens, the float rolls out, Haldie gets down. He has three phases. His weak point is the engine behind the
 hatch in his back; it opens when he runs into something solid, when he lets the skitters out, or when the fairground gets him: the carousel (lever by the ponies), the dodgem floor (switch), and four crates of

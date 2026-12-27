@@ -399,7 +399,7 @@ func _works() -> void:
 		g.grime = 0.4
 		g.block("copper", Vector3(0.09, 1.95, DEEP - 0.3), Vector3(0, 1.0, 0), 0.02)
 		for i in 5:
-			g.block("brass", Vector3(0.13, 1.95, 0.05), Vector3(0, 1.0, -0.8 + i * 0.4), 0.01)
+			g.block("brass", Vector3(0.13, 1.954, 0.05), Vector3(0, 1.0, -0.8 + i * 0.4), 0.01)
 		g.build(gate, "Gate")
 		var jet := WorldEffect._emitter(70, 0.7, Vector3(0.03, 0.03, 0.3), Vector2(0.12, 0.12), WorldEffect._dot(Color(0.8, 0.96, 0.95, 0.5), false))
 		var pm: ParticleProcessMaterial = jet.process_material

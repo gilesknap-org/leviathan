@@ -42,6 +42,9 @@ func _put_away(eaten: bool) -> void:
 	enabled = false
 	if eaten and Coop.guest:
 		HouseSound.play(&"cup_drink", self)
+		# One order for the table: of two, both have it
+		if meal == "toast":
+			Meals.pocket(Game.loadout)
 	var tween := create_tween()
 	tween.tween_interval(0.1 if eaten else 0.9)
 	tween.tween_property(_model, "scale", Vector3.ONE * 0.01, 0.25)

@@ -237,6 +237,8 @@ The scan of `docs/FLOATING.md` found 618 things here at first; `mended` is set a
 
 **Falls.** `walk.gd` counts a fall whenever it stands more than five metres under the furthest point of its route. Seven walks had 5 to 10 of them, never stuck; that is the level, and some are only the other way down. A fall never hurts
 (nothing in the game does fall damage) and every ledge has a way back up. Two places gave no fair warning, a dark gap between yard and Mud House and one between the wall stairs' landings and the rock; both have a rail now.
+Behind the lower ring's outer edge (phi 110 to 148) lies a trench two metres deep, in two halves with a rib of rock between them. Boards lead out of either half (`dress_east.py`, `RingBoards`), with a hand lamp at the foot; before, only a jump did,
+and nothing showed it. They are too narrow to join the trench to the ring on the wardens' map. `test/trench.gd` asks for a way out on foot alone from twelve places.
 The open edges that are left are lit and seen from the walkway: the two gaps in the service bridge's rail, the ledge from balcony to gallery, the torn middle ring and the crown.
 
 **Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.

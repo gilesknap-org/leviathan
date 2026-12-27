@@ -11,6 +11,10 @@ const LO := Vector3(-20, -4, -52)
 const HI := Vector3(-8, 0, -44)
 const WALL := -48.0
 const KIT := "res://world/kit/%s.res"
+## The doorway in it, and as much to either side as the door needs so as not to touch anybody.
+const DOORWAY := Vector2(-11.3, -8.7)
+## Half of what the wall is thick.
+const HALF_WALL := 0.25
 ## Seconds they are left to think.
 const THINKING := 20.0
 
@@ -162,11 +166,13 @@ func _begin() -> void:
 func _solved() -> void:
 	Game.set_flag(SOLVED)
 
-## Somebody who is up, wholly on one side: -1 north with the cards, 1 south with the wheels.
+## Somebody who is up, on one side: -1 north with the cards, 1 south with the wheels. By the doorway they must be well clear
+## of it. Along the rest of the wall whoever reads a card has their nose to it, and is on this side of it all the same.
 func _half(side: float) -> bool:
 	for p in Pair.players():
 		var at := p.global_position
-		if at.x > LO.x and at.x < HI.x and at.y > LO.y - 0.5 and at.y < HI.y - 1.0 and at.z > LO.z and at.z < HI.z and (at.z - WALL) * side > 0.7:
+		if at.x > LO.x and at.x < HI.x and at.y > LO.y - 0.5 and at.y < HI.y - 1.0 and at.z > LO.z and at.z < HI.z \
+				and (at.z - WALL) * side > (0.7 if at.x > DOORWAY.x and at.x < DOORWAY.y else HALF_WALL):
 			return true
 	return false
 

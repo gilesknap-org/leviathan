@@ -1,5 +1,14 @@
 {
 "pieces": [
+{"by":null,"from":[23.101,-0.061,-24.536],"what":"scatter:fungus"},
+{"by":null,"from":[23.446,-0.027,-24.778],"what":"scatter:fungus"},
+{"by":null,"from":[32.647,0.71,-15.184],"what":"scatter:fungus"},
+{"by":null,"from":[32.317,0.31,-14.379],"what":"scatter:fungus"},
+{"by":null,"from":[31.91,0.13,-14.261],"what":"scatter:fungus"},
+{"by":null,"from":[23.286,-0.02,-24.55],"what":"scatter:fungus_tall"},
+{"by":null,"from":[25.636,1.41,-22.252],"what":"scatter:fungus_tall"},
+{"by":null,"from":[32.008,0.551,-15.532],"what":"scatter:fungus_tall"},
+{"by":null,"from":[32.144,0.687,-15.597],"what":"scatter:shell_cluster"},
 {"by":[0.0,0.0,0.16],"from":[-96.0,159.407,-181.0],"what":"survey_post"},
 {"by":[0.0,-0.034,0.0],"from":[38.797,18.795,38.736],"what":"mug"},
 {"by":[0.0,-0.032,0.0],"from":[39.002,18.795,38.931],"what":"lamp_desk"},

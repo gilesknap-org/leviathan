@@ -13,6 +13,8 @@ var _made: Array[StringName] = []
 var reached := 0
 var _column := 0
 var _waiting := false
+## Which answer this is: one that was broken off does not end the next.
+var _turn := 0
 
 func _build() -> void:
 	play_on = true
@@ -51,20 +53,25 @@ func _build() -> void:
 # ---- the wall ----------------------------------------------------------
 
 func _played(note: StringName) -> void:
-	if voice.singing or _made.is_empty():
+	var fresh := voice.singing or _made.is_empty()
+	voice.hear(note)
+	if fresh:
+		# What it carries on, if it does, stands before it.
 		board.wipe()
-		_made.clear()
+		_made = voice.run.slice(0, -1)
+		for i in _made.size():
+			board.mark(_made[i], i, false)
 	board.mark(note, _made.size() % board.columns, false)
 	_made.append(note)
-	voice.hear(note)
 
-## How much of the phrase this is the beginning of.
+## How much of the phrase this is the beginning of. Whoever began rightly, and then once more in the same breath, is as far as
+## the second time took them: round, round, triangle is two.
 static func beginning(run: Array[StringName]) -> int:
 	var want := Phrases.notes(WORD)
 	var n := 0
 	while n < run.size() and n < want.size() and run[n] == want[n]:
 		n += 1
-	return n
+	return maxi(n, Phrases.progress(run, WORD)) if n else 0
 
 ## What the wall gives back: what it was given, and one more. A wrong beginning is only an echo.
 static func reply(run: Array[StringName]) -> Array[StringName]:
@@ -76,29 +83,29 @@ static func reply(run: Array[StringName]) -> Array[StringName]:
 
 func _judge(run: Array[StringName]) -> void:
 	_made.clear()
-	var want := Phrases.notes(WORD)
 	var n := beginning(run)
-	var whole := n == want.size() or run == want
 	if n > reached:
 		reached = n
 		changed.emit()
 	_waiting = true
+	_turn += 1
+	var mine := _turn
 	await get_tree().create_timer(0.35 if n else 0.15, false).timeout
 	if not _made.is_empty():
 		# They went on playing: listen first.
 		_waiting = false
 		return
 	_column = 0
-	var usual := voice.volume_db
 	voice.volume_db = 3.0 if n else -9.0
 	var lengths: Array[float] = []
 	if n:
 		lengths = Phrases.lengths(WORD)
 	await voice.play_notes(reply(run), lengths)
-	voice.volume_db = usual
+	if mine != _turn:
+		return
+	voice.volume_db = 3.0
 	_waiting = false
-	if whole:
-		check()
+	check()
 
 func _sung(note: StringName, index: int) -> void:
 	board.mark(note, index % board.columns, true)
@@ -137,9 +144,13 @@ func _more() -> Dictionary:
 
 func _more_back(data: Dictionary) -> void:
 	reached = int(data.get("reached", 0))
+	if data and voice and (voice.run or voice.judged):
+		# The host's news while this wall is being played to: it has heard the same notes, and goes on with them.
+		return
 	_made.clear()
 	if voice:
 		voice.run.clear()
+		voice.judged = Phrases.notes(WORD).slice(0, reached)
 	if board:
 		board.wipe()
 		if reached and not is_solved:

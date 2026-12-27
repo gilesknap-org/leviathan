@@ -166,6 +166,11 @@ func _whole_step(i: int) -> void:
 		_bot.goal = Vector3.INF
 		await _meet("step%d" % i)
 		await _compare(steps[i][0])
+		if steps[i][0] in ["spanner", "rivet gun"]:
+			var tool: StringName = &"spanner" if steps[i][0] == "spanner" else &"rivet_gun"
+			_good(await _until(func() -> bool: return _player.arsenal.current == tool, 3.0), "both have it in hand, whoever took it: '%s'" % _player.arsenal.current)
+		if steps[i][0] == "lift station":
+			_good(Game.objective == "Take the lift down", "at the lift it says '%s'" % Game.objective)
 	_stepped.emit()
 
 ## Both were down. Whatever was going on stops where it stands (see _tick), and they begin again where the game puts them.
@@ -335,6 +340,8 @@ func _tick() -> void:
 	await super()
 	if dead:
 		await _never
+	if _shut_in and is_instance_valid(_shut_in) and not _shut_in.sealed and not _shut_in.done:
+		_opened += 1
 	if helping:
 		return
 	if (_player as CoopPlayer).down:
@@ -741,7 +748,16 @@ func _plates() -> void:
 	if not _good(await _ticks_until(func() -> bool: return v.sealed, 8.0), "the glass door shuts behind them, from %s" % _here()):
 		stuck += 1
 		return
+	_shut_in = v
+	_opened = 0
 	await _meet("valves shut in")
+	# As near as one gets to read them: that is still in here
+	if south:
+		await _nose_to(-13.6, 1.0, "the crest")
+	else:
+		for x: float in [-15.3, -14.0, -12.7]:
+			await _nose_to(x, -1.0, "a card")
+		_good(absf(_player.global_position.z - PairValves.WALL) < 0.7, "with the nose to the card: %.2f m from the middle of the wall" % absf(_player.global_position.z - PairValves.WALL))
 	# "Mine has a fish on it."
 	var crest: int = await _swap("valves crest", v._today if south else -1)
 	var open_these := []
@@ -759,9 +775,7 @@ func _plates() -> void:
 				_good(await _press(wheel.use_point(), func() -> bool: return v.open_ >> i & 1 == 1, wheel.hold_time), "wheel %d with %d spokes turns, from %s" % [i, v._spokes[i], _here()])
 	_good(await _ticks_until(func() -> bool: return v.is_routed, 40.0), "the right wheels are open")
 	if south:
-		await _walk(Vector3(-15.1, -4, -46.2), "the needle", 0.5)
-		_hands(false)
-		_look(Vector3(-15.1, -2.2, -48))
+		await _nose_to(-15.1, 1.0, "the needle")
 	else:
 		await _walk(Vector3(-18.2, -4, -50.0), "the main valve", 0.4)
 		_hands(false)
@@ -777,9 +791,28 @@ func _plates() -> void:
 			for k in 100:
 				await _tick()
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(PairValves.SOLVED)), 40.0), "the main has settled, at %.2f" % v.main)
+	_shut_in = null
+	_good(_opened == 0, "the glass door stayed shut all the while: %d ticks open" % _opened)
 	_good(await _ticks_until(func() -> bool: return room.door.t >= 1.0 and v.water < 0.1, 10.0), "the glass door is open and the water gone")
 	_good(room.breaker.ready_to_use(), "the breaker is free")
 	_hands(true)
+
+## The valve room that is not to open meanwhile, and for how many ticks it did.
+var _shut_in: ValveSet
+var _opened := 0
+
+## Up against the glass wall, on this side of it (-1 the cards', 1 the wheels'), until it goes no farther.
+func _nose_to(x: float, side: float, title: String) -> void:
+	await _walk(Vector3(x, -4, PairValves.WALL + side * 1.6), title, 0.4)
+	_hands(false)
+	var time := 0.0
+	while time < 1.6:
+		_look(Vector3(x, -2.3, PairValves.WALL))
+		_bot._key("forward", time > 0.3)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+	_say("   at %s: %.2f m from the middle of the wall" % [title, absf(_player.global_position.z - PairValves.WALL)])
 
 ## The upper shaft: one is the winch and calls nothing, the other is the jib and says how high.
 func _window_cleaner() -> void:

@@ -91,7 +91,8 @@ func load_state(value: Variant) -> void:
 		rest = value.map(func(v: Variant) -> int: return clampi(int(v), 0, 1))
 
 func run(delta: float) -> void:
-	var here := Coop.together() or RailwayPuzzle.for_two
+	# Whoever comes back after "Carrying on alone" finds the railway of one player, which their game has built
+	var here := Coop.together() and Coop.paired or RailwayPuzzle.for_two
 	_alone = 0.0 if here or Game.is_busy() else _alone + delta
 	var alone := not here and (one or _alone >= CoopTale.ALONE)
 	var want := alone or puzzle.helping or puzzle.is_solved
@@ -233,6 +234,9 @@ func follow(delta: float) -> void:
 	_go.enabled = not one and not home
 	if not puzzle.is_solved:
 		puzzle.piece("Send").enabled = one
+		# Beside GO: a glance at them with the key held down must not work them
+		for near: String in ["Home", "Turntable"]:
+			puzzle.piece(near).enabled = one or not go
 		for i in 3:
 			puzzle.piece("Points_%d" % i).enabled = one
 	var ease := 1.0 - exp(-9.0 * delta)
@@ -338,7 +342,7 @@ func _ready() -> void:
 		l.build(arm, "Mesh")
 		var h := Handle.new()
 		h.name = "Lever_%d" % i
-		h.verb = "to hold points %s over" % number
+		h.verb = "to switch points %s" % number
 		h.extra_reach = 0.3
 		h.position = at + Vector3(0, 0.3, 0)
 		add_child(h)

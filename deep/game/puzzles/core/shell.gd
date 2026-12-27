@@ -72,19 +72,21 @@ static func floor_of(m: Mold, size: Vector3, opt := {}) -> void:
 static func wall(m: Mold, face: Transform3D, long: float, h: float, lower: String, upper: String, trim: String, dado: float, rib: float) -> void:
 	var at := func(x: float, y: float, z: float) -> Transform3D: return face * Transform3D(Basis.IDENTITY, Vector3(x, y, z))
 	m.solid_box(Vector3(long + THICK * 2, h, THICK), at.call(0, h * 0.5, -THICK * 0.5), &"stone" if upper.trim_prefix("~") in ["concrete", "tile_white", "old_stone"] else &"metal")
+	# Rails and ribs end just short of the wall, whose end is in plain view where the next wall is left out
+	var short := long - 0.004
 	m.grime = 0.42
-	m.block(trim, Vector3(long, 0.12, 0.054), at.call(0, 0.059, 0.0), 0.012)
+	m.block(trim, Vector3(short, 0.12, 0.054), at.call(0, 0.059, 0.0), 0.012)
 	m.grime = 0.28
 	m.block(lower, Vector3(long, dado, THICK), at.call(0, dado * 0.5, -THICK * 0.5), 0.0)
 	m.grime = 0.08
 	m.block(upper, Vector3(long, h - dado, THICK), at.call(0, (h + dado) * 0.5, -THICK * 0.5), 0.0)
-	m.block(trim, Vector3(long, 0.06, 0.045), at.call(0, dado, 0.0), 0.012)
+	m.block(trim, Vector3(short, 0.06, 0.045), at.call(0, dado, 0.0), 0.012)
 	m.grime = 0.2
-	m.block(trim, Vector3(long, 0.09, 0.06), at.call(0, h - 0.045, 0.0), 0.012)
+	m.block(trim, Vector3(short, 0.09, 0.06), at.call(0, h - 0.045, 0.0), 0.012)
 	if rib > 0.0:
 		var n := maxi(roundi(long / rib), 1)
 		for i in n + 1:
-			var x := clampf(-long * 0.5 + long * i / n, -long * 0.5 + 0.05, long * 0.5 - 0.05)
+			var x := clampf(-long * 0.5 + long * i / n, 0.05 - short * 0.5, short * 0.5 - 0.05)
 			m.block(trim, Vector3(0.1, h, 0.05), at.call(x, h * 0.5, 0.0), 0.01)
 			for y: float in [0.3, dado + 0.2, h - 0.4]:
 				m.drum(trim, 0.013, 0.012, face * Mold.turned(Vector3(x, y, 0.022), 0, 90), 8)

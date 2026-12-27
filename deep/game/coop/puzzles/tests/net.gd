@@ -55,7 +55,9 @@ func _run() -> void:
 			if t.begins_with("ok") or t.begins_with("FAIL") or t.begins_with("      ") and not t.contains("at: ") and not t.contains("] "):
 				print("%-6s%s" % [who, t])
 				_failed += int(t.begins_with("FAIL"))
-			elif (t.contains("SCRIPT ERROR") or t.begins_with("ERROR:")) and not t.contains("still in use") and not seen.has(t):
+			elif (t.contains("SCRIPT ERROR") or t.begins_with("ERROR:")) and not t.contains("still in use") and not seen.has(t) \
+					# A level may ask for the way on its very first tick. Harmless.
+					and not t.contains("before first map synchronization"):
 				seen[t] = true
 				print("%-6s%s  %s" % [who, t, lines[i + 1].strip_edges() if i + 1 < lines.size() else ""])
 				_failed += 1

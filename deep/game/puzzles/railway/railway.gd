@@ -360,6 +360,8 @@ func _build() -> void:
 	_table()
 	_controls()
 	_make_trains()
+	for t in 3:
+		stand(t)
 	if Coop.active and Coop.paired or for_two:
 		frame = SignalFrame.new()
 		frame.name = "Frame"

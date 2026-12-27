@@ -22,7 +22,7 @@ A line reads: why, name, where, gap to what is under it, note, how many things h
 | open | a pipe or duct that stops in the open | into the wall, round a bend, or a flange |
 | sunk | next to nothing of it shows | raise it |
 
-The scanner (`game/world/build/afloat.gd`) looks at the triangles of visible meshes, not at collision. Things that touch within 2 cm hold
+The scanner (`game/world/build/afloat.gd`) looks at the triangles of visible meshes, not at collision. Things that touch within 2.2 cm hold
 each other, and everything must lead back to the rock or a room. Findings nobody can see from walkable ground (hidden, or smaller than
 two pixels from there) are left out; their number is in the first line.
 
