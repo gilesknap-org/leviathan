@@ -1,0 +1,115 @@
+extends Node
+# The first listening post says when it is over: nothing after a plain echo or a part of the phrase, and after the whole of it words on
+# the screen, with the button that shows it again, and a strip of paper that stays in the room, also after Continue.
+#   run.sh test post_told
+
+var bad: Array[String] = []
+var stage: PuzzleStage
+var post: Post1Puzzle
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		bad.append(what)
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+func open(flags := {}, state := {}) -> void:
+	Game.difficulty = Tuning.STANDARD
+	Game.flags = {warden_truce = false, revealed = false}
+	Game.flags.merge(flags, true)
+	Game.checkpoint_id = ""
+	Game.level_states = {puzzle_stage = state} if state else {}
+	Game.level_id = &"puzzle_stage"
+	Game.reached = ["x"]
+	PuzzleStage.wanted = "post_1"
+	stage = load("res://puzzles/test/stage.tscn").instantiate()
+	add_child(stage)
+	for i in 5:
+		await get_tree().physics_frame
+	post = stage.puzzle()
+	stage.player.global_position = post.to_global(Vector3(0, 0.05, -2.0))
+	stage.player.reset_physics_interpolation()
+	await wait(0.4)
+
+func close() -> void:
+	for strip in get_tree().get_nodes_in_group(&"phrase_strip"):
+		strip.queue_free()
+	stage.queue_free()
+	await wait(0.1)
+
+## Strike these, and hear the wall out.
+func play(notes: Array[StringName]) -> void:
+	for n in notes:
+		(post.instrument.keys[n] as KeyPiece).press()
+		await wait(0.3)
+	await wait(PhraseVoice.PAUSE + 0.6)
+	await post._until_still()
+	await wait(1.4)
+
+## The words on the screen: [all of them, the buttons drawn beside them].
+static func shown(tree: SceneTree) -> Array:
+	var words := ""
+	var buttons: Array[StringName] = []
+	for strip: Node in tree.get_nodes_in_group(&"phrase_strip"):
+		if strip.is_queued_for_deletion():
+			continue
+		words += " | strip"
+		for n: Node in strip.find_children("*", "Control", true, false):
+			if n is Label:
+				words += " | " + n.text
+			elif n is Glyph:
+				buttons.append(n.action)
+	return [words, buttons]
+
+static func kept(p: QuietPuzzle) -> bool:
+	var paper := p.find_child("Kept", true, false) as Node3D
+	return paper != null and paper.is_visible_in_tree() and paper.get_children().filter(func(n: Node) -> bool:
+		return n is MeshInstance3D and _faces(n, paper.global_basis.z)).size() == Phrases.notes(&"hello").size()
+
+## Ink that is wound the other way is not drawn.
+static func _faces(ink: MeshInstance3D, reader: Vector3) -> bool:
+	var m := ink.material_override as BaseMaterial3D
+	var v: PackedVector3Array = ink.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var front := ink.global_basis * (v[2] - v[0]).cross(v[1] - v[0])
+	return m.cull_mode == BaseMaterial3D.CULL_DISABLED or front.dot(reader) > 0.0
+
+func run() -> Array[String]:
+	Settings.volatile = true
+	var old := SaveFile.path
+	SaveFile.path = "user://test_post_told.json"
+	SaveFile.erase()
+	var notes := Phrases.notes(&"hello")
+	await open()
+	for part: Array in [["a plain echo", [&"G"]], ["a part of the phrase", notes.slice(0, 1)], ["all but the last note", notes.slice(0, 2)]]:
+		await play(Array(part[1], TYPE_STRING_NAME, &"", null))
+		check(not post.is_solved and shown(get_tree())[0] == "" and not kept(post), "%s looks like the end of it: %s" % [part[0], shown(get_tree())])
+	await play(notes)
+	check(post.is_solved and Phrases.knows(&"hello"), "the whole phrase does not solve it")
+	var said := shown(get_tree())
+	check("Phrase learned" in said[0], "nothing on the screen says that the phrase is learned: '%s'" % said[0])
+	check(&"sense" in said[1], "nothing on the screen says how to see it again")
+	check(kept(post), "nothing in the room shows that it is over")
+	await wait(8.0)
+	check("Phrase learned" in shown(get_tree())[0], "the words are gone before one has read them")
+	await play([&"G"] as Array[StringName])
+	check(kept(post), "playing on takes away what shows that it is over")
+	# As a save has it, and back
+	var state: Dictionary = JSON.parse_string(JSON.stringify(stage.save_state()))
+	var flags := Game.flags.duplicate()
+	await close()
+	await open(flags, state)
+	check(post.is_solved and kept(post), "after Continue nothing in the room shows that it is over")
+	check(shown(get_tree())[0] == "", "after Continue it is announced again")
+	Input.action_press(&"sense")
+	await wait(0.2)
+	Input.action_release(&"sense")
+	await wait(0.3)
+	check("strip" in shown(get_tree())[0], "after Continue the button does not show the phrase")
+	await close()
+	Game.reached = []
+	Game.level_states = {}
+	Game.flags = {warden_truce = false, revealed = false}
+	SaveFile.erase()
+	SaveFile.path = old
+	return bad

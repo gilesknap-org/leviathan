@@ -12,6 +12,8 @@ The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_
 - `ask_again`: Ask Tully for more
 - `ask_do`: to let Tully do it
 - `offer`: I could do this one. I would not tell anyone.
+- `phrase_learned`: Phrase learned
+- `phrase_again`: {sense} See your phrases again beside any yellow lamp
 
 ## `charts`: The Kettle
 
@@ -58,10 +60,13 @@ Written in the room (` / ` is a new line or a separate mark):
 ## `railway`: Halden Heights
 
 - First hint: The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.
+- First hint, for two: One of you drives. The other works the points. Do keep in touch.
 - First hint, later: Did you see? It threw the points as it went over them. The next one will not go the same way.
 - Second: The first and third trains take the same fork. The second goes the other way. Which two deliveries belong together?
+- Second, for two: The slates at the front tell you what is on board. The boards at the back tell you who wants it.
 - Second, later: First and third go to the same side of the village. Second goes to the other. Who lives alone over there?
 - Third: The baker lives alone, on the other side. So the flour goes second. Set the points for the books and the fish, and the rest will look after itself.
+- Third, for two: Let go of GO. The train will wait while you change levers.
 
 Written in the room (` / ` is a new line or a separate mark):
 

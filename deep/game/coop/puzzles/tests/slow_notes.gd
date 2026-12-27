@@ -5,6 +5,7 @@ extends Node
 #   rooms=<post_1|post_2>-<guest|host|turns>-<seconds between notes>
 
 const STAGE := "res://puzzles/test/stage.tscn"
+const Told := preload("res://tests/test_post_told.gd")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -68,5 +69,22 @@ func play(args: PackedStringArray) -> void:
 	_say(await _until(func() -> bool: return puzzle.is_solved, 10.0), "%s, %s, %s s apart: solved" % [words[0], words[1], words[2]])
 	await _until(func() -> bool: return word in runs, 5.0)
 	_say(word in runs and runs.all(func(run: Array) -> bool: return run == word.slice(0, run.size())), "this wall kept the thread: %s" % [runs])
+	if words[0] == "post_1":
+		await _told(puzzle)
 	# Neither goes before the other has seen it.
 	await get_tree().create_timer(4.0).timeout
+
+## Each of the two is told on their own screen, sees it in their own room, and can call the phrase up again.
+func _told(post: QuietPuzzle) -> void:
+	_say(await _until(func() -> bool: return "Phrase learned" in Told.shown(get_tree())[0], 6.0), "told that the phrase is learned: %s" % [Told.shown(get_tree())])
+	_say(&"sense" in Told.shown(get_tree())[1], "and how to see it again")
+	_say(await _until(func() -> bool: return Told.kept(post), 3.0), "the strip hangs in this room")
+	await get_tree().create_timer(8.0).timeout
+	_say("Phrase learned" in Told.shown(get_tree())[0], "the words are still there 8 s later")
+	_say(await _until(func() -> bool: return Told.shown(get_tree())[0] == "", 10.0), "and go")
+	_say(Phrases.knows(&"hello"), "this machine knows the phrase")
+	Input.action_press(&"sense")
+	await get_tree().create_timer(0.2).timeout
+	Input.action_release(&"sense")
+	_say(await _until(func() -> bool: return "strip" in Told.shown(get_tree())[0], 2.0), "the button shows it again")
+	_say(Told.kept(post), "the strip in the room stays")
