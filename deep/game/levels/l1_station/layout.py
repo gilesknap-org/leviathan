@@ -327,7 +327,7 @@ class Build:
         h("WORKSHOP", 14.9, -30, "e", back_text="CANTEEN"); o("CANTEEN", 20, -30, "w"); o("CANTEEN", 20, -38, "w", y=4); o("PUMP HALL", 30, -40, "n")
         # Below
         o("SERVICE TUNNEL >", -3.6, -28, "n", y=-4, back=0.32, up=2.2, h=0.4); o("^ CANTEEN", -6, -28, "n", y=-4, back=0.32, up=2.75, h=0.4, most=1.8)
-        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=3.02, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
+        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=3.02, h=0.4); o("^ SAFE ROOM", -20, -46.6, "w", y=-4, back=0.7, up=1.9, h=0.36)      # clear of the ladder, and of the glass wall for two
         # Past the barricade
         h("SAFE ROOM", -9.4, -46, "w", back_text="SHAFT OVERLOOK"); h("SHAFT OVERLOOK", 2, -49.4, "n", back_text="^ CANTEEN | SAFE ROOM >", most=2.3); o("SHAFT OVERLOOK", -12, -46, "e"); o("CANTEEN", 2, -44, "s", back=0.3, up=2.84, h=0.3, lamp=False)
         o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); h("UPPER SHAFT", 2, -57.3, "n", up=2.72, h=0.4, ceiling=3.9); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")

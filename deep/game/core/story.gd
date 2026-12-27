@@ -90,7 +90,7 @@ func who_name(who: String) -> String:
 ## combat, or not at all. A newer request replaces one still waiting.
 ## `soon`: advice that is no use later. It waits for a voice, a scene or a fight, but not for the quiet after a door.
 func direct(id: StringName, soon := false) -> void:
-	if Coop.guest:
+	if Coop.guest or Game.level is Level and Game.level.peace:
 		return
 	if line("direct", id).is_empty():
 		push_warning("No direct line '%s'" % id)
@@ -104,6 +104,10 @@ func direct(id: StringName, soon := false) -> void:
 func cancel(id: StringName) -> void:
 	if _pending == id:
 		_pending = &""
+
+## Somebody is in the middle of a line, or a recording runs.
+func speaking() -> bool:
+	return _speaking or _recording != &""
 
 func pending() -> StringName:
 	return _pending
@@ -141,6 +145,9 @@ func playing_recording() -> StringName:
 
 # ---- cutscenes ---------------------------------------------------------
 
+## The scene that has just been asked for is over at once.
+var passing := false
+
 ## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
 func cutscene(id: StringName, seen := false) -> void:
 	if Coop.guest and not Coop.telling:
@@ -152,6 +159,7 @@ func cutscene(id: StringName, seen := false) -> void:
 	stop_recording()
 	_pending = &""
 	in_cutscene = true
+	passing = seen
 	cutscene_started.emit(id)
 	Music.duck(true)
 	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []), seen)

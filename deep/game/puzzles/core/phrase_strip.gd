@@ -5,9 +5,14 @@ class_name PhraseStrip extends CanvasLayer
 const PAPER := Color("d6cbac")
 const INK := Color("2a2430")
 const TALL := 118.0
+## Seconds a new strip stays, and one that has to say what it is and how to see it again.
+const SHOWN := 6.0
+const TOLD := 12.0
 
 var words: Array[StringName] = []
 var fresh := &""
+## Says that a phrase is learned, and which button shows it again.
+var tells := false
 
 static func show_known(from: Node) -> void:
 	var list := Phrases.known()
@@ -18,17 +23,18 @@ static func show_known(from: Node) -> void:
 static func show_all_known(from: Node, new_one: StringName) -> void:
 	_open(from, Phrases.known(), new_one)
 
-static func show_learned(from: Node, word: StringName) -> void:
+static func show_learned(from: Node, word: StringName, tell := false) -> void:
 	Phrases.learn(word)
-	_open(from, [word] as Array[StringName], word)
+	_open(from, [word] as Array[StringName], word, tell)
 
-static func _open(from: Node, list: Array[StringName], new_one: StringName) -> void:
+static func _open(from: Node, list: Array[StringName], new_one: StringName, tell := false) -> void:
 	var old := from.get_tree().get_first_node_in_group(&"phrase_strip")
 	if old:
 		old.queue_free()
 	var strip := PhraseStrip.new()
 	strip.words = list
 	strip.fresh = new_one
+	strip.tells = tell
 	from.get_tree().root.add_child(strip)
 
 func _init() -> void:
@@ -37,22 +43,47 @@ func _init() -> void:
 
 func _ready() -> void:
 	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.offset_top = 70
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 26)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
 	for word in words:
 		row.add_child(_paper(word))
-	row.modulate.a = 0.0
-	row.offset_top = 40
+	var all: Control = _told(row) if tells else row
+	all.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	all.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	add_child(all)
+	all.modulate.a = 0.0
+	var top := _under_the_objective()
+	all.offset_top = top - 30.0
 	var tween := create_tween()
-	tween.tween_property(row, "modulate:a", 1.0, 0.4)
-	tween.parallel().tween_property(row, "offset_top", 70.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(6.0 if fresh else 5.0)
-	tween.tween_property(row, "modulate:a", 0.0, 0.8)
+	tween.tween_property(all, "modulate:a", 1.0, 0.4)
+	tween.parallel().tween_property(all, "offset_top", top, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(TOLD if tells else SHOWN if fresh else 5.0)
+	tween.tween_property(all, "modulate:a", 0.0, 0.8)
 	tween.tween_callback(queue_free)
+
+## The button that shows the strips shows the objective too, in the corner at 56 (ui/hud.gd), and at the largest size it is long.
+static func _under_the_objective() -> float:
+	return 68.0 + (Look.play_size(15) + Look.play_size(26)) * 1.45
+
+## The strip between what it is and how to see it again, on dark glass.
+func _told(row: Control) -> Control:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", Look.box(Look.PANEL, Vector4(30, 18, 30, 20), Look.AMBER, Vector4(0, 3, 0, 0)))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 14)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(column)
+	var title := Look.label(QuietPuzzle.words().shared.phrase_learned, Look.play_size(28), Look.AMBER, &"SemiBold")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	column.add_child(row)
+	var again := PromptLabel.new()
+	again.alignment = BoxContainer.ALIGNMENT_CENTER
+	again.set_text(HowTo.text("phrases"), Look.play_size(21))
+	column.add_child(again)
+	return panel
 
 func _paper(word: StringName) -> Control:
 	var notes := Phrases.notes(word)

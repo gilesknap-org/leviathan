@@ -1,51 +1,45 @@
-class_name FoodHoist extends Interactable
+class_name FoodHoist extends WayBack
 # The hoist between the Workings' yard and the Kettle. Placed in the Workings it goes up and comes
 # back to this spot; placed in the Kettle it goes down again. Origin on the floor in front of it, where
 # the player will stand; the hoist itself is behind, at +Z.
 
-@export var destination := &"kettle"
+const UP := "Play/StopHoist"
+const FOOT := "Play/CheckOffice"
+
 ## At the Kettle end.
 @export var returns := false
 
-var _stop: Checkpoint
-
 func _enter_tree() -> void:
+	to = &"l2_workings" if returns else &"kettle"
+	arrive = FOOT if returns else UP
 	# Before the level looks for the place to put the player.
-	if not returns and not _stop:
-		_stop = Checkpoint.new()
-		_stop.name = "Stop"
-		_stop.size = Vector3(2.4, 2.4, 2.4)
-		_stop.position = Vector3(0, 1.2, 0)
+	if not returns and not stop:
+		var at := Checkpoint.new()
+		at.name = "Stop"
+		at.size = Vector3(2.4, 2.4, 2.4)
+		at.position = Vector3(0, 1.2, 0)
 		var mark := Marker3D.new()
 		mark.name = "Return"
 		mark.position = Vector3(0, -1.15, 0)
-		_stop.add_child(mark)
-		add_child(_stop)
+		at.add_child(mark)
+		add_child(at)
+		stop = Persistent.key(at)
+	elif returns:
+		stop = UP
 
 func _ready() -> void:
-	super()
 	if verb == "Use":
 		verb = "to go back down to the Workings" if returns else "to ride up to the Kettle"
-	hold_time = 0.5
-	if find_children("*", "MeshInstance3D", true, false).is_empty():
-		HoistModel.build(self)
+	super()
+	# Where it was taken from, when that is not known by name
+	if returns and Game.looking.get("level") == String(to) and not Game.level_states.get(String(to), {}).get("items", {}).has(arrive):
+		arrive = str(Game.looking.checkpoint)
 
 func use_point() -> Vector3:
 	return _point.global_position if _point else to_global(Vector3(0, 1.25, 0.55))
 
-func can_use(player: Player) -> bool:
-	if returns and not Game.away or not returns and not Game.has_level(destination):
-		return false
-	return super(player) and not Game.in_combat()
-
-func _use(player: Player) -> void:
-	player.set_control(false)
-	Sfx.play(&"lift_loop", global_position, -2.0)
-	if returns:
-		Game.come_back()
-	else:
-		_stop.activate()
-		Game.visit(destination)
+func _build() -> void:
+	HoistModel.build(self)
 
 ## A level that built its own hoist, an Interactable named KettleHoist, gets it connected. The player
 ## comes back to the nearest checkpoint.
@@ -55,16 +49,16 @@ static func join(level: Node) -> void:
 		return
 	if hoist.needs_flag:
 		Game.set_flag(hoist.needs_flag)
+	hoist.takes_all = true
 	hoist.used.connect(func(player: Player) -> void:
-		if Game.in_combat() or Game.away:
+		if Game.in_combat() or not Game.leads_back(&"kettle", UP):
 			return
-		var stop: Checkpoint
+		var near: Checkpoint
 		for c: Checkpoint in level.get_tree().get_nodes_in_group(&"checkpoint"):
-			if not stop or c.global_position.distance_to(hoist.global_position) < stop.global_position.distance_to(hoist.global_position):
-				stop = c
-		if not stop:
+			if not near or c.global_position.distance_to(hoist.global_position) < near.global_position.distance_to(hoist.global_position):
+				near = c
+		if not near:
 			return
 		player.set_control(false)
 		Sfx.play(&"lift_loop", hoist.global_position, -2.0)
-		stop.activate()
-		Game.visit(&"kettle"))
+		Game.go_through(&"kettle", UP, near.save_key()))

@@ -129,7 +129,7 @@ static func let_go(p: Player) -> void:
 	p.view.hands.show()
 	p.view.camera.make_current()
 	# The press that ends it must not begin it again, when no tick of the legs has come between
-	p.interact._armed = false
+	p.interact.spend()
 	if p.alive and not Story.in_cutscene:
 		p.set_control(true)
 

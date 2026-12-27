@@ -51,6 +51,7 @@ var _falls: Array[GPUParticles3D] = []
 var _circuits := {}
 var _swaps := {}
 var _tidal := {}
+var _lifted := {}
 
 func _enter_tree() -> void:
 	current = self
@@ -99,6 +100,10 @@ func _find_shore() -> void:
 	RenderingServer.global_shader_parameter_set(&"shore_box", box)
 	RenderingServer.global_shader_parameter_set(&"shore_height", height)
 
+## Something else than the tide has a hand in this water: so much higher than it would be.
+func lift(node: Node3D, by: float) -> void:
+	_lifted[node] = by
+
 func quality_changed() -> void:
 	if _motes:
 		_motes.amount_ratio = Quality.get_value("particles")
@@ -122,7 +127,7 @@ func _process(delta: float) -> void:
 		_mist.set_shader_parameter(&"density", _live.volume)
 		_mist.set_shader_parameter(&"tint", Color(_live.volume_color))
 	for node: Node3D in _tidal:
-		node.position.y = _tidal[node] + tide
+		node.position.y = _tidal[node] + tide + _lifted.get(node, 0.0)
 	_scan -= delta
 	if _scan <= 0.0:
 		_scan = 0.2

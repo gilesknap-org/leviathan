@@ -13,18 +13,22 @@ var visit := 1
 const ARRIVALS: Array[String] = ["StopDoor", "StopStaff", "StopHoist"]
 ## By the way on. Nothing here is urgent.
 const GOALS := {
-	"up": "Get warm. Then go up to the Heights",
-	"down": "See who's home. Then take the cable car",
-	"": "See who's home. Then take the food hoist back down",
+	"up": "Get warm and eat. Then go upstairs to win three cable car tokens",
+	"down": "See who's home. Then take the cable car down to the Workings",
+	"": "",
 }
 const Outside := preload("outside.gd")
 const ChartsTalk := preload("charts_talk.gd")
 const SCRATCH := &"kettle_scratch"
+const Workings := preload("res://levels/l2_workings/l2_workings.gd")
 
 ## The player is in and everything is in its place.
 var settled := false
 var jukebox: Jukebox
 var pale: PalePasser
+## Going back up to the Heights, and down to the Workings, when both have been played: at the same doors as the first time.
+var stairs: WayBack
+var ride: WayBack
 var _listening := false
 
 func _enter_tree() -> void:
@@ -35,8 +39,11 @@ func _enter_tree() -> void:
 func _which_visit() -> int:
 	if chatter_stage:
 		return clampi(int(String(chatter_stage).trim_prefix("k")), 1, 3)
-	if Game.away:
+	# Come back to, it is as it was on the way up to the Heights, and as it is from the Workings once the story has got there.
+	if Game.looking and Game.place_of("kettle", 1) in range(Game.step):
 		return 3
+	if Game.looking:
+		return 1
 	for i in Game.step:
 		if Game.LEVELS[i].id == &"kettle":
 			return 2
@@ -56,12 +63,32 @@ func _ready() -> void:
 	first_objective = GOALS[next_way]
 	super()
 	# Where the pointer leads: to whichever way on is open
-	var way := find_child({"up": "ToHeights", "down": "ToCableCar", "": "Hoist"}[next_way], true, false) as Node3D
-	if way:
+	var way := find_child("ToHeights" if next_way == "up" else "ToCableCar", true, false) as Node3D
+	if way and not Game.looking:
 		var mark := ObjectiveMarker.new()
 		mark.position.y = 1.4
 		way.add_child(mark)
 	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
+	# The lift on the landing, the stairs, and the cable car
+	_way_back("ToStation", &"l1_station", "Play/CheckLift", "Play/StopDoor", Vector3(4.8, 1.25, 14.67), 0.0)
+	stairs = _way_back("BackToHeights", &"heights", "Play/CheckStairs", "Play/StopStaff", Vector3(10.04, 1.85, -7.98), 180.0)
+	stairs.verb = "to go up to Halden Heights"
+	ride = _way_back("BackToWorkings", &"l2_workings", Workings.CAR_STOP, "Play/StopCar", Vector3(-9.035, 0.8, 5.3), -90.0)
+	ride.verb = "to go down to the Workings"
+	# Whoever began the Workings before there was a stop by the car comes out where they were last
+	if Game.looking.get("level") == "l2_workings" and not Game.level_states.get("l2_workings", {}).get("items", {}).has(ride.arrive):
+		ride.arrive = str(Game.looking.checkpoint)
+
+func _way_back(title_: String, to: StringName, arrive: String, stop: String, at: Vector3, yaw: float) -> WayBack:
+	var way := WayBack.new()
+	way.name = title_
+	way.to = to
+	way.arrive = arrive
+	way.stop = stop
+	way.position = at
+	way.rotation_degrees.y = yaw
+	add_child(way)
+	return way
 
 ## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), which brings its own desk.
 func _lay_charts() -> void:
@@ -104,6 +131,7 @@ func _start() -> void:
 	_power()
 	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
 		meal.open(StringName("ate_k%d" % visit))
+	_open_ways()
 	jukebox.changed.connect(_on_record)
 	_on_record(jukebox.index)
 	if visit == 1:
@@ -234,11 +262,50 @@ func _watch_window() -> void:
 
 # ---- leaving -----------------------------------------------------------
 
+func _open_ways() -> void:
+	for part: String in ["part__cablecar", "part__cargate"]:
+		var model := get_node_or_null("Geo/" + part) as Node3D
+		if model:
+			model.hide()
+	# Without the Heights there is nowhere to win a token
+	if visit == 1 and next_way == "down":
+		Game.set_flag(KettleSlot.PAID)
+	(find_child("ToCableCar", true, false) as KettleExit).settle()
+	var car := find_child("CableCar", true, false) as HeightsCableCar
+	car.leaving.connect(_on_leaving)
+	if next_way == "down":
+		if Game.flag(KettleSlot.PAID):
+			car.admit()
+		else:
+			Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+				if id == KettleSlot.PAID and value:
+					await get_tree().create_timer(2.0, false).timeout
+					car.admit())
+	if visit == 1:
+		var talk := Overheard.new()
+		# "It held again" is said of the door, after whatever that was in the pipes
+		talk.fits = func(group: int) -> bool: return group != 2 or bool(Game.flag(SCRATCH))
+		add_child(talk)
+	elif visit == 3:
+		if Game.flag(&"l2_supper"):
+			Game.set_flag(&"l2_supped")
+		if Game.objective == Workings.SUPPER:
+			Game.looking.objective = Workings.LIFT
+			Game.set_objective("")
+
+func _on_leaving() -> void:
+	await get_tree().create_timer(4.2, false).timeout
+	finish()
+
 ## No summary: it is a place, not a level to be marked.
 func finish() -> void:
-	if finished:
+	if finished or Coop.guest:
 		return
 	finished = true
 	player.set_control(false)
-	Game.completed[String(level_id)] = {secrets = 0, of = 0}
+	if Game.looking:
+		Game.back_to_story()
+		return
+	Game.note_cleared(level_id, Vector2i.ZERO)
+	Game.level_states[String(level_id)] = save_state()
 	Game.next_level()

@@ -74,6 +74,9 @@ func _open(id: String) -> QuietPuzzle:
 	Game.level_states.clear()
 	Game.checkpoint_id = ""
 	PuzzleStage.wanted = id
+	# two=1: laid out for two, for looking at
+	if opt.has("two"):
+		(load("res://puzzles/%s/%s.gd" % [id, id]) as GDScript).set(&"for_two", true)
 	get_tree().change_scene_to_file("res://puzzles/test/stage.tscn")
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -283,6 +286,9 @@ func _save(id: String) -> Array[String]:
 
 func _again(id: String, state: Dictionary, flags: Dictionary) -> QuietPuzzle:
 	PuzzleStage.wanted = id
+	# two=1: laid out for two, for looking at
+	if opt.has("two"):
+		(load("res://puzzles/%s/%s.gd" % [id, id]) as GDScript).set(&"for_two", true)
 	Game.level_states = {puzzle_stage = state}
 	Game.level_id = &"puzzle_stage"
 	Game.flags = flags

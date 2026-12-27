@@ -10,6 +10,7 @@ const PLACES := {
 	d2_hub = "Marshalling Yard", d2_grapple = "Marshalling Yard", d2_spitter = "Timber Store", d2_store_two = "Timber Store", d2_hoist_two = "Timber Store",
 	d2_boss = "Lift Floor", d2_boss_two = "Lift Floor", d2_boss_bare = "Lift Floor",
 	d3_tide = "Lower Pool", d3_lab = "Middle Pool", d3_stalker = "The Choir",
+	d3_locks_two = "The Drowned Stair", d3_threads_two = "Lower Pool", d3_choir_two = "The Choir",
 	dt_camp = "The beach", dt_blowhole = "The Blowhole",
 	d4_breath = "The Breathing Hall", d4_brood = "The Hanging Gardens",
 	dg_ride = "The Great Hollow", d5_sacs = "The Engine",
@@ -76,10 +77,10 @@ static func recall(flags: Dictionary) -> void:
 ## A chapter is played again, begun when only `known` had been said.
 static func set_back(known: Array) -> void:
 	for c: Dictionary in Game.clues:
-		if c.id not in known:
-			c["later"] = true
+		Game.put_off(c, c.id not in known)
 
-## For the journal, by place, the newest first: [{id, small, title, text}]. `id` is the newest of the place.
+## For the journal, by place, the newest first: [{id, small, title, text, ids}]. `id` is the newest of the place, `ids` all in
+## the order of the text.
 static func by_place() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var all := so_far()
@@ -89,7 +90,8 @@ static func by_place() -> Array[Dictionary]:
 		var words := "“%s”" % Story.find_line(StringName(id)).text
 		var at := out.find_custom(func(e: Dictionary) -> bool: return [e.small, e.title] == where)
 		if at < 0:
-			out.append({id = id, small = where[0], title = where[1], text = words})
+			out.append({id = id, small = where[0], title = where[1], text = words, ids = [id]})
 		else:
 			out[at].text += "\n\n" + words
+			out[at].ids.append(id)
 	return out

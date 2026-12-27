@@ -26,7 +26,7 @@ func _ready() -> void:
 	gate.opened.connect(func() -> void:
 		if Coop.host:
 			Game.set_flag(OPEN))
-	if Game.flag(OPEN) and not gate.is_open:
+	if (Game.flag(OPEN) or Coop.cleared()) and not gate.is_open:
 		gate.take([true, 1.0], true)
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD

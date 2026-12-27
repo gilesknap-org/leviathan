@@ -1,8 +1,10 @@
 class_name CoopLobbyScreen extends Screen
 # The host waits here for the other player, then starts or carries on a game.
 
-## It needs the partner first.
-var _new: Button
+## These need the partner first: a story is begun by two.
+var _together: Array[Button] = []
+## The chapter Continue leads to, when there is one.
+var _kept := &""
 var _status := Look.label("", 26, Look.AMBER, &"SemiBold")
 
 func _build() -> void:
@@ -21,16 +23,26 @@ func _build() -> void:
 			menu.add_child(CoopScreen._note("You’ve finished %s. That’s the last chapter for two in this version." % Game.chapters()[index].title))
 			menu.add_child(space(12))
 		else:
-			_start(menu, "Continue: %s" % Game.chapters()[index].title, Game.continue_game)
-	_new = _start(menu, "New game", func() -> void: push(DifficultyScreen.new()))
+			_kept = StringName(save.level)
+			# Nothing was played after the opening: whoever begins here now has it before them.
+			var untouched := Game.is_untouched(save)
+			var on := _start(menu, "Continue: %s" % Game.chapters()[index].title, Game.continue_game.bind(untouched))
+			if untouched:
+				_together.append(on)
+	_together.append(_start(menu, "New game", func() -> void: push(DifficultyScreen.new())))
 	if index >= 0 and save.reached.size() > 0:
 		_start(menu, "Chapters", func() -> void: push(ChapterScreen.new()))
 	menu.add_child(CoopScreen._note("You can start when Moss arrives."))
 	menu.add_child(space(12))
 	menu.add_child(CoopScreen._wide(button("Stop hosting", back, true, 26)))
 	Coop.partner_joined.connect(_say)
+	Coop.partner_joined.connect(_tell)
 	Coop.partner_left.connect(_say)
 	_say()
+	_tell()
+
+func _tell() -> void:
+	Coop.tale.tell_offer(_kept)
 
 func _start(menu: Control, text: String, action: Callable) -> Button:
 	var b := CoopScreen._wide(button(text, action, true, 30))
@@ -38,8 +50,9 @@ func _start(menu: Control, text: String, action: Callable) -> Button:
 	return b
 
 func _say() -> void:
-	_new.disabled = Coop.link.other == 0
-	_new.focus_mode = FOCUS_NONE if _new.disabled else FOCUS_ALL
+	for b in _together:
+		b.disabled = Coop.link.other == 0
+		b.focus_mode = FOCUS_NONE if b.disabled else FOCUS_ALL
 	if Coop.link.other and not _child:
 		_focus_first()
 	_status.text = "Moss is here. Ready when you are." if Coop.link.other else "Waiting for the other player..."

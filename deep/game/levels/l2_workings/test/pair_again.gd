@@ -1,9 +1,13 @@
 extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
-# with little blood left, a cab with somebody else at its levers from outside, and the last fight begun a second time.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+culvert+cab+knock+bore+foreman+ask
+# with little blood left, a cab with somebody else at its levers from outside, a scene that waits for both, the last fight begun a second
+# time, and coming in anew when the other is far down.
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+foreman+ask+rejoin
+
+var port := 0
 
 func play(args: PackedStringArray) -> void:
+	port = int(args[1])
 	host = args[0] == "host"
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	Settings.volatile = true
@@ -64,6 +68,66 @@ func _fuses() -> void:
 	await _secs(0.5)
 	_good(board.locked_text == "Two fuses missing", "the board says so: %s" % board.locked_text)
 	_good(WorldFx.current.has_power("leg1") and not WorldFx.current.has_power("leg2"), "one leg of the gantry has light")
+
+# ---- a fuse carried home ------------------------------------------------
+
+## The guest has been in the yard before, and comes back to it with a fuse while the host stays behind: it is saved, and ambushed.
+func _home() -> void:
+	var fight: EncounterZone = _level.get_node(^"Play/FightYard2")
+	var map := _player.get_world_3d().navigation_map
+	var out := NavigationServer3D.map_get_closest_point(map, Vector3(-38, 0, 36)) + Vector3.UP * 0.2
+	if not host:
+		_put(Vector3(3.0, 0.3, 26.0))
+		await _secs(1.5)
+	_put(out + Vector3.RIGHT * (0.5 if host else -0.5))
+	await _secs(1.5)
+	await _meet("both out of the yard")
+	_good(_level.zone and _level.zone.name != &"ZoneYard", "in %s at %s" % [_level.zone, _here()])
+	if host:
+		for id: String in ["l2_fuse_east", "l2_fuse_timber"]:
+			Game.set_flag(id)
+		fight.done = false
+	await _meet("carrying")
+	if not host:
+		_put(Vector3(3.0, 0.3, 26.0))
+	else:
+		_good(await _ticks_until(func() -> bool: return fight.running, 4.0), "the ambush is for whoever carries it home")
+		_good(_level._brought == 2, "and it is saved")
+		fight.load_state(true)
+		fight.running = false
+		_level._switchyard.seal(false)
+		Game.set_flag(&"l2_carrying", false)
+		Game.set_flag(&"l2_fuse_timber", false)
+	await _secs(1.0)
+
+# ---- a scene for both ---------------------------------------------------
+
+func _pump() -> void:
+	var spot := Vector3(16.0 if host else 17.0, -8.6, 84.0)
+	var said := []
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: said.append(text))
+	if not host:
+		_put(spot)
+		_good(await _ticks_until(func() -> bool: return "Wait for Marlow" in said, 4.0), "whoever is first is told to wait: %s" % [said])
+		await _secs(0.5)
+		_good(said.count("Wait for Marlow") == 1, "and once: %s" % [said])
+	await _secs(2.0)
+	_good(not Game.flag(&"l2_pump_seen") and not Story.in_cutscene, "the scene waits for the other")
+	await _meet("one is there")
+	if host:
+		_put(spot)
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l2_pump_seen")), 4.0), "with both it comes")
+	_good(await _until(func() -> bool: return not Story.in_cutscene, 20.0), "and is over")
+	await _secs(2.0)
+	await _meet("seen")
+	said.clear()
+	_put(Vector3(20.0, -8.6, 69.0))
+	await _secs(1.0)
+	await _meet("outside again")
+	if not host:
+		_put(spot)
+	await _secs(2.0)
+	_good(said.filter(func(t: String) -> bool: return t.begins_with("Wait")).is_empty(), "afterwards nobody waits: %s" % [said])
 
 # ---- the culvert -------------------------------------------------------
 
@@ -218,3 +282,25 @@ func _foreman() -> void:
 		_good(_level.foreman_fight.done, "he can be beaten")
 	_good(await _ticks_until(func() -> bool: return _level.lever.enabled, 8.0), "and the lift goes on")
 	helping = false
+
+# ---- coming in anew ----------------------------------------------------
+
+## The host stands on the lift, down there, and has not left it since the yard.
+func _rejoin() -> void:
+	if host:
+		_level.foreman_fight.load_state(true)
+		_level.lift.load_state(1)
+		(_player as CoopPlayer).safe = Vector3(0.6, 0.0, 6.0)
+		_put(Vector3(0.6, -35.9, 1.0))
+		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+		_good(await _until(_both, 90.0), "and is back")
+	else:
+		await _secs(1.0)
+		Coop.leave()
+		await get_tree().create_timer(2.0).timeout
+		_good(await _join(port), "the guest is let in again")
+		_good(await _until(_both, 90.0), "and is in the level")
+		_take_over()
+		_hands(false)
+		await _secs(1.5)
+		_good(_player.global_position.y < -34.0, "beside the host, at %s" % _here())

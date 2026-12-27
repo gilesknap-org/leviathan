@@ -10,7 +10,7 @@ TO_LAB = "Climb to Vance's laboratory above the Middle Pool"
 def fill(L):
     L.settings["level"] = dict(theme="l3", first_objective=WAY_UP, test_loadout=dict(
         weapons=["spanner", "rivet_gun", "breacher", "grapple"], reserve=dict(rivets=48, shells=10), loaded=dict(rivet_gun=12, breacher=2), injectors=2, flares=3))
-    zones(L); hooks(L); wind(L); fights(L); grounds(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L)
+    zones(L); hooks(L); wind(L); fights(L); grounds(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L); pair(L)
 
 
 def zones(L):
@@ -131,7 +131,7 @@ def keepsakes(L):
 def words(L):
     T = L.log
     T("CageNotice", -11.64, 6.35, 62.5, "Lift Nine: load notice", "MAXIMUM LOAD: 12 PERSONS OR 1 CART.\n\nIf the lift stops between levels, remain calm and remain seated.\n\nThere are no seats. A request has been submitted.", yaw=90, pitch=103, reach=False)
-    T("LowDoorNote", 22.9, 2.46, 37.6, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, reach=False)
+    T("LowDoorNote", 23.12, 2.472, 37.78, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, pitch=-5, roll=1.2, reach=False)
     T("HighWater", 14.9, 1.78, -21.3, "Pencil on slate", "HIGH WATER\nHIGH WATER\nHIGH WATER\nHIGH WATER\n\nThe same line every time, to the width of the pencil. The sea outside has never once been this tidy.", yaw=-30, reach=False)
     T("RingsNote", -7.35, 18.64, -29.75, "Vance, under a lamp", "Broken pillar, middle pool. Cleaned the face with a wire brush.\n\nRings. Pale, dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred.\n\nAsked Dunmore what kind of stone has rings. He said the expensive kind.", yaw=20)
     T("HouseRules", 5.3, 18.803, -50.65, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones hunt by ear.\n\n3. Keep clear of the pale ones. They are tidying.\n\n4. Wash the cup.", yaw=-20)
@@ -153,7 +153,7 @@ def spot(name, x, y, z):
 def laboratory(L):
     x, y, z = camps.HER; yaw = camps.HER_YAW
     at = lambda dx, up, dz: (lambda q: (q[0], y + up, q[1]))(camps.local(x, z, yaw, dx, dz))
-    L.node("CisternFlag", (x - .2, y + 1.4, z - 1.2), name="AtHer", size=[3.6, 2.8, 3.6], flag="l3_at_her")
+    L.node("CisternFlag", (x - .2, y + 1.4, z - 1.2), name="AtHer", size=[3.6, 2.8, 3.6], flag="l3_at_her", together=9.0)
     L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found", extra_reach=.8); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL
@@ -168,7 +168,7 @@ def laboratory(L):
 
 
 def finale(L):
-    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake")
+    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake", together=18.0)
     ways = [("InWest", -40.5, 24.1, 102, -60), ("InEast", 40.5, 24.1, 102, 60), ("InWest2", -34, 23.7, 98, -60), ("InEast2", 34, 23.7, 98, 60)]
     L.node("CisternFinale", (0, 0, 0), name="Finale", eye="@Eye", stand="@Stand", children=[dict(type="Marker3D", name=n, pos=(x, y, z), yaw=float(a)) for n, x, y, z, a in ways] + [
         dict(type="Node3D", name="Way", pos=(0, 0, 0), yaw=0.0, children=[spot("Out", 27.6, 30.2, 51)]), spot("Watch", 3.0, 24.3, 95.5)])
@@ -181,3 +181,13 @@ def finale(L):
         shot("A", (4.5, 24.9, 88.0), "LookWater", 0, 2.6, True, 48), shot("B", (3.0, 24.3, 95.5), "LookEye", 6.4, 5.0, False, 72),
         shot("C", (-5.5, 31.0, 101.0), "LookPupil", 0, 1.0, True, 56), shot("D", (-1.5, 34.6, 106.0), "LookPupil", 13.0, 2.0, False, 44),
         shot("E", (15.5, 24.1, 90.5), "LookLow", 0, 1.0, True, 58), shot("F", (9.5, 23.75, 87.0), "LookLow", 14.0, 20.0, False, 54)])
+
+
+def pair(L):
+    """What two players have and one has not (deep/docs/COOP_STORY.md, section 12)."""
+    # The Lock-keepers: four hand pumps between the shafts of the Drowned Stair (pair_locks.gd)
+    L.node("PairLocks", (0, 0, 0), name="PairLocks", groups=["coop_only"])
+    # The Threads: Vance's lamp on the shore, a mirror on the terrace, steps and curtains that fear their light (pair_threads.gd)
+    L.node("PairThreads", (0, 0, 0), name="PairThreads", groups=["coop_only"])
+    # The Choir: two boards of pipes to listen at and to knock on, and threads across both galleries (pair_choir.gd)
+    L.node("PairChoir", (0, 0, 0), name="PairChoir", groups=["coop_only"])

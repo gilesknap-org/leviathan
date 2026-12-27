@@ -28,19 +28,27 @@ Metres, x east, z south, y up. The lower floor is at 0, the snug at 0.6, the cei
 | Snug | 9 to 14, 0 to 10 | Kit's chart table, jukebox, round window, armchairs, darts and blackboard |
 | Mr Lamb's office | 7.4, 8.1 | the desk of filing boxes; dominoes are played on it |
 | Dobbs's cupboard | -2.6 to -0.1, 1.3 to 3.9 | dark and curtained until he is back |
-| Bunk corridor | -7 to -0.1, 6 to 7.4 | bunks, washing, the cable-car door at the west end |
-| Staff corridor | 10 to 11.6, -8 to -0.1 | the way up to the Heights |
+| Bunk corridor | -7 to -0.1, 6 to 7.4 | bunks, washing, the cable-car door at the west end, its token slot beside it |
+| Cable car | -13 to -7, 5 to 8.4 | behind that door; its shaft goes down to the west |
+| Staff corridor | 10 to 11.6, -8 to -0.1 | the stairs up to the Heights and back down |
 
 ## Visits
 
-`kettle.gd` works out the visit: the hoist (`Game.away`) is the third; otherwise it is the second if the Kettle has already come in `Game.LEVELS`, else the first.
+`kettle.gd` works out the visit: come back to by the hoist it is the third; otherwise it is the second if the Kettle has already come in `Game.LEVELS`, else the first.
+Come back to when cleared (`Game.looking`), it is the first while the story is in the Heights and the third after that. The lift on the landing (`ToStation`) goes back up to Station Nine.
 
 | | First, `k1` | Second, `k2` | Third, `k3` |
 | --- | --- | --- | --- |
 | Arrives | through the front door, after `cs_kettle` | staff corridor | food hoist |
-| Leaves | staff door to the Heights (the cable car while the Heights are not built) | cable car | hoist, back to where the player left the Workings |
+| Leaves | staff door up to the Heights, for three tokens (the cable car while the Heights are not built) | three tokens into the slot (`kettle_slot.gd`, flag `heights_paid`), then the cable car, with both in it | hoist, back to where the player left the Workings |
 | Lights | half | most | all |
 | Extra | something goes along the pipes, once, after about a minute of quiet | painted sign | cake, flags |
+
+On the first visit people talk among themselves (`people/overheard.gd`, `chatter.overheard.k1`): after 16 s of peace Kit and Mr Lamb on the tokens and the cable car, once a game; then Olwen; then, after the thing in the pipes, Kit and Mr Lamb at the door. Never over a talk, a scene or another voice; interrupted, it comes again.
+
+Going back (`WayBack`): the button by the staff door goes up to the Heights once they have been played, the one on the cable car down to the Workings, and the one on its cabin there comes up again (`kettle.gd`, `l2_workings.gd`).
+
+The Workings ring the hoist's bell when the third fuse is in (`l2_supper`), once more some minutes later (`l2_supper_twice`), never in a fight, and then no more; the objective stays. Going up, or taking the lift instead, ends that (`l2_supped`).
 
 Something pale climbs down past the round window, once a visit, for a player who stands looking out for five seconds.
 
@@ -54,7 +62,7 @@ Each `work` clip is made for furniture of one height (`models/people/<who>.json`
 
 ## The hoist in the Workings
 
-The Workings has its own, an `Interactable` named `KettleHoist` that waits for the flag `kettle_hoist`. `FoodHoist.join()` finds it whenever a level starts, sets that flag and connects it: riding it activates the nearest checkpoint (the office by the yard), saves, and visits the Kettle; `Game.come_back()` returns there with the Workings as they were. It does nothing during a fight.
+The Workings has its own, an `Interactable` named `KettleHoist` that waits for the flag `kettle_hoist`. `FoodHoist.join()` finds it whenever a level starts, sets that flag and connects it: riding it saves at the nearest checkpoint (the office by the yard) and goes through to the Kettle with `Game.go_through()`, as every way back does. It does nothing during a fight.
 
 Any other level can have one of ours: `L.node("FoodHoist", (x, y, z), yaw)`, back to a wall. The origin is where the player stands, facing it at +Z; the hoist is 1.5 m wide, 2.25 m tall and 1 m further on. It brings its own checkpoint.
 
@@ -80,10 +88,10 @@ Solved, the thread of light runs between the three lighthouses, stands for a mom
 
 All drafts. Signs and notes are in `levels/kettle/layout.py`; search for the words.
 
-**Objectives.** Get warm. Then go up to the Heights / See who's home. Then take the cable car / See who's home. Then take the food hoist back down.
+**Objectives.** Get warm and eat. Then go upstairs to win three cable car tokens / See who's home. Then take the cable car down to the Workings / See who's home. Then take the food hoist back down.
 
-**Prompts.** Held (the game prints "Hold" and the button first): to go up to the Heights / to take the cable car / to ride up to the Kettle (the reusable hoist; the Workings' own says "Ride up to the Kettle") / to go back down to the Workings.
-Shut: The way to the Heights is shut / The cable car is out of service / on the hoist visit, at both doors: Take the food hoist in the kitchen. Stand against the door / Go on / Step away /
+**Prompts.** Held (the game prints "Hold" and the button first): to go up to Halden Heights / to put in three tokens / to ride up to the Kettle (the reusable hoist; the Workings' own says "Ride up to the Kettle") / to go back down to the Workings.
+Shut: The way to the Heights is shut / The cable car takes three tokens / on the hoist visit, at both doors: Take the food hoist in the kitchen. Stand against the door / Go on / Step away /
 Ring for attention / Play darts / Find the box of darts. Somebody borrowed it. / Play dominoes with Mr Lamb / Play "..." / Turn it off / Work at the bench
 
 **Meals.** Choose one, then: Soup: 10 extra health for the next level. Strong tea: dash again sooner in the next level. Toast: one more injector, wrapped in a napkin.
@@ -92,6 +100,8 @@ Ring for attention / Play darts / Find the box of darts. Somebody borrowed it. /
 
 **Darts and dominoes.** Three darts. / Your best is N / Olwen has N / The best on the board / Your best yet / Your turn / Mr Lamb is thinking / Nothing fits / Which end? /
 You win by N. Total wins: N / Choose end / Mr Lamb's, by N. He has written it down. / A draw. There is a form for that.
+
+**Ways.** CABLE CAR Down to the Workings. Three tokens. No stairs. / HALDEN HEIGHTS Upstairs for games and prizes
 
 **Hall.** Menu: TODAY Pea soup, TOMORROW Soup, of peas, SUNDAY See tomorrow. / PLEASE RETURN PLATES. WE ARE COUNTING. / RESERVED Night shift / WIPE YOUR FEET. Yes, you. /
 WASH YOUR HANDS, MIND YOUR HEAD, NO MONSTERS / Clock wrong by 4 hours 10 minutes. Nice to know. / LOST One accordion. FOUND Peace and quiet. /
@@ -112,7 +122,7 @@ DO NOT KICK IT. It remembers. / IT STARTED IT. T. / T. ONLY / No wardens. No Lam
 **Bunks and cupboard.** OLWEN Knock. Then think. Then knock again. / NIGHT SHIFT SLEEPING / NIGHT SHIFT STILL SLEEPING. We have checked. / This bunk: KIT. That bunk: also Kit (books) / TO THE CABLE CAR /
 ON AIR. Back in ten minutes. D. / 143 days / Eleven minutes. Let us not make a thing of it. D.
 
-**Landing and staff corridor.** CANTEEN 2 / LIFT: up only. Then not up. / TO THE HEIGHTS Hats on. Hold everything. / STAFF ONLY (we are all staff now) / Umbrella: do not. We have lost two umbrellas and Umbrella Dave.
+**Landing and staff corridor.** CANTEEN 2 / LIFT Up and down. Never at the same time. / TO THE HEIGHTS Hats on. Hold everything. / STAFF ONLY (we are all staff now) / Umbrella: do not. We have lost two umbrellas and Umbrella Dave.
 
 ## Lines proposed for script.json
 

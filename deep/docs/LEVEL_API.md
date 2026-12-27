@@ -154,6 +154,18 @@ func _load_more(data: Dictionary) -> void:
 **Your own saved things.** Join group `persistent` and have `save_key() -> String` (`Persistent.key(self)`), `save_state() -> Variant` (null for "nothing to say") and `load_state(value)`. Doors, switches,
 pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this already. Keys are node paths, so give nodes real names and do not rename them once people have saves.
 
+**Ways back.** `Game.go_through(level, arrive, stop)` is every crossing between levels that have been played, there and back; `Level.finish()` is only the first one onwards. `arrive` and
+`stop` are checkpoints, by their path in their level: the one to stand at over there, and the one here by the door. `Game.leads_back(level, arrive)` says whether the way is open. A `WayBack`
+is such a door ready made; the food hoist is one too. Until the player is back in the story's own level, `Game.looking` holds the story place, which the save file names throughout, the
+objective shown is the story's, and of the markers only the way towards it answers.
+A level is as it was left: beside what is `persistent`, whoever belongs to the scene and was killed stays dead, and a fight half done is over, with whoever was left of it still there. That holds
+for doors only; after a death or Continue the story's own level is as its save has it. Levels left before this was written down (`Level.peace`) have nobody hostile in them.
+What is found or used up counts at once. `level_starts` keeps, as `rooms`, each such level as it was, so that starting a later chapter again loses nothing for good.
+A level that starts a chase of its own, or shuts a way behind the player, has to ask `Game.looking` first.
+Two go together or not at all, and the guest's game knows of the visit too. What takes two in a level (group `coop_only`) asks `Coop.cleared()` and then stands done, for whoever
+came through may have done it alone. `coop/tests/pair_back.gd` plays it.
+`tests/test_look_around_levels.gd` goes through every level that can be come back to; give a new one its entry in `DONE`.
+
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
 `Fx.shake(amount, at, radius)`, `Fx.burst(kind, at, direction)`, `Fx.decal(kind, at, normal, size)` for show.
 

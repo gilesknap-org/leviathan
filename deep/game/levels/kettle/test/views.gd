@@ -13,6 +13,13 @@ const VIEWS := {
 	chairs = [Vector3(10.2, 0.6, 3.4), Vector3(13.6, 1.3, 7.2)],
 	back = [Vector3(4.2, 0, 5.4), Vector3(2.9, 1.3, 10.1)],			# turned round: the inside of the door
 	shut = [Vector3(3.3, 0, 7.6), Vector3(2.9, 1.1, 10.1)],			# and with the door shut
+	bunks = [Vector3(-2.6, 0, 6.9), Vector3(-6.96, 1.5, 6.6)],		# the way to the cable car, and what its signs say
+	car_sign = [Vector3(-5.4, 0, 7.2), Vector3(-6.7, 1.75, 6.0)],
+	car = [Vector3(-7.5, 0, 6.9), Vector3(-11.1, 1.2, 6.6)],
+	car_back = [Vector3(-8.6, 0, 7.0), Vector3(-6.0, 1.3, 6.6)],
+	staff_door = [Vector3(10.8, 0.6, 2.6), Vector3(10.8, 1.9, 0.0)],	# and to the stairs
+	stairs = [Vector3(10.8, 0.6, -3.6), Vector3(10.9, 2.2, -8.0)],
+	stairs_back = [Vector3(10.8, 0.6, -7.2), Vector3(10.8, 1.9, 0.0)],
 	# Where one stands to work Kit's charts: every corner of the sheets has to be seen. The third number is the height of the eyes.
 	board = [Vector3(12.26, 0.6, 3.1), Vector3(13.4, 1.8, 3.1)],
 	board_left = [Vector3(12.26, 0.6, 2.5), Vector3(13.4, 1.8, 3.1)],
