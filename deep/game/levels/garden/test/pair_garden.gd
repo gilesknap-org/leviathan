@@ -22,7 +22,8 @@ func play(args: PackedStringArray) -> void:
 	_skip_scenes()
 	_take_over()
 	_hands(false)
-	await _until(func() -> bool: return not Story.in_cutscene, 30.0)
+	# Not in the moment before it either: the opening ends by putting both where the level begins
+	await _until(func() -> bool: return Coop.tale.begun() and not Story.in_cutscene, 60.0)
 	await _secs(1.0)
 	for part_ in args[2].split("+"):
 		await _meet("begin " + part_)
@@ -246,14 +247,15 @@ func _strider() -> void:
 	var s := _level.get("strider") as GardenStrider
 	# First the one who is only near, or it goes off with the other as if nobody were there
 	if not host:
-		_put(s.to_global(Vector3(0, 0.3, 9.0)))
+		_put(_land((_find("NearShelf") as Node3D).global_position))
 	await _secs(1.0)
 	await _meet("one is near")
 	if host:
 		_put(s.to_global(Vector3(0, 0.3, 0.6)))
 	await _meet("one is on it")
 	await _secs(6.0)
-	_good(not s.moving and s.along < 1.0, "it waits for the other: %.1f" % s.along)
+	var other: Player = _pal() if host else _player
+	_good(not s.moving and s.along < 1.0, "it waits for the other: %.1f on its way, they are %.1f m off, %.1f m lower%s" % [s.along, other.global_position.distance_to(s.global_position), s.global_position.y - other.global_position.y, "" if Coop.all_up() else ", and one is down"])
 	await _meet("waited")
 	if not host:
 		_put(s.to_global(Vector3(0.8, 0.3, 0.6)))
