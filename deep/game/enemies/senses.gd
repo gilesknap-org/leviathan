@@ -19,6 +19,9 @@ var eyeless := false
 var feel := 2.5
 var memory := 7.0
 
+## Somebody it would rather have than whoever is nearest. Only fights for two set this.
+var grudge: Node3D
+
 var _clock := randf() * THINK
 
 func setup(owner_body: Enemy) -> void:
@@ -71,6 +74,8 @@ func _choose() -> Node3D:
 			d *= 0.65
 		elif not body.is_hunting() and d > sight:
 			continue
+		if node == grudge:
+			d *= 0.25
 		if d < least:
 			least = d
 			best = node

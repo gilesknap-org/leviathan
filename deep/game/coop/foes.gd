@@ -3,6 +3,8 @@ class_name CoopFoes extends Node
 # they go where the host's went, play what the host's played, and hand every hit to the host.
 # Spit, shock waves, acid, flares and what is dropped to be picked up are copied as they are made.
 
+## The one behind the grating, which means no harm to whoever is watching. It has no scene of its own.
+const SHOWN := "show_warden"
 const PER_SECOND := 20
 const CHUNK := 40
 const STRIDE := 9
@@ -124,7 +126,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 
 func greet() -> void:
 	for id: int in _foes:
@@ -250,10 +252,10 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	var e := CoopWorld.node_at(path) as Enemy if path else null
 	if not e:
 		var scene := "res://enemies/%s.tscn" % kind
-		if not kind.is_valid_identifier() or not ResourceLoader.exists(scene):
+		if kind != SHOWN and (not kind.is_valid_identifier() or not ResourceLoader.exists(scene)):
 			return
 		_making = true
-		e = (load(scene) as PackedScene).instantiate()
+		e = ShowWarden.new() if kind == SHOWN else (load(scene) as PackedScene).instantiate()
 		e.dormant = dormant
 		Game.level.add_child(e)
 		_making = false

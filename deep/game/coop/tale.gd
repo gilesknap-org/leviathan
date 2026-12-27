@@ -287,7 +287,7 @@ func _on_started(level: Level) -> void:
 	Coop.people.enter(level)
 	level.hud._root.add_child(CoopHud.new())
 	if Coop.guest:
-		_arrived.rpc_id(1, epoch)
+		_say_arrived()
 	elif not Coop.link.other and needs_two():
 		_wait_for_two()
 	if _alone_now:
@@ -304,6 +304,21 @@ func _arrived(at: int) -> void:
 		return
 	_wants_in = at
 	if _here_now and _open:
+		_let_in()
+
+## Guest: here, and the line fit for what comes next.
+func _say_arrived() -> void:
+	var at := epoch
+	await Coop.link.steady()
+	if at == epoch and _here_now and Coop.active and Coop.link.other:
+		_arrived.rpc_id(1, at)
+
+func _let_in() -> void:
+	var at := epoch
+	var who := Coop.link.other
+	await Coop.link.steady()
+	# Meanwhile either may have gone, or somebody have been let in
+	if at == epoch and at == _wants_in and who and who == Coop.link.other and here(at):
 		_welcome()
 
 func _welcome() -> void:
@@ -346,7 +361,7 @@ func gather() -> void:
 	var left := LOAD_TIME
 	_open = true
 	if _leads() and _wants_in == epoch:
-		_welcome()
+		_let_in()
 	var holds := Coop.active and Coop.link.other != 0 and not settled()
 	if holds:
 		level.player.set_control(false)

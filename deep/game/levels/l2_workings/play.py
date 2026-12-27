@@ -45,7 +45,9 @@ def zones(L):
         L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="puzzle_switchyard" if name == "Sump" else "l2_seen_yard", until_flag=until, hush_flag="l2_carrying")
     L.node("ObjectiveMarker", (3.4, 1.4, 22.8), name="BearingBoard", when_flag="l2_carrying", until_flag="l2_power")
     L.node("ObjectiveMarker", (0, 1.4, 0), name="BearingLift", when_flag="l2_power", until_flag="l2_riding")
-    L.node("ObjectiveMarker", (0, F + 1.4, 0), name="BearingDown", when_flag="l2_riding")
+    # The lift takes nobody further until the fight is won, and that begins only well away from it
+    L.node("ObjectiveMarker", (0, F + 1.4, -12), name="BearingFloor", when_flag="l2_riding", until_flag="l2_foreman_dead")
+    L.node("ObjectiveMarker", (0, F + 1.4, 0), name="BearingDown", when_flag="l2_foreman_dead")
     L.node("ObjectiveMarker", at(-33, 21, 1), name="BearingYard", until_flag="l2_seen_yard")
 
 

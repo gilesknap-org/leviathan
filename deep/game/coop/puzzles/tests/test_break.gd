@@ -43,7 +43,7 @@ func run(tree: SceneTree, case: String) -> Array[String]:
 	return out
 
 func _sane(out: Array[String]) -> void:
-	for q in p.level.pilots:
+	for q in (p.level as CoopTest).pilots:
 		if is_instance_valid(q.player) and not q.player.global_position.is_finite():
 			out.append("%s is nowhere" % q.player.name)
 
@@ -56,19 +56,19 @@ func _then_solve(n: int, really := true) -> Array[String]:
 	var next := RoomPlays.new()
 	next.level = p.level
 	next.room = p.room
-	next.a = p.level.pilots[0]
-	next.b = p.level.pilots[1]
+	next.a = (p.level as CoopTest).pilots[0]
+	next.b = (p.level as CoopTest).pilots[1]
 	p = next
-	for q in p.level.pilots:
+	for q in (p.level as CoopTest).pilots:
 		q.rest()
 		# Off whatever killed them first.
 		q.player.place(Transform3D(Basis.IDENTITY, p.room.to_global(Vector3(0, 0.05, -1.4))))
 		q.player.alive = true
 		q.player.health = Player.MAX_HEALTH
-	p.level.line.ask(&"stow", 0)
+	p.line.ask(&"stow", 0)
 	await _frames(0.2)
 	for i in 2:
-		var q := p.level.pilots[i]
+		var q := (p.level as CoopTest).pilots[i]
 		LineTool.of(q.player).brace(false)
 		q.player.place(Transform3D(Basis.IDENTITY, p.room.to_global(Vector3(-0.8 + 1.6 * i, 0.05, -1.4))))
 	await _frames(3.0)
@@ -87,7 +87,7 @@ func _then_solve(n: int, really := true) -> Array[String]:
 ## Everything dropped at once: the line, the lever, the paddle.
 func _letgo() -> void:
 	p.a.rest()
-	p.level.line.ask(&"stow", 0)
+	p.line.ask(&"stow", 0)
 	LineTool.of(p.a.player).brace(false)
 	await _frames(5.0)
 
@@ -99,7 +99,7 @@ func _die() -> void:
 	await _frames(1.5)
 
 func _leave() -> void:
-	var gone: Player = p.level.pilots[1].player
+	var gone: Player = (p.level as CoopTest).pilots[1].player
 	gone.queue_free()
 	await _frames(4.0)
 	var back := ScriptedPlayer.new()
@@ -107,7 +107,7 @@ func _leave() -> void:
 	back.set_meta(&"coop_slot", 1)
 	back.position = p.a.player.global_position + Vector3.UP * 0.2
 	p.level.add_child(back)
-	p.level.pilots[1].setup(back)
+	(p.level as CoopTest).pilots[1].setup(back)
 	CoopTools.equip(p.level, true)
 	await _frames(1.0)
 
@@ -118,10 +118,10 @@ func _mash(n: int) -> void:
 	var far: float = minf(p.room.exit.z, -8.0)
 	var trail := {}
 	var lost := {}
-	for q in p.level.pilots:
+	for q in (p.level as CoopTest).pilots:
 		q.player.died.connect(func(hit: Hit) -> void: p.note("%s died of %s at %s" % [q.player.name, hit.kind, p.at(q)]))
 	for turn in 60:
-		for q in p.level.pilots:
+		for q in (p.level as CoopTest).pilots:
 			var near: Array = []
 			for group: StringName in [&"line_ring", &"ear", &"interactable"]:
 				for thing: Node3D in p.level.get_tree().get_nodes_in_group(group):
@@ -156,7 +156,7 @@ func _mash(n: int) -> void:
 							q.tap(&"grapple" if rng.randf() < 0.5 else &"melee")
 		for i in roundi(rng.randf_range(0.3, 1.2) * 60):
 			await p.level.get_tree().physics_frame
-			for q in p.level.pilots:
+			for q in (p.level as CoopTest).pilots:
 				var out := p.at(q).y < -14.0
 				if out and not lost.has(q):
 					lost[q] = true
@@ -278,8 +278,8 @@ func _alone_5() -> void:
 		await _frames(9.0)
 		p.check(p.at(p.a).y < 3.0, "alone, rode up to %s" % p.at(p.a))
 		p.a.rest()
-		if p.level.line.strung():
-			p.level.line.ask(&"stow", 0)
+		if p.line.strung():
+			p.line.ask(&"stow", 0)
 		# On the cage, or on foot, with the chain ten metres off.
 		await p.go(p.a, [Vector3(-2, 0, -2.4), Vector3(-10.3, 0, -3.2)])
 		await p.use(p.a, p.room.chain)

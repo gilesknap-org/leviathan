@@ -1,0 +1,220 @@
+extends "res://levels/heights/test/pair_day.gd"
+# What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
+# with little blood left, a cab with somebody else at its levers from outside, and the last fight begun a second time.
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+culvert+cab+knock+bore+foreman+ask
+
+func play(args: PackedStringArray) -> void:
+	host = args[0] == "host"
+	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
+	Settings.volatile = true
+	calm = true
+	if host:
+		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
+			return
+		if not _good(await _until(func() -> bool: return Coop.link.other != 0, 60.0), "somebody joins"):
+			return
+		_what_station_nine_gave()
+		Game.start_level(&"l2_workings")
+	elif not _good(await _join(int(args[1])), "the guest is let in"):
+		return
+	if not _good(await _until(func() -> bool: return _both() and Game.level_id == &"l2_workings", 120.0), "both are in the Workings"):
+		return
+	_skip_scenes()
+	_take_over()
+	_hands(false)
+	if host:
+		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+			if zone.name != &"FightForeman":
+				zone.load_state(true)
+	for part_ in args[2].split("+"):
+		await _meet("begin " + part_)
+		await call("_" + part_)
+	await _meet("end")
+
+func _put(at: Vector3) -> void:
+	_player.place(Transform3D(Basis.IDENTITY, at))
+
+func _secs(time: float) -> void:
+	await _ticks_until(func() -> bool: return false, time)
+
+## Hold on to this one thing, pressing only once it is in view, until `done`. The button stays down.
+func _grip(handle: Handle, done: Callable, longest: float) -> bool:
+	var time := 0.0
+	while not done.call():
+		if time > longest:
+			return false
+		_look(handle.use_point())
+		_bot._key("use", handle.holder == _player or _player.interact.target == handle)
+		await _tick()
+		time += 1.0 / 60.0
+	return true
+
+# ---- the board ---------------------------------------------------------
+
+func _fuses() -> void:
+	var board: Interactable = _level.board
+	_put(board.global_position + Vector3(-0.3 if host else 0.8, 0.3, 1.24))
+	await _secs(1.0)
+	_good(not _level._fuse(0).visible, "the board is empty")
+	await _meet("at the board")
+	if host:
+		Game.set_flag(&"l2_fuse_east")
+		_good(await _press(board.use_point(), func() -> bool: return bool(Game.flag(&"l2_fitted_east")), 0.0), "it goes in")
+	_good(await _ticks_until(func() -> bool: return _level._fuse(0).visible, 8.0), "and is seen there")
+	await _secs(0.5)
+	_good(board.locked_text == "Two fuses missing", "the board says so: %s" % board.locked_text)
+	_good(WorldFx.current.has_power("leg1") and not WorldFx.current.has_power("leg2"), "one leg of the gantry has light")
+
+# ---- the culvert -------------------------------------------------------
+
+func _culvert() -> void:
+	var here := _find("PairCulvert") as PairCulvert
+	var gate := here.gate
+	var mine := gate.handles[0 if host else 1]
+	for side: float in [-1.0, 1.0]:
+		_put(here.to_global(Vector3(mine.position.x, 0.3, 0.36 + side * 0.9)))
+		await _secs(0.8)
+		await _meet("at the gate %d" % side)
+		await _grip(mine, func() -> bool: return gate.is_open, 3.0)
+		var seen := _player.interact.target == mine
+		_bot._key("use", false)
+		_good(not gate.is_open and mine.holder == null, "without its fuse it stays shut, from %s: in view %s" % [here.to_local(_player.global_position).snapped(Vector3.ONE * 0.1), seen])
+		_good(not mine.ready_to_use() and mine.locked_text == "Take the Sump fuse first", "and says why")
+		await _meet("shut %d" % side)
+	if host:
+		Game.set_flag(&"l2_fuse_sump")
+	await _ticks_until(func() -> bool: return bool(Game.flag(&"l2_fuse_sump")), 5.0)
+	_good(await _grip(mine, func() -> bool: return gate.is_open, 10.0), "with it, it opens: %s" % _button(mine))
+	_bot._key("use", false)
+
+# ---- the cab -----------------------------------------------------------
+
+func _cab() -> void:
+	var room := _find("Puzzle_switchyard") as PuzzleRoom
+	_player.place(Transform3D(room.global_basis, room.to_global(Vector3(0.5 if host else -0.5, 0.2, 1.6))))
+	_good(await _until(func() -> bool: return room.built() and room.get_child(0) is SwitchyardPuzzle, 20.0), "the yard is there")
+	var yard := (room.get_child(0) as SwitchyardPuzzle).yard
+	if not _good(yard != null and not yard.one, "it is laid out for two"):
+		return
+	var lever: Handle = yard._drive[1]
+	_player.place(Transform3D(yard.engine().global_basis, yard.engine().to_global(Vector3(0.42, EngineYard.DECK + 0.1, 0.1) if not host else Vector3(0.5, 0.2, 1.4))))
+	await _secs(1.0)
+	await _meet("at the engine")
+	if host:
+		await _grip(lever, func() -> bool: return false, 2.0)
+		_good(_player.interact.target == lever and lever.prompt(_player) == "Climb into the cab", "from the ground it says: %s" % lever.prompt(_player))
+		_good(lever.holder == null and yard.hands("East") == 0, "and cannot be held")
+		_note("tried")
+		_good(await _ticks_until(func() -> bool: return yard.way == 1, 20.0), "the other drives all the same")
+		_bot._key("use", false)
+	else:
+		await _ticks_until(func() -> bool: return _noted("tried"), 20.0)
+		_good(await _grip(lever, func() -> bool: return yard.way == 1, 8.0), "it is driven from the cab: %s, %s" % [lever.prompt(_player), _button(lever)])
+		_bot._key("use", false)
+	await _meet("driven")
+	await _secs(3.0)
+
+# ---- who hides there ---------------------------------------------------
+
+func _knock() -> void:
+	var man := _find("Anselm") as Anselm
+	if host:
+		Game.set_flag(&"l2_store_quiet")
+	var knock := man._knock.use_point()
+	_put(Vector3(knock.x + (0.8 if host else 0.0), 0.3, knock.z - (1.6 if host else 1.0)))
+	await _secs(1.0)
+	await _meet("at the boards")
+	if not host:
+		_good(await _press(knock, func() -> bool: return _noted("heard"), 0.0), "the guest knocks")
+	else:
+		_good(await _ticks_until(func() -> bool: return not man._knock.enabled or bool(Game.flag(Anselm.OPENED)), 30.0), "somebody opens")
+		_note("heard")
+	_good(await _ticks_until(func() -> bool: return not is_instance_valid(man._wall), 30.0), "the boards are down")
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 5.0) and not man._knock.enabled, "there is somebody to talk to, and nothing left to knock at")
+
+## After everything has been loaded once more.
+func _ask() -> void:
+	var man := _find("Anselm") as Anselm
+	_good(not man._wall.is_inside_tree() and man._ask.enabled, "after a load the boards are still down")
+	var to := man._ask.use_point()
+	_put(Vector3(to.x + (0.7 if host else 0.0), 0.3, to.z - 1.3))
+	await _secs(1.0)
+	await _meet("before him")
+	if not host:
+		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the guest tells him")
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(Anselm.SAVED)), 10.0), "he has heard")
+	_good(man._figure.visible, "he does not go while he is looked at")
+	_put(Vector3(to.x, 0.3, to.z - 9.0))
+	_good(await _ticks_until(func() -> bool:
+		_look(_player.view.aim_origin() + Vector3.FORWARD * 5.0)
+		return not man._figure.visible, 5.0), "and then he is gone")
+	man._wall.free()
+
+# ---- a fall ------------------------------------------------------------
+
+func _bore() -> void:
+	helping = true
+	_put(Vector3(-3.4 if host else 3.4, 0.3, 21.0))
+	await _secs(1.5)
+	_player.invulnerable = false
+	for turn in 2:
+		_player.health = 20.0
+		# The last firm floor was a shelf far down
+		var shelf := Vector3(3.0, -20.0, 8.0)
+		(_player as CoopPlayer).safe = shelf
+		_put(shelf)
+		(_player as CoopPlayer).safe = shelf
+		await _secs(2.0)
+		_good(_player.alive and _player.global_position.y > -1.0, "a fall with 20 left ends on the edge: at %s with %d" % [_here(), _player.health])
+	_player.health = 100.0
+	_player.invulnerable = true
+	helping = false
+
+# ---- the last fight, twice ---------------------------------------------
+
+func _down_there() -> void:
+	_good(await _ticks_until(func() -> bool: return _level.lift.stop == 1 and _player.global_position.y < -30.0, 10.0), "on the lift floor, at %s" % _here())
+
+func _foreman() -> void:
+	helping = true
+	if host:
+		for id: String in ["l2_power", "l2_met_foreman"]:
+			Game.set_flag(id)
+		_level.lift.load_state(1)
+	await _secs(0.5)
+	_put(Vector3(0.6 if host else -0.6, -35.9, 1.0))
+	await _down_there()
+	await _meet("down there")
+	if host:
+		_level.get_node(^"Play/CheckFloor").activate()
+	for again in 2:
+		var fight: EncounterZone = _level.foreman_fight
+		_put(Vector3(1.0 if host else -1.0, -35.9, 8.0))
+		if host:
+			_good(await _ticks_until(func() -> bool: return fight.running, 8.0), "the fight begins, turn %d" % again)
+		var there := func() -> bool: return get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e is Boss and e.alive and e.is_visible_in_tree())
+		_good(await _ticks_until(there, 8.0), "he is there, turn %d" % again)
+		await _secs(1.0)
+		await _meet("fight %d" % again)
+		if again == 1:
+			break
+		var before := _level.get_instance_id()
+		_player.invulnerable = false
+		_player.take_hit(Hit.make(900.0, &"bullet", _player, _player.global_position + Vector3.UP, Vector3.UP))
+		_good(await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level.get_instance_id() != before and _both(), 90.0), "both down: they are put back")
+		_take_over()
+		_hands(false)
+		await _secs(2.0)
+		await _down_there()
+		await _meet("back")
+	if host:
+		for i in 40:
+			for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+				if e.alive:
+					e.take_hit(Hit.make(900.0, &"bullet", _player, e.aim_point(), Vector3.UP))
+			await _secs(0.5)
+			if _level.foreman_fight.done:
+				break
+		_good(_level.foreman_fight.done, "he can be beaten")
+	_good(await _ticks_until(func() -> bool: return _level.lever.enabled, 8.0), "and the lift goes on")
+	helping = false
