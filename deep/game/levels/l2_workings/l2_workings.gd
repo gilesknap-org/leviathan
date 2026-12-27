@@ -497,6 +497,7 @@ func _ring_for_supper() -> void:
 		else:
 			Game.set_flag(&"l2_supper")
 			Game.set_objective(SUPPER)
+		keep_progress()
 		Coop.tell(self, &"supper")
 
 func coop_told(what: StringName, _value: Variant) -> void:

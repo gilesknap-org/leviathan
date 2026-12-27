@@ -341,14 +341,14 @@ func show(node: Node, value: Variant) -> void:
 		return
 	if node.has_method(&"show_state"):
 		node.call(&"show_state", value)
+	elif value == null:
+		return
 	elif node is Door:
 		node._set_open(bool(value))
 	elif node is Switch:
 		if node.is_on != bool(value):
 			node.spent = true
 			node.throw(bool(value))
-	elif value == null:
-		return
 	elif node is EncounterZone:
 		# One that is only "running" is shown by _show_live.
 		if value is bool and value and not node.done:
