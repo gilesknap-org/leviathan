@@ -98,9 +98,7 @@ func strike(at: Vector3, who: Player = null) -> void:
 		if count >= STROKES:
 			kept.emit()
 	elif clock > BAR:
-		# Lost the thread. The stroke still rings, and counting starts from it.
-		if in_two():
-			_last = slot
+		# Lost the thread. The stroke still rings, and the nine are counted from it; whose turn it is stays as it was.
 		Coop.tell(self, &"again", at)
 	else:
 		Coop.tell(self, &"dull", at)
