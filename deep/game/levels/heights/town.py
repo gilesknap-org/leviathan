@@ -102,7 +102,7 @@ def tea(L, B):
     for x, z, y in ((-11, -9.0, 20), (-4.2, -9.0, -15), (-9.15, -9.25, -8)):
         table(s, x, z); [chair(s, x + 0.78 * math.sin(math.radians(t)), z + 0.78 * math.cos(math.radians(t)), t) for t in (y, y + 180)]
         cup(a, x + 0.2, 0.77, z + 0.1); a.lathe(M("sky"), [(0, 0.77), (0.09, 0.77), (0.12, 0.86), (0.06, 0.94), (0, 0.96)], (x - 0.12, 0, z - 0.1), seg=12, wear=0); rod(a, "sky", (x - 0.02, 0.84, z - 0.1), (x + 0.07, 0.92, z - 0.1), 0.015, 6)
-    sign(a, "menu_tea", (-5.2, 1.75, -13.7), back="timber"); sign(a, "p_swan", (-12.71, 1.7, -9.4), yaw=-90, back="white"); sign(a, "notice", (-2.29, 1.7, -8.6), yaw=90, back="timber")
+    sign(a, "menu_tea", (-5.2, 1.88, -13.7), back="timber"); sign(a, "p_swan", (-12.71, 1.7, -9.4), yaw=-90, back="white"); sign(a, "notice", (-2.29, 1.7, -8.6), yaw=90, back="timber")
     for x in (-11, -7.5, -4):
         rod(a, "white", (x, 3.1, -10), (x, 2.38, -10), 0.015, 6); a.lathe(M("butter"), [(0, 2.505), (0.05, 2.5), (0.3, 2.3), (0.28, 2.29), (0.04, 2.46), (0, 2.465)], (x, 0, -10), seg=16, wear=0); ball(a, "bulb", 0.09, (x, 2.33, -10), detail=1)
 
@@ -287,7 +287,7 @@ def backstage(L, B):
     # Sky Control: a shed with a window on to the whole seaside, over the cable's hole
     x0, x1, z0, z1, h = -5.0, 9.0, -42.2, -38.4, 2.7
     wall(m, "back", (x0, z0), (x1, z0), G, G + h, 0.15); wall(m, "back", (x0, z1), (x1, z1), G, G + h, 0.15, [(8.0, 11.2, 0.9, 2.2)]); wall(m, "back", (x1, z0), (x1, z1), G, G + h, 0.15, [(1.0, 2.2, 0, 2.2)]); wall(m, "back", (x0, z0), (x0, z1), G, G + h, 0.15, [(1.0, 2.2, 0, 2.2)]); box(m, "back", (x0 - 0.2, G + h, z0 - 0.2), (x1 + 0.2, G + h + 0.12, z1 + 0.2))
-    sign(a, "sky_control", (x1 + 0.1, G + 2.45, -40.6), yaw=-90)
+    sign(a, "sky_control", (x1 + 0.1, G + 2.44, -40.6), yaw=-90, scale=0.8)
     box(m, "jade", (2.8, G, -39.4), (6.4, G + 0.85, -38.6), 0.04); box(m, "cream", (2.7, G + 0.85, -39.5), (6.5, G + 0.92, -38.55), 0.02); box(m, "timber", (-3.6, G, -42.0), (-1.6, G + 0.75, -41.2), 0.02)
     for i in range(9):
         a.cyl(M(["red", "butter", "green"][i % 3]), 0.05, 0.04, (3.2 + i * 0.36, G + 0.92, -39.2), seg=10)

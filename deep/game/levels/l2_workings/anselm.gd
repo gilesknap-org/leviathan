@@ -37,6 +37,7 @@ func _ready() -> void:
 		_ask_him(true)
 		return
 	_board_up()
+	_knock.name = "Knock"              # by name: whoever comes back later has not had the boards, and would count otherwise
 	_knock.verb = "Knock"
 	_knock.needs_flag = QUIET
 	_knock.locked_text = "Somebody is holding their breath in there"
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_ask_him(false)
 
 func _ask_him(now: bool) -> void:
+	_ask.name = "Ask"
 	_ask.verb = "Tell Anselm about the Kettle"
 	_ask.once = true
 	_ask.enabled = now

@@ -58,13 +58,13 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_speaking = maxf(_speaking - delta, 0.0)
 	if _path:
-		var to := _path[0] - position
-		to.y = 0.0
-		if to.length() < 0.06:
+		# On to the next point in the same picture: whoever stops for one at each of many is late, and jerks.
+		while _path and _off(_path[0]).length() < 0.06:
 			_path.remove_at(0)
-			if _path.is_empty():
-				play(rest)
+		if _path.is_empty():
+			play(rest)
 		else:
+			var to := _off(_path[0])
 			rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-6.0 * delta))
 			var step := minf(float(suit.info[String(suit.clips.current_animation)].speed) * delta, to.length())
 			position += to.normalized() * step + Vector3.UP * (_path[0].y - position.y) * step / to.length()
@@ -77,6 +77,10 @@ func _process(delta: float) -> void:
 	if _speaking > 0.0:
 		want += Vector2(sin(_clock * 5.3) * 0.5 + sin(_clock * 8.9) * 0.5, sin(_clock * 2.3) * 0.6) * 0.09 * minf(_speaking * 2.0, 1.0)
 	_head = _head.lerp(want, 1.0 - exp(-5.0 * delta))
+
+## How far off a point is, over the ground.
+func _off(point: Vector3) -> Vector3:
+	return (point - position) * Vector3(1, 0, 1)
 
 func _shape() -> void:
 	if _head.length() > 0.01:

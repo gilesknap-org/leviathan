@@ -34,6 +34,7 @@ func run() -> Array[String]:
 	Game.objective = "as it was"
 	await home.ticks(20)
 	check(not Game.flag(&"l1_breakers"), "two breakers count for three")
+	check(Game.flag(&"l1_second") == true, "two breakers up are not counted")
 	await home.close()
 
 	var all := UP.merged({l1_breakers = true, l1_second = true, l1_power = true, l1_awake = true, l1_pumps_clear = true, puzzle_boiler = true, l1_shaft = true,

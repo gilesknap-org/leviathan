@@ -184,8 +184,8 @@ def hall(L):
     note(L, "CHESS CLUB\nis cancelled until\nI have an opponent. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="stage<2")
     note(L, "CHESS CLUB\nis back on.\nHe cheats. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="saved_dobbs")
     L.piece("poster_family", 0.02, 1.75, 3.45, -90, collide=False)
-    L.piece("poster_warm_walls", 0.02, 1.85, 8.35, -90, collide=False)
-    note(L, "They are, though.", 0.05, 1.33, 8.35, -90, (0.2, 0.06))
+    L.piece("poster_warm_walls", 1.5, 2.17, 9.997, 0, collide=False)          # over the coats: the shelf hid it
+    note(L, "They are, though.", 1.05, 1.92, 9.995, 0, (0.2, 0.06))
     L.piece("shelf", 0.32, 0, 9.0 - 0.2, -90, 0.9)
     # Useful things: the bench, and a tin of what the last shift left in its pockets
     L.node("UpgradeBench", (4.95, 0, 9.55), 0, name="Bench", mesh="workbench"); L.colliders.append(((3.85, 0, 9.1), (6.05, 0.95, 10)))

@@ -7,7 +7,8 @@ class_name PairLocks extends CoopPiece
 #   Brink   before the second lock: over goes whoever swims in it
 #   Far     beyond it: over comes the last one
 # While the first lock is full the second is drained, and one can walk its bed, and dry-shod to the lance.
-# Whoever is left alone gets the tide back as one player has it: `one`.
+# Whoever is left alone gets the tide back as one player has it: `one`. So do both, once they have been beyond the locks
+# together: whoever is thrown back into the water later comes out again without calling the other all the way back.
 
 ## First lock, second lock: the middle of the shaft on the ground plane, and the mean water of one player's game.
 const POOLS: Array[StringName] = [&"StairPool", &"WellPool"]
@@ -30,11 +31,14 @@ const PUMPS := [
 ]
 ## The first lock and its mouth, up to under the far ledge.
 const FIRST := AABB(Vector3(-42, -1, 0), Vector3(14, 6, 12))
+## Past the far pump, and up on the terrace, by whichever way.
+const BEYOND: Array[AABB] = [AABB(Vector3(-50, 9.5, -37), Vector3(30, 11, 16.2)), AABB(Vector3(-21, 16.3, -52), Vector3(42, 9, 35))]
 const STAGE := Vector3(-46, 8.25, -8.5)
 
 ## 1: all in the first lock. -1: all in the second.
 var q := 0.0
 var one := false
+var been := false
 var _shown := 0.0
 var _aside := 0.0
 var _alone := 0.0
@@ -50,34 +54,36 @@ var _rush: Array[AudioStreamPlayer3D] = [null, null]
 # ---- the truth ---------------------------------------------------------
 
 func state() -> Variant:
-	return [snappedf(q, 0.005), one]
+	return [snappedf(q, 0.005), one, been]
 
 func take(value: Variant, now: bool) -> void:
 	q = value[0]
 	one = value[1]
+	been = value[2]
 	if now:
 		_shown = q
 		_aside = float(one)
 
-## The water comes to rest by itself; there is nothing to keep.
+## The water comes to rest by itself. Only that they have been over it is kept.
 func save_state() -> Variant:
-	return null
+	return been
 
-func load_state(_value: Variant) -> void:
-	pass
+func load_state(value: Variant) -> void:
+	been = value is bool and value
 
 func run(delta: float) -> void:
 	_alone = 0.0 if Coop.together() or Game.is_busy() else _alone + delta
-	one = not Coop.together() and (one or _alone >= CoopTale.ALONE)
+	been = been or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and BEYOND.any(func(at: AABB) -> bool: return at.has_point(p.global_position)))
+	one = been or not Coop.together() and (one or _alone >= CoopTale.ALONE)
 	var want := 0.0
 	if not one:
 		for pump: Array in PUMPS:
 			if hands(pump[0]) > 0:
 				want += 1.0 if pump[1] == 0 else -1.0
 	want = clampf(want, -1.0, 1.0)
-	# Both in the first lock, and nobody has a hand on a pump
+	# Both still in the first lock. Trying a pump does not cost them the clue
 	var below := Coop.together() and Coop.players().all(func(p: Player) -> bool: return FIRST.has_point(p.global_position))
-	_puzzled = (_puzzled + delta if want == 0.0 else 0.0) if below else 0.0
+	_puzzled = _puzzled + delta if below else 0.0
 	Pair.hear(&"d3_locks_two", _puzzled > 90.0)
 	# Back towards the middle it runs by itself, and fast: nobody pumps and then gets to the raft in time
 	q = move_toward(q, want, (PUMP if want * q >= 0.0 and want != 0.0 else LEAK) * delta)

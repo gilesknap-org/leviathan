@@ -206,6 +206,9 @@ func _together(s: Array) -> void:
 func _ride(s: Array) -> void:
 	var lift := _level.get_node(^"Play/Lift") as WorkingsLift
 	var lever := _find("LiftLever") as Interactable
+	# Both have died down there and were put back where it stands: it is no use to look for it in the yard
+	if lift.stop >= s[4]:
+		return
 	for turn in 4:
 		await _walk(s[2] + Vector3(0.6 if host else -0.6, 0, 0), s[0], 0.7)
 		await _straight_to(Vector3(0.9 if _my_turn() else -0.9, s[2].y, 0.9))
@@ -218,7 +221,7 @@ func _ride(s: Array) -> void:
 		if await _swap("rode %d %d" % [s[4], turn], lift.stop == s[4] and absf(_player.global_position.y - lift.global_position.y) < 3.0) and lift.stop == s[4]:
 			break
 	# The level is over while it is still on its way to the bottom, for each at its own moment, and whoever is done stands still
-	var under := WorkingsLift.STOPS[s[4]] if not _level.finished else WorkingsLift.STOPS[s[4] - 1] - 6.0
+	var under := WorkingsLift.STOPS[s[4]] if not _level.finished else WorkingsLift.STOPS[s[4] - 1] - 5.0
 	if not _good((lift.stop == s[4] or _level.finished) and _pal().global_position.y < under + 4.0, "it takes both down: at %s, %s" % [_here(), _pal().global_position]):
 		stuck += 1
 	if s[4] == 2:

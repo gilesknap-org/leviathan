@@ -105,7 +105,7 @@ Teaches: brace, lower, haul, swing, change places.
 - **Not alone, not jammed.** Nobody can hang where the latches are without a braced partner: no ring is in throwing distance. Every latch is reachable from every state; the pit always gives you back.
 - **Place (built).** `pair_shaft.gd`, off the overlook deck. The first flight has fallen (`solo_only`), and the rail is open from x -3.6 to 2.9. The first landing is 8 m away, too far to swing, so a **works cradle** hangs deep in the shaft,
   held by the three latches at (-4.8, -3.2, -67.4), (4.2, -5.6, -67.4) and, in under the lip, (-0.6, -7.4, -64.75). With all three thrown it comes up level with the first landing. B swings on to it (2.4 m from the lip, 4 m down), and the jump
-  lets go of the Line: B must clip on again and brace before A steps out. The second flight, the listening post and the ladder to the shrine are as for one. Falls are caught at y -9 and y -15.
+  lets go of the Line: B must clip on again and brace before A steps out. The second flight, the listening post and the ladder to the shrine are as for one. Falls are caught at y -9 and y -13, and from there down to the void on every side of the lift's balcony.
   `l1_cradle` says that the cradle has been fetched up; `l1_shaft` only that somebody has set foot in the shaft. Until then the sense leads to the nearest latch still held. A save made below without `l1_cradle` (by one player, or an old one) finds the cradle up.
 
 ## 2. The Labelled Room ▶ room 2

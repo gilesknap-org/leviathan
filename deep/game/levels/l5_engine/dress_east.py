@@ -32,14 +32,13 @@ def gallery(L):
     L.piece("toolbox", 14.0, 23.9, 39.5, 40); L.piece("cable_bundle", 15.9, 23.9, 40.0, 10); L.piece("crate_steel", 22.1, 21, 31.0, 20); L.piece("helmet", 22.1, 21.83, 31.0, 200, collide=False); L.piece("gas_bottles", 19.6, 21, 31.0, 160); L.piece("crate_wood_small", 21.0, 21, 34.3, 30); L.piece("mug", 21.0, 21.46, 34.3, 0, collide=False)
     L.piece("cable_reel", 27.4, 18, 35.2, 10); L.piece("boots", 27.7, 18, 32.8, 80)
     for phi, y in ((17, 26.2), (24, 25.8), (30, 23.6), (34, 21.6)): hang(L, "cable_clamp", at(phi, 41.0, y), at(phi, 1), sink=0.03)
-    for phi, y in ((21, 27.4), (33, 23.0)): hang(L, POSTERS[int(phi) % 7], at(phi, 40.5, y), at(phi, 1), sink=-0.04)
 
 
 def mud_house(L):
     L.set(crew.quarters, 31.6, 18, 38.9, 0); L.set(sets.tea_break, 36.2, 18, 36.4, 25); L.set(sets.watch, 38.9, 18, 38.4, 90); L.piece("stove", 29.1, 17.996, 36.0, -90, scale=(1, 0.87, 1)); L.piece("bunk", 38.9, 18, 30.0, 0); L.piece("locker", 31.4, 18, 28.75, 180); L.piece("locker_open", 36.8, 18, 28.75, 180); L.piece("bench", 33.6, 18, 31.0, 90)
     for x, z in ((34.0, 32.4), (35.2, 31.2)): L.piece("boots", x, 18, z, 100)
-    L.piece("noticeboard", 39.72, 19.7, 32.4, 90, collide=False); L.piece("clock", 33.8, 20.5, 39.7, 0, collide=False)
-    for i, (x, y, z, yaw) in enumerate(((28.28, 19.8, 38.4, -90), (35.4, 19.8, 39.72, 0), (39.72, 19.8, 35.8, 90))): L.piece(POSTERS[i * 2], x, y, z, yaw, collide=False)
+    L.piece("noticeboard", 39.675, 19.85, 33.15, 90, collide=False); L.piece("clock", 33.8, 20.5, 39.7, 0, collide=False)
+    for i, (x, y, z, yaw) in enumerate(((28.325, 19.8, 38.1, -90), (37.1, 19.8, 39.674, 0), (39.678, 19.85, 35.5, 90))): L.piece(POSTERS[i * 2], x, y, z, yaw, collide=False)
     L.decal("stain", 34, 18.05, 33, (3, 3)); L.decal("claw", 28.2, 19.2, 32.4, (1.4, 1.6), facing="w"); L.decal("blood_hand", 34.9, 19.3, 28.3, (0.5, 0.5), facing="n")
 
 
@@ -68,17 +67,17 @@ def lost(L):
 
 def control(L):
     L.set(crew.spares, 39.3, 20, -5.9, 90); L.set(crew.cutting, 33.0, 20, -9.4, -90); L.set(crew.winch, 33.4, 20, -15.0, -90); L.set(sets.tea_break, 37.2, 20, -20.2, 190); L.piece("speaker", 39.8, 22.6, -11.9, 90, collide=False); L.piece("cabinet", 39.5, 20, -12.2, 90); L.piece("bench", 39.3, 20, -15.9, 90)
-    for i, z in enumerate((-12.6, -15.9)): L.piece(POSTERS[i + 3], 39.78, 21.7, z, 90, collide=False)
+    L.piece("poster_red_amber", 39.997, 21.7, -12.37, 90, collide=False)
     # the room
     for x, z, yaw, n in ((41.4, -14.0, -90, "console"), (41.5, -17.4, -90, "monitor_bank"), (43.2, -14.4, 80, "chair"), (51.2, -9.6, 90, "locker_open"), (48.6, -8.75, 0, "vending"), (46.8, -14.0, 20, "table_mess"), (50.9, -13.2, 90, "shelf"), (43.0, -8.7, 0, "cabinet"), (42.3, -19.2, 180, "plant_pots")): L.piece(n, x, 20, z, yaw)
-    L.set(sets.watch, 44.4, 20, -19.1, 180); L.piece("noticeboard", 49.4, 21.6, -19.72, 180, collide=False); L.piece("clock", 46.6, 23.0, -8.28, 0, collide=False); L.piece("medicine_cabinet", 51.72, 21.6, -15.0, 90, collide=False); L.piece("poster_family", 51.72, 21.8, -11.6, 90, collide=False); L.decal("chalk_count", 40.25, 21.6, -11.9, (1.6, 1.0), facing="w")
+    L.set(sets.watch, 44.4, 20, -19.1, 180); L.piece("noticeboard", 49.4, 21.88, -19.668, 180, collide=False); L.piece("clock", 46.6, 23.0, -8.28, 0, collide=False); L.piece("medicine_cabinet", 51.72, 21.6, -15.0, 90, collide=False); L.piece("poster_family", 51.673, 22.32, -11.46, 90, 0.78, collide=False); L.decal("chalk_count", 40.25, 21.6, -11.9, (1.6, 1.0), facing="w")
     for i, phi in enumerate((138.7, 152.4)): L.piece(("gas_bottle", "toolbox")[i], *p3(at(phi + 0.7, 38.2, (14.65, 9.3)[i])), 30); L.piece(("helmet", "mug")[i], *p3(at(phi - 0.6, 38.4, (14.65, 9.3)[i])), 120, collide=False)
 
 
 def separator(L):
     L.piece("crate_stack", 16.9, 4.06, -39.2, 180); L.piece("cable_reel", 9.4, 4.06, -39.1, 90); L.piece("barrel_teal", 11.0, 4.06, -39.3, 0)
     L.set(sets.stores, 5.2, 4, -45.2, -90) ; L.set(sets.half_done, 26.2, 4, -45.0, 90, lamp=False); L.set(sets.plant_wall, 9.6, 4, -63.0, 180); L.set(crew.mud_pump, 16.4, 4, -62.6, 180); L.set(crew.cutting, 24.6, 4, -62.3, 180); L.piece("workbench", 22.4, 4, -40.9, 0); L.piece("toolbox", 26.4, 8, -61.0, -90); L.piece("chair", 25.4, 8, -62.9, 160); L.piece("mug", 25.0, 8, -63.1, 0, collide=False)
-    for x in (9.0, 18.4): L.piece(POSTERS[int(x) % 7], x, 6.0, -40.28, 0, collide=False)
+    L.piece("poster_pump_four", 9.3, 6.05, -40.323, 0, collide=False); L.piece("poster_report", 17.6, 6.0, -40.323, 0, collide=False)
     L.decal("blood_drag", 16.0, 4.06, -48.6, (1.2, 2.8), facing="down"); L.decal("blood_splat", 16, 4.07, -51, (2.6, 2.4)); L.decal("stain", 9.5, 4.05, -47, (3, 3)); L.decal("stain", 22, 4.05, -45.5, (3, 2)); L.effect("drip", 16, 11, -46, size=(8, 1, 5)); L.effect("steam", 24, 11.0, -53, size=(1, 1.5, 1), amount=10)
 
 

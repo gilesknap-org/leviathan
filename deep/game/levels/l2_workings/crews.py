@@ -210,7 +210,7 @@ def yard(L):
     ground(L, island, 3.2, 0, 32.4, 180, seed=7); ground(L, island, -19.6, 0, 30.4, 60, seed=9); ground(L, sets.tea_break, -12.2, 0, 32.6, 75); ground(L, drillers, 18.6, 0, 27.2, -80); ground(L, sets.half_done, 22.2, 0, 34.6, -100); ground(L, sets.stores, -27.6, 0, 22.8, -80, seed=3)
     ground(L, tubs, 25.6, 0, 24.4, -95); ground(L, welding, -20.0, 0, 39.0, 20); ground(L, shift_end, -26.0, 0, 37.4, -62); ground(L, timbering, 8.8, 0, 35.6, 190); ground(L, board, 9.6, 0, 27.0, 200)
     ground(L, evacuated, -18.6, 0, 20.4, 150); ground(L, sets.fallen, 28.0, 0, 14.0, -60); ground(L, sets.fallen, -26.4, 0, 12.6, 40, big="boulder")
-    L.piece("noticeboard", -9.4, 1.75, 39.96, 0, collide=False); L.piece("poster_tidy_shaft", -4.2, 1.8, 39.95, 0, collide=False); L.piece("poster_pump_four", -11.2, 1.8, 39.979, 0, collide=False); L.piece("lamp_wall", -6, 3.25, 39.95, 0, collide=False)
+    L.piece("noticeboard", -9.4, 1.75, 39.96, 0, collide=False); L.piece("poster_tidy_shaft", -3.68, 1.8, 39.979, 0, collide=False); L.piece("poster_pump_four", -11.2, 1.8, 39.979, 0, collide=False); L.piece("lamp_wall", -4.55, 3.25, 39.984, 0, collide=False)
     ground(L, lambda s: (s.piece("table_mess", 0, 0, 90), s.piece("bottle", 0.9, 0.9), s.piece("boots", -1.2, 0.5, 40)), -9.6, 0, 36.9, 0)
     for a, b in (((-12, 4.1, 39.6), (-15, 4.6, 32.4)), ((3.4, 4.5, 39.2), (15, 4.8, 30.4))):       # bulbs from the office to the pillars
         a, b = np.array(a), np.array(b); n = max(1, round(np.linalg.norm(b - a) / 4)); d = (b - a) / n; yaw = math.degrees(math.atan2(-d[2], d[0]))
@@ -218,7 +218,7 @@ def yard(L):
             L.piece("string_lights", *(a + d * i), yaw, scale=float(np.linalg.norm(d) / 4), collide=False)
     L.light("fill", 7, 3.4, 35.5, reach=8, energy=1.8, color="ffb868"); L.light("spot", 22.0, 3.6, 33.0, -160, -60, energy=9, reach=8, angle=52, color="ffd8a0", shadow="off")
     # Tully's office, lived in
-    L.piece("plant_pots", -2.0, 0, 41.0, 180); L.piece("radio_transmitter", -5.9, 0, 47.0, 0); L.piece("noticeboard", -11.5, 1.8, 44.6, -90, collide=False); L.piece("toolbox", -4.0, 0, 47.1, 20); L.piece("vance_rug", -7.6, 0.005, 44.4, 0, collide=False); L.piece("crate_stack", -11.0, 0, 41.2, 90); L.piece("cable_bundle", -5.4, 0, 46.0, 0, collide=False)
+    L.piece("plant_pots", -2.0, 0, 41.0, 180); L.piece("radio_transmitter", -5.9, 0, 47.0, 0); L.piece("noticeboard", -11.674, 1.9, 45.02, -90, collide=False); L.piece("toolbox", -4.0, 0, 47.1, 20); L.piece("vance_rug", -7.6, 0.005, 44.4, 0, collide=False); L.piece("crate_stack", -11.0, 0, 41.2, 90); L.piece("cable_bundle", -5.4, 0, 46.0, 0, collide=False)
     L.piece("string_lights", -11.4, 3.3, 47.3, 0, collide=False); L.piece("string_lights", -7.4, 3.3, 47.3, 0, collide=False); L.piece("photo_frame", -9.9, 0.79, 46.75, 170, collide=False); L.piece("toolbox", -7.0, 0, 40.9, 120)
     # The way to the switchyard
     way = [(22, 0, 37), (31, 0, 42), (37.4, 0, 47)]
@@ -229,7 +229,7 @@ def yard(L):
 def east(L):
     way = [(26, 0, 16), (36, 0, 15), (45, -1, 9), (52, -2, 5)]
     drive(L, way, 6.4, ("mine_set_steel",), scale=1.35, first=3.0); services(L, way, 2.0, 2.3)
-    L.piece("sign_no_flame", 39.5, 1.7, 20.2, 90, collide=False); L.piece("crate_stack", 41.0, 0, 21.0, -90); L.piece("gas_bottles", 47.2, 0, 22.0, -90); L.piece("barrel_group", 43.6, 0, 23.0, 5); L.piece("ammo_box", 44.6, 0, 22.9, 10, collide=False); L.piece("ammo_box", 45.6, 0, 17.0, 170, collide=False); L.piece("noticeboard", 45.9, 1.8, 16.45, 180, collide=False); L.piece("cable_bundle", 43.0, 0, 20.4, 40, collide=False); L.piece("string_lights", 42, 3.3, 20, 0, collide=False)
+    L.piece("sign_no_flame", 39.5, 1.7, 20.2, 90, collide=False); L.piece("crate_stack", 41.0, 0, 21.0, -90); L.piece("gas_bottles", 47.2, 0, 22.0, -90); L.piece("barrel_group", 43.6, 0, 23.0, 5); L.piece("ammo_box", 44.6, 0, 22.9, 10, collide=False); L.piece("ammo_box", 45.6, 0, 17.0, 170, collide=False); L.piece("noticeboard", 45.9, 1.8, 16.215, 180, collide=False); L.piece("cable_bundle", 43.0, 0, 20.4, 40, collide=False); L.piece("string_lights", 42, 3.3, 20, 0, collide=False)
     ground(L, sets.survey_camp, 54.0, -2, 7.4, 30); ground(L, drill_crew, 67.0, -2, 1.2, 200); ground(L, welding, 56.6, -2, -7.6, 160); ground(L, sets.fallen, 50.6, -2, -5.0, 60, big="boulder"); ground(L, growth, 73.2, -2, -8.0, -60); ground(L, growth, 62.6, -2, -10.0, 180, big=False); ground(L, tubs, 60.6, -2, 7.6, 5)
     L.piece("amber_tank", 73.2, -2, -4.6, -90); ground(L, island, 63.0, 4.5, -17.0, 20, seed=13); L.light("spot", 58.0, 4.6, -1.0, -120, -62, energy=11, reach=12, angle=54, color="ffd8a0", shadow="off"); L.light("fill", 66, 2.6, 0.0, reach=13, energy=3.0, color="9cc0e0"); L.light("fill", 66, 8.0, -19.5, reach=11, energy=1.6, color="9cc0e0")
     ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 76.6, 1, -8.4, 80, lamp=False); L.piece("amber_tank", 76.0, 1, -15.0, 180)
@@ -270,7 +270,7 @@ def sump(L):
     for x, z, yaw in ((6.4, 72.7, 0), (13.6, 101.0, 180), (33.4, 78.0, 90)):
         L.piece("sign_wet_floor", x, -7.9, z, yaw, collide=False)
     # Pump House
-    L.set(sets.plant_wall, 14.6, -8.8, 91.35, 0); L.set(sets.half_done, 20.6, -8.8, 83.4, -30, lamp=False); L.set(sets.tea_break, 21.4, -8.8, 88.6, -90, lamp=False); L.piece("poster_pump_four", 8.45, -7.0, 84.0, -90, collide=False); L.piece("noticeboard", 15.0, -7.0, 80.45, 180, collide=False); L.piece("lamp_flood", 10.4, -8.8, 85.6, 60, collide=False); L.light("spot", 10.6, -7.0, 85.6, -100, -14, energy=14, reach=10, angle=46, color="d8f0dc", priority=2)
+    L.set(sets.plant_wall, 14.6, -8.8, 91.35, 0); L.set(sets.half_done, 20.6, -8.8, 83.4, -30, lamp=False); L.set(sets.tea_break, 21.4, -8.8, 88.6, -90, lamp=False); L.piece("poster_pump_four", 8.143, -7.0, 83.65, -90, collide=False); L.piece("noticeboard", 14.95, -6.9, 80.327, 180, collide=False); L.piece("lamp_flood", 10.4, -8.8, 85.6, 60, collide=False); L.light("spot", 10.6, -7.0, 85.6, -100, -14, energy=14, reach=10, angle=46, color="d8f0dc", priority=2)
     L.light("spot", 19.0, -4.9, 82.4, 135, -26, energy=12, reach=11, angle=40, color="ffe2b8", shadow="off", priority=2)      # Pump Four has to be read at a glance
     L.piece("washing_line", 9.6, -6.6, 90.4, 60, collide=False); L.piece("crate_stack", 23.2, -8.8, 90.8, -90); L.piece("barrel_group", 9.6, -8.8, 86.6, 90)
     ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, nook, 1.2, -9.6, 22.6, 0); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)

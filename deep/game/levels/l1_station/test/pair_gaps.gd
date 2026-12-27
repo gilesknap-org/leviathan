@@ -3,10 +3,13 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=18-18+calm+late
 #   rooms=18-18+calm+late    a guest who takes long to load, and a host who throws the last breaker the moment the picture is there
 #   rooms=33-33+calm+late    the same with the lift
+#   rooms=18-18+calm+early   the other way round: the guest is there first, and the host's level is not ready to listen
 #   rooms=14-14+calm+drops   what falls from enemies, crates and people lies there for both, goes for both, and for who joins later
 
 ## As long as the guest is still loading when the host is not.
 const LATE := 12.0
+## The host's level is still being drawn for the first time until the guest has tried, and no longer than this.
+const EARLY := 40.0
 
 var how := ""
 var port := 0
@@ -14,7 +17,7 @@ var port := 0
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["late", "drops"]:
+		if w in ["late", "early", "drops"]:
 			how = w
 	await super(args)
 
@@ -38,7 +41,7 @@ func _put(at: Vector3) -> void:
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
 
-# ---- a guest who is slow to load ---------------------------------------
+# ---- one of them is slow to load ---------------------------------------
 
 func _late(lever: Interactable, at: Vector3) -> void:
 	var title := lever.name
@@ -49,12 +52,25 @@ func _late(lever: Interactable, at: Vector3) -> void:
 		await _wait(1.0)
 		_good(not Game.flag(flag) and Game.save(), "saved with %s still to be pulled" % title)
 	await _meet("saved")
-	# The guest's machine is busy from here on, and only then turns to the level.
-	if not host:
+	# The guest's machine is busy from here on, and only then turns to the level. Or the host has the level, but it does not listen yet.
+	if how == "early":
+		if host:
+			Game.level_started.connect(_drawn_slowly, CONNECT_ONE_SHOT)
+	elif not host:
 		Game._busy = true
 	_player.invulnerable = false
 	_player._die(Hit.make(100000.0, &"test", null, _player.global_position, Vector3.UP))
-	if host:
+	if how == "early":
+		_good(await _until(func() -> bool: return Game.is_busy(), 30.0), "both down, and the game goes back")
+		if not host:
+			await _until(func() -> bool: return not Game.is_busy() and is_instance_valid(Game.level), 60.0)
+			dead = false
+			_take_over()
+			lever = _find(title)
+			_hands(false)
+			await _in_the_gap(lever, at)
+			_note("tried")
+	elif host:
 		_good(await _until(func() -> bool: return Game.is_busy(), 30.0), "both down, and the game goes back")
 		_good(await _until(func() -> bool: return not Game.is_busy() and is_instance_valid(Game.level), 60.0) and not Coop.together(), "the host is there, the guest is not")
 		dead = false
@@ -92,13 +108,18 @@ func _late(lever: Interactable, at: Vector3) -> void:
 func _counts(flag: StringName) -> bool:
 	return _level.finished if flag == &"l1_lift" else bool(Game.flag(&"l1_breakers"))
 
-## Before anybody else is there the host stands at the lever and holds the button, and looks into the menu.
+func _drawn_slowly(_level_: Level) -> void:
+	Game.placing = true
+	await _until(func() -> bool: return _noted("tried"), EARLY)
+	Game.placing = false
+
+## Before anybody else is there the first one stands at the lever and holds the button, and looks into the menu.
 func _in_the_gap(lever: Interactable, at: Vector3) -> void:
 	_put(at)
 	await _press(lever.use_point(), func() -> bool: return lever.get("is_on"), lever.hold_time)
-	_say("alone, the host %s %s; the world %s" % ["threw" if lever.get("is_on") else "could not throw", lever.name, "stands" if get_tree().paused else "goes on"])
+	_say("alone, the %s %s %s; the world %s" % ["host" if host else "guest", "threw" if lever.get("is_on") else "could not throw", lever.name, "stands" if get_tree().paused else "goes on"])
 	if Coop.together():
-		_good(false, "the guest was not slow enough for this test")
+		_good(false, "the other one was not slow enough for this test")
 		return
 	await _tap_key(KEY_ESCAPE)
 	_good(_level.hud._open != null, "there is a way to the menu while one waits")

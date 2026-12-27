@@ -8,17 +8,18 @@ extends SceneTree
 #   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
+#   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 #   ... -- level=l1_station only=first  what each has in the first seconds of a level: the objective, the enemies, the scene
 # delay is milliseconds each way; loss is per cent of packets, each way. Which ones get lost is drawn from `dice`: the same
 # number loses much the same ones, so several runs with one number are not several tries. still=<seconds>, with only=first:
 # both games stand still for so long while they load, as real ones do. ways=new+saved+again, with only=first: a new game; then one
 # carried on from its save; then the guest leaves and comes back. blink=0.1: the line fails for so long just as the host tells the
-# guest where the game is, which is what losing a packet there does to them. draws=5: the guest is there, but stands still for a
-# third of a second again and again for so long, as with a card that takes its time over the first pictures.
+# guest where the game is, which is what losing a packet there does to them. draws=5: the guest is there, but its first
+# three pictures take so long together, as with a card that takes its time over them.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", toys = "toys", cue = "cue", first = "first"}
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", toys = "toys", cue = "cue", ending = "ending", first = "first"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
