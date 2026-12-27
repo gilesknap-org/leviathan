@@ -199,7 +199,7 @@ func _celebrate(now: bool) -> void:
 	board.write(Phrases.notes(WORD))
 	await voice.answer(WORD)
 	if is_inside_tree():
-		PhraseStrip.show_learned(self, WORD)
+		PhraseStrip.show_learned(self, WORD, true)
 
 # ---- the gallery -------------------------------------------------------
 

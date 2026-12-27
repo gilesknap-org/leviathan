@@ -1,11 +1,12 @@
 extends Node
 # The first listening post says when it is over: nothing after a plain echo or a part of the phrase, and after the whole of it words on
 # the screen, with the button that shows it again, and a strip of paper that stays in the room, also after Continue.
+# The second post and the ring of stones say it with the same words.
 #   run.sh test post_told
 
 var bad: Array[String] = []
 var stage: PuzzleStage
-var post: Post1Puzzle
+var post: QuietPuzzle
 
 func check(ok: bool, what: String) -> void:
 	if not ok:
@@ -14,7 +15,7 @@ func check(ok: bool, what: String) -> void:
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
-func open(flags := {}, state := {}) -> void:
+func open(flags := {}, state := {}, id := "post_1") -> void:
 	Game.difficulty = Tuning.STANDARD
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.flags.merge(flags, true)
@@ -22,7 +23,7 @@ func open(flags := {}, state := {}) -> void:
 	Game.level_states = {puzzle_stage = state} if state else {}
 	Game.level_id = &"puzzle_stage"
 	Game.reached = ["x"]
-	PuzzleStage.wanted = "post_1"
+	PuzzleStage.wanted = id
 	stage = load("res://puzzles/test/stage.tscn").instantiate()
 	add_child(stage)
 	for i in 5:
@@ -107,6 +108,15 @@ func run() -> Array[String]:
 	await wait(0.3)
 	check("strip" in shown(get_tree())[0], "after Continue the button does not show the phrase")
 	await close()
+	for id: String in ["post_2", "ring"]:
+		await open({}, {}, id)
+		post._finish(false)
+		var until := Time.get_ticks_msec() + 20000
+		while shown(get_tree())[0] == "" and Time.get_ticks_msec() < until:
+			await wait(0.2)
+		said = shown(get_tree())
+		check("Phrase learned" in said[0] and &"sense" in said[1], "%s does not say that a phrase is learned and how to see it again: %s" % [id, said])
+		await close()
 	Game.reached = []
 	Game.level_states = {}
 	Game.flags = {warden_truce = false, revealed = false}

@@ -111,7 +111,7 @@ func _celebrate(now: bool) -> void:
 		create_tween().tween_property(_runes[note], "emission_energy_multiplier", 0.9, 2.0)
 	await _answer()
 	if is_inside_tree():
-		PhraseStrip.show_learned(self, WORD)
+		PhraseStrip.show_learned(self, WORD, true)
 
 # ---- the ring ----------------------------------------------------------
 
