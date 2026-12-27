@@ -4,8 +4,8 @@
       "level": "heights",
       "where": "deep/game/levels/heights/layout.py:45",
       "old": "Locked from the bar side",
-      "new": "Locked from the Kettle side",
-      "why": "The staff passage leads to the Kettle and nobody has mentioned a bar.",
+      "new": "Use the plate beside the door to go down to the Kettle.",
+      "why": "The staff passage leads to the Kettle and nobody has mentioned a bar. The door stays shut, and the call plate beside it goes down.",
       "painted": false
     },
     {

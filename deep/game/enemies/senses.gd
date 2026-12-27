@@ -4,7 +4,10 @@ class_name Senses extends RefCounted
 const THINK := 0.11
 
 var body: Enemy
-var target: Node3D
+## Null as soon as they are gone from the world, not only at the next thought.
+var target: Node3D:
+	get:
+		return target if is_instance_valid(target) else null
 var visible := false
 var last_known := Vector3.ZERO
 ## Seconds since the target was seen or placed by sound.
@@ -40,7 +43,7 @@ func tick(delta: float) -> void:
 	if _clock > 0.0:
 		return
 	_clock += THINK
-	if target and not _valid(target):
+	if not _valid(target):
 		target = null
 		visible = false
 	var best := _choose()

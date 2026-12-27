@@ -38,11 +38,11 @@ def make():
 
 def rock(L):
     L.hall((0, 16.8, 4), (67, 19, 50), floor=-2.3, round=16, wet=0.15)
-    # The way the cable goes, and where the car is out of sight before the level ends
+    # The way the cable goes, as far as one can see it from the station
     L.tunnel([(6, 3.6, -40), (6, 4.6, -56), (5, 6.6, -74), (2, 8.0, -90)], radius=4.2, wet=0.3); L.chamber((2, 10, -94), (7, 6, 7), wet=0.4)
     # Staff passage: the only plain room in the level, on purpose
     L.room("Staff Passage", 68, -4, 84, 4, wall={"wall_panel@mustard": 3, "wall_pipe": 1}, floor={"floor_plate": 1, "floor_concrete": 2}, ceil={"ceil_light": 1, "ceil_pipe": 1, "ceil_panel": 1}, lit=0.7)
-    L.door(68, -2, "z", kind="gap"); L.door(68, 2, "z", kind="gap"); L.door(84, 2, "z", leaf="door_bulkhead", name="DoorKettle", needs_flag="never", locked_text="Locked from the Kettle side")
+    L.door(68, -2, "z", kind="gap"); L.door(68, 2, "z", kind="gap"); L.door(84, 2, "z", leaf="door_bulkhead", name="DoorKettle", needs_flag="never", locked_text="Use the plate beside the door to go down to the Kettle.")
     L.carve_box((59.4, -0.3, -2.7), (68.4, 4.6, 2.7))
     L.fill_box((67.2, -2.5, 2.75), (68.0, 8, 6)); L.fill_box((67.2, -2.5, -6), (68.0, 8, -2.75))
     for name, x, z, yaw in (("locker", 82.9, -3.4, 180), ("locker_open", 81.66, -3.4, 180), ("bench", 78.4, 3.2, 180), ("crate_steel", 70.9, -3.0, 20), ("crate_steel", 72.75, -3.1, -8), ("shelf", 75.5, -3.28, 0), ("workbench", 72.4, 3.2, 0)):

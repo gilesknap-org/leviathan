@@ -4,11 +4,13 @@ extends SceneTree
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
 #   ... -- level=kettle only=end  only its way out, which must wait for both, and for whoever is down
 #   ... -- level=heights only=railway  its model village, played with the two sides' own hands
+#   ... -- level=kettle only=car  the slot and the cable car on the second visit, down to the Workings
 #   ... -- level=kettle only=pastimes  what stands about there for fun, used by the guest; heights as well
 #   ... -- level=kettle only=each     a meal and a measuring for each of the two, one after the other with the guest away in between, and at once
 #   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
+#   ... -- level=heights only=stairs  the two up the staff stairs again after it all, and down
 #   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
 #   ... -- level=heights only=tokens_host  its three tokens won by the host and taken by the guest; tokens_guest the other way about
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
@@ -21,7 +23,7 @@ extends SceneTree
 # three pictures take so long together, as with a card that takes its time over them.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
+const ONLY := {end = "way_out", car = "cable_down", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", stairs = "stairs", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
