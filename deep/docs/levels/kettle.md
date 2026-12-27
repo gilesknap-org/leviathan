@@ -48,6 +48,10 @@ What each thing changes: **record** all four records and turning coloured lights
 **wool** knitting on the armchair; **stamp** APPROVED on everything; **kite** hangs over Kit's desk; **photo** in the frame by the staff door; **Dobbs** lights and opens the
 cupboard and mends the window; **Anselm** props the nook.
 
+## Where people work
+
+Each `work` clip is made for furniture of one height (`models/people/<who>.json`), so the furniture follows the clip: Olwen stands on a duckboard (`COOK`) with a wide pan under her ladle, Mr Lamb's desk is `things.DESK` high, Kit draws on `ChartsFlap`, Dobbs has his receiver's dial 0.5 m before him, and Anselm knits in a chair (`seated`). Move one and the other has to go with it.
+
 ## The hoist in the Workings
 
 The Workings has its own, an `Interactable` named `KettleHoist` that waits for the flag `kettle_hoist`. `FoodHoist.join()` finds it whenever a level starts, sets that flag and connects it: riding it activates the nearest checkpoint (the office by the yard), saves, and visits the Kettle; `Game.come_back()` returns there with the Workings as they were. It does nothing during a fight.
@@ -57,15 +61,16 @@ Any other level can have one of ours: `L.node("FoodHoist", (x, y, z), yaw)`, bac
 ## The measuring door
 
 The opening from the hall to the bunk corridor is exactly 2.00 m high (`DOOR` in `layout.py`). On the board beside it are pencil marks at the heights in `docs/HEIGHTS_REGISTER.md`; Dobbs and Anselm have theirs once they are back, Marlow after being measured.
-`MeasureDoor` (`people/measure_door.gd`) offers "Stand against the door" once a visit, while `chatter.measure.<visit>` has words. The player is turned round against the frame, Mr Lamb walks over from his desk, and whoever speaks is looked at. {fire} hurries a line, {interact} steps away; left early, it can be asked for again. Heard to the end it sets `measured_<visit>` and `measured_marlow`, draws the mark, and enters everybody on the board in the register with `Game.measure`.
+`MeasureDoor` (`people/measure_door.gd`) offers "Stand against the door" once a visit, while `chatter.measure.<visit>` has words. The player is turned round against the frame, Mr Lamb walks over from his desk, and whoever speaks is looked at. {fire} hurries a line, {interact} steps away; left early, it can be asked for again. Tully leaves the jukebox by `tullys_way` as soon as it begins and is beside Mr Lamb in time for his first line; when somebody hurries the words he hurries too, and the words wait for him (`Chat.not_yet`). His two poses here, standing tall and showing a foot, are in `models/gear/tully_door.glb` (`tools/gear/tully.py door`). With two players both see them come and go. Heard to the end it sets `measured_<visit>` and `measured_marlow`, draws the mark, and enters everybody on the board in the register with `Game.measure`.
 
 ## Arrival
 
-`cutscenes/cs_kettle.gd`: a knock, the hatch, a ladle held like a rifle, the door, a moment to look, Mr Lamb, and the long form, which runs off the desk and across the floor and stays there.
+`cutscenes/cs_kettle.gd`: a knock, the hatch, Olwen's ladle held out through it in her own fist (`people/reaching_arm.gd`), the door, a moment to look, Mr Lamb, and the long form, which runs off the desk and across the floor and stays there.
 
 ## Kit's charts
 
-`res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is Kit's desk. It stands at the marker `ChartsSpot`: on the floor, 1.3 m in front of its board, -Z towards the board, which backs on to the east wall. Kit works at its south end.
+`res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is Kit's desk. It stands at the marker `ChartsSpot`: on the floor, 1.3 m in front of its board, -Z towards the board, which backs on to the east wall. Kit works at its south end, on a flap of its own.
+Solved, the thread of light runs between the three lighthouses, stands for a moment, and `charts_talk.gd` brings Kit to the corner of the board for the five lines of `chatter.charts.solved`: once, never when a save is loaded, and only when Kit is free and the player still near. The player may walk off.
 
 ## Views for judging the light
 

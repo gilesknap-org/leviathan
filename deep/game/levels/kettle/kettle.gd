@@ -18,6 +18,7 @@ const GOALS := {
 	"": "See who's home. Then take the food hoist back down",
 }
 const Outside := preload("outside.gd")
+const ChartsTalk := preload("charts_talk.gd")
 const SCRATCH := &"kettle_scratch"
 
 ## The player is in and everything is in its place.
@@ -67,7 +68,12 @@ func _lay_charts() -> void:
 	var path := "res://puzzles/charts/charts.tscn"
 	var spot := find_child("ChartsSpot", true, false)
 	if spot and ResourceLoader.exists(path):
-		spot.add_child((load(path) as PackedScene).instantiate())
+		var charts := (load(path) as PackedScene).instantiate()
+		spot.add_child(charts)
+		var talk := ChartsTalk.new()
+		talk.name = "ChartsTalk"
+		talk.puzzle = charts
+		add_child(talk)
 		spot.add_child(PuzzleRoom.keep("charts", Vector3(4, 3, 4), Vector3(0, 1.4, 0), Vector3(0, 0.05, 0)))
 
 ## Underfoot it is all boards, whatever the pieces are made of.

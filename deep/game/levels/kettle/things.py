@@ -95,16 +95,61 @@ def boiler():
     return m
 
 
+DESK = 0.92     # the height at which Mr Lamb stamps (models/people/lamb.json, table_height)
+
+
 def box_desk():
     """Mr Lamb's desk: filing boxes, a door laid across them, squared to the millimetre."""
-    m = Mesh()
+    m = Mesh(); step = (DESK - 0.04) / 3
     for x in (-0.68, 0.68):
-        for k, y in enumerate((0.0, 0.245, 0.49)):
+        for k in range(3):
             for z in (-0.17, 0.19):
-                m.box("cardboard", (0.4, 0.235, 0.33), (x, y + 0.12, z), bevel=0.006, grime=0.2, wear=0.4)
-                m.box("paper", (0.14, 0.07, 0.004), (x, y + 0.14, z - 0.167), bevel=0.001)
-    m.span("wood", (-0.98, 0.735, -0.4), (0.98, 0.775, 0.4), bevel=0.008)
-    m.box("tile_green", (0.86, 0.004, 0.5), (0, 0.777, 0.05), bevel=0.001)
+                m.box("cardboard", (0.4, step - 0.008, 0.33), (x, (k + 0.5) * step, z), bevel=0.006, grime=0.2, wear=0.4)
+                m.box("paper", (0.14, 0.07, 0.004), (x, (k + 0.57) * step, z - 0.167), bevel=0.001)
+    m.span("wood", (-0.98, DESK - 0.04, -0.4), (0.98, DESK, 0.4), bevel=0.008)
+    m.box("tile_green", (0.86, 0.004, 0.5), (0, DESK + 0.002, 0.05), bevel=0.001)
+    return m
+
+
+def desk_things():
+    """What he stamps, on the desk top: the ink pad to his right, the form before him. Origin at his feet, he faces -Z."""
+    m = Mesh()
+    m.box("steel_dark", (0.13, 0.014, 0.09), (0.235, 0.007, -0.47), bevel=0.004); m.box("fabric_blanket", (0.11, 0.004, 0.07), (0.235, 0.015, -0.47), bevel=0.001)
+    for i in range(4):
+        m.box("paper", (0.2, 0.002, 0.28), (0.05, 0.001 + i * 0.002, -0.46), 1.5 - i, bevel=0.0005)
+    return m
+
+
+def receiver():
+    """What Dobbs listens with, on his bench: he turns the big dial, 1.02 m up (models/people/dobbs.json). Front at -Z."""
+    m = Mesh()
+    m.span("wood_dark", (-0.15, 0, 0), (0.15, 0.36, 0.2), bevel=0.01, grime=0.25); m.box("steel_dark", (0.27, 0.32, 0.008), (0, 0.18, -0.002), bevel=0.002)
+    m.box("paint_cream", (0.2, 0.05, 0.006), (0, 0.32, -0.006), bevel=0.002)
+    m.rod("rubber", (0, 0.26, -0.004), (0, 0.26, -0.03), 0.028); m.rod("brass", (0, 0.26, -0.004), (0, 0.26, -0.009), 0.04)
+    for x in (-0.08, 0, 0.08):
+        m.rod("rubber", (x, 0.09, -0.004), (x, 0.09, -0.02), 0.014)
+    return m
+
+
+def side_flap():
+    """A shelf on two brackets at the end of Kit's desk, to draw on. Top at 0.92; +Z is Kit's side."""
+    m = Mesh()
+    m.span("wood", (-0.42, 0.89, -0.17), (0.42, 0.92, 0.17), bevel=0.006)
+    for x in (-0.36, 0.36):
+        m.beam("wood_dark", (x, 0.89, 0.12), (x, 0.0, 0.12), (0.045, 0.045)); m.beam("wood_dark", (x, 0.89, -0.13), (x, 0.0, -0.13), (0.045, 0.045)); m.beam("wood_dark", (x, 0.25, -0.13), (x, 0.25, 0.12), (0.03, 0.03))
+    m.box("paper", (0.44, 0.0016, 0.27), (0.02, 0.9208, 0.0), 3, bevel=0.0004)
+    m.box("paper", (0.3, 0.0016, 0.2), (-0.22, 0.9224, -0.03), -9, bevel=0.0004)
+    return m
+
+
+def duckboard(w=1.1, d=0.62, h=0.14):
+    """What a cook of 1.68 m stands on behind a range built for a taller one."""
+    m = Mesh()
+    for x in (-w / 2 + 0.06, 0, w / 2 - 0.06):
+        m.span("wood_dark", (x - 0.04, 0, -d / 2 + 0.02), (x + 0.04, h - 0.025, d / 2 - 0.02), bevel=0.006)
+    for i in range(6):
+        z = -d / 2 + (i + 0.5) * d / 6
+        m.span("wood", (-w / 2, h - 0.025, z - d / 12 + 0.008), (w / 2, h, z + d / 12 - 0.008), bevel=0.006, wear=0.8)
     return m
 
 

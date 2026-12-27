@@ -360,6 +360,17 @@
     ]
    ]
   },
+  "charts": {
+   "solved": [
+    [
+     {"id": "pz_charts_done_1", "who": "kit", "wait": 1.6, "text": "You've matched the coasts. I did the corners. Corners are easier.", "do": "[cheerful, bending over the map] You've matched the coasts. I did the corners. Corners are easier."},
+     {"id": "pz_charts_done_2", "who": "marlow", "wait": 0.8, "text": "Then why's the lighthouse on the mainland in three places?"},
+     {"id": "pz_charts_done_3", "who": "kit", "wait": 1.2, "text": "Somebody must keep moving the lighthouse.", "do": "[thinks, then quite sure] Somebody must keep moving the lighthouse."},
+     {"id": "pz_charts_done_4", "who": "tully", "wait": 0.8, "text": "It is a lighthouse. Staying put is most of the job."},
+     {"id": "pz_charts_done_5", "who": "kit", "wait": 1.4, "text": "The damp, then. I was right the first time.", "do": "[a little deflated, then satisfied] The damp, then. I was right the first time."}
+    ]
+   ]
+  },
   "measure": {
    "k1": [
     [
