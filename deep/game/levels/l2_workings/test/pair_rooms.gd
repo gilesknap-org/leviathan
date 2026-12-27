@@ -123,8 +123,14 @@ func _by_path(who: Pilot, to: Vector3) -> bool:
 	var steps := []
 	for at in way.slice(1):
 		steps.append(plays.room.to_local(at))
-	return plays.check(not steps.is_empty() and way[-1].distance_to(to) < 1.0, "there is no path from %s to %s, only to %s" % [who.player.global_position, to, way[-1] if way else Vector3.INF]) \
-		and await plays.go(who, steps, 12.0)
+	if not plays.check(not steps.is_empty() and way[-1].distance_to(to) < 1.0, "there is no path from %s to %s, only to %s" % [who.player.global_position, to, way[-1] if way else Vector3.INF]):
+		return false
+	# Corners are cut: a prop that has been shot down lies wider than the paths know
+	var near := who.near
+	who.near = 0.6
+	var ok := steps.size() < 2 or await plays.go(who, steps.slice(0, -1), 12.0)
+	who.near = near
+	return ok and await plays.go(who, steps.slice(-1), 12.0)
 
 # ---- Dead Weight -------------------------------------------------------
 

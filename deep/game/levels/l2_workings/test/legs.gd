@@ -7,6 +7,8 @@ var straight := Vector3.INF
 var fumbles := 0
 ## In a quiet room with the hands empty: what is only heard through the door is let be.
 var calm := false
+## Went over an edge once: it lets go of the key as soon as it comes down from a jump, and does not jump gaps.
+var careful := false
 
 var _spot := Vector3.INF
 var _slow := 0.0
@@ -30,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		_over_the_top(delta)
 		return
 	_lost = 0.0
-	if player.motor.on_ground and _jump_wait <= 0.0 and _gap(way):
+	if player.motor.on_ground and _jump_wait <= 0.0 and not careful and _gap(way):
 		tap("jump", 0.15)
 		_jump_wait = 0.8
 	if player.global_position.distance_to(_spot) > 0.7:
@@ -82,6 +84,8 @@ func _gap(way: Vector3) -> bool:
 func _way() -> Vector3:
 	if _aside_left > 0.0:
 		return _aside
+	if careful and not player.motor.on_ground and player.velocity.y < 1.5:
+		return -player.velocity * Vector3(1, 0, 1) * 0.3
 	if straight != Vector3.INF:
 		return (straight - player.global_position) * Vector3(1, 0, 1)
 	return super()
