@@ -124,7 +124,9 @@ func _on_rope(player: Player) -> void:
 
 ## With two, each goes down on their own machine, at the same time.
 func coop_told(what: StringName, _value: Variant) -> void:
-	if what == &"down" and not _leaving:
+	if what == &"sneeze":
+		_show_sneeze()
+	elif what == &"down" and not _leaving:
 		_leaving = true
 		leave((Game.level as Level).player)
 
@@ -146,18 +148,29 @@ func leave(player: Player) -> void:
 	await t.finished
 	went_down.emit()
 
+## Whoever it is, their own machine throws them, and the other one is told: they are gone again before it sees them fall.
 func _on_fell(player: Player) -> void:
-	if _leaving:
+	if _leaving or not Coop.mine(player):
 		return
+	player.velocity = Vector3.ZERO
+	player.place(Transform3D(Basis(Vector3.UP, -PI / 2.0), global_position + Vector3(0, 1.5, 0)))
+	player.velocity = Vector3(7.5, 11.0, 2.0)
+	if Coop.guest:
+		_show_sneeze()
+		Coop.ask(self, &"fell")
+	else:
+		Coop.tell(self, &"sneeze")
+		Game.set_flag(&"topside_sneezed")
+
+func coop_asked(_player: Player, what: StringName, _value: Variant) -> void:
+	if what == &"fell" and open > 0.5:
+		_show_sneeze()
+		Game.set_flag(&"topside_sneezed")
+
+func _show_sneeze() -> void:
 	TopsideSound.once("sneeze", self, 6.0, 40.0)
 	Fx.shake(0.7)
-	# Whoever it is, their own machine throws them
-	if Coop.mine(player):
-		player.velocity = Vector3.ZERO
-		player.place(Transform3D(Basis(Vector3.UP, -PI / 2.0), global_position + Vector3(0, 1.5, 0)))
-		player.velocity = Vector3(7.5, 11.0, 2.0)
 	_mist.restart()
-	Game.set_flag(&"topside_sneezed")
 
 func _hang_rope() -> void:
 	var m := CylinderMesh.new()
