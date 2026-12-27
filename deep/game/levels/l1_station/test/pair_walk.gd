@@ -92,6 +92,7 @@ func play(args: PackedStringArray) -> void:
 	_skip_scenes()
 	_good(await _until(func() -> bool: return not Story.in_cutscene and _level.has_node(^"Play/PairJetty"), 60.0), "the opening is over")
 	_good(_level.find_children("SoloOnly*", "", true, false).is_empty(), "nothing is left of the solo way over")
+	_good(await _until(func() -> bool: return _player.controlled and not get_tree().paused, 5.0), "they have their hands, and the world goes on")
 	if from > 0:
 		await _both_jump_in(from)
 		if low >= 0:

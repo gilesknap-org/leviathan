@@ -75,12 +75,16 @@ func _let_down(kind: StringName, amount: int) -> void:
 		_drop_at(best, kind, amount)
 
 func _drop_at(best: Vector3, kind: StringName, amount: int) -> void:
+	if Coop.guest:
+		return
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(best, best + Vector3.DOWN * 4.0, Layers.WORLD))
 	var floor_: Vector3 = hit.position if hit else best + Vector3.DOWN * 1.4
 	var bag := Pickup.new()
 	bag.kind = kind
 	bag.amount = amount
 	bag.dropped = true
+	bag.lands = floor_
+	bag.name = "Dropped%d" % bag.get_instance_id()
 	add_child(bag)
 	bag.global_position = floor_ + Vector3.UP * 7.0
 	bag.reset_physics_interpolation()
