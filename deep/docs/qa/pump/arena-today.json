@@ -1,0 +1,4626 @@
+[
+	{
+		"accuracy": 69.0476190476191,
+		"ammo": 22.5,
+		"difficulty": "Standard",
+		"killers": {
+			"host attack_a": 1,
+			"host attack_b": 4,
+			"skitter leap": 1
+		},
+		"left": 0.0,
+		"mix": "skitter*2,host*2,spitter",
+		"rows": [
+			{
+				"ammo": 26,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"acid": 1,
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 48.3,
+				"shots": 26,
+				"sources": {
+					"acid": 4.55,
+					"host attack_b": 43.75
+				},
+				"taken": 48.3,
+				"time": 18.4000000000001,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"skitter leap": 3,
+					"skitter leap broken": 2,
+					"spitter spit": 4
+				},
+				"ttk": {
+					"host": [
+						5.51666666666667,
+						8.48333333333333
+					],
+					"skitter": [
+						0.35,
+						2.75
+					],
+					"spitter": [
+						2.2
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 10,
+				"blow": 28.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "skitter leap",
+				"hits": 7,
+				"injectors": 1,
+				"landed": {
+					"acid": 1,
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"skitter leap": 2,
+					"spitter acid": 1
+				},
+				"last_second": 64.05,
+				"left": 0.0,
+				"seen": 135.8,
+				"shots": 10,
+				"sources": {
+					"acid": 4.55,
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"skitter leap": 56.0,
+					"spitter acid": 22.75
+				},
+				"taken": 158.55,
+				"time": 8.03333333333331,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 3,
+					"skitter leap": 4,
+					"spitter spit": 1
+				},
+				"ttk": {
+					"skitter": [
+						0.9
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 32,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 23,
+				"injectors": 1,
+				"landed": {
+					"acid": 3,
+					"host attack_a": 1,
+					"skitter leap": 1,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 67.9,
+				"shots": 32,
+				"sources": {
+					"acid": 13.65,
+					"host attack_a": 31.5,
+					"skitter leap": 28.0,
+					"spitter acid": 22.75
+				},
+				"taken": 95.9,
+				"time": 21.7,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_a broken": 1,
+					"host attack_b": 5,
+					"skitter leap": 8,
+					"skitter leap broken": 2,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						6.8,
+						14.85
+					],
+					"skitter": [
+						2.1,
+						3.81666666666667,
+						1.71666666666667
+					],
+					"spitter": [
+						1.03333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 7,
+				"blow": 43.75,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_b",
+				"hits": 6,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"skitter leap": 1
+				},
+				"last_second": 75.25,
+				"left": 0.0,
+				"seen": 147.0,
+				"shots": 7,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 87.5,
+					"skitter leap": 28.0
+				},
+				"taken": 147.0,
+				"time": 5.53333333333332,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"skitter leap": 3,
+					"spitter spit": 1
+				},
+				"ttk": {
+					"skitter": [
+						0.783333333333333
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 27,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 30,
+				"sources": {},
+				"taken": 0.0,
+				"time": 21.6833333333333,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"host attack_b broken": 1,
+					"skitter leap": 9,
+					"skitter leap broken": 1,
+					"spitter spit": 5,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						3.76666666666667,
+						9.23333333333333
+					],
+					"skitter": [
+						2.11666666666667,
+						2.38333333333333,
+						13.65
+					],
+					"spitter": [
+						1.33333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 30,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 22,
+				"injectors": 1,
+				"landed": {
+					"acid": 2,
+					"host attack_b": 2,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 119.35,
+				"shots": 30,
+				"sources": {
+					"acid": 9.1,
+					"host attack_b": 87.5,
+					"spitter acid": 22.75
+				},
+				"taken": 119.35,
+				"time": 20.8666666666667,
+				"tries": {
+					"host attack_a": 3,
+					"host attack_a broken": 1,
+					"host attack_b": 6,
+					"host attack_b broken": 1,
+					"skitter leap": 3,
+					"spitter attack_a": 1,
+					"spitter spit": 4
+				},
+				"ttk": {
+					"host": [
+						5.73333333333333,
+						9.48333333333333
+					],
+					"skitter": [
+						1.13333333333333,
+						1.25,
+						1.31666666666667
+					],
+					"spitter": [
+						3.08333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 2,
+				"landed": {
+					"acid": 1,
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"skitter attack_a": 1,
+					"skitter leap": 1,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 146.3,
+				"shots": 28,
+				"sources": {
+					"acid": 4.55,
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"skitter attack_a": 15.75,
+					"skitter leap": 28.0,
+					"spitter acid": 22.75
+				},
+				"taken": 146.3,
+				"time": 17.2500000000002,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 3,
+					"host attack_b broken": 1,
+					"skitter attack_a": 1,
+					"skitter leap": 7,
+					"skitter leap broken": 1,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"host": [
+						6.2,
+						4.55
+					],
+					"skitter": [
+						1.5,
+						0.0,
+						0.7
+					],
+					"spitter": [
+						1.95
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 35,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 2,
+				"landed": {
+					"host attack_a": 2,
+					"host attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 150.5,
+				"shots": 35,
+				"sources": {
+					"host attack_a": 63.0,
+					"host attack_b": 87.5
+				},
+				"taken": 150.5,
+				"time": 23.1166666666665,
+				"tries": {
+					"host attack_a": 5,
+					"host attack_b": 6,
+					"skitter attack_a": 1,
+					"skitter leap": 4,
+					"spitter spit": 5,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						11.8333333333333,
+						11.4166666666667
+					],
+					"skitter": [
+						2.28333333333333,
+						7.28333333333333
+					],
+					"spitter": [
+						3.73333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 39,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 20,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"spitter acid": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.0,
+				"shots": 39,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"spitter acid": 45.5
+				},
+				"taken": 120.75,
+				"time": 25.7333333333331,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 6,
+					"skitter leap": 2,
+					"spitter spit": 5
+				},
+				"ttk": {
+					"host": [
+						8.83333333333333,
+						5.65
+					],
+					"skitter": [
+						0.583333333333333,
+						1.58333333333333
+					],
+					"spitter": [
+						16.3833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 18,
+				"blow": 43.75,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_b",
+				"hits": 8,
+				"injectors": 1,
+				"landed": {
+					"acid": 2,
+					"host attack_a": 2,
+					"host attack_b": 2,
+					"spitter acid": 1
+				},
+				"last_second": 43.75,
+				"left": 0.0,
+				"seen": 182.35,
+				"shots": 18,
+				"sources": {
+					"acid": 9.1,
+					"host attack_a": 63.0,
+					"host attack_b": 87.5,
+					"spitter acid": 22.75
+				},
+				"taken": 182.35,
+				"time": 14.466666666667,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 6,
+					"skitter attack_a": 1,
+					"skitter leap": 9,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"skitter": [
+						0.0
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 4,
+				"blow": 43.75,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_b",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"acid": 5,
+					"host attack_a": 1,
+					"host attack_b": 3
+				},
+				"last_second": 57.4,
+				"left": 0.0,
+				"seen": 98.0,
+				"shots": 22,
+				"sources": {
+					"acid": 22.75,
+					"host attack_a": 31.5,
+					"host attack_b": 131.25
+				},
+				"taken": 185.5,
+				"time": 15.2333333333337,
+				"tries": {
+					"host attack_a": 3,
+					"host attack_b": 6,
+					"skitter leap": 6,
+					"skitter leap broken": 1,
+					"spitter spit": 1
+				},
+				"ttk": {
+					"skitter": [
+						1.83333333333333,
+						10.0333333333333
+					],
+					"spitter": [
+						0.983333333333333
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 22,
+				"injectors": 1,
+				"landed": {
+					"acid": 3,
+					"host attack_b": 1,
+					"skitter leap": 1,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 85.4,
+				"shots": 34,
+				"sources": {
+					"acid": 13.65,
+					"host attack_b": 43.75,
+					"skitter leap": 28.0,
+					"spitter acid": 22.75
+				},
+				"taken": 108.15,
+				"time": 24.5333333333331,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 7,
+					"host attack_b broken": 1,
+					"skitter leap": 5,
+					"skitter leap broken": 1,
+					"spitter spit": 5
+				},
+				"ttk": {
+					"host": [
+						9.06666666666667,
+						12.0666666666667
+					],
+					"skitter": [
+						1.1,
+						1.11666666666667,
+						1.73333333333333
+					],
+					"spitter": [
+						15.15
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 20,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 0,
+				"landed": {
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 22.75,
+				"shots": 20,
+				"sources": {
+					"spitter acid": 22.75
+				},
+				"taken": 22.75,
+				"time": 12.7833333333336,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_a broken": 1,
+					"host attack_b": 2,
+					"skitter attack_a": 1,
+					"skitter leap": 2,
+					"skitter leap broken": 1,
+					"spitter spit": 3,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						3.06666666666667,
+						3.1
+					],
+					"skitter": [
+						0.35,
+						0.383333333333333
+					],
+					"spitter": [
+						2.55
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 37,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 20,
+				"injectors": 2,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 119.0,
+				"shots": 37,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 87.5
+				},
+				"taken": 119.0,
+				"time": 22.9999999999999,
+				"tries": {
+					"host attack_a": 4,
+					"host attack_a broken": 1,
+					"host attack_b": 5,
+					"skitter leap": 3,
+					"skitter leap broken": 1,
+					"spitter attack_a": 1,
+					"spitter spit": 5
+				},
+				"ttk": {
+					"host": [
+						6.48333333333333,
+						9.85
+					],
+					"skitter": [
+						1.36666666666667,
+						0.566666666666667
+					],
+					"spitter": [
+						4.96666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 12,
+				"blow": 43.75,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_b",
+				"hits": 13,
+				"injectors": 1,
+				"landed": {
+					"acid": 2,
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"skitter leap": 1,
+					"spitter acid": 2
+				},
+				"last_second": 43.75,
+				"left": 0.0,
+				"seen": 107.1,
+				"shots": 12,
+				"sources": {
+					"acid": 9.1,
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"skitter leap": 28.0,
+					"spitter acid": 45.5
+				},
+				"taken": 157.85,
+				"time": 10.7166666666668,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_a broken": 1,
+					"host attack_b": 3,
+					"host attack_b broken": 1,
+					"skitter leap": 4,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						1.91666666666667
+					],
+					"skitter": [
+						1.41666666666667,
+						1.28333333333333
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 7,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 1,
+				"landed": {
+					"acid": 2,
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"spitter acid": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 107.1,
+				"shots": 25,
+				"sources": {
+					"acid": 9.1,
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"spitter acid": 45.5
+				},
+				"taken": 129.85,
+				"time": 21.15,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 5,
+					"skitter attack_a": 1,
+					"skitter leap": 8,
+					"spitter spit": 5,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						4.15,
+						8.4
+					],
+					"skitter": [
+						1.78333333333333,
+						11.3666666666667,
+						0.933333333333333
+					],
+					"spitter": [
+						4.68333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 19,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {
+					"host attack_a": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 22,
+				"sources": {
+					"host attack_a": 31.5
+				},
+				"taken": 31.5,
+				"time": 12.0166666666669,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"skitter leap": 2,
+					"skitter leap broken": 1,
+					"spitter attack_a": 1,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						5.26666666666667,
+						8.16666666666667
+					],
+					"skitter": [
+						0.3,
+						0.333333333333333
+					],
+					"spitter": [
+						1.6
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 23,
+				"blow": 31.5,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_a",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"acid": 1,
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"spitter acid": 2
+				},
+				"last_second": 54.25,
+				"left": 0.0,
+				"seen": 71.05,
+				"shots": 23,
+				"sources": {
+					"acid": 4.55,
+					"host attack_a": 31.5,
+					"host attack_b": 87.5,
+					"spitter acid": 45.5
+				},
+				"taken": 169.05,
+				"time": 15.3333333333337,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"skitter attack_a": 1,
+					"skitter attack_a broken": 1,
+					"skitter leap": 6,
+					"skitter leap broken": 1,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"host": [
+						4.83333333333333
+					],
+					"skitter": [
+						3.33333333333333,
+						7.35
+					],
+					"spitter": [
+						1.11666666666667
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 2,
+					"host attack_b": 1,
+					"skitter leap": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 134.75,
+				"shots": 31,
+				"sources": {
+					"host attack_a": 63.0,
+					"host attack_b": 43.75,
+					"skitter leap": 28.0
+				},
+				"taken": 134.75,
+				"time": 22.1333333333333,
+				"tries": {
+					"host attack_a": 5,
+					"host attack_a broken": 1,
+					"host attack_b": 5,
+					"host attack_b broken": 1,
+					"skitter leap": 9,
+					"spitter spit": 5,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						5.73333333333333,
+						9.4
+					],
+					"skitter": [
+						1.83333333333333,
+						12.5166666666667,
+						1.28333333333333
+					],
+					"spitter": [
+						2.76666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 23,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"skitter leap": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 103.25,
+				"shots": 23,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 43.75,
+					"skitter leap": 28.0
+				},
+				"taken": 103.25,
+				"time": 22.4999999999999,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 5,
+					"skitter attack_a": 1,
+					"skitter attack_a broken": 1,
+					"skitter leap": 5,
+					"skitter leap broken": 1,
+					"spitter spit": 4,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						3.46666666666667,
+						11.6833333333333
+					],
+					"skitter": [
+						0.4,
+						7.33333333333333
+					],
+					"spitter": [
+						4.23333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			}
+		],
+		"seen": 83.405916804325,
+		"skill": "average",
+		"sources": {
+			"acid": 5.2,
+			"host attack_a": 28.3,
+			"host attack_b": 52.5,
+			"skitter attack_a": 0.8,
+			"skitter leap": 12.6,
+			"spitter acid": 17.1
+		},
+		"taken": 116.5325,
+		"time": 17.8091666666667,
+		"tries": {
+			"host attack_a": 2.4,
+			"host attack_a broken": 0.6,
+			"host attack_b": 4.8,
+			"host attack_b broken": 0.6,
+			"skitter attack_a": 0.7,
+			"skitter attack_a broken": 0.2,
+			"skitter leap": 5.5,
+			"skitter leap broken": 1.1,
+			"spitter attack_a": 0.3,
+			"spitter spit": 4.0,
+			"spitter spit broken": 0.6
+		},
+		"ttk": {
+			"host": 6.8,
+			"skitter": 1.4,
+			"spitter": 2.8
+		},
+		"win": 70.0
+	},
+	{
+		"accuracy": 67.2932330827068,
+		"ammo": 24.8,
+		"difficulty": "Standard",
+		"killers": {
+			"host attack_a": 2
+		},
+		"left": 0.0,
+		"mix": "skitter*2,host*2,spitter",
+		"rows": [
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"acid": 3,
+					"skitter leap": 1,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 13.65,
+				"shots": 41,
+				"sources": {
+					"acid": 13.65,
+					"skitter leap": 28.0,
+					"spitter acid": 22.75
+				},
+				"taken": 64.4,
+				"time": 23.6166666666665,
+				"tries": {
+					"host attack_b": 5,
+					"skitter attack_a": 1,
+					"skitter leap": 10,
+					"skitter leap broken": 1,
+					"spitter spit": 4
+				},
+				"ttk": {
+					"host": [
+						6.65,
+						5.41666666666667
+					],
+					"skitter": [
+						9.33333333333333,
+						11.9833333333333
+					],
+					"spitter": [
+						2.35
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 24,
+				"injectors": 0,
+				"landed": {
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 43.75,
+				"shots": 33,
+				"sources": {
+					"host attack_b": 43.75
+				},
+				"taken": 43.75,
+				"time": 19.2500000000001,
+				"tries": {
+					"host attack_b": 4,
+					"skitter leap": 9,
+					"skitter leap broken": 3,
+					"spitter spit": 2,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						5.46666666666667,
+						3.38333333333333
+					],
+					"skitter": [
+						2.75,
+						10.8833333333333,
+						3.03333333333333
+					],
+					"spitter": [
+						0.55
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 119.0,
+				"shots": 28,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 87.5
+				},
+				"taken": 119.0,
+				"time": 16.8833333333336,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 4,
+					"skitter leap": 3,
+					"skitter leap broken": 1,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						5.7,
+						9.98333333333333
+					],
+					"skitter": [
+						0.0,
+						2.73333333333333
+					],
+					"spitter": [
+						0.666666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 20,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 20,
+				"injectors": 1,
+				"landed": {
+					"host attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 87.5,
+				"shots": 23,
+				"sources": {
+					"host attack_b": 87.5
+				},
+				"taken": 87.5,
+				"time": 13.9333333333337,
+				"tries": {
+					"host attack_b": 4,
+					"skitter leap": 2,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"host": [
+						4.9,
+						4.86666666666667
+					],
+					"skitter": [
+						0.0,
+						2.51666666666667
+					],
+					"spitter": [
+						0.666666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 36,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 0,
+				"landed": {
+					"acid": 2,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 31.85,
+				"shots": 36,
+				"sources": {
+					"acid": 9.1,
+					"spitter acid": 22.75
+				},
+				"taken": 31.85,
+				"time": 17.3333333333335,
+				"tries": {
+					"host attack_b": 3,
+					"skitter leap": 2,
+					"spitter spit": 4
+				},
+				"ttk": {
+					"host": [
+						1.21666666666667,
+						6.8
+					],
+					"skitter": [
+						2.25,
+						0.2
+					],
+					"spitter": [
+						10.2666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 29,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 20,
+				"injectors": 0,
+				"landed": {
+					"spitter attack_a": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 24.5,
+				"shots": 29,
+				"sources": {
+					"spitter attack_a": 24.5
+				},
+				"taken": 24.5,
+				"time": 14.6000000000004,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_a broken": 1,
+					"host attack_b": 3,
+					"skitter leap": 2,
+					"skitter leap broken": 1,
+					"spitter attack_a": 1,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"host": [
+						5.9,
+						5.45
+					],
+					"skitter": [
+						0.466666666666667,
+						0.416666666666667
+					],
+					"spitter": [
+						1.26666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 20,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"host attack_b": 2,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 110.25,
+				"shots": 23,
+				"sources": {
+					"host attack_b": 87.5,
+					"spitter acid": 22.75
+				},
+				"taken": 110.25,
+				"time": 11.9333333333336,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 4,
+					"host attack_b broken": 1,
+					"skitter leap": 2,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						4.51666666666667,
+						6.31666666666667
+					],
+					"skitter": [
+						2.21666666666667,
+						0.0
+					],
+					"spitter": [
+						1.18333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 9,
+				"blow": 31.5,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_a",
+				"hits": 8,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"skitter attack_a": 1
+				},
+				"last_second": 91.0,
+				"left": 0.0,
+				"seen": 59.5,
+				"shots": 12,
+				"sources": {
+					"host attack_a": 31.5,
+					"host attack_b": 87.5,
+					"skitter attack_a": 15.75
+				},
+				"taken": 134.75,
+				"time": 9.51666666666672,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 3,
+					"skitter attack_a": 2,
+					"skitter leap": 4,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						5.45
+					],
+					"skitter": [
+						1.25
+					]
+				},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 18,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 18,
+				"injectors": 1,
+				"landed": {
+					"acid": 4,
+					"spitter acid": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 40.95,
+				"shots": 27,
+				"sources": {
+					"acid": 18.2,
+					"spitter acid": 45.5
+				},
+				"taken": 63.7,
+				"time": 16.6000000000002,
+				"tries": {
+					"host attack_b": 4,
+					"skitter leap": 3,
+					"skitter leap broken": 1,
+					"spitter spit": 4,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						7.46666666666667,
+						7.36666666666667
+					],
+					"skitter": [
+						2.55,
+						0.0
+					],
+					"spitter": [
+						8.65
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 32,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 22,
+				"injectors": 0,
+				"landed": {
+					"acid": 2,
+					"spitter acid": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 31.85,
+				"shots": 32,
+				"sources": {
+					"acid": 9.1,
+					"spitter acid": 22.75
+				},
+				"taken": 31.85,
+				"time": 19.5500000000001,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 3,
+					"host attack_b broken": 1,
+					"skitter leap": 3,
+					"spitter spit": 3,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						1.31666666666667,
+						5.05
+					],
+					"skitter": [
+						1.46666666666667,
+						1.66666666666667,
+						0.2
+					],
+					"spitter": [
+						3.78333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 24,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"acid": 3,
+					"spitter acid": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 36.4,
+				"shots": 27,
+				"sources": {
+					"acid": 13.65,
+					"spitter acid": 45.5
+				},
+				"taken": 59.15,
+				"time": 15.616666666667,
+				"tries": {
+					"host attack_b": 3,
+					"skitter leap": 3,
+					"skitter leap broken": 1,
+					"spitter spit": 3
+				},
+				"ttk": {
+					"host": [
+						0.75,
+						4.9
+					],
+					"skitter": [
+						3.43333333333333,
+						0.183333333333333
+					],
+					"spitter": [
+						3.6
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 27,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 43.75,
+				"shots": 27,
+				"sources": {
+					"host attack_b": 43.75
+				},
+				"taken": 43.75,
+				"time": 12.616666666667,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"skitter attack_a": 1,
+					"skitter leap": 3,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						3.58333333333333,
+						5.15
+					],
+					"skitter": [
+						2.18333333333333,
+						4.16666666666667
+					],
+					"spitter": [
+						0.883333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 13,
+				"injectors": 1,
+				"landed": {
+					"acid": 3,
+					"spitter acid": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 36.4,
+				"shots": 34,
+				"sources": {
+					"acid": 13.65,
+					"spitter acid": 45.5
+				},
+				"taken": 59.15,
+				"time": 19.9500000000001,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 1,
+					"skitter leap": 1,
+					"spitter spit": 4
+				},
+				"ttk": {
+					"host": [
+						1.56666666666667,
+						4.68333333333333
+					],
+					"skitter": [
+						0.0,
+						0.0
+					],
+					"spitter": [
+						4.5
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 18,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 43.75,
+				"shots": 18,
+				"sources": {
+					"host attack_b": 43.75
+				},
+				"taken": 43.75,
+				"time": 13.2333333333337,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"host attack_b broken": 1,
+					"skitter leap": 2,
+					"skitter leap broken": 1,
+					"spitter spit": 3,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						0.516666666666667,
+						7.16666666666667
+					],
+					"skitter": [
+						0.516666666666667,
+						1.6
+					],
+					"spitter": [
+						0.433333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 30,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 43.75,
+				"shots": 30,
+				"sources": {
+					"host attack_b": 43.75
+				},
+				"taken": 43.75,
+				"time": 17.4666666666669,
+				"tries": {
+					"host attack_b": 4,
+					"host attack_b broken": 1,
+					"skitter leap": 3,
+					"skitter leap broken": 2,
+					"spitter spit": 4,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						3.36666666666667,
+						7.9
+					],
+					"skitter": [
+						0.816666666666667,
+						1.25
+					],
+					"spitter": [
+						2.03333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 20,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 18,
+				"injectors": 1,
+				"landed": {
+					"acid": 1,
+					"host attack_b": 1,
+					"skitter leap": 1,
+					"spitter attack_a": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 57.05,
+				"shots": 23,
+				"sources": {
+					"acid": 4.55,
+					"host attack_b": 43.75,
+					"skitter leap": 28.0,
+					"spitter attack_a": 24.5
+				},
+				"taken": 100.8,
+				"time": 16.7666666666669,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 4,
+					"skitter attack_a": 1,
+					"skitter leap": 5,
+					"spitter attack_a": 1,
+					"spitter spit": 4,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						2.0,
+						1.16666666666667
+					],
+					"skitter": [
+						1.33333333333333,
+						7.23333333333333
+					],
+					"spitter": [
+						4.48333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 23,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 21,
+				"injectors": 0,
+				"landed": {
+					"host attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 43.75,
+				"shots": 26,
+				"sources": {
+					"host attack_b": 43.75
+				},
+				"taken": 43.75,
+				"time": 16.7833333333336,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_a broken": 1,
+					"host attack_b": 3,
+					"skitter leap": 4,
+					"spitter spit": 4,
+					"spitter spit broken": 1
+				},
+				"ttk": {
+					"host": [
+						2.88333333333333,
+						9.76666666666667
+					],
+					"skitter": [
+						1.56666666666667,
+						1.6
+					],
+					"spitter": [
+						0.683333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 25,
+				"sources": {},
+				"taken": 0.0,
+				"time": 13.566666666667,
+				"tries": {
+					"host attack_b": 2,
+					"skitter leap": 5,
+					"skitter leap broken": 1,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						1.35,
+						6.33333333333333
+					],
+					"skitter": [
+						1.3,
+						6.38333333333333
+					],
+					"spitter": [
+						0.633333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 26,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"acid": 5,
+					"host attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 66.5,
+				"shots": 26,
+				"sources": {
+					"acid": 22.75,
+					"host attack_b": 87.5
+				},
+				"taken": 110.25,
+				"time": 13.266666666667,
+				"tries": {
+					"host attack_a": 1,
+					"host attack_b": 2,
+					"skitter leap": 2,
+					"spitter spit": 2
+				},
+				"ttk": {
+					"host": [
+						2.48333333333333,
+						1.43333333333333
+					],
+					"skitter": [
+						1.76666666666667,
+						0.233333333333333
+					],
+					"spitter": [
+						0.916666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 12,
+				"blow": 31.5,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "host attack_a",
+				"hits": 11,
+				"injectors": 1,
+				"landed": {
+					"host attack_a": 2,
+					"host attack_b": 2
+				},
+				"last_second": 31.5,
+				"left": 0.0,
+				"seen": 150.5,
+				"shots": 12,
+				"sources": {
+					"host attack_a": 63.0,
+					"host attack_b": 87.5
+				},
+				"taken": 150.5,
+				"time": 9.68333333333339,
+				"tries": {
+					"host attack_a": 2,
+					"host attack_b": 3,
+					"skitter leap": 5,
+					"spitter spit": 1
+				},
+				"ttk": {
+					"skitter": [
+						3.16666666666667
+					]
+				},
+				"unseen": false,
+				"win": false
+			}
+		],
+		"seen": 79.3801229508197,
+		"skill": "competent",
+		"sources": {
+			"acid": 5.2,
+			"host attack_a": 6.3,
+			"host attack_b": 39.4,
+			"skitter attack_a": 0.8,
+			"skitter leap": 2.8,
+			"spitter acid": 11.4,
+			"spitter attack_a": 2.5
+		},
+		"taken": 68.32,
+		"time": 15.6083333333335,
+		"tries": {
+			"host attack_a": 1.2,
+			"host attack_a broken": 0.2,
+			"host attack_b": 3.5,
+			"host attack_b broken": 0.4,
+			"skitter attack_a": 0.4,
+			"skitter leap": 4.0,
+			"skitter leap broken": 1.0,
+			"spitter attack_a": 0.2,
+			"spitter spit": 3.1,
+			"spitter spit broken": 0.7
+		},
+		"ttk": {
+			"host": 4.9,
+			"skitter": 1.6,
+			"spitter": 1.3
+		},
+		"win": 90.0
+	},
+	{
+		"accuracy": 55.2919708029197,
+		"ammo": 27.4,
+		"difficulty": "Standard",
+		"killers": {
+			"stalker attack_b": 3
+		},
+		"left": 0.0,
+		"mix": "stalker",
+		"rows": [
+			{
+				"ammo": 32,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 32,
+				"sources": {},
+				"taken": 0.0,
+				"time": 20.0333333333334,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						18.0166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 31,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 21.6,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						20.6333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 35,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 35,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 22.1333333333333,
+				"tries": {
+					"stalker attack_b": 4
+				},
+				"ttk": {
+					"stalker": [
+						20.3666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 28,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 18.7333333333335,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						17.5833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 28,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 16.9666666666669,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"ttk": {
+					"stalker": [
+						16.35
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 21,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "stalker attack_b",
+				"hits": 11,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 21,
+				"sources": {
+					"stalker attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 14.0333333333336,
+				"tries": {
+					"stalker attack_b": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 12,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "stalker attack_b",
+				"hits": 2,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 12,
+				"sources": {
+					"stalker attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 7.94999999999998,
+				"tries": {
+					"stalker attack_b": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 34,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 18,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 127.6,
+				"shots": 34,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 98.6
+				},
+				"taken": 127.6,
+				"time": 25.1999999999998,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_b": 4
+				},
+				"ttk": {
+					"stalker": [
+						23.6666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 24,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "stalker attack_b",
+				"hits": 11,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 176.9,
+				"shots": 24,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 147.9
+				},
+				"taken": 176.9,
+				"time": 14.1166666666669,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 30,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 78.3,
+				"shots": 30,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 49.3
+				},
+				"taken": 78.3,
+				"time": 15.5500000000003,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						13.1666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 22,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 22,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 12.9000000000003,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						11.9
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 78.3,
+				"shots": 31,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 49.3
+				},
+				"taken": 78.3,
+				"time": 19.7833333333334,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 4,
+					"stalker attack_b broken": 1
+				},
+				"ttk": {
+					"stalker": [
+						19.1833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 36,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 36,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 23.9333333333332,
+				"tries": {
+					"stalker attack_b": 4
+				},
+				"ttk": {
+					"stalker": [
+						21.95
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 26,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 26,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 16.6000000000002,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						13.85
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 22,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 14,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 78.3,
+				"shots": 22,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 49.3
+				},
+				"taken": 78.3,
+				"time": 14.6333333333337,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 3,
+					"stalker attack_b broken": 1
+				},
+				"ttk": {
+					"stalker": [
+						12.9666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 23,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 23,
+				"sources": {},
+				"taken": 0.0,
+				"time": 15.0833333333337,
+				"tries": {
+					"stalker attack_b": 2,
+					"stalker attack_b broken": 1
+				},
+				"ttk": {
+					"stalker": [
+						14.4166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 38,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 23.5333333333332,
+				"tries": {
+					"stalker attack_b": 4
+				},
+				"ttk": {
+					"stalker": [
+						21.8833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 18,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_a": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 29.0,
+				"shots": 28,
+				"sources": {
+					"stalker attack_a": 29.0
+				},
+				"taken": 29.0,
+				"time": 20.0333333333334,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_a broken": 1,
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						19.1166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 27,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 78.3,
+				"shots": 27,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 49.3
+				},
+				"taken": 78.3,
+				"time": 16.7333333333336,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						15.4333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 20,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 12,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 20,
+				"sources": {},
+				"taken": 0.0,
+				"time": 14.9833333333337,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						11.9666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			}
+		],
+		"seen": 99.9999999999999,
+		"skill": "average",
+		"sources": {
+			"stalker attack_a": 10.1,
+			"stalker attack_b": 66.6
+		},
+		"taken": 76.705,
+		"time": 17.7266666666668,
+		"tries": {
+			"stalker attack_a": 1.2,
+			"stalker attack_a broken": 0.1,
+			"stalker attack_b": 3.1,
+			"stalker attack_b broken": 0.3
+		},
+		"ttk": {
+			"stalker": 17.6
+		},
+		"win": 85.0
+	},
+	{
+		"accuracy": 55.6122448979592,
+		"ammo": 29.4,
+		"difficulty": "Standard",
+		"killers": {
+			"stalker attack_b": 1
+		},
+		"left": 0.0,
+		"mix": "stalker",
+		"rows": [
+			{
+				"ammo": 31,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "stalker attack_b",
+				"hits": 14,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 31,
+				"sources": {
+					"stalker attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 15.1833333333337,
+				"tries": {
+					"stalker attack_b": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 27,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 27,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 12.7000000000003,
+				"tries": {
+					"stalker attack_b": 1
+				},
+				"ttk": {
+					"stalker": [
+						12.1
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 31,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 14.0500000000004,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						13.05
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 29,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 29,
+				"sources": {},
+				"taken": 0.0,
+				"time": 15.0833333333337,
+				"tries": {
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						14.3666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 31,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 17.3500000000002,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						15.2666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 28,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 14.616666666667,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						12.4
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 22,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 22,
+				"sources": {},
+				"taken": 0.0,
+				"time": 9.85000000000015,
+				"tries": {
+					"stalker attack_a": 1
+				},
+				"ttk": {
+					"stalker": [
+						9.33333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 27,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 27,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 20.7333333333333,
+				"tries": {
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						18.8333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 18,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 33,
+				"sources": {},
+				"taken": 0.0,
+				"time": 14.7333333333337,
+				"tries": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						14.0333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 40,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 40,
+				"sources": {
+					"stalker attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 22.3499999999999,
+				"tries": {
+					"stalker attack_b": 5,
+					"stalker attack_b broken": 1
+				},
+				"ttk": {
+					"stalker": [
+						20.1666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 13,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 28,
+				"sources": {},
+				"taken": 0.0,
+				"time": 12.4500000000003,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						11.5
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_a": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 29.0,
+				"shots": 31,
+				"sources": {
+					"stalker attack_a": 29.0
+				},
+				"taken": 29.0,
+				"time": 19.0833333333334,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_b": 1
+				},
+				"ttk": {
+					"stalker": [
+						18.4
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 21,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 16,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 21,
+				"sources": {},
+				"taken": 0.0,
+				"time": 9.58333333333347,
+				"tries": {
+					"stalker attack_a": 1
+				},
+				"ttk": {
+					"stalker": [
+						8.85
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 33,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 14.6333333333337,
+				"tries": {
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						13.9166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 33,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 16.7500000000002,
+				"tries": {
+					"stalker attack_b": 3
+				},
+				"ttk": {
+					"stalker": [
+						16.05
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 25,
+				"sources": {},
+				"taken": 0.0,
+				"time": 13.6833333333337,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						12.4666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 17,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 33,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 16.7833333333336,
+				"tries": {
+					"stalker attack_b": 2
+				},
+				"ttk": {
+					"stalker": [
+						15.6166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 19,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 38,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 21.4333333333333,
+				"tries": {
+					"stalker attack_b": 5
+				},
+				"ttk": {
+					"stalker": [
+						20.4333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 14,
+				"injectors": 0,
+				"landed": {
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 28,
+				"sources": {
+					"stalker attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 14.316666666667,
+				"tries": {
+					"stalker attack_b": 3,
+					"stalker attack_b broken": 1
+				},
+				"ttk": {
+					"stalker": [
+						13.2666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 19,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 15,
+				"injectors": 1,
+				"landed": {
+					"stalker attack_a": 1,
+					"stalker attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 78.3,
+				"shots": 19,
+				"sources": {
+					"stalker attack_a": 29.0,
+					"stalker attack_b": 49.3
+				},
+				"taken": 78.3,
+				"time": 9.25000000000012,
+				"tries": {
+					"stalker attack_a": 2,
+					"stalker attack_b": 1
+				},
+				"ttk": {
+					"stalker": [
+						6.81666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			}
+		],
+		"seen": 100.0,
+		"skill": "competent",
+		"sources": {
+			"stalker attack_a": 2.9,
+			"stalker attack_b": 44.4
+		},
+		"taken": 47.27,
+		"time": 15.2308333333336,
+		"tries": {
+			"stalker attack_a": 0.6,
+			"stalker attack_b": 2.9,
+			"stalker attack_b broken": 0.2
+		},
+		"ttk": {
+			"stalker": 13.9
+		},
+		"win": 95.0
+	},
+	{
+		"accuracy": 89.4029850746269,
+		"ammo": 33.5,
+		"difficulty": "Standard",
+		"killers": {
+			"warden attack_b": 7,
+			"warden charge": 2
+		},
+		"left": 0.0,
+		"mix": "warden",
+		"rows": [
+			{
+				"ammo": 31,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 28,
+				"injectors": 1,
+				"landed": {
+					"warden charge": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 55.1,
+				"shots": 31,
+				"sources": {
+					"warden charge": 55.1
+				},
+				"taken": 55.1,
+				"time": 27.6666666666663,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						25.2
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 32,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 38,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 38.0833333333324,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 4,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						34.7166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 31,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 28,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 31,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 37.4166666666658,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 5,
+					"warden charge": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 39,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 35,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 39,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 44.5166666666653,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						41.1666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 54,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 47,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 54,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 70.0333333333306,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 8,
+					"warden charge": 8
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 43,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 39,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 43,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 47.1999999999985,
+				"tries": {
+					"warden attack_a": 3,
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						43.35
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 41,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 36,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 41,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 32.166666666666,
+				"tries": {
+					"warden attack_a": 2,
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						28.9833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 33,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 33,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 26.9999999999997,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						24.5
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 26,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 23,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 26,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 26.1833333333331,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 3,
+					"warden charge": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 30,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 29,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 30,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 23.3166666666665,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 2,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						20.7833333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 30,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 25,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 30,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 44.3166666666654,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 29,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 26,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 29,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 33.1333333333327,
+				"tries": {
+					"warden attack_b": 4,
+					"warden charge": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 28,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 28,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 28,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 17.8333333333335,
+				"tries": {
+					"warden attack_b": 2,
+					"warden charge": 3,
+					"warden charge broken": 1
+				},
+				"ttk": {
+					"warden": [
+						17.2333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 21,
+				"blow": 55.1,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden charge",
+				"hits": 21,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2,
+					"warden charge": 1
+				},
+				"last_second": 55.1,
+				"left": 0.0,
+				"seen": 153.7,
+				"shots": 21,
+				"sources": {
+					"warden attack_b": 98.6,
+					"warden charge": 55.1
+				},
+				"taken": 153.7,
+				"time": 21.95,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 2,
+					"warden charge": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 17,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 13,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 17,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 27.2999999999997,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 3,
+					"warden charge": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 34,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 30,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2,
+					"warden charge": 1
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 153.7,
+				"shots": 34,
+				"sources": {
+					"warden attack_b": 98.6,
+					"warden charge": 55.1
+				},
+				"taken": 153.7,
+				"time": 33.3499999999994,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 4,
+					"warden charge": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 39,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 35,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 1,
+					"warden charge": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 104.4,
+				"shots": 39,
+				"sources": {
+					"warden attack_b": 49.3,
+					"warden charge": 55.1
+				},
+				"taken": 104.4,
+				"time": 32.6833333333327,
+				"tries": {
+					"warden attack_a": 2,
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						29.6166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 14,
+				"blow": 55.1,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden charge",
+				"hits": 13,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1,
+					"warden charge": 1
+				},
+				"last_second": 55.1,
+				"left": 0.0,
+				"seen": 104.4,
+				"shots": 14,
+				"sources": {
+					"warden attack_b": 49.3,
+					"warden charge": 55.1
+				},
+				"taken": 104.4,
+				"time": 11.1333333333335,
+				"tries": {
+					"warden attack_b": 1,
+					"warden charge": 2
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 51,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 44,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 51,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 42.6666666666654,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 5,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						39.2666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 41,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 34,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 41,
+				"sources": {},
+				"taken": 0.0,
+				"time": 31.7166666666661,
+				"tries": {
+					"warden attack_b": 4,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						29.9
+					]
+				},
+				"unseen": false,
+				"win": true
+			}
+		],
+		"seen": 100.0,
+		"skill": "average",
+		"sources": {
+			"warden attack_b": 86.3,
+			"warden charge": 13.8
+		},
+		"taken": 100.05,
+		"time": 33.4833333333326,
+		"tries": {
+			"warden attack_a": 1.5,
+			"warden attack_b": 3.9,
+			"warden charge": 4.3,
+			"warden charge broken": 0.1
+		},
+		"ttk": {
+			"warden": 29.6
+		},
+		"win": 55.0
+	},
+	{
+		"accuracy": 87.4701670644391,
+		"ammo": 36.5,
+		"difficulty": "Standard",
+		"killers": {
+			"warden attack_b": 2,
+			"warden charge": 2
+		},
+		"left": 0.0,
+		"mix": "warden",
+		"rows": [
+			{
+				"ammo": 47,
+				"blow": 55.1,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden charge",
+				"hits": 40,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1,
+					"warden charge": 1
+				},
+				"last_second": 55.1,
+				"left": 0.0,
+				"seen": 104.4,
+				"shots": 47,
+				"sources": {
+					"warden attack_b": 49.3,
+					"warden charge": 55.1
+				},
+				"taken": 104.4,
+				"time": 49.2666666666652,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 5,
+					"warden charge": 6
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 33,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 32,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 1,
+					"warden charge": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 104.4,
+				"shots": 33,
+				"sources": {
+					"warden attack_b": 49.3,
+					"warden charge": 55.1
+				},
+				"taken": 104.4,
+				"time": 22.5666666666666,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						20.6666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 36,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 38,
+				"sources": {},
+				"taken": 0.0,
+				"time": 29.2666666666662,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						28.3333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 54,
+				"blow": 55.1,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden charge",
+				"hits": 42,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1,
+					"warden charge": 1
+				},
+				"last_second": 55.1,
+				"left": 0.0,
+				"seen": 104.4,
+				"shots": 54,
+				"sources": {
+					"warden attack_b": 49.3,
+					"warden charge": 55.1
+				},
+				"taken": 104.4,
+				"time": 76.5166666666636,
+				"tries": {
+					"warden attack_a": 2,
+					"warden attack_b": 8,
+					"warden charge": 9
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 41,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 35,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 41,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 28.4999999999996,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 3,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						28.1
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 42,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 47,
+				"injectors": 1,
+				"landed": {
+					"warden attack_a": 1,
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 87.0,
+				"shots": 60,
+				"sources": {
+					"warden attack_a": 37.7,
+					"warden attack_b": 49.3
+				},
+				"taken": 87.0,
+				"time": 66.5999999999974,
+				"tries": {
+					"warden attack_a": 2,
+					"warden attack_b": 8,
+					"warden charge": 7
+				},
+				"ttk": {
+					"warden": [
+						62.65
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 41,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 34,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 41,
+				"sources": {},
+				"taken": 0.0,
+				"time": 40.2833333333322,
+				"tries": {
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						37.2666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 38,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 37,
+				"injectors": 1,
+				"landed": {
+					"blast": 1,
+					"warden charge": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 105.634249884742,
+				"shots": 38,
+				"sources": {
+					"blast": 50.5342498847416,
+					"warden charge": 55.1
+				},
+				"taken": 105.634249884742,
+				"time": 32.2333333333327,
+				"tries": {
+					"warden attack_b": 4,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						31.2166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 45,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 43,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 45,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 35.8499999999992,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						35.5
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 38,
+				"injectors": 1,
+				"landed": {
+					"warden attack_a": 1,
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 87.0,
+				"shots": 43,
+				"sources": {
+					"warden attack_a": 37.7,
+					"warden attack_b": 49.3
+				},
+				"taken": 87.0,
+				"time": 31.5333333333327,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 5,
+					"warden attack_b broken": 1,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						29.5333333333333
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 52,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 42,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 52,
+				"sources": {},
+				"taken": 0.0,
+				"time": 42.8499999999988,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						39.8666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 43,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 35,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 43,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 41.4833333333323,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 5,
+					"warden charge": 4
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 34,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 33,
+				"injectors": 1,
+				"landed": {
+					"warden charge": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 55.1,
+				"shots": 34,
+				"sources": {
+					"warden charge": 55.1
+				},
+				"taken": 55.1,
+				"time": 23.5499999999998,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 2,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						23.1666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 15,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 33,
+				"injectors": 1,
+				"landed": {
+					"warden charge": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 110.2,
+				"shots": 33,
+				"sources": {
+					"warden charge": 110.2
+				},
+				"taken": 110.2,
+				"time": 30.6166666666661,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						27.85
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 43,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 35,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 43,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 24.6499999999998,
+				"tries": {
+					"warden attack_b": 2,
+					"warden charge": 3
+				},
+				"ttk": {
+					"warden": [
+						21.65
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 42,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 33,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 42,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 33.1333333333326,
+				"tries": {
+					"warden attack_a": 1,
+					"warden attack_b": 3,
+					"warden charge": 4
+				},
+				"ttk": {
+					"warden": [
+						30.8666666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 35,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 48,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 2
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 98.6,
+				"shots": 53,
+				"sources": {
+					"warden attack_b": 98.6
+				},
+				"taken": 98.6,
+				"time": 58.0999999999979,
+				"tries": {
+					"warden attack_a": 2,
+					"warden attack_b": 6,
+					"warden charge": 6
+				},
+				"ttk": {
+					"warden": [
+						57.75
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 13,
+				"blow": 49.3,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "warden attack_b",
+				"hits": 29,
+				"injectors": 1,
+				"landed": {
+					"warden attack_b": 3
+				},
+				"last_second": 49.3,
+				"left": 0.0,
+				"seen": 147.9,
+				"shots": 31,
+				"sources": {
+					"warden attack_b": 147.9
+				},
+				"taken": 147.9,
+				"time": 23.9999999999999,
+				"tries": {
+					"warden attack_b": 3,
+					"warden charge": 3
+				},
+				"ttk": {},
+				"unseen": false,
+				"win": false
+			},
+			{
+				"ammo": 25,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 39,
+				"injectors": 0,
+				"landed": {
+					"warden attack_b": 1
+				},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 49.3,
+				"shots": 43,
+				"sources": {
+					"warden attack_b": 49.3
+				},
+				"taken": 49.3,
+				"time": 38.849999999999,
+				"tries": {
+					"warden attack_b": 4,
+					"warden charge": 5
+				},
+				"ttk": {
+					"warden": [
+						38.3
+					]
+				},
+				"unseen": false,
+				"win": true
+			},
+			{
+				"ammo": 24,
+				"blow": 0.0,
+				"boss_loss": {},
+				"boss_open": 0.0,
+				"boss_phases": [],
+				"by": "",
+				"hits": 22,
+				"injectors": 0,
+				"landed": {},
+				"last_second": 0.0,
+				"left": 0.0,
+				"seen": 0.0,
+				"shots": 24,
+				"sources": {},
+				"taken": 0.0,
+				"time": 13.616666666667,
+				"tries": {
+					"warden attack_b": 1,
+					"warden charge": 2
+				},
+				"ttk": {
+					"warden": [
+						10.5166666666667
+					]
+				},
+				"unseen": false,
+				"win": true
+			}
+		],
+		"seen": 100.0,
+		"skill": "competent",
+		"sources": {
+			"blast": 2.5,
+			"warden attack_a": 3.8,
+			"warden attack_b": 49.3,
+			"warden charge": 19.3
+		},
+		"taken": 74.8817124942371,
+		"time": 37.1733333333324,
+		"tries": {
+			"warden attack_a": 1.1,
+			"warden attack_b": 4.5,
+			"warden attack_b broken": 0.1,
+			"warden charge": 4.8
+		},
+		"ttk": {
+			"warden": 30.9
+		},
+		"win": 80.0
+	}
+]
