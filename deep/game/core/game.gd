@@ -66,6 +66,8 @@ var seconds := 0.0
 ## Everything read or heard: [{id, title, text}].
 ## `later` marks what was found further on than the chapter being replayed.
 var journal: Array = []
+## Those of Tully's lines that help, once said: see Clues.
+var clues: Array = []
 ## Who and what is in Mr Lamb's height register: {id: {times, later}}. See core/heights.json.
 var measured := {}
 var objective := ""
@@ -233,6 +235,7 @@ func new_game(difficulty_: int) -> void:
 	reached = []
 	completed = {}
 	journal = []
+	clues = []
 	measured = {}
 	openings = {}
 	seconds = 0.0
@@ -260,7 +263,7 @@ func _start_of(place: int) -> Dictionary:
 	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
 		step = place, turn = turn_of(place),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
-		measured = measured_so_far()}
+		clues = Clues.so_far(), measured = measured_so_far()}
 
 ## Replay a level reached before, as it was first entered.
 func replay_level(id: StringName) -> void:
@@ -277,6 +280,8 @@ func replay_level(id: StringName) -> void:
 		for entry: Dictionary in journal:
 			if entry.id not in start.read:
 				entry["later"] = true
+	Clues.set_back(start.get("clues", []))
+	Clues.recall(flags)
 	if start.has("measured"):
 		for who: String in measured:
 			if who not in start.measured:
@@ -302,9 +307,12 @@ const RETRY_HEALTH := 50.0
 func retry() -> void:
 	stats.deaths += 1
 	var deaths: int = stats.deaths
+	var heard := clues
 	var data := SaveFile.read()
 	if StringName(data.level) == level_id and data.level:
 		restore(data)
+		# What they have been told they know.
+		clues = heard
 		stats.deaths = deaths
 	else:
 		var start: Dictionary = level_starts.get(String(level_id), {})
@@ -514,7 +522,7 @@ func snapshot() -> Dictionary:
 		step = step, chapter = String(chapters()[step].id) if step < chapters().size() else "", turn = turn_of(step),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
-		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
+		stats = stats.duplicate(), journal = journal.duplicate(true), clues = clues.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
 		waiting = waiting,
 	}
 
@@ -535,6 +543,8 @@ func restore(data: Dictionary) -> void:
 	reached = data.reached
 	completed = data.completed
 	journal = data.journal
+	clues = data.clues
+	Clues.recall(flags)
 	measured = data.measured
 	openings.merge(data.openings)
 	stats.merge(data.stats, true)
