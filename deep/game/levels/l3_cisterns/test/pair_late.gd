@@ -202,7 +202,8 @@ func _stand() -> void:
 	await _back()
 	var stand := _find("Finale") as CisternFinale
 	_good(await _ticks_until(func() -> bool: return stand.running, 4.0), "whoever comes in the middle of it is in it")
-	await _secs(1.5)
+	# Right after loading the clocks of the two are not yet one, and what the host says once a second may be held up
+	await _secs(6.0)
 	var theirs: float = await _swap("late", stand.time - Coop.clock())
 	_good(absf(stand.time - Coop.clock() - theirs) < 0.6, "and as far on: %.1f s, %.2f apart" % [stand.time, absf(stand.time - Coop.clock() - theirs)])
 	_good(stand._rumble != null and stand._rumble.volume_db > -30.0, "and hears it come: %.0f dB" % (stand._rumble.volume_db if stand._rumble else -99.0))

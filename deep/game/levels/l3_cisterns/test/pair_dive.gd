@@ -1,8 +1,8 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games take the Cisterns together, from the wreck to the last stand, with keys and mouse only.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=1800 rooms=choir
-#   rooms=choir | stair | threads | apart (the host by the threads, the guest by the choir)
-#     [+calm][+swap][+seed3][+tries9][+at9]   stair and threads are for +calm: whoever hangs on a pump or a ring does not fight
+#   rooms=choir | stair | threads
+#     [+calm][+swap][+seed3][+tries9][+at9][+to5]   stair and threads are for +calm: whoever has a pump or the lamp in hand does not fight
 
 const Swimmer := preload("res://levels/l3_cisterns/test/swimmer.gd")
 
@@ -115,6 +115,7 @@ func play(args: PackedStringArray) -> void:
 	var words := args[2].split("+")
 	way = words[0]
 	var from := 0
+	var upto := 99
 	swapped = int("swap" in words)
 	trace = "trace" in words
 	calm = "calm" in words
@@ -125,12 +126,13 @@ func play(args: PackedStringArray) -> void:
 			most_retries = int(w.trim_prefix("tries"))
 		elif w.begins_with("at"):
 			from = int(w.trim_prefix("at"))
+		elif w.begins_with("to"):
+			upto = int(w.trim_prefix("to"))
 	seed(number * 2 + int(host))
 	Settings.volatile = true
 	var up: Array = CHOIR
-	if way != "choir":
-		up = [["up", "do", Vector3(14.5, 17.5, -34.4), {stair = "_two_locks", threads = "_by_rings", apart = "_by_rings" if host else "_by_choir"}[way]]]
-	steps = START + up + END
+	up = [["up", "do", Vector3(14.5, 17.5, -34.4), {choir = "_by_ear", stair = "_two_locks", threads = "_by_light"}[way]]]
+	steps = (START + up + END).slice(0, upto)
 	patience = 30.0
 	if host:
 		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
@@ -199,6 +201,9 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 	await _legs._walk(goal, title, within)
 
 func _the_end() -> void:
+	# Broken off with +to
+	if at_step < START.size() + END.size() - 1 and not _level.finished:
+		return
 	_note("seen it end")
 	await _until(func() -> bool: return _noted("seen it end"), 30.0)
 
@@ -208,14 +213,184 @@ func _by_choir(_s: Array) -> void:
 	for s: Array in CHOIR:
 		await _walk(s[2], s[0])
 
-func _by_rings(_s: Array) -> void:
+## The Listener. The host knocks in the nave for the guest, and the guest in the loft for the host.
+func _by_ear(_s: Array) -> void:
+	var piece := _find("PairChoir") as PairChoir
 	_legs.dead = false
-	# One after the other: there is one place to stand at the foot
-	if not host and way == "threads":
-		await _ticks_until(func() -> bool: return _noted("first up"), 240.0)
-	await _legs._threads()
-	_note("first up")
+	await _walk(Vector3(36, 3.4, 4), "the choir")
+	await _legs._settle()
+	await _meet("in the nave")
+	if host:
+		await _listen(piece, 0, "one up")
+		await _through(piece)
+		_note("two up")
+	else:
+		await _through(piece)
+		_note("one up")
+		await _listen(piece, 1, "two up")
+	await _meet("up both")
 	await _walk(Vector3(14.5, 17.5, -34.4), "the terrace")
+
+## At the board: send it off by the other gallery's pipe while the partner is on the way, and then knock where they stand.
+func _listen(piece: PairChoir, post: int, until: String) -> void:
+	await _walk(PairChoir.POSTS[post] + Vector3(0, -1.4, 1.1), "the board", 0.7)
+	await _legs._settle()
+	_hands(false)
+	var time := 0.0
+	while not _noted(until) and time < 240.0:
+		var there := _pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5
+		var id := ("HighThreads" if there else "Low") + str(post)
+		var handle: Handle = piece._handles.filter(func(h: Handle) -> bool: return h.name == id)[0]
+		await _grip(handle, func() -> bool: return _noted(until) or there != (_pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5), 4.0)
+		_bot._key("use", false)
+		await _tick()
+		time += 1.0 / 60.0
+	_good(_noted(until), "until %s" % until)
+
+func _through(piece: PairChoir) -> void:
+	var c := piece._curtains[1]
+	for i in 6:
+		await _walk(c.to_global(Vector3(0, 0.6, 1.8)), "the threads", 1.2)
+		await _legs._settle()
+		_hands(false)
+		if await _ticks_until(func() -> bool: return c._shape.disabled, 20.0):
+			await _straight_to(c.to_global(Vector3(0, 0.6, -2.6)))
+			if c.to_local(_player.global_position).z < -1.0:
+				break
+	_good(c.to_local(_player.global_position).z < -1.0, "through the threads: %s" % _here())
+
+## Where the Light Is Not. One has the lamp and the other climbs past its light; then it comes down again from the mirror.
+func _by_light(_s: Array) -> void:
+	var piece := _find("PairThreads") as PairThreads
+	_legs.dead = false
+	if host:
+		await _climb_past(piece)
+		await _legs._steer(PairThreads.MIRROR + Vector3(0, -1.3, -1.0), 0.7, 8.0)
+		_note("one up")
+		await _shine(piece, "Mirror", "two up")
+	else:
+		await _walk(PairThreads.LAMP + Vector3(0.4, -1.4, 1.1), "the lamp", 0.7)
+		await _shine(piece, "Lamp", "one up")
+		await _climb_past(piece)
+		_note("two up")
+	await _meet("up both")
+	await _walk(Vector3(14.5, 17.5, -30.4), "the terrace")
+
+## The next curtain before whoever climbs is where the light belongs, well over their head.
+func _shine(piece: PairThreads, id: String, until: String) -> void:
+	_hands(false)
+	var handle := piece._lamp_handle if id == "Lamp" else piece._mirror_handle
+	_good(await _grip(handle, func() -> bool: return handle.holder == _player, 6.0), "a hand on the %s: %s" % [id, _button(handle)])
+	var time := 0.0
+	while not _noted(until) and time < 240.0:
+		# Where whoever climbs is now says which it is, also after a fall
+		var at := _pal().global_position
+		var next := 0
+		if at.y > 14.2 and at.z < -15.6:
+			next = 3
+		elif at.y > 7.8 and at.x > 1.0 or at.y > 11.0:
+			next = 2
+		elif at.y > 5.0:
+			next = 1
+		if next < 3:
+			_look(piece._curtains[next].to_global(Vector3(0, piece._curtains[next].size.y * 0.8, 0)))
+		else:
+			_look(PairThreads.IDLE)
+		_bot._key("use", true)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot._key("use", false)
+	_good(_noted(until), "until %s" % until)
+
+func _climb_past(piece: PairThreads) -> void:
+	var mine := "one up" if host else "two up"
+	_hands(false)
+	var falls := -1
+	var i := 0
+	await _legs._tick()
+	var misses := 0
+	while falls < 7 and misses < 9:
+		if _player.global_position.y < 1.4 or i == 0:
+			falls += 1
+			i = 0
+			var raft := piece.get_node(^"RaftThreads") as CisternRaft
+			await _legs._steer(raft.global_position + Vector3(1.0, 0, 2.6), 0.9, 25.0)
+			if not await _climbs_to(raft.global_position, raft.global_position.y - 0.3, 10.0):
+				continue
+		if i in [3, 8, 16]:
+			var curtain := piece._curtains[[3, 8, 16].find(i)]
+			await _ticks_until(func() -> bool: return curtain._shape.disabled and curtain._drawn > 0.95, 40.0)
+		var step := i if i < 3 else i - 1 if i > 3 and i < 11 else i - 2 if i > 11 and i < 19 else -1
+		if step >= 0:
+			# What the light has swept away one waits for
+			await _ticks_until(func() -> bool: return piece._steps[step]._knit > 0.95 and piece._steps[step]._fear < 0.05, 15.0)
+		var land := _land(piece, i)
+		if not await _hop(land):
+			misses += 1
+			_say("   missed step %d at %s, now %s; light %s %s, on %x, gone %x, open %x, hands %d" % [i, land.snappedf(0.1), _here(), piece.aim.snappedf(0.1), piece.glance.snappedf(0.1), piece.hot, piece.gone, piece.open, piece.hands("Lamp")])
+			if _player.global_position.y > 1.4:
+				# Still on something: from where one is
+				i = _nearest_step(piece)
+			else:
+				i = 0
+				continue
+		i += 1
+		if i > PairThreads.STEPS.size() + 2:
+			break
+	_good(_player.global_position.y > 16.8, "%s, %d falls: %s" % [mine, falls, _here()])
+	await _legs._settle()
+
+## Three steps, the first column, seven steps, the second, seven, and the lip.
+func _land(piece: PairThreads, i: int) -> Vector3:
+	if i < 3:
+		return piece._steps[i].home
+	if i == 3:
+		return Vector3(-7.6, 5.2, -13.4)
+	if i < 11:
+		return piece._steps[i - 1].home
+	if i == 11:
+		return Vector3(9.4, 10.4, -10)
+	if i < 19:
+		return piece._steps[i - 2].home
+	return Vector3(6.9, 17.6, -18.9)
+
+func _nearest_step(piece: PairThreads) -> int:
+	for i in range(19, -1, -1):
+		var off := _land(piece, i) - _player.global_position
+		if absf(off.y) < 0.7 and Vector2(off.x, off.z).length() < (2.6 if i in [3, 11] else 1.3):
+			return i
+	return -1
+
+## From where one stands to there: a run, a jump at the edge, and the feet on it.
+func _hop(land: Vector3) -> bool:
+	var time := 0.0
+	var from := _player.global_position
+	var flown := false
+	while time < 5.0:
+		var off := (land - _player.global_position) * Vector3(1, 0, 1)
+		_look(Vector3(land.x, _player.view.aim_origin().y - 0.4 * off.length() - 0.2, land.z))
+		var floor_ := _player.is_on_floor()
+		if floor_ and off.length() < 0.55 and absf(_player.global_position.y - land.y) < 0.9:
+			_bot.release_all()
+			await _tick()
+			return true
+		if _player.global_position.y < minf(from.y, land.y) - 2.0:
+			break
+		var want := off - _player.velocity * Vector3(1, 0, 1) * 0.16
+		var ahead := want.dot(_player.view.forward().slide(Vector3.UP).normalized())
+		_bot._key("forward", ahead > 0.12)
+		_bot._key("back", ahead < -0.25)
+		var gone := ((_player.global_position - from) * Vector3(1, 0, 1)).length()
+		if floor_ and off.length() > 1.0 and (gone > 0.45 or off.length() < 1.9) or flown and land.y > _player.global_position.y + 0.1:
+			_bot._key("jump", true)
+			flown = true
+		else:
+			_bot._key("jump", false)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+	await _ticks_until(func() -> bool: return _player.is_on_floor() or _player.motor.wading > 0.3, 3.0)
+	return false
 
 ## The Lock-keepers on foot. The host goes first in the first lock, the guest in the second.
 func _two_locks(_s: Array) -> void:

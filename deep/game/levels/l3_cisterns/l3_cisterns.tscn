@@ -53,6 +53,8 @@
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_pads.gd" id="51_5neke"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_reef.gd" id="52_j55sq"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_puddle.gd" id="53_lkiwr"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/pair_threads.gd" id="54_pairt"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/pair_choir.gd" id="55_pairc"]
 
 [sub_resource type="Gradient" id="Gradient_rpw42"]
 interpolation_mode = 2
@@ -4755,6 +4757,12 @@ look_target = NodePath("../../EyeMarks/LookLow")
 
 [node name="PairLocks" type="Node3D" parent="Play" unique_id=1530625625 groups=["coop_only"]]
 script = ExtResource("49_jwuvt")
+
+[node name="PairThreads" type="Node3D" parent="Play" unique_id=1730224512 groups=["coop_only"]]
+script = ExtResource("54_pairt")
+
+[node name="PairChoir" type="Node3D" parent="Play" unique_id=1730224513 groups=["coop_only"]]
+script = ExtResource("55_pairc")
 
 [node name="Life0" type="MultiMeshInstance3D" parent="Play" unique_id=1712877592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.2, 35)

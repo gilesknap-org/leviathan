@@ -1,5 +1,5 @@
 {
-  "about": "As reviewed and recorded. The Cisterns (chapter five) for two. The card room: Vance's strips of notes are written in an ink that shows only under a violet lamp. The strips hang behind a bed sheet; the lamp's switch is on a spring, on the far wall under Vance's five notes, and burns only while somebody holds it. So one at the notes holds the lamp and reads what was happening and how each answer rose or fell, and the other, behind the sheet, sees the shapes. The Drowned Stair: two flooded shafts, one after the other, with four hand pumps of Vance's between them. What is pumped into the one comes out of the other, for as long as somebody has the handle; whoever is on the raft goes up, and then stands at the pump that brings up the other. The bell: threads hang across it that knit together in the dark and will carry a person, and draw up from any light. On the shore stands a big brass lamp of Vance's; one turns it, the other climbs over the knitted steps; three curtains of the same threads hang across the way and open only while light is on them, so the light must go past whoever climbs. On the terrace above is a mirror that sends the resting lamp's light down again for the second one. No line may say that anything here is alive, and nobody is he or she but Vance.",
+  "about": "As reviewed and recorded. The Cisterns (chapter five) for two. The card room: Vance's strips of notes are written in an ink that shows only under a violet lamp. The strips hang behind a bed sheet; the lamp's switch is on a spring, on the far wall under Vance's five notes, and burns only while somebody holds it. So one at the notes holds the lamp and reads what was happening and how each answer rose or fell, and the other, behind the sheet, sees the shapes. The Drowned Stair: two flooded shafts, one after the other, with four hand pumps of Vance's between them. What is pumped into the one comes out of the other, for as long as somebody has the handle; whoever is on the raft goes up, and then stands at the pump that brings up the other. The bell: threads hang across it that knit together in the dark and will carry a person, and draw up from any light. On the shore stands a big brass lamp of Vance's; one turns it, the other climbs over the knitted steps; three curtains of the same threads hang across the way and open only while light is on them, so the light must go past whoever climbs. On the terrace above is a mirror that sends the resting lamp's light down again for the second one. The choir: two dark galleries lead up to a loft, and something without eyes walks them and hunts by ear. Vance has a board there with five pipes, one to each place; knock on one and it rings at the far end, the thing goes to look, and the threads that hang across that gallery draw up while it rings. One knocks, the other goes; in the loft is a second board. No line may say that anything here is alive, and nobody is he or she but Vance.",
   "prompts": [
     {
       "id": "lamp",
@@ -20,6 +20,11 @@
       "id": "mirror",
       "when": "the mirror on the terrace, worked the same way; follows 'Hold E'",
       "text": "to turn the mirror"
+    },
+    {
+      "id": "pipe",
+      "when": "each of the five pipes on the two listening boards in the choir; follows 'Hold E'",
+      "text": "to knock on this pipe"
     }
   ],
   "lines": [
@@ -46,6 +51,12 @@
       "who": "tully",
       "when": "the bell, both are down there, the lamp or the first step has been tried, and for a minute nobody has got up",
       "text": "Light makes the threads draw back. Useful for a curtain. Less so for a step. Aim past your partner."
+    },
+    {
+      "id": "d3_choir_two",
+      "who": "tully",
+      "when": "the choir, both are below the threads and for a minute and a quarter nobody has got up",
+      "text": "Knock on a pipe and the sound comes out above. It opens a way through and draws trouble to the same spot. Pick a spot well away from your partner."
     }
   ]
 }

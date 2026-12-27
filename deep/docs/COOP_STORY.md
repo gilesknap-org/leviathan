@@ -215,7 +215,7 @@ As now, every train throws the points behind it, so each train finds them differ
 
 ## 12. The Cisterns for two
 
-*Plan of 27 December 2026, approved by the director. Built so far: steps 1 to 3 of the order below. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 12 to 15 hold the drawings; where the two pages differ, this one counts.*
+*Plan of 27 December 2026, approved by the director. Built so far: steps 1 to 5 of the order below. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 12 to 15 hold the drawings; where the two pages differ, this one counts.*
 
 The level's word is **time**: her tide does the lifting, and what one can hear or light the other cannot. The map stays: no rock is cut or added. What is new are Vance's own things (stages, paddles, a lamp, a listening post), all `coop_only`. One player's level is not touched.
 
@@ -236,8 +236,30 @@ The room, the five strips, the five leaves, the cards and the answer stay. Her s
 Any one of them still leads to the middle terrace, and two may choose. So each needs both, or the pair would walk round the others.
 
 **1. The Drowned Stair: the Lock-keepers** (*built*, `pair_locks.gd`; the drawing in the other page is of the room in the test level). Four hand pumps of Vance's between the two shafts; what is pumped into the one comes out of the other, for as long as somebody has the handle, and then it runs back fast. At rest the water stands so low that nobody gets up by it, from the raft or swimming, at any tide. A pump never stands where its own water would lift whoever works it: *Shore* lifts the one on the raft to the ledge at y 5.5; from there *Ledge* brings up the other; *Brink* carries one over the second shaft to y 10.2, and *Far* from there the last. While the first shaft is full the second is dry enough to walk to the lance, as at low tide. A landing below the way in leads out of the second shaft again, and not across. Rafts and swimmers' links stay for both games: what is different is the height of the water. Nothing of it is saved: the water comes to rest by itself.
-**2. The Threads: Where the Light Is Not.** The curtains knit in the dark and carry a person; in light they draw up. One turns Vance's lamp on the shore, the other climbs what the beam does not touch. The spitters shut their holes while the lamp is on them: then that stretch has no steps. On the terrace a mirror, and the climber brings the partner up. `HookFirst`, `HookSecond`, `HookLip` are `solo_only`; the hooks to the finds stay.
-**3. The Choir: the Listener.** One at the pipes in the nave hears where it walks, and can knock to draw it to a mouth. The other goes through the dark where the shells crunch, and at the loft's post they change. When the wind blows, the one is deaf and the other safe.
+**2. The Threads: Where the Light Is Not** (*built*, `pair_threads.gd`). The curtains knit in the dark and carry a person; in light they draw up. Vance's big lamp stands on the shore at (14, 3.1, 14), and whoever holds it points it with their eyes. The other goes up from a floating cap over seventeen knitted steps: three to the first column, seven to the second, seven to the terrace lip. Three curtains hang across that way, one on each stretch. A curtain is open while light is on it and for three seconds after; a step that light has been on for three quarters of a second is gone, and knits again after three seconds of dark. So the light has to go past the climber, above or below, and may not be dragged across the steps on its way to the next curtain.
+
+- *First step.* At rest the lamp shines up at a mirror on the lip, and a sample step hangs in that beam, five metres before the lamp: drawn up while the lamp rests, knitted as soon as somebody turns it away. Nobody has to stand on one to find out.
+- *Swap.* The first one up takes the mirror and sends the resting lamp's light down again for the partner. Left alone the mirror looks up the throat of the bell, where both can see that light comes from it.
+- *The spitters* neither see nor hear while the light is on their hole; from the shore that is the east one only. It cannot be there and on a curtain as well.
+- *A fall* ends in the water, a few strokes from the cap. Nothing is saved, and nothing can jam: both lights go back to rest by themselves.
+- *Alone for 30 s, or once both have stood on the terrace:* the hooks are there, the curtains up, the light harmless. Until then `HookFirst`, `HookSecond`, `HookLip` and `HookPerch` are off for two; the perch with its finds is for afterwards.
+- `test/light.gd` measures what the lamp and the mirror can reach; `test/pair_dive.gd` with `rooms=threads+calm` climbs it.
+
+**3. The Choir: the Listener** (*built*, `pair_choir.gd`). In the nave, beside Vance's horn and bench, stands a board (43, 4.85, 1.9): the two galleries and the way across, in brass, as they run up there, and a pipe to each of five places: `Low`, `LowThreads`, `High`, `HighThreads`, `Loft`. Threads hang across both galleries below the loft, and they draw up only while the pipe beside them rings. Whatever hunts by ear goes to look where it rings. So:
+
+| | At the board | In the galleries |
+|---|---|---|
+| **Does** | knocks, for as long as the pipe's handle is held: parts the threads there, or sends the hunter away | stands before the threads and goes through while they are up |
+| **Knows** | where it is and where the partner is | what is really in the way |
+| **Cannot** | reach the threads in time (31 m, and they fall in 2.3 s) | make a pipe ring |
+
+*They say:* "It's at the low one. Go high. Wait, I'll send it back." *Swap:* a second board hangs in the loft (31.2, 12.45, -37.1); whoever has gone up knocks for the other. *Wind:* while it blows the boards tell nothing and nothing up there hears a knock, but the threads feel it all the same: the moment to go blind.
+
+- *With the sound off:* the bristles in a pipe's mouth stand out white and tremble for the thing that walks there; its throat glows amber for the partner; in the wind all bristles lie over one way. Two shapes, not only two colours. Steps and clicks come softly out of the same pipes.
+- *A try and a success* sound different: a plain pipe thuds, a pipe beside threads rings like a bell and they part; when both are up the bell answers twice and all threads stay up.
+- *For two* the hunter of the nave walks round through the galleries, and the loft's keeps to the east side, away from the board there. Both have their old round again afterwards. However long somebody knocks, nobody is found out by it. Killing them is allowed; it takes the danger away, not the threads.
+- *Somebody down* in there: the threads are up until they stand again. *Alone for 30 s, or once both have stood in the loft or on the terrace:* they stay up, and the boards are only to look at.
+- Clue (`d3_choir_two`) after 75 s below, whatever they have touched. `test/pair_listen.gd` checks it with two processes, `test/pair_dive.gd` with `rooms=choir+calm` walks it.
 
 ### Extra, in places that are there
 
@@ -246,7 +268,7 @@ Any one of them still leads to the middle terrace, and two may choose. So each n
 
 ### Shut in, left behind, gone and back
 
-Each way can be left at any time by the way one came. Whoever is left alone gets the way of one player after 30 s: the hooks are back, the locks move with the tide. Who joins again stands by the partner.
+Each way can be left at any time by the way one came. Whoever is left alone gets the way of one player after 30 s: the hooks are back, the locks move with the tide, the threads are up. So has each of them, once both have stood on the terrace, by whichever way they came. Who joins again stands by the partner.
 
 ### What must become one thing for both
 
