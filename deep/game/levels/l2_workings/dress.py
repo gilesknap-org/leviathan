@@ -115,9 +115,9 @@ def lights(L):
 
 def doors(L):
     """The other names: over the doors, and at the foot of the path."""
-    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", up=3.43, h=0.42, back=0.34, colour="wood")
-    names.over(L, "BLASTING STORE", 40, 18, "e", up=2.87, h=0.28, colour="red"); names.over(L, "MARSHALLING YARD", 40, 18, "w", colour="wood")
-    names.over(L, "PUMP HOUSE", 18, 80, "s", y=-8.8, colour="wood")
+    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", up=3.37, h=0.42, back=0.4, deep=0.09, colour="wood")
+    names.over(L, "BLASTING STORE", 40, 18, "e", up=2.87, h=0.28, colour="red"); names.over(L, "MARSHALLING YARD", 40, 18, "w", back=0.33, deep=0.09, colour="wood")
+    names.over(L, "PUMP HOUSE", 18, 80, "s", y=-8.8, up=3.31, h=0.36, colour="wood")
     x, z = -26.75, 20.2; y = settle.ground(L, x, 0, z); names.post(L, "UPPER LANDING", x, y or 0, z, -60, h=0.34, most=2.0, colour="wood")
 
 
@@ -163,7 +163,7 @@ def yard(L, m):
     L.piece("desk", -9.4, 0, 47.0, 180); L.piece("chair", -9.2, 0, 45.9, -20); L.piece("radio", -10.1, 0.78, 47.1, 180); L.piece("mug", -8.8, 0.78, 46.9, 0); L.piece("papers", -9.3, 0.79, 46.8, 10); L.piece("cabinet", -7.6, 0, 47.2, 180)
     L.piece("bunk", -11.1, 0, 43.6, 90); L.piece("stove", -0.9, 0, 47.0, 180); L.piece("locker", -0.7, 0, 44.6, -90); L.piece("locker_open", -0.8, 0, 43.0, -90); L.piece("table_long", -4.2, 0, 44.6, 90); L.piece("bench", -5.3, 0, 44.6, 90); L.piece("bench", -3.2, 0, 44.4, 88)
     L.piece("mug", -4.2, 0.76, 44.1, 0); L.piece("plate", -4.1, 0.76, 45.0, 0); L.piece("book", -4.3, 0.76, 44.7, 30); L.piece("bottle", -4.0, 0.76, 43.8, 0)
-    sign(m, "sign_days", -9.6, 2.2, 40.42, 180); sign(m, "poster_down", -11.56, 1.9, 46.4, -90); sign(m, "poster_sleep", -0.44, 1.95, 41.4, 90); sign(m, "n_measure", -4.0, 2.1, 47.56, 0)
+    sign(m, "sign_days", -9.6, 2.2, 40.42, 180); sign(m, "poster_down", -11.56, 1.9, 46.4, -90); sign(m, "poster_sleep", -0.44, 1.95, 41.4, 90); sign(m, "n_measure", -4.7, 2.1, 47.56, 0)
 
 
 def east(L, m):
@@ -191,7 +191,7 @@ def timber(L, m):
 
 
 def sump(L, m):
-    sign(m, "t_35", 17.4, -7.1, 66.4, 205, posts=1.7); sign(m, "n_tank", -1.9, -8.2, 79.4, -60, posts=2.0)
+    sign(m, "t_35", 17.65, -6.6, 66.4, 205, posts=2.2); sign(m, "n_tank", -1.9, -8.2, 79.4, -60, posts=2.0)
     for name, x, y, z, yaw in (("tank_big", 40.6, -10.2, 95.0, 20), ("crate_steel", 22.8, -8.8, 69.6, 10), ("barrel", 17.6, -8.8, 71.0, 0), ("shelf", 9.2, -8.8, 81.4, -90), ("workbench", 22.6, -8.8, 81.0, 180), ("locker", 23.3, -8.8, 83.0, 90), ("console", 12.2, -8.8, 81.0, 180), ("gas_bottle", 20.8, -8.8, 80.8, 0), ("chair", 20.4, -8.8, 90.6, 120), ("crate_wood", 9.2, -8.8, 88.6, 5), ("crate_steel", -7.6, -9.7, 58.0, 30), ("rubble_rock", -9.6, -9.6, 48, 0), ("crate_steel", 3.6, -9.6, 21.0, 20), ("barrel", 4.8, -9.6, 21.6, 0), ("crate_steel", 28.4, -10.2, 90.4, 70)):
         L.piece(name, x, y, z, yaw)
     if "pump_spare_dismantled" in KIT:              # not in the kit before `build.sh adopt` has run on ff25ecc

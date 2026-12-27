@@ -333,7 +333,7 @@ def tram(L, B, x, z):
             for sz in (-0.62, 0.62):
                 m.cyl(M("steel"), 0.24, 0.08, (x + sx * k, 0.25, z + sz - 0.04), rot=euler(x=90), seg=14)
         box(m, "red", (x + sx * long - 0.06, 0.6, z - w), (x + sx * long + 0.06, 1.55, z + w), 0.04); box(m, "cream", (x + sx * long - 0.07, 1.2, z - w * 0.9), (x + sx * long + 0.07, 1.5, z + w * 0.9), 0.02); ball(a, "bulb", 0.13, (x + sx * (long + 0.08), 1.0, z)); a.cyl(M("brass"), 0.05, 0.9, (x + sx * (long - 0.35), 0.66, z + 0.5)); rod(a, "brass", (x + sx * (long - 0.35), 1.56, z + 0.5), (x + sx * (long - 0.35), 1.56, z + 0.22), 0.02)
-        sign(a, "tram", (x + sx * (long + 0.12), h + 0.16, z), yaw=-90 * sx, scale=0.6); box(m, "ink", (x + sx * long - 0.05, h - 0.02, z - 0.95), (x + sx * long + 0.08, h + 0.34, z + 0.95), 0.02)
+        sign(a, "tram", (x + sx * long + (0.086 if sx > 0 else -0.056), h + 0.243, z), yaw=-90 * sx, scale=0.46); box(m, "ink", (x + sx * long - 0.05, h - 0.02, z - 0.95), (x + sx * long + 0.08, h + 0.34, z + 0.95), 0.02)
     for i in range(7):
         q = x - long + 0.95 + i * 1.1
         for sz in (-0.94, 0.94):
@@ -475,7 +475,7 @@ def arcade_fill(L, B):
     for x, z in ((15.4, 26.2), (17.0, 34.2), (11.1, 29.8)):               # popcorn
         s.lathe("white", [(0, 0), (0.09, 0), (0.12, 0.24), (0, 0.2)], (x, 0.11, z), 8, euler(z=88)); [s.ball("butter", 0.022, (x + r.uniform(0.1, 0.7), 0.02, z + r.uniform(-0.3, 0.3))) for _ in range(16)]
     # The cashier's window and what is behind it
-    w = B("arcade", "wood"); box(w, "red", (18.6, y, 38.4), (22.4, y + 0.98, 39.0), 0.03); box(w, "gold", (18.5, y + 0.98, 38.3), (22.5, y + 1.05, 39.1), 0.02); p = Spot(B, 20.5, 41.55, 180, y); p.sign("prizes", (0, 3.0, 0.1), lit=True, back="red")
+    w = B("arcade", "wood"); box(w, "red", (18.6, y, 38.4), (22.4, y + 0.98, 39.0), 0.03); box(w, "gold", (18.5, y + 0.98, 38.3), (22.5, y + 1.05, 39.1), 0.02); p = Spot(B, 20.5, 41.55, 180, y); p.sign("prizes", (0, 3.1, 0.1), lit=True, back="red")
     for k in range(4):
         p.box("white", (-3.4, 0.5 + k * 0.62, -0.17), (3.4, 0.54 + k * 0.62, 0.32)); [bear(p, -3.15 + i * 0.42, 0.54 + k * 0.62, 0.1, GAY[(i + 2 * k) % 6], 1.0 + 0.35 * ((i * 3 + k) % 4 == 0)) for i in range(16)]
     q = Spot(B, 14.0, 41.0, 180, y); q.box("timber", (-1.3, 0, -0.3), (1.3, 0.78, 0.5), 0.02, True); [q.lathe("brass", [(0, 0), (0.04, 0), (0.04, 0.03 + 0.02 * (i % 4)), (0, 0.03 + 0.02 * (i % 4))], (-1.0 + 0.1 * i, 0.78, 0.2 + 0.05 * (i % 3)), 9) for i in range(14)]; q.lathe("white", [(0, 0), (0.045, 0), (0.05, 0.1), (0.04, 0.1), (0, 0.02)], (0.9, 0.78, 0.2), 10); q.sign("lost", (0, 1.8, -0.635), back="timber"); [q.box(["timber", "ink", "timber"][i], (-1.3 + i * 0.9, 0, -0.95), (-0.55 + i * 0.9, 0.5, -0.5), 0.02) for i in range(3)]
@@ -509,8 +509,8 @@ def dress(L, B, seabed):
     arcade_fill(L, B)
     # Shop fronts and walls that would be blank
     a = B("shop_air", solid=False)
-    for key, x in (("p_sun", -27.6), ("p_parade", -35.2)):
-        sign(a, key, (x, 1.75, -6.79), yaw=180, back="white")
+    for key, x, scale in (("p_sun", -27.94, 0.82), ("p_parade", -35.2, 1.0)):
+        sign(a, key, (x, 1.75, -6.79), yaw=180, scale=scale, back="white")
     t = B("tunnel_bits", solid=False)
     for i, x in enumerate((-38.4, -34.0, -29.6)):                          # cherubs on wires, facing the boats
         z = 32.9 if i % 2 else 36.9; cord((x, 4.66, z), (x, 2.9, z), r=0.01); ball(t, "rose", 0.24, (x, 2.5, z), (1, 1.2, 0.9)); ball(t, "rose", 0.15, (x, 2.88, z)); ball(t, "butter", 0.155, (x, 2.93, z + 0.03), (1, 0.8, 1)); [ball(t, "white", 0.2, (x + q * 0.27, 2.62, z + 0.1), (0.9, 1.2, 0.25)) for q in (-1, 1)]; rod(t, "gold", (x - 0.3, 2.5, z - 0.2), (x + 0.3, 2.7, z - 0.2), 0.012, 4)
@@ -532,4 +532,4 @@ def tower(L, B, x, z, y):
         rod(m, "white", np.array(foot) - d * 0.14 + (0, 0, s), np.array(head) + d * 0.03 + (0, 0, s), 0.05, 6); q = np.array(foot) + d * 0.02 + (0, 0, s); rod(m, "white", q, (q[0], -2.6, q[2]), 0.06, 6)
     for i in range(12):
         q = np.array(foot) + d * (i + 0.5) / 12; box(a, ["white", "sky"][i % 2], q - (0.1, 0.025, 0.72), q + (0.1, 0.025, 0.72), 0.01)
-    sign(a, "lifeguard", tuple(at(0, 0.6, -1.3)), yaw=180, back="red"); [rod(a, "white", at(q, 0.0, -1.12), at(q, 0.9, -1.36), 0.04, 6) for q in (-0.5, 0.5)]; a.tube(M("red"), [at(0.7 + 0.32 * math.cos(t), 0.6 + 0.32 * math.sin(t), 1.05) for t in np.linspace(0, math.tau, 20)], 0.07, 8); a.lathe(M("white"), [(0, 0), (0.14, 0), (0.12, 1.6), (0.07, 4.2), (0, 4.25)], (x + 2.6, y - 0.8, z + 1.4), seg=8, wear=0.2); quad(a, "red", [(x + 2.6, y + 3.4, z + 1.4), (x + 2.6, y + 2.8, z + 1.4), (x + 3.5, y + 2.95, z + 1.5)], both=True); quad(a, "butter", [(x + 2.6, y + 2.8, z + 1.4), (x + 2.6, y + 2.3, z + 1.4), (x + 3.4, y + 2.45, z + 1.5)], both=True)
+    sign(a, "lifeguard", tuple(at(0, 0.6, -1.0)), yaw=180, back="red"); [rod(a, "white", at(q, 0.0, -1.16), at(q, 0.9, -1.16), 0.04, 6) for q in (-0.5, 0.5)]; a.tube(M("red"), [at(0.7 + 0.32 * math.cos(t), 0.6 + 0.32 * math.sin(t), 1.05) for t in np.linspace(0, math.tau, 20)], 0.07, 8); a.lathe(M("white"), [(0, 0), (0.14, 0), (0.12, 1.6), (0.07, 4.2), (0, 4.25)], (x + 2.6, y - 0.8, z + 1.4), seg=8, wear=0.2); quad(a, "red", [(x + 2.6, y + 3.4, z + 1.4), (x + 2.6, y + 2.8, z + 1.4), (x + 3.5, y + 2.95, z + 1.5)], both=True); quad(a, "butter", [(x + 2.6, y + 2.8, z + 1.4), (x + 2.6, y + 2.3, z + 1.4), (x + 3.4, y + 2.45, z + 1.5)], both=True)
