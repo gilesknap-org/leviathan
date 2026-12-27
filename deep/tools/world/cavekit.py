@@ -69,6 +69,7 @@ class Level:
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
+        self.windows = []
         self.rng = np.random.default_rng(seed)
 
     # ---- Rock ------------------------------------------------------------------------------
@@ -155,6 +156,11 @@ class Level:
 
     def carve_box(self, lo, hi):
         self.hards.append([*lo, *hi, CARVE])
+
+    def window(self, lo, hi):
+        """The rock hides nothing that is seen through this box. For a hole in a wall that the rock ends behind: its outline runs across there,
+        and up close it would take away all that lies beyond."""
+        self.windows.append((lo, hi))
 
     def fill_box(self, lo, hi):
         self.hards.append([*lo, *hi, FILL])
@@ -748,6 +754,9 @@ class Level:
         v, idx, _, _ = measure.marching_cubes(grid, 0.7)
         v = ((v * 3 + pad % 3 - pad) * h).astype(np.float32)
         idx = simplify(v, idx.astype(np.int32), 0.35, lock=False)
+        for lo, hi in self.windows:
+            t = v[idx] + np.asarray(org)
+            idx = idx[~((t >= lo) & (t <= hi)).all((1, 2))]
         return (v, idx) if len(idx) else None
 
     def _sample_scatter(self, v, n, col, idx, foot):

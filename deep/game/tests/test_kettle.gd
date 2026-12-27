@@ -168,6 +168,7 @@ func first_visit() -> void:
 	Game.set_flag(&"keep_dominoes")
 	Game.set_flag(&"keep_record")
 	check(k.jukebox.complete(), "the record did not reach the jukebox")
+	await played(k)
 	await darts(k)
 	await dominoes(k)
 	# One meal, and only one
@@ -190,6 +191,54 @@ func first_visit() -> void:
 	check(Game.level is Level and not Game.level is Kettle, "leaving leads nowhere")
 	check((Game.level as Level).player.health > 105.0, "the soup did nothing, health %s" % (Game.level as Level).player.health)
 	Game.level_paths = {}
+
+## What two people noticed when they played it.
+func played(k: Kettle) -> void:
+	# The record turns about its own middle and does not tumble
+	k.jukebox.select(0, false)
+	await wait(0.2)
+	var disc := k.jukebox._disc
+	var was := disc.basis
+	var off := 0.0
+	for i in 40:
+		await get_tree().process_frame
+		off = maxf(off, was.y.angle_to(disc.basis.y))
+	check(off < 0.01 and was.x.angle_to(disc.basis.x) > 0.05, "the record tumbles by %.0f degrees" % rad_to_deg(off))
+	k.jukebox.select(-1, false)
+	# From close up nothing that hides what is behind it lies across the round window
+	for eye: Vector3 in [Vector3(10.3, 2.45, 6.35), Vector3(12.6, 2.45, 6.4), Vector3(13.35, 2.45, 6.4), Vector3(13.35, 2.45, 5.8), Vector3(13.35, 2.29, 7.0)]:
+		for high: float in [3.0, 2.0, 1.2]:
+			var at := Vector3(k.pale.global_position.x, high, k.pale.global_position.z)
+			check(not _hidden(k, eye, at), "from %s one cannot see what passes the window at %s" % [eye, at])
+	# Nobody has a lamp in the face: Marlow is 1.98 m tall
+	var space := k.get_world_3d().direct_space_state
+	for lamp: Pendant in k.find_children("*", "Pendant", true, false):
+		var least := INF
+		for i in 9:
+			var spot := lamp.global_position + (Vector3.FORWARD.rotated(Vector3.UP, i * PI / 4.0) * 0.45 if i < 8 else Vector3.ZERO)
+			var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot, spot + Vector3.DOWN * 3.0, Layers.WORLD))
+			if not under or minf(absf(under.position.y), absf(under.position.y - 0.6)) > 0.03:
+				continue
+			var body := PhysicsShapeQueryParameters3D.new()
+			body.shape = CapsuleShape3D.new()
+			body.shape.radius = PlayerMotor.RADIUS
+			body.shape.height = PlayerMotor.STAND_HEIGHT
+			body.collision_mask = Layers.WORLD
+			body.transform.origin = under.position + Vector3.UP * (PlayerMotor.STAND_HEIGHT * 0.5 + 0.05)
+			if space.intersect_shape(body, 1).is_empty():
+				least = minf(least, lamp.global_position.y - under.position.y)
+		check(least > 2.08, "a lamp hangs %.2f m over the floor at %s" % [least, lamp.global_position])
+
+func _hidden(k: Kettle, from: Vector3, to: Vector3) -> bool:
+	for o: OccluderInstance3D in k.find_children("*", "OccluderInstance3D", true, false):
+		var points := o.occluder.get_vertices()
+		var corners := o.occluder.get_indices()
+		var a := o.to_local(from)
+		var b := o.to_local(to)
+		for i in range(0, corners.size(), 3):
+			if Geometry3D.segment_intersects_triangle(a, b, points[corners[i]], points[corners[i + 1]], points[corners[i + 2]]) != null:
+				return true
+	return false
 
 ## Up to the marks, against the frame, and measured; the first time also walking off halfway.
 func door_frame(k: Kettle, walk_off := false) -> void:
