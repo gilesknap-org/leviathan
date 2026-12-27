@@ -50,6 +50,11 @@ in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, d
 3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
 
 A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over.
+**A won token is pointed out** (`token_cue.gd`). Both players get the words "Pick up the brass token" for 8 s and a small coin over it, or on a ring round the middle of the view when it is out of sight, until one of
+them takes it; also after a load. The winner's own view turns to it once, in 0.7 to 1.5 s: only while they stand still with nothing pressed, no fight and no enemy in sight, with the token behind them and nothing between.
+Any touch of mouse, stick or button ends the turn. The winner is whoever made the last hit in the arcade, held GO last at the railway, or stood on the lake's island first; the lake's token is not pointed out before that.
+Tests: `proof.gd -- token` for one, `pair.gd -- level=heights only=tokens_host` and `only=tokens_guest` for two.
+
 Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. With three tokens the marker leads to the promenade, after the parade to the slot, and then to the cable car. If somebody stands in the parade's way when the third token is taken, it begins at once. A board by the first tees says where the golf token is.
 
 **The finale.** With three tokens, crossing the middle of the promenade starts the parade: the shed opens, the float rolls out, Haldie gets down. He has three phases. His weak point is the engine behind the
@@ -286,7 +291,7 @@ Prompts, notices and refusals:
 - `strength.gd`: {fire} Swing     {interact} Walk away with dignity
 - `strength.gd`: %d   You rang the bell
 - `strength.gd`: %d   %s
-- `token.gd`: Take the token
+- `token_cue.gd`: Pick up the brass token
 - `toys.gd`: You will travel. Mostly down
 - `toys.gd`: A tall stranger. Too tall
 - `toys.gd`: You will come into money. It will be tokens

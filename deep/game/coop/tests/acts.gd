@@ -464,6 +464,49 @@ func things() -> void:
 	await until(func() -> bool: return not lift.at_end and lift.global_position.y < 0.15)
 	await compare("things")
 
+const CLUE := &"d1_tunnel_two"
+
+func _clue_kept(when: String) -> void:
+	# The level may have given one of its own.
+	var all := Clues.by_place().filter(func(e: Dictionary) -> bool: return e.title == "Service tunnel")
+	check(all.size() == 1 and all[0].text == "“The shutters need power. The Line carries it. So does water.”",
+		"%s, what Tully said is in this one's journal, once: %s" % [when, all])
+
+## Tully's clue reaches both journals; each hears it again alone, and it stays one clue.
+func clues() -> void:
+	await meet("go")
+	check(String(CLUE) not in Clues.so_far(), "nothing is given away beforehand: %s" % [Clues.so_far()])
+	if host:
+		Story._zone_clock = Story.QUIET
+		Story.direct(CLUE)
+	check(await until(func() -> bool: return Clues.last() == String(CLUE), 30.0), "Tully gives both a clue")
+	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 2.0)
+	check(level.hud._again.modulate.a > 0.9, "each is shown the button for hearing it again")
+	check(await until(func() -> bool: return not Story._speaking and Story._captions._back.modulate.a < 0.05, 15.0), "the subtitles go")
+	_clue_kept("afterwards")
+	for one: String in ["guest", "host"]:
+		await meet(one + "_asks")
+		var lines := [0]
+		var count := func(_id: StringName) -> void: lines[0] += 1
+		Story.line_started.connect(count)
+		if side.who == one:
+			key(KEY_T, true)
+			await wait(0.1)
+			key(KEY_T, false)
+			check(Story._speaking and Story._captions._text.text.begins_with("The shutters need power"), "one press says it again")
+		var heard := await until(func() -> bool: return Story._speaking, 1.2)
+		check(heard == (side.who == one), "to the %s alone" % one)
+		check(lines[0] == 0, "and as nothing new")
+		Story.line_started.disconnect(count)
+		await meet(one + "_heard")
+		await until(func() -> bool: return not Story._speaking, 10.0)
+	if host:
+		Story._say(CLUE, Story.find_line(CLUE))
+	check(await until(func() -> bool: return Story._speaking, 5.0), "he says it a second time")
+	await until(func() -> bool: return not Story._speaking, 10.0)
+	_clue_kept("said twice")
+	await compare("clues")
+
 ## A warden after the truce is in neither one's way, on either machine; before it and after it, it is.
 func friend() -> void:
 	me.invulnerable = true
@@ -861,6 +904,8 @@ func rejoin() -> void:
 		check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) < 4.0, 3.0), "beside the host")
 		check(level.get_node("PowerSwitch").is_on, "with the world as it now is")
 		check(Game.loadout.has_weapon(&"rivet_gun"), "and what Moss carried")
+		if "clues" in side.plan:
+			_clue_kept("back in the game")
 	await meet("in")
 	await wait(0.5)
 	var apart := me.global_position.distance_to(partner.global_position)
@@ -901,6 +946,8 @@ func alone() -> void:
 	check(not level.player is CoopPlayer, "as in a solo game")
 	check(level.get_node_or_null("ForOne") != null and level.get_node_or_null("ForTwo") == null, "with the level laid out for one")
 	check(Game.loadout.has_weapon(&"rivet_gun"), "still armed")
+	if "clues" in side.plan:
+		_clue_kept("alone")
 
 ## A guest that means harm: everything it can send is sent wrong, and the host must not mind.
 func hostile() -> void:
@@ -2180,6 +2227,101 @@ func cue() -> void:
 	check(mark, "the way points to the promenade on both")
 	await meet("cue over")
 	await compare("cue")
+
+## The three tokens are pointed out: the winner's view turns to each, the other's is let alone, and the other one takes it.
+func tokens_host() -> void:
+	await _tokens(true)
+
+func tokens_guest() -> void:
+	await _tokens(false)
+
+func _tokens(by_host: bool) -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var won := host == by_host
+	var who: Player = me if won else Coop.partner_of(me)
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	for title: String in ["TokenArcade", "RailwayToken", "TokenLake"]:
+		var token: HeightsToken = level.get_node("Play/" + title)
+		var from: Array = {TokenArcade = [Vector3(14, 0.65, 39.6), Vector3(17, 0.65, 40.0)], RailwayToken = [Vector3(25.0, 0.65, -19.0), Vector3(28.0, 0.65, -18.5)],
+			TokenLake = [Vector3(-37.5, 0.25, 35.0), Vector3(-31.5, 0.25, 35.5)]}[title]
+		var spot: Vector3 = from[0 if won else 1]
+		var turned := [false, 0.0]
+		check(not token.known() and not token.cue.visible, title + ": nothing is said of it before")
+		await meet(title)
+		match title:
+			"TokenArcade":
+				_away_from(token, spot)
+				await meet("fight")
+				var fight: EncounterZone = level.get_node("Play/FightArcade")
+				if host:
+					fight.start()
+					await until(func() -> bool:
+						for e: Enemy in fight._alive.duplicate():
+							if is_instance_valid(e) and e.alive and e.damaged.is_connected(token._on_hit):
+								e.take_hit(Hit.make(9999.0, &"blast", who, e.global_position, Vector3.UP))
+						return fight.done, 60.0)
+					check(fight.done and token._hand == who, "the fight is won by the %s" % ("host" if by_host else "guest"))
+			"RailwayToken":
+				var room: RailwayPuzzle = level.find_children("*", "RailwayPuzzle", true, false)[0]
+				if won:
+					_at_the_table(room, true)
+					await wait(1.0)
+					face(room.frame._go.use_point())
+					await until(func() -> bool: return me.interact.target == room.frame._go, 2.0)
+					await hold(KEY_E, 0.6)
+				await meet("go")
+				if host:
+					check(token._hand == who, "it knows who held GO")
+				_away_from(token, spot)
+				await wait(0.5)
+				await meet("solved")
+				if host:
+					Game.set_flag(&"puzzle_railway")
+			"TokenLake":
+				if host:
+					(level.get_node("Play/FightLove/Stalker0") as Enemy).take_hit(Hit.make(9999.0, &"blast", me, me.global_position, Vector3.UP))
+				await until(func() -> bool: return not Game.in_combat(), 5.0)
+				await meet("quiet")
+				if not won:
+					# The second on the island
+					await until(func() -> bool: return bool(Game.flag(HeightsToken.LAKE)), 8.0)
+				_away_from(token, spot)
+		check(await until(func() -> bool: return token.known(), 40.0), title + ": it is out")
+		var yaw := me.view.yaw
+		var began := Time.get_ticks_msec()
+		var words := false
+		while Time.get_ticks_msec() - began < 9000:
+			await get_tree().process_frame
+			turned[0] = turned[0] or token.cue._turning
+			turned[1] = maxf(turned[1], absf(wrapf(me.view.yaw - yaw, -PI, PI)))
+			words = words or token.cue.visible and token.cue._words.modulate.a > 0.5
+		var off := rad_to_deg(me.view.forward().angle_to(token.global_position - me.view.aim_origin()))
+		if won:
+			check(turned[0] and off < 4.0, "%s: the winner's view turns to it, %.0f degrees, and is %.1f off" % [title, rad_to_deg(turned[1]), off])
+		else:
+			check(not turned[0] and turned[1] == 0.0, "%s: the other's view is let alone, it moved by %.3f degrees" % [title, rad_to_deg(turned[1])])
+		check(token.cue.visible, title + ": both have the mark")
+		# Not while something is being explained, which may be more than one thing in turn
+		check(words or await until(func() -> bool: return token.cue._words.modulate.a > 0.5, 50.0), title + ": both have the words")
+		var before := HeightsLevel.tokens()
+		await meet("shown")
+		if not won:
+			_stand({TokenArcade = Vector3(20.5, 0.65, 39.6), RailwayToken = Vector3(26.7, 0.65, -22.1), TokenLake = Vector3(-34, 0.25, 36.3)}[title])
+			await wait(0.3)
+			await press(token)
+		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
+		await wait(0.5 + Coop.link.round_trip)
+		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		await meet("taken")
+	await compare("tokens")
+
+## Stand there with one's back to it.
+func _away_from(thing: Node3D, at: Vector3) -> void:
+	_stand(at)
+	me.view.set_facing(atan2(at.x - thing.global_position.x, at.z - thing.global_position.z) + PI, 0.0)
 
 ## Until the time is up, one shot every 0.7 s at the best duck near this one's half.
 func _shoot_them(stall: HeightsGallery) -> void:
