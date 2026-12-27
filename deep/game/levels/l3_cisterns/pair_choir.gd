@@ -323,6 +323,8 @@ class PipeMouth extends Node3D:
 	const COLD := Color(0.72, 0.92, 1.0)
 	const WARM := Color(1.0, 0.55, 0.16)
 	const N := 14
+	## Farther off nobody can tell whether the bristles stir, and all that moves has the lamps draw their shadows again.
+	const SEEN := 9.0
 	var wide := 0.1
 	var tells := false
 	var _hairs: Array[MeshInstance3D] = []
@@ -331,6 +333,7 @@ class PipeMouth extends Node3D:
 	var _bristle := 0.0
 	var _warm := 0.0
 	var _shake := 0.0
+	var _laid := false
 
 	func _ready() -> void:
 		var m := Mold.new()
@@ -349,12 +352,17 @@ class PipeMouth extends Node3D:
 		var strand := Build.tube(wide * 0.012, wide * 0.05, wide * 1.5, 5)
 		for i in N:
 			var hair := Build.part(self, strand, _hair)
+			hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_hairs.append(hair)
 
 	func follow(thing: int, player: int, rings: bool, blow: float, delta: float) -> void:
 		_bristle = move_toward(_bristle, thing / 3.0, delta * 2.5)
 		_warm = move_toward(_warm, player / 3.0, delta * 2.0)
 		_shake = move_toward(_shake, float(rings), delta * (12.0 if rings else 1.6))
+		var eyes := get_viewport().get_camera_3d()
+		if _laid and eyes and eyes.global_position.distance_squared_to(global_position) > SEEN * SEEN:
+			return
+		_laid = true
 		var t := Time.get_ticks_msec() * 0.001
 		var idle := 0.10 + 0.03 * sin(t * 0.9 + position.x * 5.0)
 		for i in N:
