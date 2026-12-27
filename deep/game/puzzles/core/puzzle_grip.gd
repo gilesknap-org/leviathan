@@ -71,7 +71,9 @@ func release() -> void:
 	player.controlled = player.alive
 	var back := _lean * GIVE
 	if is_instance_valid(was) and not was.end_pull():
-		was.nudge()
+		# Held for a while and let go because something hunts in here: that is no tap
+		if _tap or was.puzzle._danger <= 0.0:
+			was.nudge()
 		if _tap:
 			back += _owed
 	if back.length() > 0.001:

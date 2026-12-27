@@ -1,5 +1,6 @@
 {
 	"mended": true,
+	"rock_mended": true,
 	"exceptions": [
 		{
 			"name": "Play/Nellie",

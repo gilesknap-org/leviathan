@@ -75,6 +75,32 @@ static func _faces(ink: MeshInstance3D, reader: Vector3) -> bool:
 	var front := ink.global_basis * (v[2] - v[0]).cross(v[1] - v[0])
 	return m.cull_mode == BaseMaterial3D.CULL_DISABLED or front.dot(reader) > 0.0
 
+## The heading, and the bare strips, stand under the objective and on the screen, whatever the size of the text.
+func _clear_of_the_objective() -> void:
+	var was := Settings.num(&"hud_size")
+	var hud := stage.hud as Hud
+	var screen := get_viewport().get_visible_rect()
+	Game.objective = "Use the boiler below the main switch to thaw the shaft door"
+	for size: float in [0.9, 1.25, 1.7]:
+		Settings.put(&"hud_size", size)
+		for heading: bool in [true, false]:
+			if heading:
+				PhraseStrip.show_learned(post, &"hello", true)
+			else:
+				PhraseStrip.show_known(post)
+			hud._show_objective(8.0)
+			await wait(1.0)
+			var strip: Node = get_tree().get_nodes_in_group(&"phrase_strip").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())[0]
+			var box := (strip.get_child(0) as Control).get_global_rect()
+			var line := hud._objective.get_global_rect()
+			var what := "%s at text size %s" % ["the heading" if heading else "the strip", size]
+			print("      %s: %s, the objective %s, the screen %s" % [what, box, line, screen.size])
+			check(hud._objective.modulate.a > 0.9 and not box.intersects(line), "%s lies over the objective: %s, %s" % [what, box, line])
+			check(screen.grow(-20.0).encloses(box), "%s runs off the screen: %s" % [what, box])
+			check(box.end.y < 540.0, "%s covers the crosshair: it ends at %.0f" % [what, box.end.y])
+	Settings.put(&"hud_size", was)
+	Game.objective = ""
+
 func run() -> Array[String]:
 	Settings.volatile = true
 	var old := SaveFile.path
@@ -91,6 +117,8 @@ func run() -> Array[String]:
 	check("Phrase learned" in said[0], "nothing on the screen says that the phrase is learned: '%s'" % said[0])
 	check(&"sense" in said[1], "nothing on the screen says how to see it again")
 	check(kept(post), "nothing in the room shows that it is over")
+	await _clear_of_the_objective()
+	PhraseStrip.show_learned(post, &"hello", true)
 	await wait(8.0)
 	check("Phrase learned" in shown(get_tree())[0], "the words are gone before one has read them")
 	await play([&"G"] as Array[StringName])
