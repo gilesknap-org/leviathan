@@ -17,6 +17,7 @@ def add(L):
     # Dead Weight: the ore hoist of the Timber Store (pair_store.gd)
     L.node("PairStore", (0, 0, 0), name="PairStore", groups=["coop_only"])
     # The gate in the culvert: two handles, so that both are there before the ledge (pair_culvert.gd)
-    L.node("PairCulvert", (-4.1, -9.8, 24.7), 8, name="PairCulvert", groups=["coop_only"])
+    # a step beyond the last arch and square to it, where the pipe along the wall has ended: the leaves would go through it
+    L.node("PairCulvert", (-2.76, -9.8, 23.03), -14.1, name="PairCulvert", groups=["coop_only"])
     # A ring on each pillar of the lift floor (pair_floor.gd)
     L.node("PairFloor", (0, 0, 0), name="PairFloor", groups=["coop_only"])

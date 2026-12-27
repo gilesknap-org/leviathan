@@ -44,7 +44,7 @@ const SHIFT := [
 	["fuse sump", "take", Vector3(12.2, -8.8, 82), "FuseSump"],
 	["pump won", "clear", Vector3(16, -8.8, 84), "FightPump"],
 	["culvert", "go", Vector3(-8, -9.6, 50), ""],
-	["gate", "do", [Vector3(-4.3, -9.6, 27.6), Vector3(-3.1, -9.6, 27.4)], "_together", "_culvert"],
+	["gate", "do", [Vector3(-3.8, -9.6, 24.7), Vector3(-2.7, -9.6, 25.0)], "_together", "_culvert"],
 	["ledge", "go", Vector3(-4, -9.6, 19.5), ""],
 	["stair", "go", Vector3(17.8, 0, 12.2), ""],
 	["fit 3", "flag", Vector3(3.4, 0, 23.6), "FuseBoardUse", &"l2_power"],

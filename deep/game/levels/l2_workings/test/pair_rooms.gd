@@ -177,8 +177,8 @@ func _culvert() -> void:
 	p.room = here
 	await _set_down(Vector3(-0.6, 0.2, 3.0), Vector3(0.6, 0.2, 3.0))
 	var d := here.gate
-	await p.go(p.a, [Vector3(-1.0, 0, 1.5)])
-	await p.go(p.b, [Vector3(1.0, 0, 1.5)])
+	await p.go(p.a, [Vector3(-0.3, 0, 1.8), Vector3(-0.8, 0, 0.8)])
+	await p.go(p.b, [Vector3(0.3, 0, 1.8), Vector3(0.8, 0, 0.8)])
 	await p.grip(p.a, d.handles[0])
 	await p.ticks(60)
 	p.check(not d.is_open, "one opens it alone")
@@ -188,8 +188,8 @@ func _culvert() -> void:
 	p.b.rest()
 	p.check(bool(Game.flag(&"l2_culvert")), "the level does not know")
 	await p.secs(1.0)
-	await p.go(p.a, [Vector3(0.6, 0, 1.5), Vector3(0.8, 0, -2.6)])
-	await p.go(p.b, [Vector3(0.6, 0, 1.5), Vector3(0.8, 0, -1.4)])
+	await p.go(p.a, [Vector3(0, 0, 0.9), Vector3(0.4, 0, -2.6)])
+	await p.go(p.b, [Vector3(0, 0, 0.9), Vector3(0.4, 0, -1.4)])
 
 # ---- the Switchyard ----------------------------------------------------
 

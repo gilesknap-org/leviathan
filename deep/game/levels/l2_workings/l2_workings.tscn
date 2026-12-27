@@ -4904,7 +4904,7 @@ Worked out why I sleep better down here than up top. It's the breeze in the big 
 script = ExtResource("83_blhox")
 
 [node name="PairCulvert" type="Node3D" parent="Play" unique_id=294539393 groups=["coop_only"]]
-transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -4.1, -9.8, 24.7)
+transform = Transform3D(0.96987, 0, -0.24362, 0, 1, 0, 0.24362, 0, 0.96987, -2.76, -9.8, 23.03)
 script = ExtResource("84_c3r77")
 
 [node name="PairFloor" type="Node3D" parent="Play" unique_id=199406323 groups=["coop_only"]]

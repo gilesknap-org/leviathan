@@ -4,7 +4,9 @@ class_name PairCulvert extends Node3D
 
 const OPEN := &"l2_culvert"
 const HIGH := 2.5
-const WIDE := 2.3
+## Both handles are seen between the legs of the arch in front.
+const WIDE := 1.6
+const PLATE := 2.6
 
 var gate: TwoHander
 
@@ -33,7 +35,7 @@ func _ready() -> void:
 	add_child(body)
 	for s: float in [-1.0, 1.0]:
 		# A plate at each side, on into the rock, before which the leaf goes when it opens
-		_wall(body, Vector3(1.5, 4.7, 0.12), Vector3(s * (WIDE * 0.5 + 0.77), 2.3, 0.25), rust)
+		_wall(body, Vector3(PLATE, 4.7, 0.12), Vector3(s * (WIDE * 0.5 + 0.02 + PLATE * 0.5), 2.3, 0.25), rust)
 		Build.part(self, Build.block(Vector3(0.16, HIGH + 0.2, 0.2), 0.02), steel, Vector3(s * (WIDE * 0.5 + 0.06), HIGH * 0.5, 0.26))
 	_wall(body, Vector3(WIDE + 0.1, 2.2, 0.12), Vector3(0, HIGH + 1.15, 0.25), rust)
 	Build.part(self, Build.block(Vector3(WIDE + 0.3, 0.18, 0.2), 0.02), steel, Vector3(0, HIGH + 0.1, 0.26))
