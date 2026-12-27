@@ -153,6 +153,7 @@ func _take_over() -> void:
 	if is_instance_valid(_bot):
 		_bot.free()
 	_bot = Walker.new()
+	_bot.crawls = true
 	_bot.setup(_player, &"competent", number * 2 + int(host) + retries * 10)
 	add_child(_bot)
 	_bot.set_physics_process(false)
@@ -346,7 +347,7 @@ func _tick() -> void:
 		await _never
 	if _shut_in and is_instance_valid(_shut_in) and not _shut_in.sealed and not _shut_in.done:
 		_opened += 1
-	if helping:
+	if helping or not is_instance_valid(_player):       # in the middle of a reload
 		return
 	if (_player as CoopPlayer).down:
 		downs += 1
@@ -883,6 +884,7 @@ func _window_cleaner() -> void:
 		_note("shaft landed")
 		await _meet("shaft loose")
 		await _straight_to(Vector3(-2.4, -4, -70.6))
+		_good(not room.way_up.down, "no ladder yet, with one still above")
 		# The jump let go of the Line.
 		_good(line.strung() or await _clip(tool, line), "clipped on again from the cradle")
 		await _tap_key(KEY_CTRL)
@@ -898,10 +900,38 @@ func _window_cleaner() -> void:
 		await _look_until(func() -> Vector3: return _player.global_position + Vector3(3, 9, -3), func() -> bool: return tool.target == null, 1.5)
 		await _tap_key(KEY_C)
 	_good(await _until(func() -> bool: return not line.strung(), 3.0), "the Line is put away")
+	await _up_again(room, above)
 	await _straight_to(Vector3(-4.4 if above else -3.4, -4, -73.0))
 	await _straight_to(Vector3(-7.4 if above else -6.4, -4, -73.0))
 	await _straight_to(Vector3(-9.6 if above else -8.8, -4, -72.8))
 	_hands(true)
+
+## Back to where they came from, both of them, and down once more.
+func _up_again(room: PairShaft, first: bool) -> void:
+	_good(await _ticks_until(func() -> bool: return is_instance_valid(room.way_up.ladder), 8.0), "the ladder comes down once both are below")
+	await _meet("shaft ladder")
+	if not room.way_up.ladder:
+		stuck += 1
+		return
+	var foot := Vector3(ShaftLadder.X, -4, -67.4)
+	for up: bool in [true, false]:
+		var way := "up" if up else "down"
+		if not first:
+			await _until(func() -> bool: return _noted("shaft %s" % way), 40.0)
+		var aside := -1.6 if first else 0.7
+		if up:
+			await _straight_to(Vector3(ShaftLadder.X, -4, -69.6))
+			await _straight_to(foot)
+			await _climb(room.way_up.ladder, func() -> bool: return _player.global_position.y > -0.1 and _player.is_on_floor(), "the ladder up", Vector3(ShaftLadder.X, 0, -64.6), false)
+		else:
+			await _straight_to(Vector3(ShaftLadder.X, 0, -65.2))
+			await _climb(room.way_up.ladder, func() -> bool: return _player.global_position.y < -3.5 and _player.motor.mode != PlayerMotor.Mode.LADDER and _player.is_on_floor(), "the ladder down", foot, true)
+			await _straight_to(Vector3(ShaftLadder.X, -4, -69.6))
+		await _straight_to(Vector3(ShaftLadder.X + aside, 0 if up else -4, -63.4 if up else -70.6))
+		_good(absf(_player.global_position.y - (0.0 if up else -4.0)) < 0.3, "%s the ladder: %s" % [way, _here()])
+		_note("shaft %s" % way)
+		await _meet("shaft both %s" % way)
+	_hands(false)
 
 func _off_the_edge(tool: LineTool, toward: Vector3) -> void:
 	await _look_until(func() -> Vector3: return toward + Vector3.UP * 1.4, func() -> bool: return false, 0.5)

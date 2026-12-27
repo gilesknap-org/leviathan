@@ -20,6 +20,7 @@ var _glow: OmniLight3D
 var _noise: AudioStreamPlayer3D
 var _sparks: GPUParticles3D
 var _shake := 0.0
+var _told := 0.0
 
 func _ready() -> void:
 	for p: Array in path:
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_noise = FeverSound.loop("rig", self, 2.0, 16.0, &"Sfx")
 	_place()
 	visible = false
+	Coop.tale.readied.connect(_tell_newcomer)
 
 func at(s: float) -> Vector3:
 	var k := clampf(s, 0.0, _line.size() - 1.001)
@@ -74,13 +76,38 @@ func distance(p: Vector3) -> float:
 	return s
 
 func start(from := -1.0) -> void:
-	if gone:
+	if gone or Game.looking:
 		return
 	running = true
 	visible = true
 	if from >= 0.0:
 		along = maxf(along, from)
 	_place()
+
+## Both machines drive it, and the guest's is kept to the host's.
+func _say_where(delta: float) -> void:
+	_told -= delta
+	if _told <= 0.0 and Coop.host and Coop.together():
+		_told = 0.25
+		Coop.tell(self, &"along", along, true)
+
+## Host: it has broken through before whoever comes now was here.
+func _tell_newcomer() -> void:
+	if Coop.host and gone and Coop.together():
+		Coop.world.tell(self, &"gone", null, false)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"gone" and Coop.guest and not gone:
+		gone = true
+		running = false
+		visible = false
+		if _noise:
+			_noise.stop()
+		through.emit()
+	if what == &"along" and Coop.guest and value is float and is_finite(value) and not gone:
+		if not running:
+			start(value)                         # the host was there first
+		along = value if absf(value - along) > 6.0 else lerpf(along, value, 0.3)
 
 func _place() -> void:
 	var here := at(along)
@@ -95,7 +122,12 @@ func _physics_process(delta: float) -> void:
 	var level := Game.level as Level
 	if not level or not is_instance_valid(level.player):
 		return
-	var gap := along - distance(level.player.global_position)
+	# It keeps ahead of whoever is furthest down
+	var ahead := 0.0
+	for p in Coop.players():
+		ahead = maxf(ahead, distance(p.global_position))
+	_say_where(delta)
+	var gap := along - ahead
 	var want := clampf((lead - gap) * 0.7 + 3.0, 1.2, 9.0)
 	_speed = move_toward(_speed, want, 5.0 * delta)
 	along += _speed * delta

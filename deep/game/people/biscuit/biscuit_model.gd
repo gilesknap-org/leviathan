@@ -19,6 +19,9 @@ var player: AnimationPlayer
 var bones: PuppyBones
 var real := false
 var clip := &""
+var mood_now := "calm"
+## How fast the clip was asked for.
+var pace := 1.0
 var _scene: Node3D
 var _glow: Array[StandardMaterial3D] = []
 var _light := OmniLight3D.new()
@@ -64,6 +67,7 @@ func _ready() -> void:
 func play(next: StringName, speed := 1.0) -> float:
 	var use := next
 	var rate := speed
+	pace = speed
 	if player and not player.has_animation(use):
 		var other: Array = NEAR.get(String(next), [&"idle", 1.0])
 		use = other[0]
@@ -77,6 +81,7 @@ func play(next: StringName, speed := 1.0) -> float:
 	return player.get_animation(use).length / maxf(rate, 0.1) if player and player.has_animation(use) else 1.0
 
 func feel(mood: String) -> void:
+	mood_now = mood
 	_want = MOODS.get(mood, MOODS.calm)
 
 func _process(delta: float) -> void:

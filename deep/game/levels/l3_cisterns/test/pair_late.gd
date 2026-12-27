@@ -196,7 +196,7 @@ func _back() -> void:
 	_hands(false)
 
 func _stand() -> void:
-	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90))
+	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90), PI)
 	_good(await _ticks_until(func() -> bool: return (_find("Finale") as CisternFinale).running, 15.0), "the stand has begun")
 	await _go_and_come()
 	await _back()
@@ -209,7 +209,7 @@ func _stand() -> void:
 	_good(stand._rumble != null and stand._rumble.volume_db > -30.0, "and hears it come: %.0f dB" % (stand._rumble.volume_db if stand._rumble else -99.0))
 
 func _awake() -> void:
-	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90))
+	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90), PI)
 	_good(await _ticks_until(func() -> bool: return (_find("Finale") as CisternFinale).running, 15.0), "the stand has begun")
 	if host:
 		(_find("Finale") as CisternFinale).running = false

@@ -1,0 +1,35 @@
+{
+ "about": "Draft for Astra. The Garden for two. The song: the garden leaves out two notes now; the flowers stand in two bows, half in each. Beside each bow a lantern-snail hums, only for whoever stands there, the note the other one has to play. Of the note that Vance never found the snail has only an empty ring; the flower that never opened has it. Text only.",
+ "lines": [
+  {
+   "id": "pz_duet_hint_1_d",
+   "who": "tully",
+   "when": "first hint, for two, the first four words",
+   "text": "She leaves room for two now. The snail beside you hums a note. I do not think it is for you."
+  },
+  {
+   "id": "pz_duet_hint_2_d",
+   "who": "tully",
+   "when": "second hint, for two, the first four words",
+   "text": "Each of you has half the flowers. Tell your partner which note your snail hums. Then play one note each, one straight after the other."
+  },
+  {
+   "id": "pz_duet_hint_1_e",
+   "who": "tully",
+   "when": "first hint, for two, the last word",
+   "text": "One of the snails has nothing to hum. It is the word with the hole in it."
+  },
+  {
+   "id": "pz_duet_hint_2_e",
+   "who": "tully",
+   "when": "second hint, for two, the last word",
+   "text": "Vance never found that note. Neither has the snail. No instrument Vance made has it."
+  },
+  {
+   "id": "pz_duet_hint_3_e",
+   "who": "tully",
+   "when": "third hint, for two, the last word",
+   "text": "Try the flower that has never opened. I believe it was waiting to be asked. Your partner still has a note to play."
+  }
+ ]
+}

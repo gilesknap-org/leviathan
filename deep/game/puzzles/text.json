@@ -99,6 +99,9 @@
   "hint_1_b": "One of the far marks is lit. Good. Now something else is dark that was not.",
   "hint_2": "The top and bottom marks are out of reach. A prism bends the light towards its fat side.",
   "hint_2_b": "The bar you lent to the highest mark was the one the third mark wanted. Another bar will have to stand in for it.",
+  "hint_1_d": "The board falls shut by itself. One of you hold the cord. From the window you can see behind the sheet.",
+  "hint_2_d": "At the window, call out which marks are lit. At the prisms, remember that light bends towards the fat side.",
+  "cord": "to keep the board open",
   "hint_3": "One prism sends the low bar lower. One sends a high bar higher. The last one lifts a middle bar to the mark you robbed. Then shut every slat that is left over.",
   "sign_rule": "FOUR MARKS WANT LIGHT. One bar to each. Not one bar more. What misses goes out to sea, and ships will believe it. / TO THE FAT SIDE",
   "sign_sea": "OPEN SEA"
@@ -116,6 +119,8 @@
   "hint_1_b": "She came with you a little way. Look at her beads. A little further apart now.",
   "hint_2": "When I am frightened, it does not help if somebody is frightened at the same speed.",
   "hint_2_b": "Again, and a little slower than she is now. Not much slower. She has to be able to follow.",
+  "hint_1_d": "She calls from side to side now. Take a skin each. Start where she started and take turns.",
+  "hint_2_d": "A tap from one, a tap from the other. A little slower than she does it. Not much slower. She has to be able to follow.",
   "hint_3": "Four taps on the skin, a little further apart than hers. Watch your beads under her beads. When she has caught up, go slower again."
  },
  "duet": {
@@ -124,7 +129,12 @@
   "hint_2": "Try the phrases on your strips. Each empty ring is a note she has left for you.",
   "hint_2_b": "Vance had that one on a strip. She could not find the note in the middle. No instrument she made has it.",
   "hint_3": "If you do not know the rest, sing anything. She will sing you the whole of it, and ask again. She has time.",
-  "hint_3_b": "Try the flower that has never opened. I believe it was waiting to be asked."
+  "hint_3_b": "Try the flower that has never opened. I believe it was waiting to be asked.",
+  "hint_1_d": "She leaves room for two now. The snail beside you hums a note. I do not think it is for you.",
+  "hint_2_d": "Each of you has half the flowers. Tell your partner which note your snail hums. Then play one note each, one straight after the other.",
+  "hint_1_e": "One of the snails has nothing to hum. It is the word with the hole in it.",
+  "hint_2_e": "Vance never found that note. Neither has the snail. No instrument Vance made has it.",
+  "hint_3_e": "Try the flower that has never opened. I believe it was waiting to be asked. Your partner still has a note to play."
  },
  "charts": {
   "hint_1": "Kit matched the corners. Kit is good at corners.",

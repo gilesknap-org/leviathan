@@ -2876,6 +2876,7 @@ transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34
 script = ExtResource("46_bvson")
 radius = 1.75
 open_for = 2.4
+rest_flag = &"l5_pulled"
 
 [node name="Pickup_amber_16" type="Node3D" parent="Play" unique_id=1894882573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.49219, 32.9, 14.345906)
@@ -3889,7 +3890,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 166.6, -174)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("32_f4wm8")
-needs_flag = &"l5_answered"
+needs_flag = &"l5_out"
 size = Vector3(6, 4, 5)
 
 [node name="Return" type="Marker3D" parent="Play/SunOut" unique_id=700124416]

@@ -7,7 +7,8 @@ var canal: FeverCanal
 var branch := "spring"
 var along := 0.0
 var side := 0.0
-var rider: Player
+## Who stands on it. Two lean it together: one alone brings it half the way, and against each other it goes straight on.
+var riders: Array[Player] = []
 var orbit := -1.0
 var _here := Vector3.ZERO
 var _rest := 0.0
@@ -15,6 +16,8 @@ var _dip := 0.0
 var _speed := 0.0
 var _age := 0.0
 var _rode := false
+## Seconds it still waits for the second one.
+var _patience := 12.0
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
@@ -42,13 +45,14 @@ func _ready() -> void:
 	on.size = Vector3(4.2, 1.8, 4.2)
 	on.position.y = 1.25
 	add_child(on)
+	on.name = "On"
 	on.player_entered.connect(func(p: Player) -> void:
-		rider = p
+		riders.append(p)
 		_dip = 0.16
 		if not _rode:
 			_rode = true
 			canal.boarded.emit(self))
-	on.player_left.connect(func(_p: Player) -> void: rider = null)
+	on.player_left.connect(func(p: Player) -> void: riders.erase(p))
 	_here = _goal()
 	position = _here
 	reset_physics_interpolation()
@@ -59,8 +63,26 @@ func _goal() -> Vector3:
 	var here := canal.at(branch, along)
 	return here[0] + here[1].cross(Vector3.UP) * side
 
+func ridden() -> bool:
+	return riders.any(func(p: Variant) -> bool: return is_instance_valid(p))
+
 func riding() -> bool:
-	return is_instance_valid(rider) and rider.motor.on_ground
+	return riders.any(func(p: Variant) -> bool: return is_instance_valid(p) and p.motor.on_ground)
+
+## How far to the right of its middle they stand, on the whole.
+func _lean(right: Vector3) -> float:
+	var sum := 0.0
+	var n := 0
+	for p in riders:
+		if is_instance_valid(p) and p.motor.on_ground:
+			sum += (p.global_position - global_position).dot(right)
+			n += 1
+	return sum / maxi(n, 1)
+
+## The other one is still on the dock, on their feet: it does not leave without them. Not for ever.
+func _waits() -> bool:
+	return riders.size() == 1 and _patience > 0.0 and Coop.together() and Coop.all_up() and Coop.players().any(func(p: Player) -> bool:
+		return p not in riders and p.global_position.distance_to(global_position) < 16.0)
 
 func _physics_process(delta: float) -> void:
 	_age += delta
@@ -80,18 +102,21 @@ func _physics_process(delta: float) -> void:
 func _travel(delta: float, want: float) -> void:
 	if riding():
 		var right := canal.at(branch, along)[1].cross(Vector3.UP)
-		side += clampf((rider.global_position - global_position).dot(right) * 1.5, -1.7, 1.7) * delta
+		side += clampf(_lean(right) * 1.5, -1.7, 1.7) * delta
 	side = clampf(side, -WIDE, WIDE)
 	if branch == "spring" and _rest <= 0.0 and along > canal.dock_at - 2.0 and along < canal.dock_at + 0.6 and not riding():     # it takes 1.8 m to stop
 		want = 0.0
 		_rest -= delta
 		if _rest < -7.0:                    # nobody came: drift on
 			_rest = 6.0
+	elif branch == "spring" and _rest <= 0.0 and along > canal.dock_at - 2.0 and along < canal.dock_at + 0.6 and _waits():
+		want = 0.0
+		_patience -= delta
 	elif branch == "spring" and not riding() and _queue():
 		want = 0.0
 	elif branch == "lock" and canal.valve and not canal.valve.passable() and along > canal.valve_at - 5.5 and along < canal.valve_at - 1.0:
 		want = 0.0
-	elif branch == "lock" and canal.valve and is_instance_valid(rider) and along > canal.valve_at - 1.0 and along < canal.valve_at + 4.0:
+	elif branch == "lock" and canal.valve and ridden() and along > canal.valve_at - 1.0 and along < canal.valve_at + 4.0:
 		canal.valve.hold_open()                  # it does not shut on somebody halfway through
 	_rest = maxf(_rest - delta, 0.0) if _rest > 0.0 else _rest
 	_speed = move_toward(_speed, want, (3.0 if want > _speed else 6.0) * delta)
@@ -99,12 +124,12 @@ func _travel(delta: float, want: float) -> void:
 	if along < canal.length(branch):
 		return
 	along -= canal.length(branch)
-	var lean := side if absf(side) > 0.15 or is_instance_valid(rider) else randf_range(-1, 1)
+	var lean := side if absf(side) > 0.15 or ridden() else randf_range(-1, 1)
 	var next := canal.choose(branch, lean)
 	if next:
 		branch = next
 		side *= 0.4
-		if is_instance_valid(rider):
+		if ridden():
 			canal.entered.emit(branch)
 	else:
 		orbit = atan2(_here.z - canal.basin.z, _here.x - canal.basin.x)
@@ -117,7 +142,7 @@ func _queue() -> bool:
 	return canal.rafts.any(func(c: FeverClot) -> bool: return c != self and c.branch == "spring" and c.orbit < 0.0 and c._rest < 0.0 and c.along - along > 0.0 and c.along - along < 7.0)
 
 func _full() -> bool:
-	return canal.rafts.filter(func(c: FeverClot) -> bool: return c.orbit >= 0.0).size() > 3 and not is_instance_valid(rider)
+	return canal.rafts.filter(func(c: FeverClot) -> bool: return c.orbit >= 0.0).size() > 3 and not ridden()
 
 ## Sinks here and comes up again at the spring.
 func _restart() -> void:
@@ -127,11 +152,12 @@ func _restart() -> void:
 	side = randf_range(-0.6, 0.6)
 	_rest = 0.0
 	_rode = false
+	_patience = 12.0
 	_here = _goal()
 	position = _here
 	reset_physics_interpolation()
 
 ## Someone waits at the spring but every clot is in the basin: let the oldest go round again.
 func recycle() -> void:
-	if orbit >= 0.0 and not is_instance_valid(rider):
+	if orbit >= 0.0 and not ridden():
 		_restart()

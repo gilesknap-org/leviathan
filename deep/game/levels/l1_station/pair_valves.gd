@@ -38,9 +38,13 @@ func _ready() -> void:
 		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.45), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
 	for c in covers:
 		_board(c)
-	# The small one runs between two rails.
+	# Each runs between two rails that stand on the wall. The big one's begin over the cards, which are read from the side too,
+	# and shut it stands on two feet.
 	for x: float in [-0.42, 0.42]:
 		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.2), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.39))
+	for x: float in [-2.045, 2.045]:
+		for rail: Vector2 in [Vector2(-0.82, 1.5), Vector2(-3.11, 0.06)]:
+			Build.part(self, Build.block(Vector3(0.05, rail.y, 0.2), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(CARDS + x, rail.x, WALL - 0.39))
 	for i in 4:
 		Build.part(self, Build.tube(0.035, 0.035, 0.2), Build.paint("4a5055", 0.7, 0.5), GAUGES + Vector3(i * 0.6, 0, -0.12), Vector3(90, 0, 0))
 	valves = ValveSet.new()
@@ -162,7 +166,7 @@ func _begin() -> void:
 	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	breaker = get_node_or_null(^"../BreakerTunnel") as Breaker
 	if breaker:
-		if Game.flag(breaker.flag):
+		if Game.flag(breaker.flag) or Coop.cleared():
 			valves.done = true
 		else:
 			breaker.needs_flag = SOLVED

@@ -239,6 +239,12 @@ func _listen(piece: PairChoir, post: int, until: String) -> void:
 	var time := 0.0
 	while not _noted(until) and time < 240.0:
 		var there := _pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5
+		# Whoever was drawn away from the board by a fight goes back to it
+		if _player.global_position.distance_to(PairChoir.POSTS[post] + Vector3(0, -1.4, 1.1)) > 1.6:
+			_hands(true)
+			await _walk(PairChoir.POSTS[post] + Vector3(0, -1.4, 1.1), "the board", 0.7)
+			await _legs._settle()
+			_hands(false)
 		var id := ("HighThreads" if there else "Low") + str(post)
 		var handle: Handle = piece._handles.filter(func(h: Handle) -> bool: return h.name == id)[0]
 		await _grip(handle, func() -> bool: return _noted(until) or there != (_pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5), 4.0)
@@ -507,7 +513,7 @@ func _ring(s: Array) -> void:
 
 func _stand(s: Array) -> void:
 	var stand := _find("Finale") as CisternFinale
-	await _walk(s[2], s[0], 2.5)
+	await _legs._look_out(s[2] + Vector3(1.0 if host else -1.0, 0, 2.0), s[0])
 	var time := 0.0
 	while not _level.finished and time < 240.0 and not dead:
 		await _tick()

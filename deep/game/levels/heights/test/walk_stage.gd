@@ -21,8 +21,8 @@ const STEPS := [
 	["model village", Vector3(23.6, 0.6, -23.2), "", "puzzle_railway", "room"],
 	["golf token", Vector3(26.7, 0.6, -22.3), "RailwayToken", "heights_token_golf", ""],
 	["parade", Vector3(8, 0, -0.5), "", "heights_parade_done", "wait"],
-	["slot", Vector3(3, 3.4, -25.6), "TokenSlot", "heights_paid", ""],
-	["cable car", Vector3(6, 3.4, -27.6), "", "", "finish"],
+	["back to the turnstile", Vector3(56, 0, 0), "", "", "gate"],
+	["way out", Vector3(70, 0, 0), "", "", "finish"],
 ]
 
 var clock := 0.0
@@ -205,15 +205,22 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			bot.active = true
 		"wait":
 			await _until(step[3], 420.0)
+		"gate":
+			var gate := level.get_node("Play/Gate") as HeightsGate
+			var t := 0.0
+			while not gate.open and t < 20.0:
+				await _tick()
+				t += 1.0 / 60.0
+			print("WALK   the gate is %s after another %.1f s" % ["open" if gate.open else "STILL SHUT", t])
 		"finish":
-			await _straight(player, bot, Vector3(6, 3.4, -31.4))
+			await _straight(player, bot, Vector3(82, 0, 0))
 			print("WALK   on foot as far as %s" % player_at().snapped(Vector3.ONE * 0.1))
 			bot.goal = Vector3.INF
 			var t := 0.0
 			while not level.finished and t < 40.0:
 				await _tick()
 				t += 1.0 / 60.0
-			print("WALK %5.0fs %s; the car took them to %s" % [clock, "LEVEL FINISHED" if level.finished else "the level did not end", player.global_position.snapped(Vector3.ONE * 0.1)])
+			print("WALK %5.0fs %s, at %s" % [clock, "LEVEL FINISHED" if level.finished else "the level did not end", player.global_position.snapped(Vector3.ONE * 0.1)])
 	for i in 10:
 		await _tick()
 	print("WALK %5.0fs reached %-13s in %3.0f s  hp %3d%s" % [clock, step[0], time, player.health, "" if not step[3] or Game.flag(step[3]) else "  FLAG %s MISSING" % step[3]])
@@ -359,7 +366,7 @@ func _straight(player: Player, bot: Bot, to: Vector3) -> void:
 	bot.active = false
 	bot.release_all()
 	var t := 0.0
-	while player.global_position.distance_to(to) > 1.0 and t < 12.0:
+	while player.global_position.distance_to(to) > 1.0 and t < 12.0 and not Game.level.finished:
 		var way := to - player.global_position
 		player.view.set_facing(atan2(-way.x, -way.z), 0.0)
 		Input.action_press(&"move_forward")

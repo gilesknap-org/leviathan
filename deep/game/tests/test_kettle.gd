@@ -115,7 +115,7 @@ func run() -> Array[String]:
 	await visits()
 	SaveFile.erase()
 	SaveFile.path = old
-	Game.away = {}
+	Game.looking = {}
 	Game.step = 0
 	Game.flags = {warden_truce = false, revealed = false}
 	if get_tree().current_scene:
@@ -149,7 +149,18 @@ func first_visit() -> void:
 	check(k.player.global_position.y > -0.5 and k.player.global_position.z < 10.0, "the player was not let in, at %s" % k.player.global_position)
 	await walk(k, "hall and kitchen", [Vector2(1.5, 7.7), Vector2(1.2, 1.4), Vector2(3.6, 1.0), Vector2(6.4, 0.9), Vector2(6.3, -0.9), Vector2(5.6, -1.9), Vector2(2.4, -2.3), Vector2(5.6, -1.9), Vector2(6.3, -0.9), Vector2(6.4, 0.9)])
 	await walk(k, "snug and staff corridor", [Vector2(8.35, 1.4), Vector2(8.35, 3.3), Vector2(7.7, 4.0), Vector2(7.7, 5.0), Vector2(10.6, 5.0), Vector2(11.2, 2.2), Vector2(12.4, 1.5), Vector2(11.2, 2.2), Vector2(11.4, 7.3), Vector2(10.8, 4.0), Vector2(10.8, 0.6), Vector2(10.8, -7.0)])
-	await walk(k, "back down to the bunks", [Vector2(10.8, 0.6), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.7, 7.0), Vector2(1.4, 7.3), Vector2(0.6, 6.7), Vector2(-6.3, 6.7)])
+	await walk(k, "back down to the bunks", [Vector2(10.8, 0.6), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.7, 7.0), Vector2(1.4, 7.3), Vector2(0.6, 6.7), Vector2(-6.0, 6.7)])
+	await faces(k, 90.0, "ToCableCar")
+	check(k.player.interact.target.prompt(k.player) == KettleSlot.SHUT, "the shut cable car says '%s'" % k.player.interact.target.prompt(k.player))
+	await faces(k, 40.0, "TokenSlot")
+	check(k.player.interact.target.prompt(k.player) == KettleSlot.SHUT and not k.player.interact.target.ready_to_use(), "the slot takes tokens before anybody can have any")
+	check(not (k.find_child("CableCar", true, false) as HeightsCableCar).open, "the cable car is open on the first visit")
+	# Whoever stays a minute hears it, without speaking to anybody
+	for i in 70:
+		if Game.flag(&"overheard_k1"):
+			break
+		await wait(0.5)
+	check(int(Game.flag(&"overheard_k1")) >= 1, "Kit and Mr Lamb never spoke of the tokens")
 	check(k.find_children("Note*", "PaperNote", true, false).any(func(n: PaperNote) -> bool: return n.size.x < 0.11), "the notes lost their sizes")
 	# Up and down the steps, at the middle and by both posts.
 	await walk(k, "steps", [Vector2(0.6, 6.7), Vector2(1.4, 7.3), Vector2(7.6, 7.0), Vector2(7.6, 5.0), Vector2(9.8, 5.0), Vector2(7.6, 5.0), Vector2(7.6, 5.5), Vector2(9.8, 5.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(7.6, 7.0), Vector2(1.4, 7.3)])
@@ -345,8 +356,36 @@ func second_visit() -> void:
 	check(k.next_way == "down", "the second visit should lead to the cable car")
 	await door_frame(k)
 	k.player.place(Transform3D(Basis.IDENTITY, Vector3(1.4, 0.05, 7.0)))
-	await walk(k, "out to the cable car", [Vector2(0.6, 6.7), Vector2(-6.2, 6.7)])
+	await walk(k, "out to the cable car", [Vector2(0.6, 6.7), Vector2(-6.0, 6.7)])
 	await faces(k, 90.0, "ToCableCar")
+	var car := k.find_child("CableCar", true, false) as HeightsCableCar
+	check(k.player.interact.target.prompt(k.player) == KettleSlot.SHUT and not car.open, "the cable car is open before it is paid")
+	await faces(k, 40.0, "TokenSlot")
+	var slot := k.find_child("TokenSlot", true, false) as KettleSlot
+	check(slot.can_use(k.player) and slot.prompt(k.player).contains("to put in three tokens"), "the slot says '%s'" % slot.prompt(k.player))
+	await press(&"interact", 0.7)
+	check(bool(Game.flag(KettleSlot.PAID)) and SaveFile.read().flags.has("heights_paid"), "the tokens are not taken, or not kept")
+	await wait(3.5)
+	check(car.open and not slot.can_use(k.player), "paid, and the cable car stays shut")
+	# Whoever comes back to it later finds it open: this is also a save from before the slot hung here
+	Game.level_states = {}
+	await enter(3)
+	k = kettle()
+	car = k.find_child("CableCar", true, false) as HeightsCableCar
+	check(car.open and not (k.find_child("TokenSlot", true, false) as KettleSlot).can_use(k.player), "a save that has paid is asked again")
+	Game.level_paths = {&"l2_workings": "res://tests/example_level.tscn"}
+	k.player.place(Transform3D(Basis.IDENTITY, Vector3(-5.0, 0.05, 6.7)))
+	await walk(k, "through the door and into the car", [Vector2(-8.4, 6.7), Vector2(-11.0, 6.7)])
+	check(car.away, "it does not leave")
+	await wait(3.5)
+	check(is_instance_valid(k) and k.player.global_position.y < -2.0, "it does not go down with the player in it")
+	for i in 100:
+		if not Game.level is Kettle:
+			break
+		await wait(0.1)
+	await settle()
+	check(Game.level is Level and not Game.level is Kettle, "the car leads to %s, %s" % [Game.level_id, Game.level])
+	Game.level_paths = {}
 
 func third_visit() -> void:
 	Game.flags = {warden_truce = false, revealed = false, saved_dobbs = true, saved_anselm = true}
@@ -357,12 +396,13 @@ func third_visit() -> void:
 	Game.level_id = &"l2_workings"
 	# As the second visit left it
 	Game.level_states[String(SCENE)] = {objective = Kettle.GOALS["down"]}
-	Game.visit(SCENE)
+	Game.set_objective("Mend the lift")
+	Game.go_through(SCENE, FoodHoist.UP, "Checkpoint")
 	await settle()
 	var k := kettle()
 	check(k != null and k.visit == 3, "by the hoist is not the third visit")
 	if k:
-		check(Game.objective == Kettle.GOALS[""], "on the third visit one is told to: %s" % Game.objective)
+		check(Game.objective == "Mend the lift", "on the third visit one is told to: %s" % Game.objective)
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
@@ -373,7 +413,7 @@ func third_visit() -> void:
 		await door_frame(k)
 		(k.find_child("Hoist", true, false) as FoodHoist).use(k.player)
 		await settle()
-		check(not Game.level is Kettle and Game.away.is_empty(), "the hoist does not go back")
+		check(not Game.level is Kettle and Game.looking.is_empty(), "the hoist does not go back")
 	Game.level_paths = {}
 
 ## Pure rules, no scene.

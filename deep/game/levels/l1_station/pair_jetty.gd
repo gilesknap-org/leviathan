@@ -52,6 +52,14 @@ func _ready() -> void:
 	_catch(Vector3(3.0, SEA - 0.4, 81.0), Vector3(66.0, 3.0, 30.0))
 	catchers[0].spares_line = true
 	_catch(Vector3(3.0, SEA + 0.1, 61.5), Vector3(66.0, 3.0, 9.0))
+	_begin.call_deferred()
+
+func _begin() -> void:
+	if Coop.guest or not Coop.cleared():
+		return
+	taken.take(true, true)
+	release.take(true, true)
+	span.take([true, 1.0], true)
 
 func _span() -> void:
 	var length := LIP - STEP - FAR

@@ -1,0 +1,76 @@
+{
+  "about": "Ways back to levels already played, as Astra left them. The three late_* lines are proposed and not yet read.",
+  "lines": [
+    {
+      "id": "kettle_lift",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the call plate of the lift outside the Kettle; follows 'Hold E'",
+      "new": "to go up to Station Nine"
+    },
+    {
+      "id": "station_lift",
+      "where": "deep/game/levels/l1_station/l1_station.gd",
+      "when": "Station Nine's lift lever, come back to; follows 'Hold E'",
+      "old": "Take the lift down",
+      "new": "to go down to the Kettle"
+    },
+    {
+      "id": "kettle_lift_sign",
+      "where": "deep/game/levels/kettle/layout.py, kettle.tscn",
+      "when": "sign above that plate",
+      "old": "LIFT:  up only.\nThen not up.",
+      "new": "LIFT\nUp and down.\nNever at the same time."
+    },
+    {
+      "id": "pause_checkpoint",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "back in a cleared level, after Load last checkpoint; as Astra left it",
+      "old": "Go back to the last checkpoint? Anything since then is lost.",
+      "new": "Go back to the last checkpoint? You’ll keep everything you’ve found."
+    },
+    {
+      "id": "pause_leave",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "back in a cleared level, after Return to title screen; as Astra left it",
+      "old": "Return to the title screen? Progress since the last checkpoint will be lost.",
+      "new": "Return to the title screen? You’ll keep everything you’ve found."
+    },
+    {
+      "id": "guide_back",
+      "where": "deep/docs/PLAYER_GUIDE.md",
+      "when": "paragraph under 'Playing a chapter again'",
+      "new": "You can walk back to places you’ve already visited. With two players, go through the door together. Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title screen to pick up the story where you left off."
+    },
+    {
+      "id": "new_game_yes",
+      "where": "deep/game/ui/difficulty_screen.gd",
+      "when": "the button that confirms a new game over an old one; as Astra left it",
+      "old": "Start again",
+      "new": "Start new game"
+    },
+    {
+      "id": "pause_place",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "under the heading, while away from the story",
+      "new": "Your story continues in {place}"
+    },
+    {
+      "id": "late_topside",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the rope at the Fever's upper ledge; follows 'Hold E'",
+      "new": "to climb back up to Topside"
+    },
+    {
+      "id": "late_fever",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the closed ring behind the Garden's beginning; follows 'Hold E'",
+      "new": "to go back into the Fever"
+    },
+    {
+      "id": "late_garden",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the closed ring behind the Engine's beginning, until l5_answered; follows 'Hold E'",
+      "new": "to go back to the Garden"
+    }
+  ]
+}

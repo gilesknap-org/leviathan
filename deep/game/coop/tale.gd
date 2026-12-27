@@ -34,6 +34,13 @@ var _copy := {}
 var _alone := 0.0
 var _heart := 0.0
 var _layered := false
+## Host: the running level was laid out for two, also while one of them carries on alone in it.
+var _for_two := false
+## The level's own script is listening. What the guest is told before that waits for it.
+var _begun := false
+## Guest: what changed too early, flag -> value, and who heard it even so.
+var _early := {}
+var _heard: Array[Callable] = []
 var _alone_now := false
 var _scene := &""
 var _over := &""
@@ -68,6 +75,10 @@ func _ready() -> void:
 ## This machine is in the level that `at` counts.
 func here(at: int) -> bool:
 	return at == epoch and _here_now and is_instance_valid(Game.level)
+
+## The level's own script has begun to listen.
+func begun() -> bool:
+	return _begun
 
 ## Both are in it and the host has said how things stand.
 func settled() -> bool:
@@ -109,7 +120,10 @@ func _snapshot(fresh: bool) -> Dictionary:
 	var now: Dictionary = out.level_states.get(id, {})
 	if not fresh and is_instance_valid(Game.level):
 		now = (Game.level as Level).save_state()
-	out.level_states = {id: now, "coop": Coop.people.theirs_saved()}
+	# The others too: whether a way back leads to a place depends on what was reached there
+	out.level_states.merge({id: now, "coop": Coop.people.theirs_saved()}, true)
+	# Not the story's place, but the one they are going to
+	out.merge({checkpoint = Game.checkpoint_id, looking = Game.looking, crossing = Game.crossing}, true)
 	return out
 
 ## Host: this save as the guest would carry on from it, with the two loadouts changed over.
@@ -125,26 +139,33 @@ func _swapped(save: Dictionary) -> Dictionary:
 ## Every save, not only those at a checkpoint: a level that has just begun has none yet.
 func _on_saved() -> void:
 	if _talks():
-		_saved.rpc_id(Coop.link.other, _swapped(Game.snapshot()))
+		_send_copy(Game.snapshot())
+
+## Packed, as on a visit one goes with every single thing that is found, and it holds every level they have been in.
+func _send_copy(save: Dictionary) -> void:
+	_saved.rpc_id(Coop.link.other, var_to_bytes(_swapped(save)).compress(FileAccess.COMPRESSION_GZIP))
 
 ## Host: for a guest who has just come in, what was saved here before. A level not yet saved will be in a moment.
 func _catch_up() -> void:
 	var save := SaveFile.read()
-	if save.level != String(Game.level_id):
+	if save.level != str(Game.looking.get("level", Game.level_id)):
 		return
 	save.clues = Game.clues
-	_saved.rpc_id(Coop.link.other, _swapped(save))
+	_send_copy(save)
 
 func _on_checkpoint() -> void:
 	if not _leads():
 		return
 	if _talks():
 		_checkpoint.rpc_id(Coop.link.other)
-	elif Coop.paired and _alone > ALONE and not needs_two():
+	# On a visit no solo way is needed, and the save would take them away from it. While the level is still coming up it cannot be
+	# laid out anew: the next checkpoint does it
+	elif Coop.paired and _alone > ALONE and not needs_two() and not Coop.cleared() and not Game.is_busy():
 		go_alone()
 
 @rpc("authority", "call_remote", "reliable")
-func _saved(copy: Dictionary) -> void:
+func _saved(packed: PackedByteArray) -> void:
+	var copy: Dictionary = bytes_to_var(packed.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 	# Saved after the last chapter there is for two: alone from there, its end would not come again
 	if copy.get("waiting", false):
 		return
@@ -238,6 +259,9 @@ func _offer(id: String) -> void:
 func _on_joined() -> void:
 	_alone = 0.0
 	offer = ""
+	# Whoever carried on alone did it in the level as it stands. It is for two again, or the one who comes would build another
+	if _leads() and _for_two and not _layered:
+		Coop.paired = true
 	if _leads() and not _home and (is_instance_valid(Game.level) or Game.is_busy()):
 		_send_level(Game.is_busy() and not _here_now)
 
@@ -259,7 +283,7 @@ func _say_they_left() -> void:
 		_wait_for_two()
 		return
 	Game.toast.emit("%s left the game" % Coop.partner_name(), &"")
-	if Coop.paired and _layered:
+	if Coop.paired and _layered and not Coop.cleared():
 		Game.toast.emit("Solo routes open at a checkpoint if %s stays away" % Coop.partner_name(), &"")
 
 ## Host, alone in a level for two: say so, and offer to wait or to leave. Not over a death: the retry comes back here.
@@ -284,11 +308,14 @@ func _on_entering(_id: StringName) -> void:
 	_home = false
 	_scene = &""
 	_layered = false
+	_begun = false
+	_early = {}
 	if Coop.guest:
 		return
 	epoch += 1
 	if Coop.link.other:
 		Coop.paired = true
+	_for_two = Coop.paired
 	Coop.people.recall()
 	if Coop.link.other:
 		_send_level(true)
@@ -310,6 +337,8 @@ func _follow() -> void:
 	var theirs: Dictionary = data.level_states.get("coop", {})
 	data.level_states.erase("coop")
 	Game.restore(data)
+	Game.looking = to.snapshot.looking
+	Game.crossing = to.snapshot.crossing
 	Game.loadout = Loadout.from_dict(theirs)
 	epoch = to.epoch
 	Coop.paired = to.paired
@@ -320,6 +349,9 @@ func _on_started(level: Level) -> void:
 	if not Coop.active:
 		return
 	_here_now = true
+	# The level before may have begun after this one was asked for: a save loaded during its opening
+	_begun = false
+	level.began.connect(_on_begun)
 	level.ended.connect(_on_ended)
 	Coop.world.enter(level)
 	Coop.foes.enter(level)
@@ -334,6 +366,23 @@ func _on_started(level: Level) -> void:
 		while Game.is_busy():
 			await get_tree().process_frame
 		Game.toast.emit("Carrying on alone. Solo routes are open.", &"")
+
+## Guest: the level's script came to listen after the host had said how things stand. It hears now what it missed, in the same order.
+func _on_begun() -> void:
+	_begun = true
+	if not Coop.guest:
+		return
+	Coop.world.begin_showing()
+	# What it hears late may be over with the host by now. A scene of its own would hold somebody who has just come back
+	Coop.telling = false
+	for c: Dictionary in Game.flag_changed.get_connections():
+		if c.callable not in _heard:
+			for id: StringName in _early:
+				c.callable.call(id, _early[id])
+	Coop.world.end_showing()
+	_early = {}
+	_heard = []
+	Coop.world.catch_up()
 
 var _wants_in := -1
 
@@ -510,6 +559,12 @@ func _leave_level() -> void:
 # ---- flags, objective, notices -----------------------------------------
 
 func _on_flag(id: StringName, value: Variant) -> void:
+	if Coop.guest and _here_now and not _begun:
+		if _early.is_empty():
+			_heard = []
+			for c: Dictionary in Game.flag_changed.get_connections():
+				_heard.append(c.callable)
+		_early[id] = value
 	if _talks():
 		_flag.rpc_id(Coop.link.other, epoch, id, value)
 
@@ -676,6 +731,8 @@ func _process(delta: float) -> void:
 
 ## The world's own rhythm: tide, breath, thump and wind are all counted from these.
 func _beat() -> void:
+	if not is_instance_valid(Game.level):
+		return                               # the credits
 	var world: WorldFx = WorldFx.current
 	var winds := []
 	for wind in Game.level.find_children("*", "Area3D", true, false):

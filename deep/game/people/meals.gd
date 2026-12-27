@@ -71,7 +71,7 @@ func _on_level(level: Node) -> void:
 	FoodHoist.join(level)
 	_player = level.get("player")
 	_top_up = -1.0
-	if not level is Level or (level as Level).get("serves_meals"):
+	if Game.looking or not level is Level or (level as Level).get("serves_meals"):
 		return
 	var id := String((level as Level).level_id)
 	var me := Coop.number(_player)

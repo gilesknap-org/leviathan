@@ -96,7 +96,7 @@ def west(L):
     fight(L, "FightShelf", tuple(c + (-9, -1.5, -11)), tuple(c + (9, 8, 11)), waves=["skitter*4", "spitter, skitter*3", "host*2, skitter*2"], next_when_left=1, wave_delay=2.0,
         spawns=[(*at(-116, 42, 34.2), 60, FOOT), (*at(-98, 41, 34.2), 120, FOOT), (*at(-107, 50.5, 34.3), 73, FOOT), (*at(-112, 43.5, 39), 60, SKIT), (*at(-102, 43.0, 40), 100, SKIT)], nightmare_waves=["spitter, host*2"])
     for k, (phi, r) in enumerate(((-104, 39), (-110, 40))): q = at(phi, r, 34.3); L.node("Marker3D", p3(q), yaw_to(q, (0, 34, 0)), name=f"ShelfAlly{k}")
-    L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4)
+    L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4, rest_flag="l5_pulled")
     for a, k, n in ((-78, "amber", 2), (-81, "injector", 1), (-79, "rivets", 18)): L.pickup(k, *at(a, 69 if k == "amber" else 66.5, 32.9), n)
     L.pickup("amber", *at(-111, 48, 34.3), 1); L.pickup("rivets", *at(-103, 48.5, 34.3), 18); L.pickup("injector", *at(-108, 50, 34.3), 1); L.pickup("shells", *at(-46, 42.2, 28.75), 4)
     L.pickup("rivets", -26.4, 28.4, 31.6, 18); L.pickup("shells", -44.0, 33.82, -13.4, 6)
@@ -194,7 +194,7 @@ def way_out(L):
     L.node("EngineLift", (HOLE[0], 104.5, HOLE[1]), name="CatchDraught", radius=8.4, height=22, speed=9.0, toss=(0, 0, 6.5), needs_flag=a, streaks=160); L.link((HOLE[0], 104.4, HOLE[1]), p3(bore(4, 11.6, 111)), kind="lift", enemies=False)
     L.node("EngineLift", (HOLE[0], 125.0, HOLE[1]), name="LastDraught", radius=6.4, height=47.5, speed=17.0, toss=(-8.5, 0, 0), needs_flag=a, streaks=500); L.link(p3(bore(204, 6, 125.2)), (-78, 167.8, -174), kind="lift", enemies=False)
     for i, (p0, p1, y) in enumerate(((40, 47, 113.4), (98, 105, 117.2), (152, 158, 121.0))): L.link(p3(bore(p0 - 0.5, 11.6, y)), p3(bore(p1 + 0.5, 11.6, y)), both=True, kind="jump")
-    for name, p, yaw in (("CrownOut", (-0.6, 41.8, -25), 0), ("GardenOut", (15, 50, -74), 0), ("HallOut", (-54, 84.4, -131), 90), ("ArchesOut", (-70, 110, -158), 0), ("SunOut", (-86, 164.6, -174), 90)): L.checkpoint(name, *p, yaw=yaw, size=(6, 4, 5), needs_flag=a)
+    for name, p, yaw in (("CrownOut", (-0.6, 41.8, -25), 0), ("GardenOut", (15, 50, -74), 0), ("HallOut", (-54, 84.4, -131), 90), ("ArchesOut", (-70, 110, -158), 0), ("SunOut", (-86, 164.6, -174), 90)): L.checkpoint(name, *p, yaw=yaw, size=(6, 4, 5), needs_flag="l5_out" if name == "SunOut" else a)  # up there only once it is over: of two, one may still be below
     L.zone("ZGarden", (0, 48, -102), (44, 71, -66), "", ambience="amb_body"); L.zone("ZHall", (-50, 57, -148), (-5, 104, -108), "", ambience="amb_body"); L.zone("ZBell", (-96, 78, -148), (-62, 124, -116), "", ambience="amb_cistern"); L.zone("ZArches", (-84, 103, -192), (-50, 150, -156), "", ambience="amb_shaft"); L.zone("ZTop", (-125, 153, -225), (-20, 185, -120), "", ambience="")
     # The herd, and one small one that has come home
     for i, (x, z, yaw) in enumerate(((28, -93, 60), (31.5, -88.5, 120), (24.5, -76.5, 200))): L.node("EngineGrazer", (x, {0: 51.6, 1: 52.97, 2: 49.2}[i], z), yaw, name=f"Grazer{i}")

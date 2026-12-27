@@ -13,6 +13,7 @@ func setup(engine: Node3D) -> void:
 	level = engine
 	for i in 3:
 		var m := ObjectiveMarker.new()
+		m.name = "ToFeed%d" % (i + 1)
 		add_child(m)
 		m.global_position = (level.get_node("Play/Feed%d" % (i + 1)) as Node3D).global_position
 		_feeds.append(m)
