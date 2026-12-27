@@ -4,6 +4,8 @@ class_name EngineWords extends Node3D
 # She answers each a little more: one note, then some, then all of it, then her own beat (which is the level's business).
 # With two it is said together: no two notes of a word by the same hand.
 
+## It is time for this one of the four.
+signal turned(which: int)
 signal spoken(word: StringName)
 signal finished
 
@@ -65,6 +67,7 @@ func coop_told(what: StringName, value: Variant) -> void:
 		_said(ORDER[value])
 	elif what == &"turn" and value is int and value >= 0 and value < ORDER.size():
 		_turn(value)
+		turned.emit(value)
 	elif what == &"done":
 		_done()
 

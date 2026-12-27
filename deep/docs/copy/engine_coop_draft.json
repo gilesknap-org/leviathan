@@ -10,6 +10,7 @@
   {"id": "strokes", "when": "for one it is 'Strike the collar three times, nine seconds apart'", "text": "Strike the collar in turn, nine seconds apart"},
   {"id": "stroke_2", "when": "after the first stroke; for one it is 'Strike again when all nine lamps are lit'", "text": "If you did not strike first, strike when all nine lamps are lit"},
   {"id": "stroke_3", "when": "after the second stroke", "text": "Strike together when all nine lamps are lit"},
-  {"id": "words", "when": "for one it is 'Play the words on the chimes'", "text": "Play the words on the chimes, taking turns after each note"}
+  {"id": "words", "when": "for one it is 'Play the words on the chimes'", "text": "Play the words on the chimes, taking turns after each note"},
+  {"id": "last_word", "when": "for one and for two, when only GO is left to be said: the last chance to look about, for there is no way back after it", "text": "Play the last word when you are ready to leave"}
  ]
 }

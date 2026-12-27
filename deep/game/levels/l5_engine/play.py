@@ -96,7 +96,7 @@ def west(L):
     fight(L, "FightShelf", tuple(c + (-9, -1.5, -11)), tuple(c + (9, 8, 11)), waves=["skitter*4", "spitter, skitter*3", "host*2, skitter*2"], next_when_left=1, wave_delay=2.0,
         spawns=[(*at(-116, 42, 34.2), 60, FOOT), (*at(-98, 41, 34.2), 120, FOOT), (*at(-107, 50.5, 34.3), 73, FOOT), (*at(-112, 43.5, 39), 60, SKIT), (*at(-102, 43.0, 40), 100, SKIT)], nightmare_waves=["spitter, host*2"])
     for k, (phi, r) in enumerate(((-104, 39), (-110, 40))): q = at(phi, r, 34.3); L.node("Marker3D", p3(q), yaw_to(q, (0, 34, 0)), name=f"ShelfAlly{k}")
-    L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4)
+    L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4, rest_flag="l5_pulled")
     for a, k, n in ((-78, "amber", 2), (-81, "injector", 1), (-79, "rivets", 18)): L.pickup(k, *at(a, 69 if k == "amber" else 66.5, 32.9), n)
     L.pickup("amber", *at(-111, 48, 34.3), 1); L.pickup("rivets", *at(-103, 48.5, 34.3), 18); L.pickup("injector", *at(-108, 50, 34.3), 1); L.pickup("shells", *at(-46, 42.2, 28.75), 4)
     L.pickup("rivets", -26.4, 28.4, 31.6, 18); L.pickup("shells", -44.0, 33.82, -13.4, 6)

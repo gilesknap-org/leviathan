@@ -2876,6 +2876,7 @@ transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34
 script = ExtResource("46_bvson")
 radius = 1.75
 open_for = 2.4
+rest_flag = &"l5_pulled"
 
 [node name="Pickup_amber_16" type="Node3D" parent="Play" unique_id=1894882573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.49219, 32.9, 14.345906)

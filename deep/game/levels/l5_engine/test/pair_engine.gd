@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Engine asks of two (deep/docs/COOP_STORY.md, section 16).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, rise, iron, ring, bore, strokes, words, out; the last four in this order
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, rise, iron, last_word, ring, bore, strokes, words, out; the last four in this order
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -297,6 +297,35 @@ func _strokes() -> void:
 	_good(await _ticks_until(func() -> bool: return words.at == 0 and words.visible, 16.0), "and the cards are lit here")
 
 # ---- what is said ------------------------------------------------------
+
+## Before GO it is saved, and both may still look about. Coming back to it, only GO is left to say.
+func _last_word() -> void:
+	await _quiet_fights()
+	await _flags([&"l5_seen", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3", &"l5_brood_dead", &"l5_pulled"])
+	var words: EngineWords = _level.get("words")
+	if host:
+		_level.call("_say", &"words")
+		await _secs(0.5)
+		Coop.tell(words, &"turn", 3)
+	_good(await _ticks_until(func() -> bool: return words.at == 3 and bool(Game.flag(&"l5_last_word")), 6.0), "only GO is left")
+	_good(await _ticks_until(func() -> bool: return Game.objective == _level.get("LAST_WORD"), 6.0), "and it says that this is the last of it: %s" % Game.objective)
+	if host:
+		_good(await _ticks_until(func() -> bool: return "DrillDeck" in Game.checkpoint_id, 8.0), "it is saved")
+	var leaf := _find("SideLeaf") as EngineLeaf
+	_good(await _ticks_until(func() -> bool: return leaf.open > 0.9, 4.0), "the side vein rests open")
+	await _meet("saved")
+	if host:
+		Game.retry()
+	await _until(func() -> bool: return not is_instance_valid(words), 30.0)
+	_good(await _until(func() -> bool: return _both() and is_instance_valid(Game.level) and not Game.is_busy(), 90.0), "and come back to it")
+	_take_over()
+	_hands(false)
+	await _secs(2.0)
+	words = _level.get("words")
+	_good(words.at == 3 and words.is_visible_in_tree() and words.chime.enabled, "GO is still to be said: %d" % words.at)
+	_good((_level.get("bore") as EngineBore)._body.position.y > 9.0 and not WorldFx.current.beating, "the bore is out and nothing beats")
+	_good(await _ticks_until(func() -> bool: return (_find("SideLeaf") as EngineLeaf).open > 0.9, 4.0), "the side vein is open still")
+	_good(not Game.flag(&"l5_answered"), "and nothing has begun by itself")
 
 func _words() -> void:
 	var words: EngineWords = _level.get("words")

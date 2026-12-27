@@ -3,6 +3,8 @@ extends Level
 # the silence, the rhythm, the answer, the way out, the Nellie. Flags l5_* carry it across a save.
 # With two the host decides and tells(); what is seen and heard of it happens on both machines in coop_told().
 
+## The last chance to look about is told by what there is to do.
+const LAST_WORD := "Play the last word when you are ready to leave"
 const LEFT: Array[String] = ["Shut off the three feed lines", "Shut off two more feed lines", "Shut off the last feed line", "Go down to the lower ring"]
 
 const SEA := 132.0
@@ -86,6 +88,7 @@ func _start() -> void:
 	pull.free.connect(_pulled)
 	rhythm.struck.connect(_on_stroke)
 	rhythm.kept.connect(_kept)
+	words.turned.connect(_on_word)
 	words.finished.connect(func() -> void:
 		if not Coop.guest:
 			_said_go())
@@ -138,6 +141,9 @@ func _restore() -> void:
 		_nobody_left()
 		_run(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
+	if Game.flag(&"l5_last_word"):
+		_back_to_the_last_word()
+		return
 	Game.set_flag(&"l5_pulled", false)
 	# Put back on the balcony, the zone has spoken before anyone here listened
 	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
@@ -152,6 +158,18 @@ func _restore() -> void:
 		bore.still()
 	if Game.flag(&"warden_truce"):
 		_call_allies("ShelfAlly", $Play)
+
+## Saved when only GO was left to be said: nothing beats, and it stays so for as long as they like.
+func _back_to_the_last_word() -> void:
+	_stage = &"words"
+	_hide(["Shell"])
+	heart.bare_wound(true)
+	bore.gone()
+	heart.stop()
+	_hush(true)
+	_nobody_left()
+	words.begin(EngineWords.ORDER.size() - 1)
+	Game.set_objective(LAST_WORD)
 
 func _hide(ids: Array) -> void:
 	for id: String in ids:
@@ -510,6 +528,14 @@ func _kept() -> void:
 	await get_tree().create_timer(9.0, false).timeout
 	_say(&"words")
 	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
+
+## After GO there is no way back: until then they may look about as long as they like, and it is saved.
+func _on_word(which: int) -> void:
+	if Coop.guest or which < EngineWords.ORDER.size() - 1 or Game.flag(&"l5_last_word"):
+		return
+	Game.set_flag(&"l5_last_word")
+	Game.set_objective(LAST_WORD)
+	keep_progress($Play/DrillDeck)
 
 ## She has heard GO, and said it back. One more bar of nothing. Then her own beat.
 func _said_go() -> void:

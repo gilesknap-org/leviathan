@@ -104,6 +104,7 @@ Play a whole word and wait: the heart sings it back and glows. It teaches, one l
 4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over seven hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
    depends on hearing or colour. The card shows the word first; the notes appear under it after nine seconds; after twenty-two the next iron glimmers. No timer, no wrong answer: a wrong note rings and is forgotten.
    She answers each word, faintly, then louder, and a little more of her light comes back each time. After GO, nine seconds, and then her own beat, for the first time without anything driving it.
+   Before GO it is saved, and the objective says that this is the last moment to look about; the side vein, which opens on the beat, rests open from the pull on.
 
 ## The way out (three minutes)
 
