@@ -248,7 +248,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			_say("   up again by the petals, from %s" % _here())
 			if not await _jump_the_gap():
 				break
-		if await _try_walk(goal, 12.0, within):
+		if await _try_walk(goal, 25.0, within):
 			return
 	_help(goal, title)
 
@@ -298,14 +298,14 @@ func _burn_out(s: Array) -> void:
 	# Each begins at another end of them
 	var given_up := {}
 	while not Game.flag(n.flag) and n.left() > 0 and stuck < 12:
+		if _player.global_position.y < stand.y - 6.0:
+			await _walk(stand, s[0], 2.4)
 		var left := n._mine().filter(func(f: FeverFeeder) -> bool: return not given_up.has(f.get_instance_id()))
 		if left.is_empty():
 			# The other one may still have them
 			if not await _stay_until(stand, func() -> bool: return n.left() == 0, "the feeders of %s" % n.name, 90.0):
 				return
 			break
-		if _player.global_position.y < stand.y - 6.0:
-			await _walk(stand, s[0], 2.4)
 		left.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
 		var f: FeverFeeder = left[0 if _my_turn() else -1]
 		if not await _shoot_feeder(f, stand) and is_instance_valid(f) and f.health > 0.0:
@@ -342,7 +342,8 @@ func _try_walk(to: Vector3, longest: float, within := 1.2) -> bool:
 	_hands(true)
 	var time := 0.0
 	var gap := func() -> float: return ((_player.global_position - to) * Vector3(1, 0.5, 1)).length()
-	while time < longest and (gap.call() > within or Game.in_combat()) and not (_player.motor.on_ground and _player.global_position.y < to.y - 5.0):
+	var fallen := minf(_player.global_position.y, to.y) - 5.0
+	while time < longest and (gap.call() > within or Game.in_combat()) and not (_player.motor.on_ground and _player.global_position.y < fallen):
 		_bot.goal = to
 		await _tick()
 		time += (0.35 if Game.in_combat() else 1.0) / 60.0
