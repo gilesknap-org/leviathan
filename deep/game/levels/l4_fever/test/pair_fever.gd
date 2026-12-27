@@ -1,0 +1,282 @@
+extends "res://levels/l3_cisterns/test/pair_tide.gd"
+# Two games go through what the Fever asks of two (deep/docs/COOP_STORY.md, section 14): the nerve, the two nodes, the ride, the
+# wardens, the chase, and what blows on its own.
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or garden, canal, ride, wardens, chase, winds, joined by +
+
+func play(args: PackedStringArray) -> void:
+	host = args[0] == "host"
+	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
+	Settings.volatile = true
+	calm = true
+	if host:
+		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
+			return
+		if not _good(await _until(func() -> bool: return Coop.link.other != 0, 60.0), "somebody joins"):
+			return
+		_what_station_nine_gave()
+		Game.start_level(&"l4_fever")
+	elif not _good(await _join(int(args[1])), "the guest is let in"):
+		return
+	if not _good(await _until(func() -> bool: return _both() and Game.level_id == &"l4_fever", 120.0 if DisplayServer.get_name() == "headless" else 400.0), "both are down there"):
+		return
+	_skip_scenes()
+	_take_over()
+	_hands(false)
+	await _until(func() -> bool: return not Story.in_cutscene, 30.0)
+	if host:
+		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+			zone.load_state(true)
+	for part_ in args[2].split("+"):
+		await _meet("begin " + part_)
+		await call("_" + part_)
+		await _meet("done " + part_)
+	await _meet("end")
+
+func _land(at: Vector3) -> Vector3:
+	var hit := _level.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.0, at + Vector3.DOWN * 6.0, Layers.WORLD))
+	return hit.position + Vector3.UP * 0.05 if hit else at
+
+# ---- the nerve ---------------------------------------------------------
+
+## Four taps, `gap` apart, each by whoever `whose` says for its side. Both count from the same moment.
+func _answer(p: RhythmPuzzle, turn: String, gap: float, sides: Array) -> void:
+	var theirs: float = await _swap("tap " + turn, Coop.clock())
+	var from := maxf(theirs, Coop.clock()) + 0.8
+	for i in sides.size():
+		await _ticks_until(func() -> bool: return Coop.clock() >= from + i * gap, 9.0)
+		if sides[i] == (0 if host else 1):
+			p._sides[sides[i]].press()
+
+func _nerve() -> void:
+	var p := _level.find_children("*", "RhythmPuzzle", true, false)[0] as RhythmPuzzle
+	if not _good(p.pair and p._sides.size() == 2, "there are two skins"):
+		return
+	var mine := p._sides[0 if host else 1]
+	_put(p.to_global(mine.position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0.95)))
+	await _meet("in with it")
+	await _secs(1.0)
+	_good(p.in_turn() and not p._drum.enabled, "and nothing in the middle")
+	_good(p._sides[0].global_position.distance_to(p._sides[1].global_position) > 7.0, "too far apart for one")
+	# By hand, whichever side: the skin can be reached
+	var heard := [0]
+	mine.pressed.connect(func(_k: KeyPiece) -> void: heard[0] += 1)
+	_good(await _press(mine.use_point(), func() -> bool: return heard[0] > 0, 0.0), "a hand reaches it")
+	await _secs(3.0)
+	# Do both hear it call at the same moment?
+	var began := [0.0]
+	await _ticks_until(func() -> bool: return not p._pattering and not p.answering, 9.0)
+	await _ticks_until(func() -> bool:
+		if p._pattering:
+			began[0] = Coop.clock()
+		return p._pattering, 9.0)
+	var other: float = await _swap("called", began[0])
+	_good(absf(other - began[0]) < 0.25, "both hear it at once: %.3f s apart" % absf(other - began[0]))
+	# One alone, from one side only
+	var was := p.spacing
+	await _answer(p, "alone", was * 1.4, [0, 0, 0, 0])
+	await _secs(2.0)
+	_good(p.spacing == was, "one side alone does not calm it")
+	# From both, but begun on the wrong one
+	await _answer(p, "wrong", was * 1.4, [1 - p.first, p.first, 1 - p.first, p.first])
+	await _secs(2.0)
+	_good(p.spacing == was, "nor the wrong side first")
+	for turn in 9:
+		if p.is_solved:
+			break
+		var before := p.spacing
+		var f := p.first
+		await _answer(p, "turn %d" % turn, before * 1.38, [f, 1 - f, f, 1 - f])
+		await _ticks_until(func() -> bool: return p.spacing > before or p.is_solved, 5.0)
+		_good(p.spacing > before, "answered in turn it comes along: %.2f to %.2f" % [before, p.spacing])
+		await _secs(0.4)
+		var there: Variant = await _swap("then %d" % turn, [p.spacing, p.first])
+		_good(there is Array and absf(there[0] - p.spacing) < 0.002 and there[1] == p.first, "both have it alike: %s" % [there])
+	_good(await _ticks_until(func() -> bool: return p.is_solved, 5.0), "and it is well")
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l4_nursery")), 8.0), "the place heals")
+	await _secs(2.0)
+	_good(p._drum.enabled and p._drum.visible, "and there is one skin for whoever likes")
+
+# ---- the nodes ---------------------------------------------------------
+
+func _garden() -> void:
+	await _node("GardenNode", &"l4_garden")
+
+func _canal() -> void:
+	await _node("CanalNode", &"l4_canal")
+
+func _node(id: String, flag: StringName) -> void:
+	var n := _find(id) as FeverNode
+	var s := n.sinew
+	if not _good(s != null, "it is laid out for two"):
+		return
+	var ring := s._ring
+	var way := ((n.global_position - ring.global_position) * Vector3(1, 0, 1)).normalized()
+	_good((ring.global_position - n._use.global_position).length() > 5.2, "ring and node are too far apart for one: %.1f m" % ring.global_position.distance_to(n._use.global_position))
+	var by := ring.global_position - Vector3.UP * NodeSinew.HIGH
+	if host:
+		_put(_land(by + way * 0.95))
+	else:
+		_put(_land(n.global_position - way * 2.1 + Vector3.UP * 0.4))
+	await _meet("at " + id)
+	await _secs(0.6)
+	_good(not ring.enabled and not n.is_open, "nothing to hold while its feeders live")
+	if host:
+		for f: FeverFeeder in n._mine():
+			f.smash()
+	_good(await _ticks_until(func() -> bool: return n.is_open and s.spread > 0.9, 6.0), "it opens for both")
+	_good(await _ticks_until(func() -> bool: return s.spread < 0.05, 14.0), "and folds up again")
+	if not host:
+		_look(n._use.global_position)
+		await _secs(0.4)
+		_look(n._use.global_position)
+		await _tick()
+		_good(n._use.prompt(_player).begins_with("It has folded"), "it says why: %s" % n._use.prompt(_player))
+		_good(not await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 4.0), "shut it does not burn")
+		_bot._key("use", false)
+	await _meet("shut")
+	if host:
+		_good(await _grip(ring, func() -> bool: return bool(Game.flag(flag)), 14.0), "one holds it open until it is burnt")
+		_bot._key("use", false)
+	else:
+		_good(await _ticks_until(func() -> bool: return s.spread > 0.9, 8.0), "the other sees it open")
+		_good(await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 9.0), "and burns it: %s" % n._use.prompt(_player))
+		_bot._key("use", false)
+	await _secs(2.0)
+	_good(n._burn > 0.2 and not n._use.enabled and not ring.enabled, "burnt out here")
+
+# ---- the ride ----------------------------------------------------------
+
+func _ride() -> void:
+	var canal := _find("Canal") as FeverCanal
+	var dock := canal.at("spring", canal.dock_at)[0]
+	_put(_land(Vector3(49, -2.9, 9)))
+	await _meet("at the dock")
+	var raft := func() -> FeverClot:
+		for c in canal.rafts:
+			if c.global_position.distance_to(dock) < 2.5:
+				return c
+		return null
+	_good(await _ticks_until(func() -> bool: return raft.call() != null, 40.0), "a clot comes to the dock")
+	await _meet("a clot")
+	# Counted by name, for only the host knows its branch
+	var c: FeverClot
+	if host:
+		await _ticks_until(func() -> bool: return raft.call() != null and (raft.call() as FeverClot)._speed < 0.1, 40.0)
+		c = raft.call()
+	var name_: Variant = await _swap("which", String(c.name) if host else "")
+	if not host:
+		c = canal.get_node(String(name_))
+	var on := func(aside: Vector3) -> void: _put(c.global_position + aside + Vector3.UP * 0.75)
+	if host:
+		on.call(Vector3.ZERO)
+		await _secs(5.0)
+		_good(c.global_position.distance_to(dock) < 2.5, "it does not leave without the other: %.1f m" % c.global_position.distance_to(dock))
+	await _meet("one is on it")
+	if not host:
+		on.call(Vector3(0, 0, 0.8))
+	await _secs(1.0)
+	if host:
+		_good(c.riders.size() == 2, "both are on it: %d" % c.riders.size())
+	_good(await _ticks_until(func() -> bool: return c.global_position.distance_to(dock) > 6.0, 10.0), "and off it goes")
+	_good(_player.global_position.distance_to(c.global_position) < 3.0, "with whoever is here: %.1f m" % _player.global_position.distance_to(c.global_position))
+	var went: Array[String] = []
+	if host:
+		canal.entered.connect(func(b: String) -> void: went.append(b))
+	# Leaning: first one alone, then both the same way
+	var lean := func(how: float, time: float) -> float:
+		var from := c.side
+		for i in int(time / 0.25):
+			var dir: Vector3 = canal.at(c.branch, c.along)[1] if host else Vector3.ZERO
+			if host:
+				Coop.tell(canal, &"lean", null)
+				_put(c.global_position + dir.cross(Vector3.UP) * how + Vector3.UP * 0.55)
+			await _secs(0.25)
+		return c.side - from
+	if host:
+		c.side = 0.0
+		var one: float = await lean.call(1.3, 1.0)
+		_good(one > 0.3, "one leaning brings it over: %.2f" % one)
+	await _meet("leant")
+	_good(await _ticks_until(func() -> bool: return c.global_position.distance_to(canal.basin) < 9.0 or _player.global_position.distance_to(c.global_position) > 4.0, 75.0), "it goes all the way down")
+	_good(_player.global_position.distance_to(c.global_position) < 4.0, "and nobody has been lost: %.1f m, %s" % [_player.global_position.distance_to(c.global_position), went])
+
+# ---- the wardens -------------------------------------------------------
+
+func _wardens() -> void:
+	_put(Vector3(-1, 9.55, 81) if host else Vector3(1.5, 9.55, 84))
+	await _meet("before the court")
+	if not host:
+		_put(Vector3(0, 9.6, 74))                # whoever is first: here it is the guest
+	_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")) and not Story.in_cutscene, 90.0), "both see the meeting through")
+	await _secs(1.0)
+	var gap := _player.global_position.distance_to(_pal().global_position)
+	_good(gap > 0.9 and gap < 6.0, "and stand together after it: %.1f m" % gap)
+	var them := _level.find_children("Kin*", "Warden", true, false)
+	_good(them.size() == 4 and them.all(func(w: Warden) -> bool: return w.alive), "all four are there: %d" % them.size())
+	await _secs(2.0)
+	var with := them.filter(func(w: Warden) -> bool: return w in _player.get_collision_exceptions())
+	_good(with.size() >= 2, "those who come along let one by: %d" % with.size())
+	# One goes ahead: a warden comes with whoever is near
+	_put(Vector3(-1.5, 9.6, 50) if host else Vector3(1.5, 9.6, 48))
+	await _secs(9.0)
+	var near := them.filter(func(w: Warden) -> bool: return w.global_position.distance_to(_player.global_position) < 11.0)
+	_good(near.size() >= 1, "and they come along: %d near" % near.size())
+
+# ---- the chase ---------------------------------------------------------
+
+func _chase() -> void:
+	var rig := _find("Rig") as FeverRig
+	if host:
+		for id: StringName in [&"warden_truce", &"l4_hub", &"l4_garden", &"l4_canal", &"l4_nursery", &"l4_healed", &"l4_lamps", &"l4_gate"]:
+			Game.set_flag(id)
+	await _secs(2.0)
+	_put(rig.at(6.0) + Vector3(-1.0 if host else 1.0, 0.4, 0))
+	await _meet("at its mouth")
+	_put(rig.at(16.0) + Vector3(-1.0 if host else 1.0, 0.4, 0))
+	_good(await _ticks_until(func() -> bool: return rig.running and rig.visible, 5.0), "it runs here")
+	# The guest goes ahead, and the host stays behind
+	for i in 8:
+		if not host:
+			_put(rig.at(16.0 + i * 6.0) + Vector3(0, 0.4, 0))
+		await _secs(1.0)
+	var theirs: float = await _swap("rig", rig.along)
+	_good(absf(theirs - rig.along) < 6.0, "both have it in the same place: %.1f and %.1f" % [rig.along, theirs])
+	_good(rig.along > 58.0 + 10.0, "and it keeps ahead of the first of them: %.1f" % rig.along)
+	var ring := _find("Closing0") as FeverValve
+	if not host:
+		_put(rig.at(80.0) + Vector3(0, 0.4, 0))
+	await _secs(2.0)
+	_good(ring.want, "nothing shuts between them")
+	await _meet("one is through")
+	if host:
+		_put(rig.at(78.0) + Vector3(0, 0.4, 0))
+	_good(await _ticks_until(func() -> bool: return not ring.want, 5.0), "it shuts behind them both")
+	# To the end: it goes through on both
+	_put(rig.at(168.0) + Vector3(0, 0.4, 0))
+	_good(await _ticks_until(func() -> bool: return rig.gone, 40.0), "and it breaks through here: %.1f" % rig.along)
+	await _secs(1.0)
+	_good(not (_find("LastRing") as FeverValve).want, "and the last ring shuts")
+
+# ---- what blows --------------------------------------------------------
+
+func _winds() -> void:
+	_put(_land(Vector3(3, 0.4, 20) if host else Vector3(5, 0.4, 20)))
+	await _meet("in the hall")
+	var jet := _find("BoreJet0") as FeverSteam
+	await _ticks_until(func() -> bool: return not jet.active, 6.0)
+	_good(await _ticks_until(func() -> bool: return jet.active, 6.0), "the torn line blows here")
+	var when := Coop.clock()
+	var theirs: float = await _swap("blows", when)
+	var off := absf(fposmod(when - theirs + 2.6, 5.2) - 2.6)
+	_good(off < 0.3, "at the same time: %.2f s apart" % off)
+	_good(await _ticks_until(func() -> bool: return not jet.active, 6.0), "and rests")
+	var air := _level.find_children("*", "FeverBreath", true, false)[0] as FeverBreath
+	await _secs(1.0)
+	_good(air._player == _player, "the air of this machine carries whoever is here")
+	if not host:
+		_put(Vector3(0, 9.55, 60))
+	await _meet("one has gone")
+	await _secs(1.0)
+	_good(air._player == (_player if host else null), "and nobody else")
+	var flow: float = await _swap("flow", FeverBreath.flow)
+	_good(absf(flow - FeverBreath.flow) < 0.4, "both breathe alike: %.2f and %.2f" % [flow, FeverBreath.flow])
