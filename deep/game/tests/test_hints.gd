@@ -108,7 +108,6 @@ func _nothing_yet() -> void:
 	await wait(0.1)
 	check(level.hud._open == null, "the button that opened the map does not close it")
 	Controls.pad_active = false
-	JournalScreen.tab = JournalScreen.HINTS
 	await tap(key(KEY_J))
 	await wait(0.1)
 	var said := words(book())
@@ -150,10 +149,10 @@ func _given() -> void:
 	check("The shutters need power. The Line carries it. So does water." in words(book()), "the clue cannot be read again")
 	check("Listen" in leaf.footer, "the clue cannot be listened to")
 	await tap(key(KEY_E))
-	check(JournalScreen.tab == JournalScreen.STORY and "Moving" not in words(book()), "the page does not turn to Story")
+	check(leaf.tab == JournalScreen.STORY and "Moving" not in words(book()), "the page does not turn to Story")
 	check(book()._leaf == leaf, "turning to Story left the journal")
 	await tap(key(KEY_Q))
-	check(JournalScreen.tab == JournalScreen.HINTS, "the page does not turn back to Hints")
+	check(leaf.tab == JournalScreen.HINTS, "the page does not turn back to Hints")
 	await tap(key(KEY_J))
 	await wait(0.1)
 

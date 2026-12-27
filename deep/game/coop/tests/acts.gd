@@ -467,14 +467,15 @@ func things() -> void:
 const CLUE := &"d1_tunnel_two"
 
 func _clue_kept(when: String) -> void:
-	var all := Clues.by_place()
-	check(all.size() == 1 and all[0].title == "Service tunnel" and all[0].text == "“The shutters need power. The Line carries it. So does water.”",
+	# The level may have given one of its own.
+	var all := Clues.by_place().filter(func(e: Dictionary) -> bool: return e.title == "Service tunnel")
+	check(all.size() == 1 and all[0].text == "“The shutters need power. The Line carries it. So does water.”",
 		"%s, what Tully said is in this one's journal, once: %s" % [when, all])
 
 ## Tully's clue reaches both journals; each hears it again alone, and it stays one clue.
 func clues() -> void:
 	await meet("go")
-	check(Clues.so_far().is_empty(), "nothing is given away beforehand: %s" % [Clues.so_far()])
+	check(String(CLUE) not in Clues.so_far(), "nothing is given away beforehand: %s" % [Clues.so_far()])
 	if host:
 		Story._zone_clock = Story.QUIET
 		Story.direct(CLUE)

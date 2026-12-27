@@ -59,7 +59,7 @@ static func kept() -> String:
 	return "{%s} Journal, Hints" % journal_button()
 
 static func again() -> String:
-	return ("Hold {replay}" if Controls.same_button(&"replay", &"map") else "{replay}") + " Hear Tully’s last clue again"
+	return "Hold {replay} to hear Tully’s last clue again" if Controls.same_button(&"replay", &"map") else "{replay} Hear Tully’s last clue again"
 
 ## The parts that this player has any use for so far.
 static func parts() -> Array[String]:

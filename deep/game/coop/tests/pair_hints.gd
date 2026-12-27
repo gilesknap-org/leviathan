@@ -62,7 +62,6 @@ func _look_up(when: String) -> void:
 	if hud._open:
 		hud._open.queue_free()
 		await _until(func() -> bool: return hud._open == null, 3.0)
-	JournalScreen.tab = JournalScreen.HINTS
 	hud.open_screen("res://ui/notebook.gd", {page = Notebook.JOURNAL})
 	await get_tree().process_frame
 	Controls.pad_active = host

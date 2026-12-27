@@ -117,6 +117,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_book(page: int) -> void:
 	open_screen("res://ui/notebook.gd", {page = page})
 
+## Zero width about the middle: it grows both ways from there.
+static func _put(line: PromptLabel, text: String, points: int, color: Color) -> void:
+	line.set_text(text, points, color)
+	line.offset_left = 0
+	line.offset_right = 0
+
 ## One button for the map and for hearing Tully again: a tap or a hold.
 func _tap_or_hold(delta: float) -> void:
 	if _held < 0.0:
@@ -146,7 +152,7 @@ func _show_prompts(delta: float) -> void:
 	if calm:
 		_offer -= delta
 	_again.modulate.a = move_toward(_again.modulate.a, 1.0 if calm and _offer > 0.0 else 0.0, delta * 4.0)
-	_again.set_text(HowTo.again(), Look.play_size(19))
+	_put(_again, HowTo.again(), Look.play_size(19), Look.BONE)
 	# Under whatever is being explained: where it can be read again.
 	var up: Control
 	for who in teachers:
@@ -154,7 +160,7 @@ func _show_prompts(delta: float) -> void:
 	if up:
 		_kept.offset_top = up.offset_top + Look.play_size(42)
 		_kept.offset_bottom = _kept.offset_top
-		_kept.set_text(HowTo.kept(), Look.play_size(17), Look.DIM)
+		_put(_kept, HowTo.kept(), Look.play_size(17), Color(Look.BONE, 0.75))
 	_kept.modulate.a = up.modulate.a if up else move_toward(_kept.modulate.a, 0.0, delta * 4.0)
 
 func _notification(what: int) -> void:

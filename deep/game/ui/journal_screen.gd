@@ -6,8 +6,8 @@ const BACK := "{ui_cancel} Back"
 enum { HINTS, STORY }
 const NAMES: Array[String] = ["Hints", "Story"]
 
-## Where it was last open.
-static var tab := HINTS
+## It always opens at the hints, as the prompts promise.
+var tab := HINTS
 
 var _tabs := HBoxContainer.new()
 var _scroll := ScrollContainer.new()
@@ -42,10 +42,14 @@ func _build() -> void:
 	left.add_child(space(10))
 	_tabs.add_theme_constant_override(&"separation", 6)
 	left.add_child(_tabs)
-	_tabs.add_child(Notebook._middle(Glyph.new(&"tab_left", 32)))
+	var keys: Array[Glyph] = [Glyph.new(&"tab_left", 32), Glyph.new(&"tab_right", 32)]
+	for g in keys:
+		# The notebook shows them already.
+		g.visible = not bare
+	_tabs.add_child(Notebook._middle(keys[0]))
 	for i in NAMES.size():
 		_tabs.add_child(Look.tab(NAMES[i], turn.bind(i)))
-	_tabs.add_child(Notebook._middle(Glyph.new(&"tab_right", 32)))
+	_tabs.add_child(Notebook._middle(keys[1]))
 	left.add_child(space(16))
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.follow_focus = true
@@ -100,21 +104,22 @@ func _on_device() -> void:
 # ---- hints -------------------------------------------------------------
 
 func _hints() -> void:
-	_list.add_child(_head("How to play"))
+	_head("How to play")
 	for id in HowTo.parts():
 		var b := button(HowTo.PARTS[id][0], _explain.bind(id), true, 23)
 		b.focus_entered.connect(_explain.bind(id))
 		_list.add_child(b)
 	_list.add_child(space(20))
-	_list.add_child(_head("Tully’s clues"))
+	_head("Tully’s clues")
 	var given := Clues.by_place()
 	if not given:
 		_list.add_child(Look.label("None yet.", 23, Look.DIM))
 	for entry in given:
 		_entry(entry)
 
-static func _head(text: String) -> Label:
-	return Look.label(text.to_upper(), 15, Look.AMBER, &"SemiBold", 3)
+func _head(text: String) -> void:
+	_list.add_child(Look.label(text.to_upper(), 15, Look.AMBER, &"SemiBold", 3))
+	_list.add_child(space(6))
 
 func _explain(part: String) -> void:
 	_show({id = "", title = HowTo.PARTS[part][0], text = ""})
