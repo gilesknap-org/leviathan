@@ -132,6 +132,8 @@ func _enter(player: Player) -> void:
 	_inside.append(player)
 	if not Coop.mine(player):
 		return
+	# Look about before the weapon goes down
+	_look_wait = 0.0
 	_lamp_was = player.view.lamp_on
 	player.view.lamp_on = false
 	if music:
