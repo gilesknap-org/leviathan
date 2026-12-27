@@ -8,7 +8,7 @@ import golf
 import rides
 from make import ball, box, rod
 from palette import M
-from front import HELTER_LADDER, SLIDE
+from front import GATE, HELTER_LADDER, SLIDE
 from town import G, T
 
 SWANS = [[-12, 18.4], [-3, 21.5], [-1, 29], [-4, 37], [-13, 41], [-24, 40.5], [-30, 39.5], [-37.5, 39.3], [-42.8, 37.8], [-43.9, 34.8], [-43.2, 31.8], [-37.5, 30.2], [-30, 29.9], [-24, 29.5], [-20, 24.5], [-17, 19.6]]
@@ -50,8 +50,7 @@ def zones(L):
     L.node("ObjectiveMarker", (20.5, 2.3, 38.7), name="BearingCage", when_flag="heights_arcade_done", until_flag="heights_token_arcade")
     L.node("ObjectiveMarker", (26.7, 1.75, -23.1), name="BearingWindow", when_flag="puzzle_railway", until_flag="heights_token_golf")
     L.node("ObjectiveMarker", (6, 1.4, -1.5), name="BearingParade", when_flag="heights_all_tokens", until_flag="heights_parade_done")
-    L.node("ObjectiveMarker", (3.0, T + 1.2, -26.4), name="BearingSlot", when_flag="heights_parade_done", until_flag="heights_paid")
-    L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_paid")
+    L.node("ObjectiveMarker", (81.6, 1.5, 0), name="BearingOut", when_flag="heights_parade_done")
 
 
 def machines(L):
@@ -72,6 +71,10 @@ def machines(L):
     L.node("HeightsGallery", (32, 1.75, 28.4), 180, name="GalleryGame")
     L.node("HeightsStrength", (52, 1.0, -4.85), 0, name="Strength", foot=[0, -0.1, -1.05])
     L.node("HeightsCableCar", (6, T, -31.05), name="CableCar")
+    L.node("HeightsGate", (GATE, 0, 0), name="Gate"); L.node("TriggerVolume", (81.7, 1.5, 0), name="WayOut", size=(4.2, 3, 7.6), monitoring=False)
+    # Up the stairs again later, to look round: one stands here, and the plate by the door leads down again
+    L.checkpoint("CheckStairs", 81.6, 0, 0, yaw=90, size=(2, 3, 2), monitoring=False)
+    L.node("WayBack", (83.665, 1.46, 0.6), 90, name="ToKettle", to="kettle", arrive="Play/StopStaff", stop="Play/CheckStairs", verb="to go down to the Kettle")
     L.node("Node3D", (0, 0, 0), name="SkyDoor", children=[dict(type="AnimatableBody3D", name="SkyPanel", pos=(42, 0.6, -31.75), yaw=0, collision_layer=1, collision_mask=0, sync_to_physics=False)])
     for i, (x, y, z, yaw, k) in enumerate(dress.CABINETS):
         first = all(c[4] % 6 != k % 6 for c in dress.CABINETS[:i])               # one of each game talks back, and says what is on its own sign
@@ -128,7 +131,6 @@ def things(L, B):
     L.node("HeightsToken", (26.7, 1.75, -23.1), name="RailwayToken", which="golf", after="puzzle_railway")
     L.node("HeightsToken", (-34, 1.35, 35.0), name="TokenLake", which="lake")
     L.puzzle("railway", *golf.VILLAGE)
-    L.node("Interactable", (3.0, T + 1.2, -26.4), 180, name="TokenSlot", verb="Insert three tokens", needs_flag="heights_parade_done", locked_text="Bring three tokens after the parade", once=True, extra_reach=0.4)
     L.node("UpgradeBench", (-3.3, 0, -13.1), 0, name="Bench")
     for k, x, y, z, n in (("rivets", 57.2, 1.1, -2.8, 8), ("rivets", 27.6, 0, 3.4, 8), ("rivets", -11.4, 1.08, -11.9, 10), ("injector", -9.0, 1.08, -11.9, 1), ("rivets", 14.6, 1.66, 28.0, 0), ("rivets", 14.0, 1.43, 40.9, 12), ("injector", 12.8, 1.43, 40.9, 1), ("rivets", 36.8, 0.65, 40.8, 10),
             ("rivets", -46.6, -0.2, 26.4, 10), ("rivets", -28.2, 0.19, 33.2, 8), ("flare", -45.6, -0.2, 42.8, 1), ("rivets", 36.6, 0.6, -18.8, 8), ("rivets", -6.6, T + 0.8, -28.6, 10), ("rivets", -33.6, 0, -12.8, 14), ("injector", 6.8, 0.46, 12.6, 1), ("rivets", 2.8, 0.46, 9.6, 12), ("rivets", -16.6, 0, 9.0, 10), ("flare", 48.6, 0, -4.2, 1), ("rivets", 34.6, 0.66, -3.5, 10), ("rivets", 11.9, T, -16.2, 14), ("injector", 0.2, T, -23.4, 1)):

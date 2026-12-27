@@ -5,6 +5,9 @@
 		"Geo/Floor",
 		"Geo/Landing"
 	],
+	"whole": [
+		"Play/CableCar"
+	],
 	"exceptions": [
 		{
 			"name": "Geo/NookPipes/0",

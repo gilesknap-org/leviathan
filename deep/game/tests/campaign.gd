@@ -232,6 +232,12 @@ func _before(stop: Checkpoint) -> void:
 		Game.flags[String(stop.needs_flag)] = true
 	if Game.level_id == &"l2_workings" and stop.name == &"CheckFloor":
 		level().get(&"lift").load_state(1)
+	# Nobody is up at the car while the lift is at the bottom and the foreman not beaten
+	if Game.level_id == &"l2_workings" and stop.name == &"CheckCar":
+		level().get(&"lift").load_state(0)
+	# Nobody comes back from the Garden once they are out under the sky
+	if Game.level_id == &"l5_engine" and stop.name == &"At_garden":
+		Game.flags.erase("l5_out")
 
 func _exit(id: StringName, next: int) -> bool:
 	level().player.invulnerable = true
@@ -312,14 +318,18 @@ func _leave(id: StringName) -> String:
 			Game.set_flag(&"garden_open")
 			return await _step_into("Play/Leave")
 		&"heights":
-			var car := here.find_child("CableCar", true, false) as Node3D
-			if not car:
-				return "no CableCar"
-			car.call(&"admit")
-			player.place(Transform3D(car.global_basis, car.global_transform * Vector3(0, 0.1, -0.4)))
+			Game.set_flag(&"heights_parade_done")
+			return await _step_into("Play/WayOut")
 		&"kettle":
 			for door in here.find_children("*", "KettleExit", true, false):
 				if door.call(&"is_the_way"):
+					if door.get(&"way") == "down":
+						Game.set_flag(&"heights_paid")
+						var car := here.find_child("CableCar", true, false) as Node3D
+						if not await until(func() -> bool: return car.get(&"open")):
+							return "the cable car never opened"
+						player.place(Transform3D(car.global_basis, car.global_transform * Vector3(0, 0.1, -0.4)))
+						return ""
 					(door as Interactable).use(player)
 					return ""
 			return "no door is the way on"

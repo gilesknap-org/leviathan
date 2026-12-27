@@ -588,7 +588,8 @@ func _links(top: Node, stage: Node3D) -> void:
 	var made: Array[Vector3] = []
 	var one_way: Array[NavigationLink3D] = []
 	for key: Vector2i in edges:
-		if edges[key] == null:
+		# settings.drops = False: indoors, where the only drop is over a rail
+		if edges[key] == null or not data.settings.get("drops", true):
 			continue
 		var a: Vector3 = edges[key][0]
 		var b: Vector3 = edges[key][1]
@@ -619,6 +620,9 @@ func _links(top: Node, stage: Node3D) -> void:
 ## A drop into a place with no way back up would strand whatever chases the player down it: ladders are for hands. Those
 ## links go on layer 3 (value 4), which enemies do not use.
 func _no_return(holder: Node, one_way: Array[NavigationLink3D], stage: Node3D, map: RID) -> int:
+	# Nothing new on the map, and it would never say that it has it
+	if one_way.is_empty():
+		return 0
 	var copy := holder.duplicate()
 	stage.add_child(copy)
 	var before := NavigationServer3D.map_get_iteration_id(map)

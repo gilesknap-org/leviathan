@@ -25,6 +25,7 @@ const ROUTE := [
 	["the wall", "ring", Vector3(27.2, 33.4, 33.4), "Strike"],
 	["the passage", "go", Vector3(20.5, 27.6, 58), ""],
 	["the lake", "go", Vector3(5, 23.2, 88), ""],
+	["the water", "look", Vector3(3, 23.2, 92), ""],
 	["the stand", "clear", Vector3(3, 23.2, 90), "Stand"],
 ]
 
@@ -190,6 +191,8 @@ func _do(s: Array) -> bool:
 		for k in 360:
 			await _tick()
 		await _walk(s[2], s[0])
+	elif s[1] == "look":
+		await _look_out(s[2], s[0])
 	else:
 		await _step(s)
 		if s[1] == "clear" and not (_find(s[3]) as EncounterZone).done:
@@ -203,6 +206,18 @@ func _do(s: Array) -> bool:
 		return false
 	_say("%-20s %4.0f s, %s" % [s[0], clock - began, _state()])
 	return true
+
+## To the edge of the water, and look out over it, as whoever comes there does. Until then the end does not begin.
+func _look_out(at: Vector3, title: String) -> void:
+	await _walk(at, title, 1.2)
+	_bot.goal = Vector3.INF
+	_hands(false)
+	var time := 0.0
+	while time < 6.0 and not dead and not Game.flag(&"l3_lake"):
+		_look(_player.view.aim_origin() + Vector3(0, 0, 30))
+		await _tick()
+		time += 1.0 / 60.0
+	_hands(true)
 
 func _grant(at: int) -> void:
 	for i in at:
