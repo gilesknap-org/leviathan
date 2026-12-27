@@ -31,6 +31,10 @@ func play(args: PackedStringArray) -> void:
 		_good(String(Game.level_id) == String(was.level) and Game.checkpoint_id == was.checkpoint, "it is %s, '%s'" % [Game.level_id, Game.checkpoint_id])
 		_good(was.flags.keys().all(func(f: String) -> bool: return Game.flags.has(f) or Game.flags.has(StringName(f))), "all %d flags are there" % was.flags.size())
 		_good(was.loadout.weapons.all(func(w: String) -> bool: return Game.loadout.has_weapon(StringName(w))), "and its weapons %s" % [was.loadout.weapons])
+	# Whoever is through first stays until the other is too: a game that ends takes the partner away
+	var through := OS.get_environment("XDG_DATA_HOME").get_base_dir().path_join("through_%d")
+	FileAccess.open(through % int(host), FileAccess.WRITE).close()
+	await _until(func() -> bool: return FileAccess.file_exists(through % int(not host)), 60.0)
 
 func _me() -> Player:
 	return (Game.level as Level).player
