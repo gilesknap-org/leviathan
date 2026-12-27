@@ -9,7 +9,8 @@
                                       A line is what run.sh takes, with VAR=value before it if need be. `test` alone, or with
                                       names, becomes a run for each suite. The script check runs beside them; if it fails, all stop.
   quick free                          what is free on this machine
-  quick near                          the suites that touch what this checkout changed since merge/twelfth (or BASE=)
+  quick near                          the runs that can touch what this checkout changed since merge/twelfth (BASE=<another>);
+                                      quick near | quick all -     when in doubt it names all of them
 
   WANT=<pattern>  the run fails without a line like it, or with a script error: for walks that end with 0 whatever happened
   $SAVES in a line of a list is ~/.cache/quick/saves, which goes along to the other machines
@@ -132,7 +133,8 @@ def one(args, tied=False):
         if re.search(r"Parse Error|Compile Error", text, re.I):
             seen["bad"], seen["wait"] = text.strip(), 8
         elif "SCRIPT ERROR" in text and not seen["bad"]:
-            seen["bad"], seen["wait"] = text.strip(), 30
+            # Longer than a scene in which nobody says anything
+            seen["bad"], seen["wait"] = text.strip(), 90
 
     def read():
         for raw in job.stdout:
@@ -354,7 +356,7 @@ def jobs_of(lines, game):
 
 
 def title(env, words):
-    also = "".join(f" {k}={v}" for k, v in env.items() if k not in ("LIMIT", "WANT", "SAVE"))
+    also = "".join(f" {k}={v}" for k, v in env.items() if k not in ("LIMIT", "WANT", "SAVE", "LAST"))
     if words[0] == "test":
         return words[1] + also
     short = [w for w in words if not w.startswith("--") and w not in ("headless", "--")]
@@ -384,13 +386,21 @@ def many(args):
         times = json.load(open(known))
     except (OSError, ValueError):
         times = {}
-    # The check first, then the longest
-    jobs.sort(key=lambda j: (j[1] != ["check"], -times.get(title(*j[:2]), [120])[0]))
+    # The check first, then the longest; what is marked LAST=1 after all the rest
+    jobs.sort(key=lambda j: (j[1] != ["check"], "LAST" in j[0], -times.get(title(*j[:2]), [120])[0]))
     run = time.strftime("%d-%H%M%S")
     logs = f"{CACHE}/runs/{run}"
     os.makedirs(logs)
     name = re.sub(r"\W+", "-", os.path.basename(os.path.dirname(here)))[-40:] + f"-{zlib.crc32((ME + here).encode()):08x}"
     hosts = only or HOSTS
+    # Two lists of one checkout would change each other's copies while games run in them
+    os.makedirs(CACHE + "/lists", exist_ok=True)
+    alone = open(f"{CACHE}/lists/{name}", "w")
+    try:
+        fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("another list of this checkout is running; this one starts when that is over", flush=True)
+        fcntl.flock(alone, fcntl.LOCK_EX)
     state = {h: None for h in hosts}
     for h in hosts:
         if h == ME:
@@ -477,12 +487,128 @@ def many(args):
 # ---- what a change touches ---------------------------------------------
 
 def near():
+    """Prints a list for `quick all -`: the lines of whole.list that what was changed here can touch. When in doubt, all of them."""
     here = deep()
-    base = os.environ.get("BASE", "merge/twelfth")
+    game = here + "/game"
     git = lambda *a: subprocess.run(["git", "-C", here, *a], capture_output=True, text=True).stdout
-    root = next((r for r in (base, "origin/" + base) if git("rev-parse", "-q", "--verify", r)), "HEAD~1")
-    changed = set(git("diff", "--name-only", "--relative=deep/game", "--merge-base", root).split()) | {x for x in git("ls-files", "-o", "--exclude-standard", "game").split()}
-    print("\n".join(sorted(changed)))
+    base = os.environ.get("BASE", "merge/twelfth")
+    root = next((r for r in ("origin/" + base, base) if git("rev-parse", "-q", "--verify", r + "^{commit}")), "")
+    if not root:
+        sys.exit(f"quick: there is no {base} here; BASE=<commit or branch>")
+    start = git("merge-base", root, "HEAD").strip()
+    changed = set(git("diff", "--name-only", "--relative", start, "--", ".").split("\n")) | set(git("ls-files", "-o", "--exclude-standard").split("\n"))
+    # How a picture is packed is nothing a run without pictures can see, and importing rewrites these files by itself
+    changed = sorted(x[5:] for x in changed if x.startswith("game/") and not re.search(r"\.(jpg|png|webp)\.import$", x))
+    whole = os.path.dirname(SELF) + "/whole.list"
+    for w in (here + "/tools/quick/whole.list", CACHE + "/whole.list", whole):
+        if os.path.exists(w):
+            whole = w
+            break
+    lines = [x for x in open(whole).read().splitlines() if x.strip() and not x.startswith("#")]
+    texts = {f: open(f, errors="replace").read() for f in glob.glob(game + "/tests/test_*.gd")}
+    suites = {os.path.basename(f)[5:-3]: s for f, s in texts.items()}
+    # Suites that go through every level there is, and the word that keeps some of them to one
+    through = {n for n, s in suites.items() if re.search(r"level_paths|Game\.LEVELS|chapters\(\)|res://levels\"", s)}
+    keep = {"ladders": "LADDERS", "in_reach": "IN_REACH", "entrances": "ENTRANCES"}
+    want, why = {}, {}
+
+    def add(line, reason):
+        want.setdefault(line, reason)
+
+    def about(word, reason):
+        """Every line, and every suite, that names this."""
+        for x in lines:
+            if re.search(word, x):
+                add(x, reason)
+        for n, s in suites.items():
+            if re.search(word, s):
+                add("test " + n, reason)
+
+    def level(name, reason):
+        about(rf"levels/{name}/|level={name}\b|CAMPAIGN={name}\b|&\"{name}\"", reason)
+        for n in through:
+            add((f"{keep[n]}={name} " if n in keep else "") + "test " + n, reason)
+
+    def users(word):
+        """The levels whose files name this."""
+        out = subprocess.run(["grep", "-rlE", "--include=*.gd", "--include=*.tscn", "--include=*.json", word, game + "/levels"], capture_output=True, text=True).stdout
+        return {os.path.relpath(x, game).split("/")[1] for x in out.split()}
+
+    def named(word):
+        """The files of the game, tests aside, that name this."""
+        out = subprocess.run(["grep", "-rlE", "--include=*.gd", "--include=*.tscn", "--include=*.tres", "--include=*.json", word, game], capture_output=True, text=True).stdout
+        found = {os.path.relpath(x, game) for x in out.split()}
+        return {x for x in found if not re.search(r"(^|/)tests?/|^\.godot/|^core/needs\.json$", x)}
+
+    def levels_with(f):
+        """The levels where this picture, model or sound is, or None if that cannot be told."""
+        stem = os.path.splitext(os.path.basename(f))[0]
+        # A picture taken out of a model bears the model's name before its own
+        made = [g for g in glob.glob(f"{game}/{os.path.dirname(f)}/*.glb") if stem.startswith(os.path.basename(g)[:-4] + "_")]
+        if made:
+            f = os.path.relpath(max(made, key=len), game)
+        if f.startswith("audio/voice/"):
+            # Lines are asked for by their name; the lists of all lines name each of them once and say nothing of where
+            found = {x for x in named(f"\\b{re.escape(stem)}\\b") if x.startswith(("levels/", "coop/")) or x.endswith(".gd")}
+        else:
+            found = named(re.escape(f))
+        inside = {x.split("/")[1] for x in found if x.startswith("levels/")}
+        return inside if inside and all(x.startswith("levels/") for x in found) else None
+
+    everything = ""
+    for f in changed:
+        f = re.sub(r"\.(uid|import)$", "", f)
+        parts = f.split("/")
+        name = os.path.splitext(parts[-1])[0]
+        if f.endswith((".md", ".txt")):
+            continue
+        if parts[0] == "tests" or "test" in parts or "tests" in parts:
+            if name.startswith("test_") and parts[0] == "tests":
+                add("test " + name[5:], f)
+            elif parts[0] == "tests" and name == "campaign":
+                about("campaign", f)
+            else:
+                # A test's own file, and the tests made from it
+                found = {f}
+                while True:
+                    more = subprocess.run(["grep", "-rlE", "--include=*.gd", "|".join(map(re.escape, found)), game], capture_output=True, text=True).stdout.split()
+                    more = {os.path.relpath(x, game) for x in more if "/test" in x} - found
+                    if not more:
+                        break
+                    found |= more
+                about("|".join(map(re.escape, found)), f)
+                for x in found:
+                    if x.startswith("tests/test_"):
+                        add("test " + x[11:-3], f)
+        elif parts[0] == "levels" and len(parts) > 2:
+            level(parts[1], f)
+        elif parts[0] == "puzzles" and parts[1] not in ("core", "text.json", "phrases.json", "audio", "pictures"):
+            about(rf"puzzles/{parts[1]}/|run\.gd -- {parts[1]}$", f)
+            for x in users(f"puzzles/{parts[1]}/"):
+                level(x, f)
+        elif parts[0] == "coop":
+            about(r"coop/|coop_|Coop\b|level=|pair_|_two\b", f)
+        elif f == "core/needs.json":
+            # What is read ahead, level by level
+            old, new = json.loads(git("show", f"{start}:./game/{f}") or "{}"), json.load(open(f"{game}/{f}"))
+            add("test needs", f)
+            for x in {*old, *new}:
+                if old.get(x) != new.get(x):
+                    about(rf"CAMPAIGN={x}\b", f)
+        elif parts[0] in ("models", "audio", "cutscenes") and levels_with(f):
+            for x in levels_with(f):
+                level(x, f)
+        else:
+            everything = f
+            break
+    if everything:
+        print(f"# everything, because of {everything}")
+        print("\n".join(lines))
+        return
+    if not want:
+        print("# nothing under deep/game was changed", file=sys.stderr)
+    for line, reason in want.items():
+        print(f"{line}  # {reason}")
 
 
 if __name__ == "__main__":

@@ -11,4 +11,5 @@ func _run() -> void:
 	var stage: Node = load("res://levels/l3_cisterns/test/run_stage.gd").new()
 	root.add_child(stage)
 	await stage.play(OS.get_cmdline_user_args())
-	quit()
+	# Stuck, not finished, or dead once too often
+	quit(1 if stage.get(&"fell_short") == true else 0)

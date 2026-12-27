@@ -1,8 +1,7 @@
 # The whole test, for one and for two, as one list with one result:
 #   quick all deep/tools/quick/whole.list      with the saves to try, of one and of two, in ~/.cache/quick/saves
 # The check of the scripts comes by itself. What does not need what went before it stands on a line of its own, to run side by side.
-# WANT= is a pattern the output must have: the solo walks end with 0 whatever happened, so their last words are what counts, and
-# a script error fails them too.
+# WANT= is a pattern the output must have, however the run ended; a script error fails such a run too. LAST=1: after all the others.
 
 # ---- every suite, and the campaign level by level (each is entered and left the way the game does it)
 test
@@ -155,3 +154,14 @@ headless --script res://coop/tests/names.gd --
 # ---- saves of games really played
 headless --fixed-fps 60 --script res://tests/old_saves.gd -- dir=$SAVES
 SAVE=$SAVES headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_saves.gd delay=40 loss=2 most=300 rooms=save_coop.json
+
+# ---- with real fights: the player can die. A death is told, with the place and the cause, and the walk goes on from the save.
+# Stuck, not finished, or more than six deaths after one save is a failure.
+LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/l1_station/test/playthrough.gd -- retry=1 seed=1
+LAST=1 WANT="FOOT end .*, FINISHED" headless --fixed-fps 60 --script res://levels/l2_workings/test/foot.gd -- mortal=1 retry=1 seed=1
+LAST=1 WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=choir retry=1 seed=1
+LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/topside/test/playthrough.gd -- retry=1 seed=1
+LAST=1 WANT="moved by hand 0 times, finished true" headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk mortal=1 retry=1 lean=1
+LAST=1 WANT="LEVEL FINISHED true" headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- honest=1 retry=1 seed=1
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_shift.gd delay=40 loss=2 most=2000 rooms=0-99+tries20
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=choir+tries20

@@ -38,6 +38,9 @@ var _held := 0
 var _held_at := Vector3.ZERO
 var hurt := 0.0
 var deaths := 0
+## What foot.gd, walk.gd and the like end with: true until the stage has seen what it is there to see.
+var fell_short := true
+var _deaths_at := {}
 var calm := false
 ## trace=<file>: where the player's feet were, ten times a second
 var trace: FileAccess
@@ -149,14 +152,17 @@ func play(args: PackedStringArray) -> void:
 			print("WALK stopped: BLOCK at '%s'" % step[0])
 			break
 		if _dead:
-			if deaths > int(opt.get("lives", "0")):
-				print("WALK stopped: dead at '%s'" % step[0])
+			_deaths_at[Game.checkpoint_id] = _deaths_at.get(Game.checkpoint_id, 0) + 1
+			# lives=: so many deaths in all. retry=1: up to six after one save, and nobody is spared any of them
+			if _deaths_at[Game.checkpoint_id] > 6 if opt.has("retry") else deaths > int(opt.get("lives", "0")):
+				print("WALK stopped: dead at '%s', deaths %s" % [step[0], _deaths_at])
 				break
 			i = await _again(opt) - 1
 			first = 0
 			continue
 		if step[3] and not Game.flag(step[3]):
 			print("WALK   FLAG %s MISSING after %s" % [step[3], step[0]])
+	fell_short = _blocked or _dead or last >= STEPS.size() - 1 and not level.finished
 	print("WALK end %.0fs, hurt %d, deaths %d, falls put right %d" % [clock, hurt, deaths, _falls])
 
 ## The player and the bot of the level as it stands now: there is a new one of each after a death.
@@ -177,7 +183,7 @@ func _arm(opt: Dictionary) -> void:
 	player.died.connect(func(hit: Hit) -> void:
 		deaths += 1
 		_dead = true
-		at("DIED to %s" % (hit.source.name if hit and is_instance_valid(hit.source) else "?")))
+		at("DIED to %s" % ((hit.source.get("id") if hit.source is Enemy else hit.source.name) if hit and is_instance_valid(hit.source) else "?")))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void:
 			_least = 1 << 20
@@ -211,7 +217,7 @@ func _again(opt: Dictionary) -> int:
 	var save := Game.checkpoint_id.get_file()
 	_tries = _tries + 1 if save == _save else 1
 	_save = save
-	if _tries >= 5:
+	if _tries >= 5 and not opt.has("retry"):
 		_mercy = true
 	_arm(opt)
 	at("BACK at %s, try %d%s, %s" % [save, _tries + 1, " UNHURT FROM HERE" if _mercy else "", stock()])
