@@ -8,7 +8,7 @@ func _build() -> void:
 	can_back = false
 	footer = "{ui_accept} Select"
 	_save = SaveFile.read()
-	var known := Game.knows(_save.flags)
+	var known := false
 	_sea.set_anchors_preset(PRESET_FULL_RECT)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://ui/shaders/title.gdshader")
@@ -24,8 +24,9 @@ func _build() -> void:
 	menu.offset_right = 900
 	menu.offset_top = 210
 	add_child(menu)
-	var word := Look.label("LEVIATHAN" if known else "STATION NINE", 104, Look.BONE, &"Light", 20)
+	var word := Look.label("STATION NINE", 104, Look.BONE, &"Light", 20)
 	menu.add_child(word)
+	menu.add_child(Look.label("pump hall test", 40, Look.AMBER))
 	var line := Look.rule(Look.AMBER, 3)
 	line.custom_minimum_size.x = 84
 	line.size_flags_horizontal = SIZE_SHRINK_BEGIN
@@ -35,26 +36,10 @@ func _build() -> void:
 	list.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	list.custom_minimum_size.x = 420
 	menu.add_child(list)
-	var has_save: bool = _save.level != ""
-	if has_save:
-		var index := Game.level_index(StringName(_save.level))
-		var b := button("Continue", Game.continue_game, true, 32)
-		list.add_child(b)
-		var where := Look.label("    %s, %s" % [Game.LEVELS[maxi(index, 0)].title, Tuning.NAMES[int(_save.difficulty)]], 18, Look.DIM)
-		list.add_child(where)
-		if SaveFile.condition == &"backup":
-			list.add_child(_note("Your latest save could not be read. Choose Continue to load the backup."))
-			list.add_child(space(4))
-		list.add_child(space(6))
-	elif SaveFile.condition == &"lost":
-		list.add_child(_note("Your saved game could not be read. A new game will replace it."))
-		list.add_child(space(14))
-	list.add_child(button("New game", _new, true, 32 if not has_save else 28))
-	list.add_child(button("Two players", func() -> void: push(CoopScreen.new())))
-	if _save.reached.size() > 0:
-		list.add_child(button("Chapters", func() -> void: push(ChapterScreen.new())))
+	list.add_child(button("Pump hall, Standard", _begin.bind(Tuning.STANDARD), true, 32))
+	list.add_child(button("Pump hall, Nightmare", _begin.bind(Tuning.NIGHTMARE), true, 32))
+	list.add_child(space(6))
 	list.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
-	list.add_child(button("Credits", func() -> void: Game.to_scene("res://ui/credits.tscn")))
 	list.add_child(button("Quit", get_tree().quit))
 	_stamp()
 	Music.set_theme(&"title")
@@ -88,5 +73,6 @@ func _note(text: String) -> Control:
 	l.custom_minimum_size.x = 420
 	return l
 
-func _new() -> void:
-	push(DifficultyScreen.new())
+func _begin(difficulty: int) -> void:
+	if not PumpTest.begin(difficulty):
+		complain(Game.SAVE_FAILED)

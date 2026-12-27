@@ -1,0 +1,185 @@
+{
+	"behind": {},
+	"chapter": "l1_station",
+	"checkpoint": "Play/CheckPumps",
+	"clues": [],
+	"completed": {},
+	"difficulty": 1,
+	"flags": {
+		"hint_aim": true,
+		"hint_sense": true,
+		"hint_sprint": true,
+		"hint_swing": true,
+		"hint_wheel": true,
+		"l1_armed": true,
+		"l1_breakers": true,
+		"l1_door": true,
+		"l1_dorms": true,
+		"l1_gun": true,
+		"l1_hub": true,
+		"l1_inside": true,
+		"l1_second": true,
+		"l1_shop": true,
+		"l1_sump": true,
+		"l1_tunnel": true,
+		"revealed": false,
+		"said_d1_thump": true,
+		"warden_truce": false
+	},
+	"journal": [
+		{
+			"id": "Play/Log_foreman",
+			"text": "Rivet guns stay on the bench. I don't care what you think you saw in the vents.\n\nUNDERNEATH, ANOTHER HAND: Take one. Take two.",
+			"title": "Foreman's note, workshop"
+		}
+	],
+	"level": "l1_station",
+	"level_starts": {},
+	"level_states": {
+		"l1_station": {
+			"dead": [
+				"Play/WashroomBite/Skitter0"
+			],
+			"items": {
+				"Play/BreakerDorms": true,
+				"Play/BreakerShop": true,
+				"Play/BreakerTunnel": true,
+				"Play/CheckCommon": true,
+				"Play/CheckGantry": true,
+				"Play/CheckHub": true,
+				"Play/CheckPumps": true,
+				"Play/CheckReception": true,
+				"Play/CheckSafe": true,
+				"Play/CheckShop": true,
+				"Play/CheckValves": true,
+				"Play/CommonFight": true,
+				"Play/DoorBack": false,
+				"Play/DoorBalcony": false,
+				"Play/DoorBoiler": false,
+				"Play/DoorBridge": true,
+				"Play/DoorCommon": true,
+				"Play/DoorHub": true,
+				"Play/DoorKettle": false,
+				"Play/DoorNorth": false,
+				"Play/DoorPumps": true,
+				"Play/DoorReception": true,
+				"Play/DoorSafe": true,
+				"Play/DoorShaft": false,
+				"Play/DoorShop": true,
+				"Play/DoorSick": false,
+				"Play/DoorSurface": true,
+				"Play/HubAmbush": true,
+				"Play/InjectorCommon": true,
+				"Play/InjectorHub": true,
+				"Play/InjectorValve": true,
+				"Play/Log_foreman": true,
+				"Play/Puzzle_boiler/Boiler": {
+					"hints": 0,
+					"places": {
+						"Pipe_0_1": 3,
+						"Pipe_0_2": 2,
+						"Pipe_0_3": 1,
+						"Pipe_1_0": 3,
+						"Pipe_1_2": 0,
+						"Pipe_1_3": 2,
+						"Pipe_2_0": 0,
+						"Pipe_2_1": 1,
+						"Pipe_2_2": 2,
+						"Pipe_2_3": 1,
+						"Pipe_3_0": 0,
+						"Pipe_3_1": 2,
+						"Pipe_3_2": 0,
+						"Pipe_3_3": 1,
+						"Pipe_4_0": 0,
+						"Pipe_4_1": 0,
+						"Pipe_4_2": 0,
+						"Pipe_4_3": 1,
+						"Pipe_5_0": 0,
+						"Pipe_5_1": 1,
+						"Pipe_5_2": 3,
+						"Pipe_5_3": 0
+					},
+					"solved": false
+				},
+				"Play/Puzzle_post_1/Post1": {
+					"hints": 0,
+					"more": {
+						"reached": 0
+					},
+					"places": {},
+					"solved": false
+				},
+				"Play/RivetGun": true,
+				"Play/RivetsCommon": true,
+				"Play/RivetsSafe": true,
+				"Play/RivetsShop": true,
+				"Play/RivetsShop2": true,
+				"Play/RivetsValve": true,
+				"Play/ShopFight": true,
+				"Play/Spanner": true,
+				"Play/TunnelFight": true,
+				"Play/WashroomBite": true
+			},
+			"map": "6.5,4.2,-41.9;25.6,4.2,-38.0;29.2,0.2,-86.0;22.6,0.2,-67.0;5.2,0.2,-54.8;-15.8,0.4,-49.4;-4.7,0.2,-46.0;1.9,0.2,71.8;1.9,0.2,-14.8;3.1,0.2,-37.6;28.1,0.2,-35.5;2.2,0.2,0.1;-34.0,0.2,-26.6;-24.1,0.2,-30.1;16.1,0.2,-30.1;-13.9,0.2,-30.1;2.2,0.2,-22.6;-6.8,0.2,21.8;-14.2,0.2,9.8;11.2,0.2,24.1;3.1,0.2,9.2;-19.1,0.2,32.2;-4.7,0.1,41.5;-8.8,-1.9,56.2;5.5,-0.1,51.5;21.1,-0.5,51.8;6.5,-3.2,70.7;-2.9,-5.7,-49.0;-13.9,-3.8,-48.1;4.0,-5.4,-28.1;-4.0,-3.8,-24.1",
+			"more": {},
+			"objective": "Throw the main switch in the pump hall past the shaft overlook",
+			"zones": {
+				"Canteen": true,
+				"Dormitories": true,
+				"Overlook": true,
+				"Reception": true,
+				"SafeRoom": true,
+				"Shore": true,
+				"Tunnel": true,
+				"Workshop": true,
+				"Yard": true
+			}
+		}
+	},
+	"loadout": {
+		"amber": 0,
+		"current": "rivet_gun",
+		"flares": 0,
+		"health": 100.0,
+		"injectors": 1,
+		"keys": [],
+		"loaded": {
+			"rivet_gun": 12
+		},
+		"reserve": {
+			"rivets": 28,
+			"shells": 0
+		},
+		"upgrades": {},
+		"weapons": [
+			"spanner",
+			"rivet_gun"
+		]
+	},
+	"measured": {
+		"host": {
+			"times": 3
+		},
+		"skitter": {
+			"times": 13
+		}
+	},
+	"openings": {
+		"l1_station": true
+	},
+	"reached": [
+		"l1_station"
+	],
+	"seconds": 297.266666666725,
+	"stats": {
+		"damage_taken": 0.0,
+		"deaths": 0,
+		"hits": 39,
+		"kills": 16,
+		"shots": 52
+	},
+	"step": 0,
+	"turn": 0,
+	"version": 1,
+	"waiting": false
+}
