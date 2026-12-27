@@ -44,7 +44,7 @@ func show_state(value: Variant) -> void: ...    # Optional. On the guest, as it 
 Without `show_state`, the guest gets `load_state`, and never hears of a change back to `null`.
 
 `Pickup.drop()` needs nothing more: the host's is shown to the guest and goes when it is taken; on the guest the call does nothing.
-A level's `_start()` runs once both are in. Until then the host's world stands still, so signals connected there miss nothing.
+A level's `_start()` runs once both are in. Until then the world stands still for whoever is there first, so signals connected there miss nothing.
 
 ## Things that move
 
