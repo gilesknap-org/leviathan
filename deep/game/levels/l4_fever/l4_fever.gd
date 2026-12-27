@@ -44,6 +44,8 @@ var _footing := Vector3(0, 0.2, 22)
 var _wait := 0.0
 var _met := false
 var _asking := false
+## Whoever waits in the hall has been told so.
+var _told_hall := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _siege_wait := 0.0
 # How far down the wound the last valve is that has closed behind everybody
@@ -74,8 +76,20 @@ func _ready() -> void:
 	for i in PLACES.size():
 		healed[i] = 1.0 if Game.flag(PLACES[i].flag) else 0.0
 	_show_healing()
+	if Coop.active and not Game.flag(&"warden_truce") and not Game.flag(&"l4_hub"):
+		_close_the_throat()
 	super()
 	_lay_out()
+
+## With two: a ring of muscle across the way on, behind the wardens, until both have met them. One could walk past to the hall while
+## the other was still at the rope, and nobody would ever come along.
+func _close_the_throat() -> void:
+	var ring := FeverValve.new()
+	ring.name = "Throat"
+	ring.radius = 2.75
+	ring.flag = &"warden_truce"
+	ring.position = Vector3(0, 11.6, 57)
+	add_child(ring)
 
 func _part(id: String) -> Node:
 	return find_child(id, true, false)
@@ -276,6 +290,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		Game.set_flag(&"l4_nursery")
 	if id == &"l4_gate":
 		_show_gate()
+	if id == &"l4_lamps":
+		_lay_out()
 	for i in PLACES.size():
 		if PLACES[i].flag == id:
 			_heal(i)
@@ -335,6 +351,8 @@ func _heal(i: int) -> void:
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
 			_lay_out()
 			_all_healed()
+			if Game.flag(&"l4_lamps"):
+				return                           # somebody stood in the hall already
 			Game.set_objective(TO_HEAL[burnt()])
 			keep_progress())
 
@@ -445,8 +463,7 @@ func _physics_process(delta: float) -> void:
 		if under and not under.running:
 			under.done = true
 	# One may come back right here, and must see the hall first
-	if burnt() == 3 and not Game.flag(&"l4_lamps") and not Game.is_busy() and Coop.players().any(func(p: Player) -> bool:
-			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
+	if not Coop.guest and burnt() == 3 and not Game.flag(&"l4_lamps") and not Game.is_busy() and _all_in_hall():
 		# The longest fight of the level: a death in it costs only it
 		if not Game.in_combat():
 			keep_progress($Play/HallFloor)
@@ -454,6 +471,18 @@ func _physics_process(delta: float) -> void:
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
 		_close_behind()
+
+## Of two, whoever is in the hall first waits for the other: it is the longest fight there is.
+func _all_in_hall() -> bool:
+	var there := Coop.players().filter(func(p: Player) -> bool:
+		return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0)
+	var all := not there.is_empty() and (not Coop.together() or there.size() == 2 and Coop.all_up())
+	if there.is_empty():
+		_told_hall = false
+	elif not all and not _told_hall and Coop.all_up():
+		_told_hall = true
+		Coop.tale.ask_to_wait(there[0])
+	return all
 
 ## The ride, the slide and the bore carry the player away from a fight, and what crawls off the top of the garden falls to its floor. What is left of it would otherwise count as a fight for ever.
 ## So would whoever is behind a valve that has shut, in any fight.

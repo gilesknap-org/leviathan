@@ -42,6 +42,8 @@ var _pace := 0.0
 var _wait := 0.0
 ## Seconds it still waits for the second one.
 var _patience := 14.0
+## Seconds it stays for whoever stands here, when somebody waits at the other end.
+var _stay := 0.0
 var _asked := false
 var _off := 0.0
 var _time := 0.0
@@ -192,6 +194,7 @@ func _go(far: bool) -> void:
 	at_far = far
 	Sfx.play(&"strider_call", global_position + Vector3.UP * 2.0)
 	_patience = 14.0
+	_stay = 6.0
 	_asked = false
 	Coop.tell(self, &"goes", far)
 	set_off.emit(far)
@@ -219,10 +222,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_wait = 0.0
 		_off += delta
+		if not moving:
+			_stay -= delta
 		if lv and is_instance_valid(lv.player) and _off > 2.0:
-			for p in Coop.players():
-				if _listen(p):
-					break
+			_listen()
 	var goal := length() if at_far else 0.0
 	var gap := absf(goal - along)
 	if moving:
@@ -246,19 +249,26 @@ func follow(delta: float) -> void:
 	_look.rotation = Vector3(sin(_time * 0.95 + 0.7) * 0.012, 0, sin(_time * 0.95) * (0.008 + 0.018 * _pace / speed))
 	_walk(delta)
 
-## Left behind on a shelf, or down on the lake's floor: go to the end where they will be. True when somebody was heard.
-func _listen(who: Player) -> bool:
+## Somebody was left behind on a shelf, or is down on the lake's floor: go to the end where they will be. Whoever stands at this end
+## may still climb on for a moment, but does not keep it from the one who waits over there.
+func _listen() -> void:
+	var here := false
+	var there := false
+	for p in Coop.players():
+		var at := _bank(p)
+		here = here or at == int(at_far)
+		there = there or at == int(not at_far)
+	if there and (not here or _stay <= 0.0):
+		_go(not at_far)
+
+## The end at which somebody waits: 0 near, 1 far, -1 neither.
+func _bank(who: Player) -> int:
 	for far: bool in [false, true]:
 		var end := _line.sample_baked(length() if far else 0.0)
 		var at := Vector3(who.global_position.x, 0, who.global_position.z)
 		if at.distance_to(Vector3(end.x, 0, end.z)) < hears and absf(who.global_position.y - _base) < 4.0:
-			if at_far != far:
-				_go(far)
-			return true
-	if at_far and who.global_position.y < _base - 6.0:
-		_go(false)
-		return true
-	return false
+			return int(far)
+	return 0 if at_far and who.global_position.y < _base - 6.0 else -1
 
 func _place(delta: float) -> void:
 	var at := _line.sample_baked(along)
@@ -385,6 +395,10 @@ func save_key() -> String:
 
 func save_state() -> Variant:
 	return true if at_far else null
+
+## Guest: where it is comes with everything that moves. This is only where it is going; a save alone puts it at the end.
+func show_state(value: Variant) -> void:
+	at_far = value == true
 
 func load_state(_value: Variant) -> void:
 	at_far = true

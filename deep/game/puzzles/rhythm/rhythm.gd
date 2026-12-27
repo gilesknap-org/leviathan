@@ -11,6 +11,8 @@ const CALM := 0.95
 ## An answer is a comfort between these, as a share of its own pace. It comes no further than FOLLOW at once.
 const SAME := 1.08
 const LOST := 2.0
+## The same for two while it is still very quick: a tap that has to come from the other side of the room is a slow one.
+const LOST_TWO := 3.0
 const FOLLOW := 1.45
 ## Metres of thread for a second.
 const THREAD := 1.32
@@ -67,8 +69,8 @@ var _cradle := Node3D.new()
 # ---- the talk ----------------------------------------------------------
 
 ## What an answer with this spacing does to it.
-static func answer_to(hers: float, yours: float) -> float:
-	if yours >= hers * LOST:
+static func answer_to(hers: float, yours: float, lost := LOST) -> float:
+	if yours >= hers * lost:
 		return hers
 	if yours < hers * SAME:
 		return clampf(yours, FRIGHT, hers)
@@ -117,9 +119,12 @@ func _begin() -> void:
 	_beat = 0
 	_clear(_her_beads)
 
+func _lost() -> float:
+	return lerpf(LOST_TWO, LOST, calm_of(spacing)) if in_turn() else LOST
+
 ## Long enough for the slowest answer it would understand, and a little for thought.
 func _patience() -> float:
-	return maxf(spacing * LOST * 1.15, TURN if in_turn() else 0.75)
+	return maxf(spacing * _lost() * 1.15, TURN if in_turn() else 0.75)
 
 # ---- for two -----------------------------------------------------------
 
@@ -166,6 +171,8 @@ func coop_told(what: StringName, value: Variant) -> void:
 				_next = 0.0
 	elif what == &"flinch":
 		_flinch()
+	elif what == &"slips":
+		_slip()
 	elif what == &"comes":
 		if Coop.guest:
 			_comfort()
@@ -214,11 +221,17 @@ func _judge() -> void:
 	answering = false
 	_next = 0.7
 	# Between two it is the going to and fro that counts, so it wants all four
-	if _taps.size() < (BEATS if in_turn() else 3) or pair and Coop.guest:
+	if pair and Coop.guest:
+		return
+	if _taps.size() < (BEATS if in_turn() else 3):
+		_slip_off()
 		return
 	var yours := (_taps[-1] - _taps[0]) / (_taps.size() - 1)
 	var before := spacing
-	spacing = snappedf(answer_to(spacing, yours), 0.001)
+	var lost := _lost()
+	spacing = snappedf(answer_to(spacing, yours, lost), 0.001)
+	if yours >= before * lost:
+		_slip_off()
 	if spacing > before * 1.01:
 		_comfort()
 		if pair:
@@ -226,6 +239,30 @@ func _judge() -> void:
 			Coop.tell(self, &"comes")
 	changed.emit()
 	check()
+
+## Much too slow: it did not know that this was an answer. The beads lose hold of the thread and sink, one after the other, and
+## the notes sink with them.
+func _slip_off() -> void:
+	if _taps.is_empty():
+		return
+	if pair:
+		Coop.tell(self, &"slips")
+	else:
+		_slip()
+
+func _slip() -> void:
+	_next = maxf(_next, 1.6)
+	for i in _taps.size():
+		var bead := _your_beads[i]
+		for t in bead.get_meta(&"tweens", []):
+			(t as Tween).kill()
+		var paint: StandardMaterial3D = bead.material_override
+		var tween := bead.create_tween()
+		tween.tween_interval(i * 0.2)
+		tween.tween_callback(func() -> void: PuzzleSound.play(&"nerve", bead.global_position, -4.0, 0.6 - 0.07 * i, 5.0))
+		tween.tween_property(bead, "position:y", bead.position.y - 1.1, 0.9).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tween.parallel().tween_property(paint, "albedo_color:a", 0.0, 0.9)
+		bead.set_meta(&"tweens", [tween])
 
 ## It has come a little way with whoever answered.
 func _comfort() -> void:

@@ -1,8 +1,9 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Garden asks of two (deep/docs/COOP_STORY.md, section 15).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or small, light, water, duet, strider, last, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or left, late, ferry, small, light, water, duet, strider, last, joined by +
 
 func play(args: PackedStringArray) -> void:
+	_port = int(args[1])
 	host = args[0] == "host"
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	Settings.volatile = true
@@ -30,6 +31,49 @@ func play(args: PackedStringArray) -> void:
 	await _meet("end")
 
 # ---- the first sight ---------------------------------------------------
+
+## The guest looks out alone and then leaves the game: the scene does not come to a host who stands somewhere else.
+func _left() -> void:
+	var scenes: Array[StringName] = []
+	Story.cutscene_started.connect(func(id: StringName) -> void: scenes.append(id))
+	if not host:
+		_put(_land((_find("Arrive") as Node3D).global_position))
+	await _secs(2.0)
+	await _go_and_come(func() -> void:
+		await _secs(4.0)
+		_good(scenes.is_empty() and not Game.flag(&"garden_seen"), "nothing plays to somebody who is not there: %s" % [scenes]))
+	await _meet("left")
+
+## A cut is healed while the guest is on the way in.
+func _late() -> void:
+	var cuts: Array = _level.get("CUTS")
+	await _go_and_come(func() -> void:
+		await _until(func() -> bool: return Coop.tale._wants_in >= 0 or Coop.tale.settled(), 60.0)
+		_good(not Coop.tale.settled(), "in time")
+		Game.set_flag(cuts[0].flag))
+	_good(await _ticks_until(func() -> bool: return (_level.get("mended") as Array)[0] > 0.9, 30.0), "it is healed here: %.2f" % (_level.get("mended") as Array)[0])
+
+## One has crossed and waits over there, the other was left behind. It comes back for them, and nobody sees it jump.
+func _ferry() -> void:
+	var s := _level.get("strider") as GardenStrider
+	if host:
+		s.at_far = true
+		s.along = s.length()
+		s._place(0.0)
+	var far := s._line.sample_baked(s.length())
+	var near := s._line.sample_baked(0.0)
+	_put(_land((_find("FarShelf" if host else "NearShelf") as Node3D).global_position))
+	await _meet("on either side")
+	_good(Vector2(_player.global_position.x - (far if host else near).x, _player.global_position.z - (far if host else near).z).length() < s.hears, "within its hearing")
+	_good(await _ticks_until(func() -> bool: return s.global_position.distance_to(Vector3(far.x, s.global_position.y, far.z)) < 6.0, 3.0), "it stands at the far shelf for both")
+	var most := [0.0]
+	var last := [s.global_position]
+	await _ticks_until(func() -> bool:
+		most[0] = maxf(most[0], s.global_position.distance_to(last[0]))
+		last[0] = s.global_position
+		return false, 14.0)
+	_good(s.global_position.distance_to(Vector3(far.x, s.global_position.y, far.z)) > 3.0, "it sets off for the one who was left behind: %.1f m on its way" % s.global_position.distance_to(Vector3(far.x, s.global_position.y, far.z)))
+	_good(most[0] < 3.0, "and nobody sees it jump: %.1f m" % most[0])
 
 func _arrive() -> void:
 	var at := (_find("Arrive") as Node3D).global_position
