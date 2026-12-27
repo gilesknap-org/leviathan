@@ -3216,10 +3216,16 @@ script = ExtResource("53_ogfl7")
 when_flag = &"l2_power"
 until_flag = &"l2_riding"
 
+[node name="BearingFloor" type="Marker3D" parent="Play" unique_id=928633431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -34.6, -12)
+script = ExtResource("53_ogfl7")
+when_flag = &"l2_riding"
+until_flag = &"l2_foreman_dead"
+
 [node name="BearingDown" type="Marker3D" parent="Play" unique_id=928633429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -34.6, 0)
 script = ExtResource("53_ogfl7")
-when_flag = &"l2_riding"
+when_flag = &"l2_foreman_dead"
 
 [node name="BearingYard" type="Marker3D" parent="Play" unique_id=1098869748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.43742, 1, 17.612082)

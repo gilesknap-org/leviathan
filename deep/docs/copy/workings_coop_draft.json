@@ -78,6 +78,12 @@
       "who": "tully",
       "when": "for two, in place of d2_boss ('Use the grapple on his armour.'), as the lift comes to the lift floor and before anybody knows who is there",
       "text": "Use the grapple on his armour. There are rings underneath, for the Line. You cannot hold him. A pillar can."
+    },
+    {
+      "id": "d2_boss_bare",
+      "who": "tully",
+      "when": "in place of d2_boss, for one player as well, if nobody has picked up the grapple; until it is recorded Tully says nothing there",
+      "text": "He is in armour. Let him run into something hard."
     }
   ]
 }

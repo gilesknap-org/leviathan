@@ -417,7 +417,15 @@ func _on_arrived(stop: int) -> void:
 		Game.set_objective("Find a way further down")
 		# Kept now: the fight starts within a few steps
 		_keep($Play/CheckFloor)
-		Story.direct(&"d2_boss_two" if Coop.together() and Story.line("direct", &"d2_boss_two") else &"d2_boss")
+		_advise()
+
+## Nobody is told to use what they did not find.
+func _advise() -> void:
+	var id := &"d2_boss" if Game.loadout.has_weapon(&"grapple") else &"d2_boss_bare"
+	if id == &"d2_boss" and Coop.together() and Story.line("direct", &"d2_boss_two"):
+		id = &"d2_boss_two"
+	if Story.line("direct", id):
+		Story.direct(id)
 
 func _leave() -> void:
 	if _leaving:
