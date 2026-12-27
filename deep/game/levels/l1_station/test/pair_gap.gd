@@ -115,6 +115,8 @@ func _lift() -> void:
 	if host:
 		for id: String in ["l1_power", "l1_awake", "puzzle_boiler", "l1_shaft", "l1_gallery", "l1_lift"]:
 			Game.flags[id] = true
+		# As in such a save: the lever is up as well
+		(_find("LiftSwitch") as Switch).is_on = true
 	await _again_from("CheckLift")
 	_good(await _until(func() -> bool: return _level.finished, 90.0), "the lift was called: the chapter ends")
 	_good(await _until(func() -> bool: return is_instance_valid(_level.hud) and _level.hud._open is Summary, 90.0), "and both see how it went")
