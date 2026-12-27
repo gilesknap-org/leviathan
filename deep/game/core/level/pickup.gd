@@ -26,6 +26,8 @@ signal taken
 @export var still := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
+## Where it will lie, for one that is still on its way down.
+var lands := Vector3.INF
 ## What was left behind by someone with their pockets full; -1 when nothing has been taken.
 var left := -1
 # The least that anybody it was just given to had no room for.
@@ -37,10 +39,13 @@ var _refused := 0.0
 var _model: Node3D
 var _spin := randf() * TAU
 
+## A guest hears of it from the host: see CoopFoes.
 static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> void:
-	if amount_ <= 0:
+	if amount_ <= 0 or Coop.guest:
 		return
 	var p := Pickup.new()
+	# Without one of its own it would shift the count by which two games know the nodes that have none
+	p.name = "Dropped%d" % p.get_instance_id()
 	p.kind = kind_
 	p.amount = amount_
 	p.dropped = true

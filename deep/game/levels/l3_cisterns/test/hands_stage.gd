@@ -594,7 +594,7 @@ func _stair(upto := STAIR.size(), from := 0) -> void:
 		# Ride the raft up, and leave it, or the ledge of the second lock, near the top of the tide
 		if i in [3, 6]:
 			await _wait_tide(true)
-		if await _steer(leg[1], 0.8, 12.0):
+		if await _steer(leg[1], 0.8, 12.0) and (i != 2 or await _aboard()):
 			_say("   leg %d of the stair, %s, tide %.1f, tries %d" % [i, _here(), WorldFx.tide, tries])
 			i += 1
 			tries = 0
@@ -609,6 +609,13 @@ func _stair(upto := STAIR.size(), from := 0) -> void:
 			if tries_all > 4:
 				_block("the first lock's ledge %s" % leg[1])
 	_hands(true)
+
+## Over the raft in the middle of a jump is not on it yet: one may slide off its far side.
+func _aboard() -> bool:
+	for k in 40:
+		await _tick()
+	var off := _player.global_position - (_level.get_node("Play/RaftStair") as Node3D).global_position
+	return absf(off.y) < 0.4 and Vector2(off.x, off.z).length() < 1.75
 
 ## 1 and 2: in the water or on the bed of the first or the second lock, where a fight may leave one.
 func _in_lock() -> int:

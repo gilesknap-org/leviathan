@@ -21,6 +21,8 @@ var giving_objective := false
 
 var _solo_save := ""
 var _here_now := false
+## Host: the level has come as far as gather(), and hears what happens in it from the next moment on. Nobody is let in before.
+var _open := false
 var _met := false
 var _next := {}
 var _copy := {}
@@ -202,6 +204,7 @@ func _on_joined() -> void:
 
 func _on_left() -> void:
 	_met = false
+	_wants_in = -1
 	_their_done = false
 	_their_hold = false
 	if not Coop.guest and is_instance_valid(Game.level):
@@ -234,6 +237,7 @@ func _on_entering(_id: StringName) -> void:
 	if not Coop.active:
 		return
 	_here_now = false
+	_open = false
 	_met = false
 	_done = false
 	_their_done = false
@@ -284,8 +288,6 @@ func _on_started(level: Level) -> void:
 	level.hud._root.add_child(CoopHud.new())
 	if Coop.guest:
 		_arrived.rpc_id(1, epoch)
-	elif _wants_in == epoch:
-		_welcome()
 	elif not Coop.link.other and needs_two():
 		_wait_for_two()
 	if _alone_now:
@@ -301,7 +303,7 @@ func _arrived(at: int) -> void:
 	if not Coop.link.heard() or Coop.guest or at != epoch or not Coop.link.allow(&"arrived", 2):
 		return
 	_wants_in = at
-	if _here_now:
+	if _here_now and _open:
 		_welcome()
 
 func _welcome() -> void:
@@ -337,12 +339,33 @@ func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) ->
 		(Game.level as Level).player.place(spot)
 	readied.emit()
 
+## Both begin together. Until then the world stands still for whoever is there first: the level's own script listens only from its
+## _start() on, and a lever thrown before that would stay up and count for nothing.
 func gather() -> void:
-	var level := Game.level
+	var level := Game.level as Level
 	var left := LOAD_TIME
+	_open = true
+	if _leads() and _wants_in == epoch:
+		_welcome()
+	var holds := Coop.active and Coop.link.other != 0 and not settled()
+	if holds:
+		level.player.set_control(false)
+		# The way to the pause menu, and the word that the other one is coming
+		level.hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	while Coop.active and Coop.link.other and not settled() and left > 0.0 and is_instance_valid(level):
+		# Not under the black: the first picture of everything is drawn there
+		if holds and not Game.is_busy():
+			get_tree().paused = true
 		left -= get_process_delta_time()
 		await get_tree().process_frame
+	if holds and is_instance_valid(level):
+		level.hud.process_mode = Node.PROCESS_MODE_INHERIT
+		# A guest may be let in by the opening scene
+		if not Story.in_cutscene and not level.finished:
+			level.player.set_control(true)
+		# Under the black it was never held. A menu that is open goes on holding it for whoever is left alone
+		if not Game.is_busy():
+			get_tree().paused = level.hud._open != null and not Coop.together()
 
 func _on_leaving_for(path: String) -> void:
 	if path == CREDITS and _leads() and Coop.link.other:

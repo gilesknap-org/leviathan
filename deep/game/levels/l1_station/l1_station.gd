@@ -58,9 +58,21 @@ func _start() -> void:
 		_world.swap_look("station", "station_lit", 0.1)
 		if not Game.flag(&"l1_awake"):
 			Game.set_flag(&"l1_awake")
+	_mend()
 	# Whoever comes back from a save stood in a zone before anybody listened
 	if zone:
 		_on_zone(zone, false)
+
+## Saves of two from before December 27: what was thrown while the other one was still loading stayed up, and nobody had counted it.
+func _mend() -> void:
+	if BREAKERS.keys().all(func(f: StringName) -> bool: return Game.flag(f)) and not Game.flag(&"l1_breakers"):
+		(find_child("DoorBridge") as Door).open()
+		_count()
+	elif BREAKERS.keys().filter(func(f: StringName) -> bool: return bool(Game.flag(f))).size() == 2 and not Game.flag(&"l1_second"):
+		_count()
+	# By the lever as well: a chapter begun again may still have the flag from the last time
+	if Game.flag(&"l1_lift") and (find_child("LiftSwitch") as Switch).is_on:
+		finish()
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
