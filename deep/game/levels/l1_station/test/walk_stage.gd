@@ -400,9 +400,19 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 	_bot._key("use", false)
 	return false
 
+## Which way round it turns to something behind it.
+var _round := 0.0
+
 func _look(point: Vector3) -> void:
 	var to := point - _player.view.aim_origin()
 	var yaw := wrapf(atan2(-to.x, -to.z) - _player.view.yaw, -PI, PI)
+	# A turn shows only a tick after the next one is asked for. Taking the shorter way round each time, it could swing to and
+	# fro with its back to the thing for ever, so it stays with one way until the thing is well to one side.
+	if absf(yaw) < 2.4:
+		_round = 0.0
+	else:
+		_round = _round if _round else signf(yaw)
+		yaw = _round * absf(yaw)
 	var pitch := atan2(to.y, Vector2(to.x, to.z).length()) - _player.view.pitch
 	_bot._turn(Vector2(-yaw, -pitch).limit_length(6.0) * 0.18)
 
@@ -431,8 +441,13 @@ func _use(s: Array) -> void:
 		if not _busy():
 			stuck += 1
 			_say("could not use %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
+			# The way a press goes, which for the guest is through the host, and the host may say no
 			if is_instance_valid(node) and node is Interactable:
-				(node as Interactable).use(_player)
+				_player.interact._use(node)
+				for i in 120:
+					if done.call():
+						break
+					await _tick()
 			break
 	_hands(true)
 
