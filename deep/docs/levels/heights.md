@@ -178,7 +178,7 @@ Signs, by key in `signs.py`; a stroke is a new line:
 - `photo`: SMILE! Photographs
 - `tea`: The Second Shift Tea Room
 - `floats`: PARADE FLOATS / keep clear when jingling
-- `cable`: CABLE CAR / to the Workings, from the Kettle
+- `cable`: CABLE CAR / For the Workings, board at the Kettle.
 - `golf`: NINE HOLES / (ten since the subsidence)
 - `village`: THE MODEL VILLAGE / everyone is home
 - `club`: THE CLUBHOUSE
@@ -345,7 +345,7 @@ Prompts, notices and refusals:
 - `play.py`: Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Why is the chair warm?
 - `play.py`: Notice to swan operators
 - `play.py`: Fourteen couples went in on Saturday. Thirteen and a half came out.\n\nDo not count aloud in front of the queue.
-- `layout.py`: Locked from the Kettle side
+- `layout.py`: Use the plate beside the door to go down to the Kettle.
 
 Logs (`play.py`): Sky Control, standing orders; Parade supervisor's book; Lifeguard's log; Show home No. 2, visitors' card; Notice to swan operators.
 On screen (`*.gd`): objectives in `heights.gd` and `wheel.gd`; golf words, "It is only a game", "Haldie saw nothing"; strength words, "Office staff", "Tea trolley", "Loaded tea trolley", "Foreman", "Two foremen", "You rang the bell";

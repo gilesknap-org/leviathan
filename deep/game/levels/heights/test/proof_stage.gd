@@ -1061,6 +1061,7 @@ func _old_saves(level: Level) -> void:
 		p = level.player
 		var gate: HeightsGate = level.get_node("Play/Gate")
 		_say(gate.open and gate._shape.disabled and Game.objective == HeightsLevel.goal() and _bearing(p) == "BearingOut" and not level.finished, "%s the gate is open, '%s', %s" % [when, Game.objective, _bearing(p)])
+		_say(not (level.get_node("Play/ToKettle") as WayBack).can_use(p), when + " the plate does not lead round the end of the level")
 		if not paid:
 			p.global_position = Vector3(6, 3.5, -27)
 			_say(_bearing(p) == "BearingOut", when + " the way leads out from the station too")

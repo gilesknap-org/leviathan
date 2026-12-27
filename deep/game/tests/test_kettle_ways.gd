@@ -18,6 +18,7 @@ func run() -> Array[String]:
 	var workings := Game.level as Level
 	workings.player.invulnerable = true
 	check(Game.checkpoint_id == "CheckCar", "nothing is kept in the cable car, but %s" % Game.checkpoint_id)
+	check((workings.hud as Hud)._said[0] == "THE WORKINGS", "the title does not come up, but '%s'" % (workings.hud as Hud)._said[0])
 	var goal := Game.objective
 	await _go(workings, "BackToKettle", "to go up to the Kettle")
 	var k := kettle()
@@ -33,6 +34,17 @@ func run() -> Array[String]:
 		k.player.place(Transform3D(Basis.IDENTITY, Vector3(10.8, 0.65, -6.0)))
 		await _go(k, "BackToHeights", "to go up to Halden Heights")
 		check(Game.level_id == &"heights" and String(Game.looking.get("level", "")) == "l2_workings", "the stairs do not go up to the Heights but to %s" % Game.level_id)
+		# Up by the hoist and down by the car: out of the car, not of the hoist
+		await Game.back_to_story()
+		await settle()
+		workings = Game.level as Level
+		workings.player.invulnerable = true
+		(workings.find_child("KettleHoist", true, false) as Interactable).use(workings.player)
+		await settle()
+		k = kettle()
+		check(k != null and Game.looking.get("checkpoint") != "CheckCar", "the hoist does not go up to the Kettle but to %s, from %s" % [Game.level_id, Game.looking.get("checkpoint")])
+		await _go(k, "BackToWorkings", "to go down to the Workings")
+		check(Game.level_id == &"l2_workings" and Game.checkpoint_id == "CheckCar", "up by the hoist, the car goes down to %s, %s" % [Game.level_id, Game.checkpoint_id])
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.looking = {}

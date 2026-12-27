@@ -60,6 +60,9 @@ func _enter_tree() -> void:
 			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
 			deck.reparent.call_deferred(get_node("Play/Lift"), false)
 	_car_up()
+	# Come in for the first time, one reads the level's title, not the name of the place the car stands in
+	if not Game.checkpoint_id:
+		(get_node("Play/ZoneArrival") as Zone).announce = false
 
 ## The cable car goes back up to the Kettle, from a button outside on its corner post. One stands in it at the start and after a ride.
 func _car_up() -> void:
@@ -70,6 +73,8 @@ func _car_up() -> void:
 	var mark := Marker3D.new()
 	mark.position = Vector3(0, -1.15, 0)
 	stop.add_child(mark)
+	# Not before _start(): a place reached already would do away with the level's title
+	stop.set_physics_process.call_deferred(false)
 	add_child(stop)
 	var up := WayBack.new()
 	up.name = "BackToKettle"
@@ -112,6 +117,7 @@ func _start() -> void:
 		lever.enabled = true
 		keep_progress($Play/CheckFloor))
 	_restore()
+	get_node(CAR_STOP).set_physics_process(true)
 
 func _turn_over(i: int) -> void:
 	if not Coop.together() or not _bits[i] or Game.flag("l2_rig%d" % (i + 1)):

@@ -222,6 +222,8 @@ func _mind_the_way_out() -> void:
 	for handle: Node in find_child("DoorKettle", true, false).find_children("*", "Interactable", false, false):
 		(handle as Interactable).enabled = false
 	if not Game.looking:
+		# It leads to the Kettle as it was before all this
+		(_node("ToKettle") as WayBack).enabled = false
 		_node("WayOut").set_deferred(&"monitoring", true)
 
 # ---- falls --------------------------------------------------------------

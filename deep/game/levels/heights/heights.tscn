@@ -544,7 +544,7 @@ script = ExtResource("12_qta7k")
 size = Vector3(2, 2.6, 0.46)
 slide = Vector3(-0.92, 0, 0)
 needs_flag = &"never"
-locked_text = "Locked from the Kettle side"
+locked_text = "Use the plate beside the door to go down to the Kettle."
 
 [node name="Panel" type="AnimatableBody3D" parent="Play/DoorKettle" unique_id=1623763158]
 collision_mask = 0

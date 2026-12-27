@@ -158,8 +158,9 @@ func _on_checkpoint() -> void:
 		return
 	if _talks():
 		_checkpoint.rpc_id(Coop.link.other)
-	# On a visit no solo way is needed, and the save would take them away from it
-	elif Coop.paired and _alone > ALONE and not needs_two() and not Coop.cleared():
+	# On a visit no solo way is needed, and the save would take them away from it. While the level is still coming up it cannot be
+	# laid out anew: the next checkpoint does it
+	elif Coop.paired and _alone > ALONE and not needs_two() and not Coop.cleared() and not Game.is_busy():
 		go_alone()
 
 @rpc("authority", "call_remote", "reliable")
