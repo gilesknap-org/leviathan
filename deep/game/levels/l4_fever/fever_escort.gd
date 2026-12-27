@@ -39,34 +39,41 @@ func adopt(id: String, w: Warden) -> void:
 	w.dormant = false
 	w.patrol = null
 	# Friends in a doorway must not hold the player up
-	w.add_collision_exception_with(level.player)
-	level.player.add_collision_exception_with(w)
+	_let_by(w)
 	w.died.connect(func(_e: Enemy) -> void:
 		Game.set_flag(StringName("l4_lost_" + id))
 		_update())
 	_update()
 
+func _let_by(w: Warden) -> void:
+	for p in Coop.players():
+		w.add_collision_exception_with(p)
+		p.add_collision_exception_with(w)
+
 ## After loading a save the pair stand by the player.
 func bring_back() -> void:
+	if Coop.guest:
+		return                                   # the host's come over by themselves
 	for id in NAMES:
 		if Game.flag(StringName("l4_lost_" + id)) or alive.has(id):
 			continue
 		var w: Warden = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
 		w.name = "Escort" + id
 		level.add_child(w)
-		w.global_position = _ground(level.player.global_position, alive.size())
+		w.global_position = _ground(level.player, alive.size())
 		w.reset_physics_interpolation()
 		adopt(id, w)
 
 func _update() -> void:
 	Game.set_flag(&"l4_escort", survivors() > 0)
 
-func _ground(near: Vector3, n: int) -> Vector3:
+func _ground(whom: Player, n: int) -> Vector3:
+	var near := whom.global_position
 	var map := level.get_world_3d().navigation_map
 	for r: float in [4.0, 6.0, 3.0]:
 		for i in 8:
 			var a := i * PI / 4.0 + n * 1.3 + PI * 0.5
-			var at := near + (Vector3(sin(level.player.view.yaw + a), 0, cos(level.player.view.yaw + a))) * r
+			var at := near + (Vector3(sin(whom.view.yaw + a), 0, cos(whom.view.yaw + a))) * r
 			var on := NavigationServer3D.map_get_closest_point(map, at)
 			if on.distance_to(at) < 1.0 and absf(on.y - near.y) < 1.5:
 				return on + Vector3.UP * 0.1
@@ -74,7 +81,7 @@ func _ground(near: Vector3, n: int) -> Vector3:
 
 ## Put one a few steps behind the player.
 func fetch(w: Warden) -> void:
-	w.global_position = _ground(level.player.global_position, 0 if w == alive.get("A") else 1)
+	w.global_position = _ground(Coop.nearest(w.global_position), 0 if w == alive.get("A") else 1)
 	w.velocity = Vector3.ZERO
 	w.reset_physics_interpolation()
 
@@ -87,9 +94,15 @@ func _physics_process(delta: float) -> void:
 	if _wait > 0.0 or not level or not is_instance_valid(level.player):
 		return
 	_wait = 1.0
-	var p := level.player.global_position
-	var camera := get_viewport().get_camera_3d()
+	if Coop.guest:
+		# Those here only show what the host's do, but they stand in the way like any other
+		for w: Warden in level.find_children("*", "Warden", true, false):
+			if Game.flag(&"warden_truce") and not w.dormant:
+				_let_by(w)
+		return
+	var eyes := Coop.watchers(get_viewport().get_camera_3d())
 	for w: Warden in living():
+		var p := Coop.nearest(w.global_position).global_position
 		var gap := w.global_position.distance_to(p)
 		var path_far := gap > 46.0 or (gap > 14.0 and absf(w.global_position.y - p.y) > 6.0 and w.state == Enemy.State.IDLE)
 		if not path_far:
@@ -97,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		for spot: Array in spots:
 			if p.distance_to(spot[0]) < spot[1] and w.global_position.distance_to(spot[2]) > 12.0:
 				var to: Vector3 = spot[2] + Vector3(1.6 * (1 if w == alive.get("B") else -1), 0.1, 0)
-				if camera and (EncounterZone._seen(camera, to) or EncounterZone._seen(camera, w.global_position)):
+				if eyes.any(func(eye: Camera3D) -> bool: return eye and (EncounterZone._seen(eye, to) or EncounterZone._seen(eye, w.global_position))):
 					continue
 				w.global_position = to
 				w.velocity = Vector3.ZERO

@@ -109,7 +109,7 @@ func _react(hit: Hit, damage: float) -> void:
 		hit.force = 0.0
 	super(hit, damage)
 
-## With the truce it keeps near the player, not underfoot.
+## With the truce it keeps near the player, not underfoot; near whichever of two is closest.
 func _tick_idle(delta: float) -> Vector3:
 	var own := super(delta)
 	if state != State.IDLE or patrol or dormant or not Game.flag(&"warden_truce"):
@@ -120,9 +120,10 @@ func _tick_idle(delta: float) -> Vector3:
 	var back := _step_back(delta)
 	if _stepping:
 		return back
-	var gap := flat_distance(level.player.global_position)
+	var friend := Coop.nearest(global_position).global_position
+	var gap := flat_distance(friend)
 	if gap > 6.0 and gap < 60.0:
-		return walk_to(near(level.player.global_position + (global_position - level.player.global_position).normalized() * 4.0),
+		return walk_to(near(friend + (global_position - friend).normalized() * 4.0),
 			run_speed if gap > 11.0 else lerpf(walk_speed, run_speed, 0.55), delta)
 	return own
 
