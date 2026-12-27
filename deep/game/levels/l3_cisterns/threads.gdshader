@@ -12,6 +12,7 @@ uniform float sway = 0.25;
 uniform float speed = 0.09;
 uniform float beads = 2.0;
 uniform float near_fade = 0.6;
+uniform float root_fade = 0.0;	// 1: they come out of the dark instead of out of the rock
 varying float along;
 varying float side;
 varying vec3 mix_in;
@@ -48,5 +49,5 @@ void fragment() {
 	float bead = pow(run, 14.0) + 0.35 * pow(run, 4.0);
 	float tip = smoothstep(0.955, 0.985, along);
 	vec3 c = mix(blue, green, mix_in.b * 0.75 + 0.25 * along);
-	ALBEDO = c * energy * core * dim * mix_in.g * (0.12 + 0.10 * pulse + bead * 1.6 + tip * 2.2);
+	ALBEDO = c * energy * core * dim * mix_in.g * mix(1.0, smoothstep(0.0, 0.45, along), root_fade) * (0.12 + 0.10 * pulse + bead * 1.6 + tip * 2.2);
 }

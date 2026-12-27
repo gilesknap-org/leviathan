@@ -7,8 +7,10 @@ class_name Afloat extends RefCounted
 #   end     a rope or cable with a free end         span    a long thing with too far between its supports
 #   open    a pipe or duct that stops in the open: nothing of anything else over its end or just in front of it
 #   sunk    most of it is inside something else
+# Rock is held by itself, but a piece of it that hangs free (loose_rock.gd) is a thing like any other, named Rock/loose.
 # What nobody can see from where a player can stand is left out. A level says what is particular to it in levels/<id>/afloat.json:
 #   mended      true once nothing is left: from then on the test floating holds it to that
+#   rock_mended the same for loose pieces of its rock
 #   shell       beginnings of names of meshes that are its floor and walls: Geo/Hall
 #   whole       nodes that are one thing, however many loose meshes they are made of: Play/Wheel
 #   grown       scattered pieces that grow out of a wall or roof as well as a floor: held where they are rooted, and nowhere else
@@ -54,6 +56,8 @@ class Item:
 	var long := false
 	var hangs := false
 	var small := false              # belongs to a scatter
+	var volume := 0.0               # of a piece of rock apart from the rest
+	var loose := false              # nothing holds that piece, and the level is not mended yet
 	var index := 0
 	var body: RID
 	var box := AABB()
@@ -70,6 +74,7 @@ var hidden: Array[String] = []
 ## Findings nobody can see.
 var out_of_sight := 0
 var _own := {}
+var _chunks: Array[MeshInstance3D] = []
 ## Placed by code while nothing renders: where they are cannot be asked.
 var unseen: Array[String] = []
 var findings: Array[Dictionary] = []
@@ -122,6 +127,7 @@ func scan(top: Node) -> Array[Dictionary]:
 	_ray.hit_from_inside = false
 	var t := Time.get_ticks_msec()
 	_collect(top)
+	_collect_rock(true)
 	for i in items.size():
 		_embody(i)
 	var t2 := Time.get_ticks_msec()
@@ -147,8 +153,15 @@ func scan(top: Node) -> Array[Dictionary]:
 		if not items[i].held:
 			_feel_round(i)
 	_settle()
+	if not _own.get("rock_mended", false):
+		# Told of, but what lies on it is not to blame
+		for it in items:
+			if it.volume > 0.0 and not it.held:
+				it.loose = true
+				it.held = true
+		_settle()
 	for i in items.size():
-		if not items[i].held and not (items[i].why == "air" and _buried(i, items[i].middle)):
+		if (not items[i].held or items[i].loose) and not (items[i].why == "air" and _buried(i, items[i].middle)):
 			findings.append(_describe(i))
 	_group()
 	for i in items.size():
@@ -286,17 +299,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		return
 	var path := String(_top.get_path_to(node))
 	if node.name.begins_with("Chunk_"):
-		var rock := Item.new()
-		rock.node = node
-		rock.name = path
-		rock.rule = &"ground"
-		var g := Geom.new()
-		g.shape = ConcavePolygonShape3D.new()
-		g.shape.backface_collision = true
-		g.shape.set_faces(_faces(node.mesh))
-		g.box = node.mesh.get_aabb()
-		rock.parts.append([g, node.global_transform])
-		_add(rock)
+		_chunks.append(node)
 		return
 	var file := node.mesh.resource_path
 	if file.begins_with("res://world/kit/"):
@@ -324,6 +327,32 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		it.long = not String(node.name).begins_with("Holds")
 		it.hangs = _own.get("hangs", []).any(func(s: String) -> bool: return path.begins_with(s))
 		it.parts.append([pieces[i], node.global_transform])
+		_add(it)
+
+## apart: look for what hangs free of the rest; otherwise all of it is one with the ground.
+func _collect_rock(apart: bool) -> void:
+	if _chunks.is_empty():
+		return
+	var found := LooseRock.new(_chunks) if apart else null
+	for node in _chunks:
+		var rock := Item.new()
+		rock.node = node
+		rock.name = String(_top.get_path_to(node))
+		rock.rule = &"ground"
+		var g := Geom.new()
+		g.shape = ConcavePolygonShape3D.new()
+		g.shape.backface_collision = true
+		g.shape.set_faces(found.rest[node] if found else _faces(node.mesh))
+		g.box = node.mesh.get_aabb()
+		rock.parts.append([g, node.global_transform])
+		_add(rock)
+	for piece: Dictionary in found.pieces if found else []:
+		var it := Item.new()
+		it.node = _chunks[0].get_parent()
+		it.name = "Rock/loose"
+		it.rule = &"fixed"
+		it.volume = piece.volume
+		it.parts.append([_make(piece.faces), Transform3D.IDENTITY])
 		_add(it)
 
 ## A modelled thing or a figure is one thing, however many meshes it has.
@@ -833,6 +862,14 @@ func _eyes() -> PackedVector3Array:
 			cells[Vector3i((at / 1.5).floor())] = at
 	return PackedVector3Array(cells.values())
 
+## The place to stand that is nearest to it.
+func nearest(at: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for eye in _eyes():
+		if eye.distance_squared_to(at) < best.distance_squared_to(at):
+			best = eye
+	return best + Vector3.DOWN * 1.6
+
 func _leave_unseen() -> void:
 	var eyes := _eyes()
 	if eyes.is_empty():
@@ -902,7 +939,7 @@ func _open_ends(i: int) -> void:
 		if _closed(i, e) or _buried(i, e.at) or _lies(i, e):
 			continue
 		var f := {name = it.name, why = "open", at = e.at, low = e.at, size = it.box.size, gap = 0.0, over = "", note = "r %.2f towards %s" % [e.r, (e.out as Vector3).snapped(Vector3.ONE * 0.01)],
-			rule = it.rule, small = false, index = i, touching = [], end = e, count = 1}
+			volume = 0.0, rule = it.rule, small = false, index = i, touching = [], end = e, count = 1}
 		f.lead = f
 		findings.append(f)
 
@@ -1045,4 +1082,4 @@ func _describe(i: int) -> Dictionary:
 	var low := Vector3(it.middle.x, it.box.position.y, it.middle.z)
 	var under := _hit(i, low + Vector3.UP * 0.02, low + Vector3.DOWN * 12.0)
 	return {name = it.name, why = it.why, at = it.middle, low = low, size = it.box.size, gap = low.y - under.position.y if under else INF, over = items[_by_body[under.rid]].name if under else "nothing",
-		note = it.note, rule = it.rule, small = it.small, index = i, touching = it.touching.map(func(t: Array) -> int: return t[1])}
+		volume = it.volume, note = it.note, rule = it.rule, small = it.small, index = i, touching = it.touching.map(func(t: Array) -> int: return t[1])}
