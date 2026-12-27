@@ -175,7 +175,7 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
 | `models/setpieces/creature.glb` | As `island.glb` |
 | `models/people/<id>.glb` | Feet at 0, facing -Z. Ids: as in PEOPLE.md. Each stands on a mark `Shape_<id>` in the ending |
 
-**Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
+**Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, `l5_wardens` (how many lived when the Brood Mother died), and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
 
 **Saves.** The balcony, the control deck, the north ledge and the ring's north door (these three save again after each feed), the ring when the Brood wakes (whichever way the feeds were shut), the drill deck when she is dead and again when she has answered, then five on the way out. "Get bearings" always has an answer
 (`engine_bearings.gd`): the open feeds, the Brood, the wound, the next draught, the rope.
