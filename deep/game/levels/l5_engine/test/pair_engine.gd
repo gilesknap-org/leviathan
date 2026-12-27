@@ -304,7 +304,7 @@ func _bore() -> void:
 	var bore: EngineBore = _level.get("bore")
 	_good(await _ticks_until(func() -> bool: return bore._body.position.y > 9.0, 5.0), "and flies here: %.1f m" % bore._body.position.y)
 	_good(await _until(func() -> bool: return (_level.get("rhythm") as EngineRhythm).active and not Story.in_cutscene, 60.0), "then the collar waits here")
-	_good((_level.get("heart") as EngineHeart).life < 0.6, "and nothing beats")
+	_good(await _ticks_until(func() -> bool: return (_level.get("heart") as EngineHeart).life < 0.1, 5.0), "and nothing beats")
 
 # ---- nine seconds ------------------------------------------------------
 
@@ -398,7 +398,7 @@ func _words() -> void:
 			# The guest begins every other word
 			if ((k + i) % 2 == 0) == host:
 				ring.call(notes[k])
-			await _ticks_until(func() -> bool: return heard[0] > before, 4.0)
+			_good(await _ticks_until(func() -> bool: return heard[0] > before, 4.0), "note %d of it is heard: %s by %d" % [k, words.now(), chime.by])
 			await _secs(0.3)
 		_good(await _ticks_until(func() -> bool: return words.busy or words.at != i, 4.0), "said by both")
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_answered")), 40.0), "she answers")

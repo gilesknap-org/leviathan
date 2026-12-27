@@ -23,7 +23,9 @@ static func stand_in(own: MeshInstance3D, on: Node3D = own, wears: Material = nu
 
 ## It withers, or there is a hole in it: from now on it throws its own.
 static func let_go(own: MeshInstance3D) -> void:
-	var twin := own.get_node_or_null(^"Still")
+	var twin := own.get_node_or_null(^"Still") as MeshInstance3D
 	if twin:
+		# What it wears must outlive it
+		var _wears := twin.get_surface_override_material(0)
 		twin.free()
 		own.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
