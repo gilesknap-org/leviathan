@@ -114,6 +114,11 @@ func digest() -> Dictionary:
 	for z in level.find_children("*", "Area3D", true, false):
 		if z is EncounterZone:
 			fights[String(z.name)] = [z.running, z.done]
+	# What has been dropped is in no save
+	var lying := {}
+	for p: Pickup in level.find_children("*", "Pickup", true, false):
+		if p.dropped and not p.is_queued_for_deletion():
+			lying["%s %s" % [p.kind, p.global_position.snapped(Vector3.ONE * 0.1)]] = p.amount
 	# What a player has been told is their own affair.
 	var flags := {}
 	for f: String in Game.flags:
@@ -121,7 +126,7 @@ func digest() -> Dictionary:
 			flags[f] = Game.flags[f]
 	return {items = items, doors = open, flags = flags, objective = Game.objective, weapons = Game.loadout.weapons.duplicate(),
 		amber = Game.loadout.amber, keys = Game.loadout.keys.duplicate(), level = Game.level_id, epoch = Coop.tale.epoch,
-		foes = Coop.foes.roll(), fights = fights, checkpoint = Game.checkpoint_id}
+		foes = Coop.foes.roll(), fights = fights, lying = lying, checkpoint = Game.checkpoint_id}
 
 func compare(name_: String) -> void:
 	await wait(0.8 + Coop.link.round_trip)
@@ -594,6 +599,59 @@ func fight() -> void:
 	await wait(1.5)
 	await compare("after")
 
+## What falls from enemies and out of crates: seen by both, taken once, gone for both.
+func drops() -> void:
+	hold_resident(false)
+	me.invulnerable = true
+	var lie := func() -> Array: return level.find_children("*", "Pickup", true, false).filter(func(p: Pickup) -> bool: return p.dropped and not p.is_queued_for_deletion())
+	for p: Pickup in lie.call():
+		if host:
+			p.queue_free()
+	check(await until(func() -> bool: return lie.call().is_empty()), "nothing lies about")
+	Game.loadout.reserve[&"rivets"] = 10
+	Game.loadout.loaded[&"rivet_gun"] = 12
+	Game.loadout.reserve[&"shells"] = 0
+	var stood := me.global_transform
+	me.place(Transform3D(Basis(), Vector3(-4 if host else 4, 0.1, 13)))
+	await wait(1.0)
+	await meet("clean")
+	if host:
+		var at := partner.global_position
+		Pickup.drop(level, at + Vector3(0, 1, -3), &"rivets", 6)
+		Pickup.drop(level, at + Vector3(0, 1, -5), &"amber", 2)
+		Pickup.drop(level.get_node("Fight"), me.global_position + Vector3(0, 1, -3), &"shells", 3)
+	check(await until(func() -> bool: return lie.call().size() == 3), "three things lie there for both: %d" % lie.call().size())
+	check(lie.call().all(func(p: Pickup) -> bool: return p.is_visible_in_tree() and p._model != null and p.global_position.y < 0.5), "and can be seen on the floor: %s" % [lie.call().map(func(p: Pickup) -> Vector3: return p.global_position)])
+	await compare("dropped")
+	var had := int(Game.loadout.reserve.rivets)
+	if not host:
+		await walk(me.global_position + Vector3(0, 0, -3), 0.3)
+	check(await until(func() -> bool: return lie.call().size() == 2 and not lie.call().any(func(p: Pickup) -> bool: return p.kind == "rivets")), "the guest takes the rivets, and they are gone for both")
+	await wait(0.4)
+	check(int(Game.loadout.reserve.rivets) == had + (0 if host else 6), "into one pair of pockets: %d, had %d" % [Game.loadout.reserve.rivets, had])
+	await meet("took")
+	if host:
+		await walk(me.global_position + Vector3(0, 0, -3), 0.3)
+	check(await until(func() -> bool: return lie.call().size() == 1), "the host takes the shells, and they are gone for both")
+	await meet("took too")
+	# Somebody has run dry, and the last blow is theirs
+	Game.loadout.loaded = {rivet_gun = 0, breacher = 0}
+	Game.loadout.reserve = {rivets = 0, shells = 0}
+	await wait(1.0)
+	await meet("dry")
+	if host:
+		var e: Enemy = (load("res://enemies/skitter.tscn") as PackedScene).instantiate()
+		level.add_child(e)
+		e.global_position = (me.global_position + partner.global_position) * 0.5 + Vector3(0, 0.1, -2)
+		await wait(1.0)
+		e.take_hit(Hit.make(900.0, &"melee", partner, e.aim_point(), Vector3.UP))
+	check(await until(func() -> bool: return lie.call().any(func(p: Pickup) -> bool: return p.kind == "rivets" and p.amount == 6)), "whoever has run dry sees the rivets fall")
+	await compare("dry")
+	me.invulnerable = false
+	Game.loadout.reserve = {rivets = 60, shells = 16}
+	me.place(stood)
+	await meet("full again")
+
 func down() -> void:
 	for turn in 2:
 		await meet("go%d" % turn)
@@ -845,6 +903,9 @@ func rejoin() -> void:
 		check(switch.is_on, "and changes the world meanwhile")
 		level.hud._stop_for_player()
 		check(get_tree().paused, "alone, a menu stops the world")
+		# Lies there before they come
+		Pickup.drop(level, Vector3(2.5, 1, 9), &"rivets", 6)
+		Pickup.drop(level, Vector3(-2.5, 1, 9), &"amber", 2)
 		FileAccess.open(side.folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
 		check(await until(func() -> bool: return Coop.link.other not in [0, old] and Coop.together(), 45.0), "somebody joins under way")
 		check(not get_tree().paused and level.hud._open is PauseMenu, "and the world goes on for them, menu or not")
@@ -861,6 +922,7 @@ func rejoin() -> void:
 	await wait(0.5)
 	var apart := me.global_position.distance_to(partner.global_position)
 	check(apart > 0.8 and me.is_on_floor(), "they stand beside each other, on the floor (%.2f m apart)" % apart)
+	check(digest().lying.size() >= 2, "what was dropped before they came lies there: %s" % [digest().lying])
 	await compare("rejoined")
 	var door: Door = level.get_node("Door")
 	if not host:
