@@ -142,7 +142,7 @@ func _on_plate(who: CoopExtra) -> void:
 	who.suit.reach(&"arm", 0, who.to_local(Vector3(16.12, -7.56, 85.55)), Vector3(-0.8, -0.5, 0.3), _hand)
 
 func _settle() -> void:
-	if Coop.number(marlow()) == 1:
+	if i_am_moss():
 		marlow().place(Transform3D(Basis(Vector3.UP, deg_to_rad(80.0)), MOSS + Vector3.UP * 0.05))
 
 ## Loose ones on top of the bucket's own, which cannot move.

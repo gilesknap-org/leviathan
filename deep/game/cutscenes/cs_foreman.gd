@@ -252,7 +252,7 @@ func _part(to: float, seconds: float) -> void:
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_arms, "open", to, seconds)
 
 func _settle() -> void:
-	if Coop.number(marlow()) == 1:
+	if i_am_moss():
 		marlow().place(Transform3D(Basis(Vector3.UP, deg_to_rad(toward(MARKS[1], STOPS))), MARKS[1]))
 	if not is_instance_valid(_boss):
 		return

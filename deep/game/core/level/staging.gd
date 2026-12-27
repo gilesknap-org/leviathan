@@ -274,8 +274,10 @@ func _frame() -> void:
 		sway = Vector3(sin(_time * 0.7) * 0.3, sin(_time * 0.53 + 1.0) * 0.4, sin(_time * 0.41) * 0.2) * 0.01
 	placed.basis = placed.basis * Basis.from_euler(sway + Vector3(0, 0, deg_to_rad(o.get("roll", 0.0))))
 	_camera.global_transform = placed
-	if is_instance_valid(_me):
-		_me.suit.model().visible = placed.origin.distance_to(_me.head()) > 0.55
+	# Either of them: a scene may begin where the other one is to stand
+	for body: CoopExtra in [_me, _other]:
+		if is_instance_valid(body):
+			body.suit.model().visible = placed.origin.distance_to(body.head()) > 0.55
 	var fov: float = o.get("fov", 45.0)
 	_camera.fov = lerpf(fov, o.get("fov_to", fov), t)
 	var focus: float = o.get("focus", 0.0)
@@ -320,5 +322,5 @@ func end(camera: Camera3D) -> void:
 		_unseen.show()
 	if player_after is Transform3D and is_instance_valid(Game.level):
 		var me := (Game.level as Level).player
-		me.place(CoopPeople.beside(get_world_3d().direct_space_state, player_after) if Coop.number(me) else player_after)
+		me.place(CoopPeople.beside(get_world_3d().direct_space_state, player_after) if Coop.number(me) or stand_in == 0 else player_after)
 	super(camera)

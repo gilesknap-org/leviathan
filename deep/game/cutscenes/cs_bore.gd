@@ -120,13 +120,13 @@ func _decide() -> void:
 	var eyes := steps + 1.35
 	act(eyes, func() -> void:
 		_tully.hide()
-		if Coop.number(marlow()):
+		if i_am_moss():
 			return		# Moss sees Marlow do it
 		_one.hide()
 		_wear_gloves())
 	sound(eyes + 0.3, &"spanner_hit_metal", ring, -20.0)
 	sound(eyes + 0.35, &"metal_groan", ring, -10.0)
-	into_eyes(eyes, rig(16.5, 1.1, 18.8) if Coop.number(marlow()) else rig(15.72, -0.03, 18.86), ring + UP * 0.2, _stand(STAND), {fov = 64.0})
+	into_eyes(eyes, rig(16.5, 1.1, 18.8) if i_am_moss() else rig(15.72, -0.03, 18.86), ring + UP * 0.2, _stand(STAND), {fov = 64.0})
 	act(finish_time() - 0.75, func() -> void:
 		create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN).tween_property(self, "_close", 0.0, 0.6))
 
