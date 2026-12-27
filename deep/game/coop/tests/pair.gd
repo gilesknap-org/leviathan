@@ -8,11 +8,12 @@ extends SceneTree
 #   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
+#   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", toys = "toys", cue = "cue"}
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", toys = "toys", cue = "cue", ending = "ending"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
