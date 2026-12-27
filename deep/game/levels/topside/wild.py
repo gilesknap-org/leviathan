@@ -146,8 +146,8 @@ def along_ways(L):
     fence_line(L, [(70, -19), (77, -30), (81.5, -39)], 1); fence_line(L, [(56, 72), (50, 82), (47, 90)], 2); fence_line(L, [(34, 111), (20, 114.5), (4, 116)], 3); fence_line(L, [(-46, -44), (-42, -30), (-40, -18)], 4); fence_line(L, [(-54, 50), (-50, 38), (-44, 28)], 5)
     bath(L, -14.5, 109.5, 160); pitch(L); puffins(L); jawbone(L, -32.5, -106.0, -40); mast(L)
     # Halden Deep's idea of a picnic: a table by the pitch road, and everything on it weighed down
-    s = L.spot(68, g.at(68, 47), 47, -60, seed=3, ground=True); s.piece("table_mess", 0, 0, 0); s.piece("crate_wood_small", 1.6, 0.6, 20); s.piece("sign_no_flame", -1.9, 0.4, 0, y=0.2, tilt=(-20, 0), collide=False)
-    px, py, pz = L.pieces[-1]["pos"]; back = solids.yaw_matrix(L.pieces[-1]["yaw"]) @ (0, 0, 0.022); L.bars("SignStake", ("wood", (px + back[0], land.floor(L, px, pz) - 0.35, pz + back[2]), (px + back[0], py + 0.12, pz + back[2]), 0.03))
+    s = L.spot(68, g.at(68, 47), 47, -60, seed=3, ground=True); s.piece("table_mess", 0, 0, 0); s.piece("crate_wood_small", 1.6, 0.6, 20); s.piece("sign_no_flame", -1.9, 0.4, 0, y=0.2, collide=False)
+    px, py, pz = L.pieces[-1]["pos"]; back = solids.yaw_matrix(L.pieces[-1]["yaw"]) @ (0, 0, 0.034); L.bars("SignStake", ("wood", (px + back[0], land.floor(L, px, pz) - 0.35, pz + back[2]), (px + back[0], py + 0.12, pz + back[2]), 0.03))
     # Lighthouse cottage garden
     s = L.spot(54.6, g.at(54.6, -95), -95, 12, seed=8, ground=True); s.piece("plant_pots", 1.4, 0.2, 170); s.piece("chair", -0.4, 0.6, 200); s.piece("barrel_teal", -1.7, -0.4); s.piece("boots", 0.5, -0.4, 30); L.piece("washing_line", 54.4, g.at(54.4, -98.5) + 1.9, -98.5, 20, collide=False)
     m = solids.Mesh()

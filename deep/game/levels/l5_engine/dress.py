@@ -85,8 +85,8 @@ def lights(L):
 
 
 def signs(L, m):
-    sign(m, "s_lookout", -4.6, 25.3, 46.6, 200, posts=1.2); sign(m, "s_auto", *p3(rig(26.8, 7.2, 18.7)), 60 + 200, posts=1.6); sign(m, "s_hands", 33.2, 18.6, 25.9, 0, posts=1.6)
-    sign(m, "s_valves", 40.0 - 0.07, 21.7, -12.0, 90, scale=0.9); sign(m, "s_feed1", 14.0, 8.05, -39.86, 180, scale=1.2); sign(m, "s_noise", 41.0, 21.6, -8.16, 0); sign(m, "s_lost", 47.4, 19.5, 33.0, 0)
+    sign(m, "s_lookout", -4.6, 25.3, 46.6, 200, posts=1.2); sign(m, "s_auto", *p3(rig(26.8, 7.2, 18.7) + np.array((0.026, 0, -0.148))), 60 + 200, posts=1.6); sign(m, "s_hands", 33.2, 18.6, 25.9, 0, posts=1.6)
+    sign(m, "s_valves", 39.96, 21.7, -15.95, 90, scale=0.9); sign(m, "s_feed1", 14.0, 8.05, -39.86, 180, scale=1.2); sign(m, "s_noise", 41.17, 21.8, -8.37, 0); sign(m, "s_lost", 49.3, 19.5, 32.7, 0, posts=1.5)
     sign(m, "s_feed3", 8.6, 42.7, 6.3, 0 + 25, posts=2.7); sign(m, "s_feed2", *p3(at(-79, 40.6, 10.6)), 102, posts=3.3)
 
 
