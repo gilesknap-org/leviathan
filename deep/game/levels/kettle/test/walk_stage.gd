@@ -1,7 +1,7 @@
 extends Node
 # See walk.gd.
 
-const EXITS: Array[String] = ["ToHeights", "ToCableCar", "Hoist"]
+const EXITS: Array[String] = ["ToHeights", "TokenSlot", "Hoist"]
 const NEXT: Array[StringName] = [&"heights", &"l2_workings", &"l2_workings"]
 const WAY_OUT: Array[Vector3] = [Vector3(10.8, 0.6, -7.0), Vector3(-6.0, 0, 6.7), Vector3(2.6, 0, -2.4)]
 ## The ways a person takes: x and z.
@@ -77,6 +77,17 @@ func _leave(visit: int) -> void:
 	print("offered: %s" % door.prompt(_me()))
 	_last = Vector3.INF
 	await _hold([&"interact"], int(door.hold_time * 60) + 14)
+	if visit == 2:
+		var car := Game.level.find_child("CableCar", true, false) as HeightsCableCar
+		for i in 400:
+			if car.open:
+				break
+			await get_tree().physics_frame
+		_last = _me().global_position
+		await _walk("through the door and into the car", [Vector2(-6.0, 6.7), Vector2(-8.4, 6.7), Vector2(-11.0, 6.7)])
+		_watching = false
+		if not car.away:
+			_block("the car does not leave")
 	for i in 3600:
 		await get_tree().process_frame
 		if Game.level_id == NEXT[visit - 1] and is_instance_valid(Game.level) and not Game._busy:

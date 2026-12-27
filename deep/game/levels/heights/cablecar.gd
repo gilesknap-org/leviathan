@@ -1,5 +1,6 @@
 class_name HeightsCableCar extends Node3D
-# The way out: feed it three tokens, step in, and it leaves through the hole in the sky.
+# The cable car: once it admits somebody they step in, and it leaves. In the Heights it hangs with its gate shut and admits nobody;
+# one boards it at the Kettle.
 
 signal leaving
 
