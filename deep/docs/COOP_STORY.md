@@ -102,7 +102,7 @@ The level's word is **weight**. Station Nine taught them to hold each other; her
 **2. Lower ledge: Push Me** (`LineRing`, room 6), in place of the stair from phi -16 to 36. One swings under the bridge, the other hauls and pays out in time with it. *New:* rhythm. It is the nearest to Station Nine's shaft, so it is built last, and dropped if two people call it the same again. *First step:* the broken end of the stair hangs in plain sight, with a lamp on the stage and the wheel lit under the bridge between them. *Correction:* the stage at y -7.2 is too low. By my sums somebody swinging alone gets their hands to about -6.4, so it goes to about -5.5; the greybox decides.
 **3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins (*built*).
 
-**The two-hander** (*built:* `pair_culvert.gd`) stands in the culvert in place of `CulvertGate`, so that both are there before the ledge.
+**The two-hander** (*built:* `pair_culvert.gd`) stands in the culvert in place of `CulvertGate`, so that both are there before the ledge. A step beyond the last arch, for the pipe along the wall ends there: a leaf across it would slide through it. *Pictures of any place as two see it:* `coop/tests/stills.gd`; *bodies held there:* `levels/l2_workings/test/held.gd -- two at=…` (without `two` the pieces for two are not in the level).
 
 ### The big fights
 
