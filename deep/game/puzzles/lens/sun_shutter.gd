@@ -168,7 +168,7 @@ func _hang_cord() -> void:
 ## The same bow with the same four marks on it, and the open sea between them, small and with their names.
 func _hang_chart() -> void:
 	var m := Mold.new()
-	m.grime = 0.05
+	m.grime = 0.0
 	m.block("wood_dark", Vector3(1.06, 0.92, 0.02), CHART, 0.006)
 	m.block("ceramic", Vector3(1.0, 0.86, 0.016), CHART + Vector3(0, 0, 0.012), 0.004)
 	var from := CHART + Vector3(-0.09, 0.03, 0.024)
@@ -184,7 +184,7 @@ func _hang_chart() -> void:
 		var text: String = "OPEN SEA" if sea else LensPuzzle.NAMES[int(k)]
 		if not sea:
 			m.ball("brass", 0.026, at, 12)
-		var l := Shell.letters(self, text, 0.058, at + Vector3(-0.055, 0, -0.012), Color("8a3a1e") if sea else Color("2a2622"))
+		var l := Shell.letters(self, text, 0.058, at + Vector3(-0.055, 0, -0.002), Color("8a3a1e") if sea else Color("2a2622"))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	m.build(self, "Chart")
 

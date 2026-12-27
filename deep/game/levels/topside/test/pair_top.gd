@@ -25,7 +25,8 @@ func play(args: PackedStringArray) -> void:
 	_skip_scenes()
 	_take_over()
 	_hands(false)
-	await _until(func() -> bool: return not Story.in_cutscene, 30.0)
+	# Not in the moment before it either: the opening ends by putting both where the level begins
+	await _until(func() -> bool: return Coop.tale.begun() and not Story.in_cutscene, 60.0)
 	if host:
 		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 			zone.load_state(true)
