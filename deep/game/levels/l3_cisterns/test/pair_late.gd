@@ -24,9 +24,9 @@ func _strip() -> void:
 	# One takes it: for the other it is gone
 	if host:
 		pegs.pick(one, _player)
-	await _secs(0.6)
 	if not host:
-		_good(not one.is_visible_in_tree(), "what the other has is not there to be taken")
+		# What is lost on the line just after loading is sent again only seconds later
+		_good(await _ticks_until(func() -> bool: return not one.is_visible_in_tree(), 20.0), "what the other has is not there to be taken")
 	await _meet("one has it")
 	if host:
 		pegs.put(one.value)

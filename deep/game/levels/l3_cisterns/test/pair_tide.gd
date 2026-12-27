@@ -132,6 +132,8 @@ func _pools() -> void:
 # ---- the wall ----------------------------------------------------------
 
 func _wall() -> void:
+	_put((_find("AtHer") as Node3D).global_position + Vector3(0.0 if host else 0.9, 0, 0))
+	await _meet("at the wreck")
 	if host:
 		for id: StringName in [&"l3_at_her", &"puzzle_cards"]:
 			Game.set_flag(id)
