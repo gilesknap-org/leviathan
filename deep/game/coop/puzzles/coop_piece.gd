@@ -72,6 +72,10 @@ func _grip(slot: int, arg: Array) -> void:
 	if not _held.has(arg[0]):
 		_held[arg[0]] = {}
 	if arg[1]:
+		# Also when the guest says so
+		var handle := find_child(arg[0], true, false) as Handle
+		if handle and not handle.ready_to_use():
+			return
 		_held[arg[0]][slot] = arg[2]
 	else:
 		_held[arg[0]].erase(slot)

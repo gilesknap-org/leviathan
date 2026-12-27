@@ -50,7 +50,8 @@ static func both_in(room: AABB) -> bool:
 ## else speaks and nothing fights. Whatever waited before it goes first. `alone`: also to one of them while the other is not
 ## there yet.
 static func hear(id: StringName, fits: bool, alone := false) -> void:
-	if Coop.guest:
+	# Its words may still be on their way
+	if Coop.guest or Story.line("direct", id).is_empty():
 		return
 	if not fits or not (Coop.together() or alone and Coop.paired):
 		Story.cancel(id)

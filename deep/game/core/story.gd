@@ -17,6 +17,7 @@ var in_cutscene := false
 var _zone_clock := QUIET
 var _pending := &""
 var _pending_age := 0.0
+var _pending_soon := false
 var _speaking := false
 var _recording := &""
 var _token := 0
@@ -55,7 +56,7 @@ func _process(delta: float) -> void:
 
 ## Whether an in-play line may be spoken now.
 func can_direct() -> bool:
-	return _zone_clock >= QUIET and not _speaking and not in_cutscene and not _recording \
+	return (_zone_clock >= QUIET or _pending_soon and _pending) and not _speaking and not in_cutscene and not _recording \
 		and not Game.in_combat() and Game.calm_for() >= AFTER_COMBAT
 
 func line(section: String, id: StringName) -> Dictionary:
@@ -83,7 +84,8 @@ func who_name(who: String) -> String:
 
 ## Ask for one in-play line. It is said once per game, after the quiet window and out of
 ## combat, or not at all. A newer request replaces one still waiting.
-func direct(id: StringName) -> void:
+## `soon`: advice that is no use later. It waits for a voice, a scene or a fight, but not for the quiet after a door.
+func direct(id: StringName, soon := false) -> void:
 	if Coop.guest:
 		return
 	if line("direct", id).is_empty():
@@ -92,6 +94,7 @@ func direct(id: StringName) -> void:
 	if Game.flag("said_" + id) or id == _pending:
 		return
 	_pending = id
+	_pending_soon = soon
 	_pending_age = 0.0
 
 func cancel(id: StringName) -> void:

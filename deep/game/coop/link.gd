@@ -15,6 +15,10 @@ const JOIN_TIME := 9.0
 const PATIENCE := Vector2i(45000, 60000)
 ## Seconds of silence, while it was playing, after which the other is taken to be gone.
 const SILENCE := 18.0
+## Seconds between two looks at how quick the line is.
+const PROBE := 0.05
+## A lost packet that is sent again within so many seconds is hardly noticed.
+const QUICK := 0.3
 
 enum { OFF, HOSTING, JOINING, JOINED }
 
@@ -29,6 +33,8 @@ var lan := CoopLan.new()
 var round_trip := 0.0
 
 var _peer: ENetMultiplayerPeer
+## The other machine, as the network knows it.
+var _line: ENetPacketPeer
 var _deadline := 0.0
 var _verdict := ""
 var _token := ""
@@ -40,6 +46,7 @@ var _ahead := 0.0
 var _stamp := 0.0
 var _goal := 0.0
 var _ping := 0.0
+var _probe := 0.0
 var _silent := 0.0
 var _they_load := true
 var _spent := {}
@@ -146,6 +153,7 @@ func close() -> void:
 	_say_goodbye()
 	state = OFF
 	other = 0
+	_line = null
 	round_trip = 0.0
 	_rounds.clear()
 	var a := api()
@@ -198,6 +206,11 @@ func _process(delta: float) -> void:
 			# Both load at the same time. It must be said before the picture stands still.
 			_they_load = true
 			_ping = minf(_ping, 0.2)
+		_probe -= delta
+		# Not while either loads: the answers would come late, and tell only of that
+		if _probe <= 0.0 and not _they_load and not Game.is_busy():
+			_probe = PROBE
+			_ask_line()
 		_ping -= delta
 		if _ping <= 0.0 and state == JOINED:
 			_ping = 0.25 if _rounds.size() < 8 else 1.0
@@ -206,6 +219,34 @@ func _process(delta: float) -> void:
 		_silent += minf(delta, 0.25)
 		if _silent > SILENCE and not _they_load:
 			_count_out()
+
+func _ask_line() -> void:
+	if _line and _line.get_state() == ENetPacketPeer.STATE_CONNECTED:
+		_line.ping()
+
+## How long the network waits, by what it knows of the line, before it sends a lost packet again.
+func resends_after() -> float:
+	if not _line or _line.get_state() != ENetPacketPeer.STATE_CONNECTED:
+		return 0.0
+	return (_line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * _line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE)) / 1000.0
+
+## Standing still to load a level looks to the network like a slow line, and what got lost just after it would be missed only
+## many seconds later, with everything behind it. It learns an eighth from each answer, so that it takes some forty to forget:
+## ask that many times at once, until it knows better, but not for long. Whoever still draws its first pictures stands still again
+## and again: the asking begins, and its time counts, only when that is over. Loading ends by itself and waits for nobody.
+func steady() -> void:
+	var from := Time.get_ticks_msec()
+	while other and Game.is_busy() and Time.get_ticks_msec() - from < CoopTale.LOAD_TIME * 1000.0:
+		await get_tree().process_frame
+	from = Time.get_ticks_msec()
+	var asked := -1000
+	# A long line is no fault of the loading: `round_trip` is the best of the last answers, and standing still does not spoil it
+	while other and Time.get_ticks_msec() - from < 3000 and resends_after() > QUICK + 2.0 * round_trip:
+		if Time.get_ticks_msec() - asked > 150:
+			asked = Time.get_ticks_msec()
+			for i in 60:
+				_ask_line()
+		await get_tree().process_frame
 
 func _count_out() -> void:
 	var gone := other
@@ -287,10 +328,10 @@ func _on_peer(id: int) -> void:
 	else:
 		return
 	_spoke(true)
-	var line := _peer.get_peer(id)
-	line.set_timeout(0, PATIENCE.x, PATIENCE.y)
+	_line = _peer.get_peer(id)
+	_line.set_timeout(0, PATIENCE.x, PATIENCE.y)
 	# Never thin out our packets because the line looks uneven: they are few and small.
-	line.throttle_configure(5000, 32, 0)
+	_line.throttle_configure(5000, 32, 0)
 	connected.emit()
 	Coop.partner_joined.emit()
 
@@ -300,6 +341,7 @@ func _on_gone(id: int) -> void:
 	if state == JOINED:
 		lost.emit.call_deferred("Lost connection to the host. Join the game again from Two players.")
 	other = 0
+	_line = null
 	_seat = ""
 	Coop.partner_left.emit()
 

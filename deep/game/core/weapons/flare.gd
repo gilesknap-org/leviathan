@@ -70,6 +70,9 @@ func _on_touch(_other: Node) -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	# Whoever threw it may have left the game since
+	if not is_instance_valid(thrower):
+		thrower = null
 	var left := burn_time - _age
 	var dying := clampf(left / 3.0, 0.0, 1.0)
 	_light.light_energy = (3.4 + sin(_age * 31.0) * 0.35 + sin(_age * 17.3) * 0.4) * (0.25 + 0.75 * dying) if left > 0.0 else 0.0

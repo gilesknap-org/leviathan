@@ -41,7 +41,8 @@ func _physics_process(_delta: float) -> void:
 			_send(true, stick)
 
 func grab(player: Player) -> void:
-	if holder or not can_use(player):
+	# While its flag is missing it only says so
+	if holder or not can_use(player) or not ready_to_use():
 		return
 	holder = player
 	_send(true, Vector2.ZERO)
