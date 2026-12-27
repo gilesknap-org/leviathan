@@ -164,6 +164,7 @@ What is found or used up counts at once. `level_starts` keeps, as `rooms`, each 
 A level that starts a chase of its own, or shuts a way behind the player, has to ask `Game.looking` first.
 Two go together or not at all, and the guest's game knows of the visit too. What takes two in a level (group `coop_only`) asks `Coop.cleared()` and then stands done, for whoever
 came through may have done it alone. `coop/tests/pair_back.gd` plays it.
+The end of a level that is come back to leads where `Level.onward` says. From Topside to the Engine the doors, the places to stand at and `onward` are all in `levels/late_ways.gd`.
 `tests/test_look_around_levels.gd` goes through every level that can be come back to; give a new one its entry in `DONE`.
 
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.

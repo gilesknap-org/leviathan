@@ -70,6 +70,7 @@ func _ready() -> void:
 	for i in PLACES.size():
 		healed[i] = 1.0 if Game.flag(PLACES[i].flag) else 0.0
 	_show_healing()
+	LateWays.join(self)
 	super()
 	_lay_out()
 
