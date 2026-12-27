@@ -4630,6 +4630,8 @@ script = ExtResource("25_4m6he")
 flag = &"l3_lake"
 together = 26.0
 gaze = 1.2
+stay = 10.0
+brink = 3.75
 size = Vector3(45, 10, 13.5)
 
 [node name="Finale" type="Node3D" parent="Play" unique_id=509227515 node_paths=PackedStringArray("eye", "stand")]

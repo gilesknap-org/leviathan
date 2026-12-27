@@ -184,7 +184,11 @@ func _lost() -> void:
 	for turn in 2:
 		var stand := _find("Finale") as CisternFinale
 		_good(not stand.running and not stand._ended and not Game.flag(&"l3_lake"), "nothing has begun, turn %d" % turn)
-		_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90), PI)
+		# The first time they look out over the water; the second time they only stay by it, with their backs to it
+		_put(Vector3(5, 23.5, 90.0 + 3.0 * turn) if host else Vector3(3, 23.5, 90.0 + 3.0 * turn), 0.0 if turn else PI)
+		if turn:
+			await _secs(5.0)
+			_good(not stand.running, "not at once for somebody who does not look")
 		_good(await _ticks_until(func() -> bool: return stand.running, 8.0), "it begins, turn %d" % turn)
 		if turn == 1:
 			break
