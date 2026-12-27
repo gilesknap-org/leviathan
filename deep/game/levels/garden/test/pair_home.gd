@@ -206,6 +206,11 @@ func _through_the_door(to: StringName) -> bool:
 	await _secs(1.0)
 	await _meet("both at the door %s" % _turn())
 	var gone := func() -> bool: return Game.is_busy() or Game.level_id != here
+	if here == &"garden":
+		await _one_lies_there(first, func() -> void:
+			await _straight_on(func() -> Vector3: return door.global_position, 2.0, 6.0)
+			_good(door.prompt(_player) == "Wait for %s" % ("Moss" if host else "Marlow"), "with the other lying there it says: %s" % door.prompt(_player))
+			await _press_long(door.use_point(), gone, 2.5), gone)
 	_scenes.clear()
 	if first:
 		await _until(gone, 20.0)
@@ -240,10 +245,40 @@ func _by_the_end(to: StringName) -> bool:
 		await _ticks_until(gone, 3.0)
 		_good(not gone.call(), "one alone at the end does not leave")
 	await _meet("one is there %s" % _turn())
+	if here == &"l4_fever":
+		await _one_lies_there(first, go, gone)
 	if not first:
 		await go.call()
 	_good(await _until(gone, 20.0), "with both there it goes on")
 	return await _arrived(to, here)
+
+## `first` falls there and is not dead. The other one does `tries`, which must not take the two of them away, and then helps.
+func _one_lies_there(first: bool, tries: Callable, gone: Callable) -> void:
+	var me := _player as CoopPlayer
+	helping = true
+	if first:
+		await _until(func() -> bool: return me._shield <= 0.0, 10.0)
+		me.invulnerable = false
+		Coop.people.hurting = true
+		for i in 2:
+			me.take_hit(Hit.make(80.0, &"melee", null, me.aim_point(), Vector3.BACK))
+		Coop.people.hurting = false
+		_good(await _until(func() -> bool: return me.down, 2.0), "one falls by the way out")
+	else:
+		_good(await _until(func() -> bool: return _pal().down, 8.0), "the other one is seen to lie there")
+		await tries.call()
+		await _ticks_until(gone, 3.0)
+		_hands(false)
+	_good(not gone.call(), "and nobody leaves with one lying there")
+	await _meet("tried with one down %s" % _turn())
+	if first:
+		_good(await _ticks_until(func() -> bool: return not me.down and me.controlled, 40.0), "helped up again")
+		me.invulnerable = true
+	helping = false
+	if not first:
+		_good(await _ticks_until(func() -> bool: return not _pal().down, 40.0), "the other one stands again")
+	_hands(false)
+	await _meet("both up again %s" % _turn())
 
 func _down_the_blowhole() -> bool:
 	var hole := _level.find_child("Blowhole", true, false) as TopsideBlowhole
