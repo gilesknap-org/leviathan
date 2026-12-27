@@ -17,6 +17,8 @@ var player: Player
 var speaker: Survivor
 ## 0 to 1, how loud the voice is now.
 var loudness := 0.0
+## Asked with a line that is about to be said: true while somebody is not where they say it.
+var not_yet := Callable()
 
 var _lines: Array = []
 var _index := -1
@@ -69,7 +71,15 @@ func _process(delta: float) -> void:
 	elif player.global_position.distance_to(partner.global_position) > reach:
 		_finish(true)
 	elif _left <= 0.0:
-		_step()
+		if not (not_yet and not _speaking and _index >= 0 and not_yet.call(_lines[_index])):
+			_step()
+
+## The line being said, or the next one.
+func line_now() -> StringName:
+	return StringName(_lines[_index].get("id", "")) if _index >= 0 and _index < _lines.size() else &""
+
+func speaking() -> bool:
+	return _speaking
 
 func _step() -> void:
 	if _speaking or _index < 0:

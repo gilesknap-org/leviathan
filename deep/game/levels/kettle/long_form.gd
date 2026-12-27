@@ -2,7 +2,7 @@ class_name LongForm extends Node3D
 # One of Mr Lamb's forms, coming off the desk. Origin on the floor below the back of the sheet, on the desk;
 # it runs towards -Z: along the top, down the front, and out across the floor as far as it goes.
 
-const TOP := 0.786
+const TOP := 0.931
 ## From the origin to the edge of the desk, to where it lands, and out along the floor.
 const EDGE := 0.36
 const LAND := 0.42
