@@ -12,6 +12,9 @@ func film(args: PackedStringArray) -> void:
 	# moss=1: with the other player's mark filled
 	Staging.stand_in = int(opt.get("moss", "-1"))
 	Settings.volatile = true
+	# quality=0: quick pictures, for where things are and not for the light
+	if opt.has("quality"):
+		Settings.put(&"quality", int(opt.quality))
 	# A controller that goes to sleep in the room would bring up the pause menu
 	if Input.joy_connection_changed.is_connected(Settings._on_pad):
 		Input.joy_connection_changed.disconnect(Settings._on_pad)
