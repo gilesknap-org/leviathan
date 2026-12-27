@@ -5,6 +5,7 @@ class_name Biscuit extends CharacterBody3D
 #   group "biscuit_spot"    things worth pointing at: Node3D, optional metadata `flag` (points until it is set)
 #   group "biscuit_likes"   things to go and sniff
 # set_following(false) makes it wait where it is.
+# With two there is one of it: the host's. It keeps to whoever is nearest, and the guest's does what it is told (_mirror).
 
 signal pointed(at: Node3D)
 signal stroked
@@ -16,6 +17,8 @@ const GRAVITY := 20.0
 const NEAR := 2.1
 const FAR := 3.6
 const LOST := 26.0
+## Times a second the guest is told.
+const TOLD := 15.0
 ## From the mouth bone's axes to a thing held crosswise.
 const ACROSS := Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
 
@@ -50,6 +53,10 @@ var _good := Vector3.INF
 var _trapped := false
 var _mutter := 8.0
 var _stride := 0.0
+var _tell_wait := 0.0
+var _pick_wait := 0.0
+## Guest: what the host last said of it: [place, yaw, clip, pace, mood, watching, wrench, snack, chewing, may be stroked].
+var _said := []
 
 func _init() -> void:
 	collision_layer = 0
@@ -126,10 +133,13 @@ func _to(next: Do) -> void:
 	_path_wait = 0.0
 
 func _physics_process(delta: float) -> void:
+	# A scene moves it on both machines by itself
+	if Coop.guest and not Story.in_cutscene:
+		_mirror(delta)
+		return
 	_time += delta
 	_look_wait -= delta
-	if not is_instance_valid(friend):
-		friend = get_tree().get_first_node_in_group(&"player")
+	_choose_friend(delta)
 	var wish := Vector3.ZERO
 	if friend:
 		_still = _still + delta if _friend_was.distance_to(friend.global_position) < 0.02 else 0.0
@@ -139,6 +149,59 @@ func _physics_process(delta: float) -> void:
 		wish = _act(delta)
 	_move(wish, delta)
 	_murmur(delta)
+	_share(delta)
+
+# ---- for two -----------------------------------------------------------
+
+## The nearer one, once they are clearly nearer: it does not run to and fro between two who stand together.
+func _choose_friend(delta: float) -> void:
+	if not is_instance_valid(friend):
+		friend = get_tree().get_first_node_in_group(&"player")
+	_pick_wait -= delta
+	if not Coop.together() or not friend or _pick_wait > 0.0 or doing not in [Do.FOLLOW, Do.REST, Do.WAIT, Do.CURL]:
+		return
+	_pick_wait = 1.0
+	for p in Coop.players():
+		if p != friend and p.alive and (not friend.alive or p.global_position.distance_to(global_position) * 1.8 < friend.global_position.distance_to(global_position)):
+			friend = p
+			_friend_was = p.global_position
+			return
+
+func _share(delta: float) -> void:
+	_tell_wait -= delta
+	if _tell_wait > 0.0 or not Coop.together() or Story.in_cutscene:
+		return
+	_tell_wait = 1.0 / TOLD
+	# No infinity goes over the line
+	var eyes: Variant = model.watching if model.watching.is_finite() else null
+	Coop.tell(self, &"is", [global_position, rotation.y, model.clip, model.pace, model.mood_now, eyes, _prize.visible, _snack.visible, chewing, _touch.enabled], true)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"is" and value is Array and value.size() == 10:
+		_said = value
+
+func _mirror(delta: float) -> void:
+	if _said.is_empty():
+		_touch.enabled = false
+		return
+	var to: Vector3 = _said[0]
+	if global_position.distance_to(to) > 4.0:
+		global_position = to
+		rotation.y = _said[1]
+		reset_physics_interpolation()
+	global_position = global_position.lerp(to, 1.0 - exp(-12.0 * delta))
+	rotation.y = lerp_angle(rotation.y, _said[1], 1.0 - exp(-12.0 * delta))
+	velocity = Vector3.ZERO
+	model.play(_said[2], _said[3])
+	if model.mood_now != _said[4]:
+		model.feel(_said[4])
+	model.watching = _said[5] if _said[5] is Vector3 else Vector3.INF
+	if _prize.visible and not _said[6]:
+		_leave_wrench()
+	_prize.visible = _said[6]
+	_snack.visible = _said[7]
+	chewing = _said[8]
+	_touch.enabled = _said[9]
 
 # ---- what it does ------------------------------------------------------
 
@@ -322,7 +385,8 @@ func _steal(delta: float) -> Vector3:
 	var a := _time * 1.5 * _side
 	return _walk(friend.global_position + Vector3(cos(a), 0, sin(a)) * 3.4, 5.6, delta, true)
 
-func _on_stroked(_who: Player) -> void:
+func _on_stroked(who: Player) -> void:
+	friend = who
 	model.watching = friend.eye_position()
 	model.play(&"stroke")
 	model.feel("happy")
@@ -417,8 +481,8 @@ func _move(wish: Vector3, delta: float) -> void:
 
 ## Nobody is looking at it, so it may cheat.
 func _hidden() -> bool:
-	var cam := get_viewport().get_camera_3d()
-	return not cam or not cam.is_position_in_frustum(global_position + Vector3.UP * 0.4) or cam.global_position.distance_to(global_position) > 60.0
+	return Coop.watchers(get_viewport().get_camera_3d()).all(func(cam: Camera3D) -> bool:
+		return not cam.is_position_in_frustum(global_position + Vector3.UP * 0.4) or cam.global_position.distance_to(global_position) > 60.0)
 
 func _catch_up() -> void:
 	if not is_instance_valid(friend):
@@ -483,7 +547,11 @@ func _drop_wrench() -> void:
 	if not _prize.visible:
 		return
 	Sfx.play(&"spanner_hit_metal", global_position, -8.0)
+	_leave_wrench()
+
+func _leave_wrench() -> void:
 	var left := _wrench()
+	left.name = "Wrench"
 	get_parent().add_child(left)
 	left.global_position = global_position + Vector3.UP * 0.03
 	left.rotation = Vector3(0, randf() * TAU, 0)
