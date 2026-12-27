@@ -61,7 +61,7 @@ var looking := {}
 ## The level now loading is come to by a door, not from a save: whoever was killed in it stays dead.
 var crossing := false
 ## The cleared levels this run of the story came through: {id: a mark, new each time it is finished}. What lies in
-## `level_states` for one of these is always from that time through it.
+## `level_states` for one of these is always from that time through it (but for older saves, which may hold a later one).
 var behind := {}
 var checkpoint_id := ""
 ## Levels whose opening scene has been watched, so that dying does not bring it back.
