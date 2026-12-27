@@ -38,9 +38,28 @@ const END := [
 class Legs extends "res://levels/l3_cisterns/test/hands_stage.gd":
 	var pair: Node
 
+	var _step_was := -1
+	var _quiet_rooms := []
+	var _since := 0.0
+	var _told := 0.0
+
 	func _tick() -> void:
 		await pair._tick()
 		clock = pair.clock
+		# Weapons stay down in a quiet room: whoever has backed into one in a fight walks out of it again
+		for room: QuietPuzzle in _rooms():
+			if _player in room._inside and Game.in_combat():
+				_swimmer.leaving = 0.6
+		if _step_was != pair.at_step:
+			_step_was = pair.at_step
+			_since = clock
+			_told = clock + 60.0
+		elif clock > _told:
+			_told = clock + 30.0
+			_tell_why()
+			# They stand in a pit and neither side reaches the other: on with it, as anybody would
+			if Game.in_combat() and _player.health > 60.0:
+				_swimmer.leaving = 20.0
 		# The level makes it when it begins
 		if not is_instance_valid(_swim):
 			for node in pair._level.find_children("*", "CisternSwim", true, false):
@@ -48,6 +67,21 @@ class Legs extends "res://levels/l3_cisterns/test/hands_stage.gd":
 
 	func _say(text: String) -> void:
 		pair._say(text)
+
+	func _rooms() -> Array:
+		if _quiet_rooms.is_empty() or not is_instance_valid(_quiet_rooms[0]):
+			_quiet_rooms = pair._level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is QuietPuzzle)
+		return _quiet_rooms
+
+	## So long at one step: who or what keeps them.
+	func _tell_why() -> void:
+		var lines := []
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and (e.is_hunting() or e.global_position.distance_to(_player.global_position) < 15.0):
+				lines.append("%s of %s hp %d %s at %s, %.0f m, %s" % [e.name, e.get_parent().name, e.health, Enemy.State.keys()[e.state], e.global_position.snappedf(0.1), e.global_position.distance_to(_player.global_position), "seen" if e.senses.visible else "-"])
+		_say("   %d s at this step: %s, %s, idle %.0f, waiting %s, leaving %.0f, aims at %s, in combat %s" % [clock - _since, _state(), _player.arsenal.current, _idle, _swimmer.waiting, _swimmer.leaving, _bot._target if is_instance_valid(_bot._target) else null, Game.in_combat()])
+		for line: String in lines.slice(0, 8):
+			_say("      " + line)
 
 	func _block(what: String) -> void:
 		if dead:
@@ -97,8 +131,7 @@ func play(args: PackedStringArray) -> void:
 	seed(number * 2 + int(host))
 	Settings.volatile = true
 	var up: Array = CHOIR
-	if way != "choir":
-		up = [["up", "do", Vector3(14.5, 17.5, -34.4), {stair = "_two_locks", threads = "_by_light"}[way]]]
+	up = [["up", "do", Vector3(14.5, 17.5, -34.4), {choir = "_by_ear", stair = "_two_locks", threads = "_by_light"}[way]]]
 	steps = (START + up + END).slice(0, upto)
 	patience = 30.0
 	if host:
@@ -168,6 +201,9 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 	await _legs._walk(goal, title, within)
 
 func _the_end() -> void:
+	# Broken off with +to
+	if at_step < START.size() + END.size() - 1 and not _level.finished:
+		return
 	_note("seen it end")
 	await _until(func() -> bool: return _noted("seen it end"), 30.0)
 
@@ -177,13 +213,59 @@ func _by_choir(_s: Array) -> void:
 	for s: Array in CHOIR:
 		await _walk(s[2], s[0])
 
+## The Listener. The host knocks in the nave for the guest, and the guest in the loft for the host.
+func _by_ear(_s: Array) -> void:
+	var piece := _find("PairChoir") as PairChoir
+	_legs.dead = false
+	await _walk(Vector3(36, 3.4, 4), "the choir")
+	await _legs._settle()
+	await _meet("in the nave")
+	if host:
+		await _listen(piece, 0, "one up")
+		await _through(piece)
+		_note("two up")
+	else:
+		await _through(piece)
+		_note("one up")
+		await _listen(piece, 1, "two up")
+	await _meet("up both")
+	await _walk(Vector3(14.5, 17.5, -34.4), "the terrace")
+
+## At the board: send it off by the other gallery's pipe while the partner is on the way, and then knock where they stand.
+func _listen(piece: PairChoir, post: int, until: String) -> void:
+	await _walk(PairChoir.POSTS[post] + Vector3(0, -1.4, 1.1), "the board", 0.7)
+	await _legs._settle()
+	_hands(false)
+	var time := 0.0
+	while not _noted(until) and time < 240.0:
+		var there := _pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5
+		var id := ("HighThreads" if there else "Low") + str(post)
+		var handle: Handle = piece._handles.filter(func(h: Handle) -> bool: return h.name == id)[0]
+		await _grip(handle, func() -> bool: return _noted(until) or there != (_pal().global_position.distance_to(piece._curtains[1].global_position) < 4.5), 4.0)
+		_bot._key("use", false)
+		await _tick()
+		time += 1.0 / 60.0
+	_good(_noted(until), "until %s" % until)
+
+func _through(piece: PairChoir) -> void:
+	var c := piece._curtains[1]
+	for i in 6:
+		await _walk(c.to_global(Vector3(0, 0.6, 1.8)), "the threads", 1.2)
+		await _legs._settle()
+		_hands(false)
+		if await _ticks_until(func() -> bool: return c._shape.disabled, 20.0):
+			await _straight_to(c.to_global(Vector3(0, 0.6, -2.6)))
+			if c.to_local(_player.global_position).z < -1.0:
+				break
+	_good(c.to_local(_player.global_position).z < -1.0, "through the threads: %s" % _here())
+
 ## Where the Light Is Not. One has the lamp and the other climbs past its light; then it comes down again from the mirror.
 func _by_light(_s: Array) -> void:
 	var piece := _find("PairThreads") as PairThreads
 	_legs.dead = false
 	if host:
 		await _climb_past(piece)
-		await _straight_to(PairThreads.MIRROR + Vector3(0, 0, -1.0))
+		await _legs._steer(PairThreads.MIRROR + Vector3(0, -1.3, -1.0), 0.7, 8.0)
 		_note("one up")
 		await _shine(piece, "Mirror", "two up")
 	else:
@@ -201,11 +283,19 @@ func _shine(piece: PairThreads, id: String, until: String) -> void:
 	_good(await _grip(handle, func() -> bool: return handle.holder == _player, 6.0), "a hand on the %s: %s" % [id, _button(handle)])
 	var time := 0.0
 	while not _noted(until) and time < 240.0:
+		# Where whoever climbs is now says which it is, also after a fall
+		var at := _pal().global_position
 		var next := 0
-		for k: int in [4, 8, 15]:
-			next += int(_noted("%s past %d" % [until, k]))
+		if at.y > 14.2 and at.z < -15.6:
+			next = 3
+		elif at.y > 7.8 and at.x > 1.0 or at.y > 11.0:
+			next = 2
+		elif at.y > 5.0:
+			next = 1
 		if next < 3:
 			_look(piece._curtains[next].to_global(Vector3(0, piece._curtains[next].size.y * 0.8, 0)))
+		else:
+			_look(PairThreads.IDLE)
 		_bot._key("use", true)
 		await _tick()
 		time += 1.0 / 60.0
@@ -217,7 +307,9 @@ func _climb_past(piece: PairThreads) -> void:
 	_hands(false)
 	var falls := -1
 	var i := 0
-	while falls < 7:
+	await _legs._tick()
+	var misses := 0
+	while falls < 7 and misses < 9:
 		if _player.global_position.y < 1.4 or i == 0:
 			falls += 1
 			i = 0
@@ -225,12 +317,17 @@ func _climb_past(piece: PairThreads) -> void:
 			await _legs._steer(raft.global_position + Vector3(1.0, 0, 2.6), 0.9, 25.0)
 			if not await _climbs_to(raft.global_position, raft.global_position.y - 0.3, 10.0):
 				continue
-		if i in [3, 7, 14]:
-			var curtain := piece._curtains[[3, 7, 14].find(i)]
+		if i in [3, 8, 16]:
+			var curtain := piece._curtains[[3, 8, 16].find(i)]
 			await _ticks_until(func() -> bool: return curtain._shape.disabled and curtain._drawn > 0.95, 40.0)
+		var step := i if i < 3 else i - 1 if i > 3 and i < 11 else i - 2 if i > 11 and i < 19 else -1
+		if step >= 0:
+			# What the light has swept away one waits for
+			await _ticks_until(func() -> bool: return piece._steps[step]._knit > 0.95 and piece._steps[step]._fear < 0.05, 15.0)
 		var land := _land(piece, i)
 		if not await _hop(land):
-			_say("   missed step %d at %s, now %s" % [i, land.snappedf(0.1), _here()])
+			misses += 1
+			_say("   missed step %d at %s, now %s; light %s %s, on %x, gone %x, open %x, hands %d" % [i, land.snappedf(0.1), _here(), piece.aim.snappedf(0.1), piece.glance.snappedf(0.1), piece.hot, piece.gone, piece.open, piece.hands("Lamp")])
 			if _player.global_position.y > 1.4:
 				# Still on something: from where one is
 				i = _nearest_step(piece)
@@ -238,32 +335,31 @@ func _climb_past(piece: PairThreads) -> void:
 				i = 0
 				continue
 		i += 1
-		_note("%s past %d" % [mine, i])
 		if i > PairThreads.STEPS.size() + 2:
 			break
 	_good(_player.global_position.y > 16.8, "%s, %d falls: %s" % [mine, falls, _here()])
 	await _legs._settle()
 
-## Three steps, the first column, six steps, the second, seven, and the lip.
+## Three steps, the first column, seven steps, the second, seven, and the lip.
 func _land(piece: PairThreads, i: int) -> Vector3:
 	if i < 3:
 		return piece._steps[i].home
 	if i == 3:
-		return Vector3(-7.6, 5.2, -13)
-	if i < 10:
+		return Vector3(-7.6, 5.2, -13.4)
+	if i < 11:
 		return piece._steps[i - 1].home
-	if i == 10:
+	if i == 11:
 		return Vector3(9.4, 10.4, -10)
-	if i < 18:
+	if i < 19:
 		return piece._steps[i - 2].home
 	return Vector3(6.9, 17.6, -18.9)
 
 func _nearest_step(piece: PairThreads) -> int:
-	var best := 0
-	for i in 19:
-		if _land(piece, i).distance_to(_player.global_position) < _land(piece, best).distance_to(_player.global_position):
-			best = i
-	return best
+	for i in range(19, -1, -1):
+		var off := _land(piece, i) - _player.global_position
+		if absf(off.y) < 0.7 and Vector2(off.x, off.z).length() < (2.6 if i in [3, 11] else 1.3):
+			return i
+	return -1
 
 ## From where one stands to there: a run, a jump at the edge, and the feet on it.
 func _hop(land: Vector3) -> bool:
@@ -317,6 +413,7 @@ func _two_locks(_s: Array) -> void:
 		_note("two up")
 	await _walk(Vector3(-46, 9.8, -5.6), "the second lock", 1.2)
 	await _legs._settle()
+	await _out_by_landing()
 	await _meet("at the second lock")
 	if host:
 		await _work(locks, "Brink", "one over")
@@ -329,6 +426,17 @@ func _two_locks(_s: Array) -> void:
 	await _walk(Vector3(-46.3, 10.8, -22), "beyond it", 1.2)
 	await _meet("over both")
 	await _walk(Vector3(-15, 17.8, -29), "the terrace")
+
+## Fallen into the second lock in a fight: back to the way in by Vance's landing, by which one gets out at any water.
+func _out_by_landing() -> void:
+	_hands(false)
+	for i in 5:
+		if _player.global_position.y > 9.0:
+			return
+		await _legs._steer(LANDING + Vector3(0.3, -0.9, -2.6), 0.7, 10.0)
+		if await _climbs_to(LANDING, 8.1, 12.0):
+			await _climbs_to(Vector3(-46.0, 9.6, -6.0), 9.0, 8.0)
+	_good(_player.global_position.y > 9.0, "out of the second lock by the landing: %s" % _here())
 
 ## Into the water and on to the raft, which lies low, and wait until it has been pumped up.
 func _aboard() -> void:

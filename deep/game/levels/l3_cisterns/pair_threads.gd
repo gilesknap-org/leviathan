@@ -7,7 +7,8 @@ class_name PairThreads extends CoopPiece
 #   Mirror   at the lip of the terrace: who has come up sends that light down again for the one who comes after
 #   Sample   a step that hangs in the lamp's light while it rests: turn the lamp away and it knits, before anybody hangs on one
 # The spitters in the wall shut themselves in while the light is on their hole. It cannot be there and on a curtain as well.
-# Whoever is left alone gets the hooks of one player's game, and nothing across the way: `one`.
+# Whoever is left alone gets the hooks of one player's game, and nothing across the way: `one`. So do both, once they have stood on
+# the terrace together: the way down and up again, and what lies on the columns, is then nobody's business but one's own.
 
 const LAMP := Vector3(14, 3.1, 14)
 const MIRROR := Vector3(8.3, 19.1, -18.9)
@@ -15,18 +16,19 @@ const MIRROR := Vector3(8.3, 19.1, -18.9)
 const IDLE := Vector3(1.0, 44.0, -2.0)
 const HALF := 2.2
 const STEPS: Array[Vector3] = [
-	Vector3(-1.6, 1.7, -10.0), Vector3(-3.4, 2.7, -11.6), Vector3(-5.0, 3.8, -13.4),
-	Vector3(-4.4, 5.95, -10.9), Vector3(-2.3, 6.7, -11.5), Vector3(-0.2, 7.45, -10.9), Vector3(2.0, 8.2, -11.6), Vector3(4.1, 8.95, -10.9), Vector3(6.0, 9.7, -11.3),
-	Vector3(8.3, 11.3, -12.6), Vector3(6.2, 12.2, -13.6), Vector3(4.2, 13.1, -14.8), Vector3(2.4, 14.0, -16.2), Vector3(4.2, 14.9, -17.3), Vector3(5.6, 15.8, -15.4), Vector3(6.6, 16.8, -17.0)]
+	Vector3(-1.4, 1.7, -10.6), Vector3(-3.1, 2.7, -12.2), Vector3(-5.0, 3.8, -14.2),
+	Vector3(-7.3, 5.85, -9.7), Vector3(-5.1, 6.5, -9.3), Vector3(-2.9, 7.15, -9.9), Vector3(-0.7, 7.8, -10.5), Vector3(1.6, 8.45, -11.1), Vector3(3.8, 9.1, -10.7), Vector3(6.0, 9.75, -11.3),
+	Vector3(7.2, 11.3, -12.6), Vector3(5.0, 12.1, -12.4), Vector3(2.8, 12.9, -12.6), Vector3(1.2, 13.7, -14.4), Vector3(2.0, 14.6, -16.6), Vector3(4.2, 15.6, -17.0), Vector3(6.3, 16.7, -17.0)]
 const WIDE := 0.95
 ## Middle of the lower edge, which way it faces, how wide and how high.
 const CURTAINS := [
-	[Vector3(-6.0, 1.6, -13.2), 86.0, 6.4, 8.4],
-	[Vector3(0.9, 4.0, -11.2), 90.0, 7.0, 9.0],
-	[Vector3(3.3, 9.6, -15.5), 52.0, 7.0, 9.0],
+	[Vector3(-6.0, 1.6, -14.2), 90.0, 6.0, 8.4],
+	[Vector3(0.45, 4.2, -10.8), 90.0, 7.0, 9.0],
+	[Vector3(2.4, 10.2, -15.5), 0.0, 8.4, 8.8],
 ]
 const HOLES: Array[Vector3] = [Vector3(19.4, 9.7, -7.0), Vector3(-17.6, 14.2, -9.0)]
 const HOOKS: Array[StringName] = [&"HookFirst", &"HookSecond", &"HookLip", &"HookPerch"]
+const TERRACE := AABB(Vector3(-21, 16.3, -52), Vector3(42, 9, 35))
 ## Degrees a second in somebody's hand, and by its own weight.
 const TURN := 55.0
 const BACK := 22.0
@@ -38,6 +40,7 @@ const DARK := 3.0
 var aim := Vector2.ZERO
 var glance := Vector2.ZERO
 var one := false
+var been := false
 ## What light is on, bit by bit: the steps (the sample is the last), the curtains, the holes.
 var hot := 0
 var gone := 0
@@ -69,7 +72,7 @@ var _dazzled := {}
 # ---- the truth ---------------------------------------------------------
 
 func state() -> Variant:
-	return [aim.snappedf(0.05), glance.snappedf(0.05), one, hot, gone, open, shut, caught]
+	return [aim.snappedf(0.05), glance.snappedf(0.05), one, hot, gone, open, shut, caught, been]
 
 func take(value: Variant, now: bool) -> void:
 	aim = value[0]
@@ -80,20 +83,22 @@ func take(value: Variant, now: bool) -> void:
 	open = value[5]
 	shut = value[6]
 	caught = value[7]
+	been = value[8]
 	if now:
 		_shown_aim = aim
 		_shown_glance = glance
 
-## Light and dark are of the moment; there is nothing to keep.
+## Light and dark are of the moment. Only that they have been up is kept.
 func save_state() -> Variant:
-	return null
+	return been
 
-func load_state(_value: Variant) -> void:
-	pass
+func load_state(value: Variant) -> void:
+	been = value is bool and value
 
 func run(delta: float) -> void:
 	_alone = 0.0 if Coop.together() or Game.is_busy() else _alone + delta
-	one = not Coop.together() and (one or _alone >= CoopTale.ALONE)
+	been = been or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and TERRACE.has_point(p.global_position))
+	one = been or not Coop.together() and (one or _alone >= CoopTale.ALONE)
 	aim = _turned(aim, _wanted("Lamp", LAMP, _rest), hands("Lamp") > 0, delta)
 	glance = _turned(glance, _wanted("Mirror", MIRROR, _idle), hands("Mirror") > 0, delta)
 	caught = not one and dir(aim).angle_to((MIRROR - LAMP).normalized()) < deg_to_rad(HALF + 0.4)
@@ -510,6 +515,8 @@ class KnitStep extends Node3D:
 class KnitCurtain extends Node3D:
 	const LEFT := 0.14
 	var size := Vector2(6, 8)
+	## The shortest of them, as a share of the height.
+	var least := 0.84
 	var body := StaticBody3D.new()
 	var _threads := MeshInstance3D.new()
 	var _long := MeshInstance3D.new()
@@ -523,7 +530,7 @@ class KnitCurtain extends Node3D:
 		rng.seed = int(position.x * 10.0) + 77
 		var strands := []
 		for i in int(size.x * 34.0):
-			strands.append([Vector3(rng.randf_range(-0.5, 0.5) * size.x, 0, rng.randfn(0.0, 0.1)), size.y * rng.randf_range(0.84, 1.0), 12])
+			strands.append([Vector3(rng.randf_range(-0.5, 0.5) * size.x, 0, rng.randfn(0.0, 0.1)), size.y * rng.randf_range(least, 1.0), 12])
 		_threads.mesh = CisternThreads.mesh(strands, 12)
 		_threads.material_override = CisternThreads.material(1.25, {root_fade = 1.0, width = 0.008})
 		var few := []
