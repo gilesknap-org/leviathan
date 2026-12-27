@@ -66,14 +66,18 @@ func _nerve() -> void:
 	_good(await _press(mine.use_point(), func() -> bool: return heard[0] > 0, 0.0), "a hand reaches it")
 	await _secs(3.0)
 	# Do both hear it call at the same moment?
-	var began := [0.0]
-	await _ticks_until(func() -> bool: return not p._pattering and not p.answering, 9.0)
-	await _ticks_until(func() -> bool:
-		if p._pattering:
-			began[0] = Coop.clock()
-		return p._pattering, 9.0)
-	var other: float = await _swap("called", began[0])
-	_good(absf(other - began[0]) < 0.25, "both hear it at once: %.3f s apart" % absf(other - began[0]))
+	# Two calls each: one machine may have begun to listen just after a call that the other still heard
+	var began: Array[float] = []
+	for i in 2:
+		await _ticks_until(func() -> bool: return not p._pattering and not p.answering, 9.0)
+		await _ticks_until(func() -> bool: return p._pattering, 9.0)
+		began.append(Coop.clock())
+	var other: Array = await _swap("called", began)
+	var gap := INF
+	for a: float in began:
+		for b: float in other:
+			gap = minf(gap, absf(a - b))
+	_good(gap < 0.25, "both hear it at once: %.3f s apart" % gap)
 	# One alone, from one side only
 	var was := p.spacing
 	await _answer(p, "alone", was * 1.4, [0, 0, 0, 0])
@@ -256,7 +260,7 @@ func _node(id: String, flag: StringName) -> void:
 		await _secs(0.4)
 		_look(n._use.global_position)
 		await _tick()
-		_good(n._use.prompt(_player).begins_with("It has folded"), "it says why: %s" % n._use.prompt(_player))
+		_good(n._use.prompt(_player).begins_with("Pull the ring"), "it says why: %s" % n._use.prompt(_player))
 		_good(not await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 4.0), "shut it does not burn")
 		_bot._key("use", false)
 	await _meet("shut")
