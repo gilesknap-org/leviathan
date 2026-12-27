@@ -28,6 +28,13 @@ headless --fixed-fps 60 --script res://puzzles/test/run.gd -- railway
 headless --fixed-fps 60 --script res://puzzles/test/run.gd -- rhythm
 headless --fixed-fps 60 --script res://puzzles/test/run.gd -- ring
 headless --fixed-fps 60 --script res://puzzles/test/run.gd -- switchyard
+
+# ---- pieces of one level, by themselves
+headless --fixed-fps 60 --script res://levels/l2_workings/test/pieces.gd
+headless --fixed-fps 60 --script res://levels/l2_workings/test/held.gd
+headless --fixed-fps 60 --script res://levels/l3_cisterns/test/rafts.gd
+headless --fixed-fps 60 --script res://levels/l3_cisterns/test/light.gd
+
 headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=break
 headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=hands
 headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=line
@@ -127,6 +134,8 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cister
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=locks
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=lost
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=spoiled
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=choir
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=alone
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=rest
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=pump

@@ -370,14 +370,25 @@ def needs(name, times):
 
 
 def many(args):
-    only, check, here = None, True, deep()
-    while args and args[0].startswith("--"):
+    only, check, files, here = None, True, [], deep()
+    args = [x for a in args for x in (a.split("=", 1) if a.startswith("--only=") else [a])]
+    while args:
         a = args.pop(0)
         if a == "--only":
-            only = args.pop(0).split(",")
+            only = [h for h in (args.pop(0) if args else "").split(",") if h]
+            if not only or set(only) - set(HOSTS):
+                sys.exit(f"quick: --only takes machines out of {','.join(HOSTS)}, with commas between")
         elif a == "--no-check":
             check = False
-    lines = (sys.stdin if not args or args[0] == "-" else open(args[0])).read().splitlines()
+        elif a.startswith("--"):
+            sys.exit(f"quick: all does not know the option {a}; it knows --only <machines> and --no-check")
+        else:
+            files.append(a)
+    if len(files) > 1:
+        sys.exit(f"quick: all takes one list, not {len(files)}: {' '.join(files)}")
+    if files and files[0] != "-" and not os.path.isfile(files[0]):
+        sys.exit(f"quick: there is no list {files[0]}")
+    lines = (sys.stdin if not files or files[0] == "-" else open(files[0])).read().splitlines()
     jobs = jobs_of(lines, here + "/game")
     if check and not any(w == ["check"] for _, w, *_t in jobs):
         jobs.insert(0, ({}, ["check"]))
@@ -420,7 +431,7 @@ def many(args):
 
     signal.signal(signal.SIGTERM, quit_)
     signal.signal(signal.SIGINT, quit_)
-    print(f"{len(jobs)} runs; logs in {logs}", flush=True)
+    print(f"{len(jobs)} runs on {', '.join(hosts)}; logs in {logs}", flush=True)
     halted = ""
     while (jobs and not halted) or going:
         for h, s in state.items():
