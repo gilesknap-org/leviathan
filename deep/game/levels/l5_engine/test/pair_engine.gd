@@ -22,7 +22,8 @@ func play(args: PackedStringArray) -> void:
 	_skip_scenes()
 	_take_over()
 	_hands(false)
-	await _until(func() -> bool: return not Story.in_cutscene, 30.0)
+	# Not in the moment before it either: the opening ends by putting both where the level begins
+	await _until(func() -> bool: return Coop.tale.begun() and not Story.in_cutscene, 60.0)
 	await _secs(1.0)
 	for part_ in args[2].split("+"):
 		await _meet("begin " + part_)
