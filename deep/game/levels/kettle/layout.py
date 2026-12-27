@@ -514,7 +514,7 @@ def landing(L):
     L.decal("claw", 3.9, 1.3, 10.22, (0.8, 0.9), "n"); L.decal("tally_many", 0.83, 2.35, 12.2, (0.9, 0.7), "w")
     L.piece("barrel_teal", 1.3, 0, 14.2, 20); L.piece("set_luggage_c", 0.84, 0, 12.4, -90); L.piece("set_drying_b", 5.17, 0, 12.4, 90); L.piece("vending", 1.4, 0, 10.65, 180)
     note(L, "CANTEEN 2", 3.0, 2.42, 10.235, 180, (1.0, 0.26), "sign")
-    note(L, "LIFT:  up only.\nThen not up.", 4.8, 1.6, 14.665, 0, (0.26, 0.14))
+    note(L, "LIFT\nUp and down.\nNever at the same time.", 4.8, 1.62, 14.665, 0, (0.36, 0.2))
     L.node("KettleDoor", (3.0, 0, 10.1), 180, name="FrontDoor")
 
 
@@ -651,7 +651,7 @@ def people(L):
 def routes(L):
     L.start(3.0, 0, 13.3, 0)
     # Where each visit arrives. Saved as soon as the player stands there.
-    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
+    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopCar", -8.4, 0, 6.7, -90, (0.9, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
     L.zone("Kettle", (-7, -0.2, -8), (14, 3.4, 10), "", music="calm", ambience="amb_kettle"); L.zone("Outside", (0.8, -0.2, 10.4), (5.2, 3.4, 14.8), "", music="silence", ambience="amb_station")
     for label, x, y, z in (("hatch", 3.6, 0, 0.8), ("boiler", 8.0, 0, -0.5), ("snug", 11, UP, 5), ("jukebox", 12.5, UP, 1.4), ("oche", 11.4, UP, 7.5), ("Lamb", 7.4, 0, 7.2), ("bunks", -4, 0, 6.7), ("cable car", -6.4, 0, 6.7),
                            ("heights", 10.8, UP, -7.4), ("hoist", 2.5, 0, -2.5), ("window", 13.2, UP, 4.6)):

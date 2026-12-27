@@ -74,14 +74,14 @@ func run() -> Array[String]:
 			(room.find_child("Hoist", true, false) as FoodHoist).use(room.player)
 			await settle()
 		var back := Game.level as Level
-		check(back != null and back.level_id == &"l2_workings" and Game.away.is_empty(), "the hoist does not go back to the Workings")
+		check(back != null and back.level_id == &"l2_workings" and Game.looking.is_empty(), "the hoist does not go back to the Workings")
 		if back and back.level_id == &"l2_workings":
 			var gap := back.player.global_position.distance_to((back.find_child("KettleHoist", true, false) as Node3D).global_position)
 			check(gap < 14.0, "put down %.0f m from the hoist" % gap)
 			check(Game.objective == "Something half done" and bool(Game.flag(&"l2_fuse_east")), "the Workings forgot what had been done")
 			check(JSON.stringify(Game.loadout.reserve) == ammo, "ammunition changed on the way")
 			await supper(back)
-	Game.away = {}
+	Game.looking = {}
 	Game.step = 0
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()

@@ -54,8 +54,8 @@ func _arrive(visit: int) -> void:
 		while Game._busy or not Game.level is Level:
 			await get_tree().process_frame
 		await _ticks(60)
-		(get_tree().get_first_node_in_group(&"checkpoint") as Checkpoint).activate()
-		Game.visit(&"kettle")
+		var stop := get_tree().get_first_node_in_group(&"checkpoint") as Checkpoint
+		Game.go_through(&"kettle", FoodHoist.UP, stop.save_key())
 	else:
 		Game.start_level(&"kettle", [1, 3][visit - 1])
 	while Game._busy or not Game.level is Kettle or not (Game.level as Kettle).settled:

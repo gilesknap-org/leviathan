@@ -27,6 +27,6 @@ func _build() -> void:
 func _begin(difficulty: int) -> void:
 	var kept: String = SaveFile.read().level
 	if kept:
-		confirm("Start a new game? You’ll lose your saved game (%s)." % Game.title_of(StringName(kept)), "Start again", Game.new_game.bind(difficulty))
+		confirm("Start a new game? You’ll lose your saved game (%s)." % Game.title_of(StringName(kept)), "Start new game", Game.new_game.bind(difficulty))
 	else:
 		Game.new_game(difficulty)

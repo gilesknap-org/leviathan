@@ -34,11 +34,13 @@ func is_the_way() -> bool:
 	return next == way
 
 func can_use(player: Player) -> bool:
-	return not _open and super(player)
+	var back := (Game.level as Kettle).stairs if way == "up" and Game.level is Kettle else null
+	return not _open and not (back and back.can_use(player)) and super(player)
 
 ## The level is in place: whoever has paid before finds it open.
 func settle() -> void:
-	if way == "down" and is_the_way() and Game.flag(KettleSlot.PAID):
+	var kettle := Game.level as Kettle
+	if way == "down" and Game.flag(KettleSlot.PAID) and (is_the_way() or kettle.visit == 3):
 		_swing(0.0)
 
 func _swing(after: float) -> void:
@@ -53,7 +55,7 @@ func prompt(_player: Player) -> String:
 		if not everyone_here():
 			return Coop.wait_for_them()
 		return "Hold {interact} " + SAY[way][0]
-	return HOIST if Game.away else SAY[way][1]
+	return HOIST if Game.level is Kettle and Game.level.visit == 3 else SAY[way][1]
 
 func use(player: Player) -> void:
 	if not is_the_way() or way == "down":

@@ -17,6 +17,9 @@ const SLEEPERS := {
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
 const LIFT := "Take the lift down"
+## The cable car they came in, and where its button is.
+const CAR := Transform3D(Basis(Vector3(-0.70710678, 0, 0.70710678), Vector3.UP, Vector3(-0.70710678, 0, -0.70710678)), Vector3(-21.9203, 11.8, -21.9203))
+const CAR_STOP := "CheckCar"
 const SUPPER := "Take the food hoist up to the Kettle or the lift down"
 const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Three fuses missing"]
 
@@ -56,6 +59,26 @@ func _enter_tree() -> void:
 		if deck:
 			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
 			deck.reparent.call_deferred(get_node("Play/Lift"), false)
+	_car_up()
+
+## The cable car goes back up to the Kettle, from a button outside on its corner post. One stands in it at the start and after a ride.
+func _car_up() -> void:
+	var stop := Checkpoint.new()
+	stop.name = CAR_STOP
+	stop.size = Vector3(2.2, 2.2, 2.6)
+	stop.transform = CAR * Transform3D(Basis(), Vector3(0, 1.2, 0))
+	var mark := Marker3D.new()
+	mark.position = Vector3(0, -1.15, 0)
+	stop.add_child(mark)
+	add_child(stop)
+	var up := WayBack.new()
+	up.name = "BackToKettle"
+	up.to = &"kettle"
+	up.arrive = "Play/StopCar"
+	up.stop = CAR_STOP
+	up.verb = "to go up to the Kettle"
+	up.transform = CAR * Transform3D(Basis(), Vector3(1.33, 1.3, -1.8))
+	add_child(up)
 
 func _start() -> void:
 	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
@@ -75,7 +98,7 @@ func _start() -> void:
 		var pull: Interactable = get_node("Play/PullSkip" + side)
 		var swing: SkipSwing = get_node("Play/Swing" + side)
 		pull.used.connect(func(_p: Player) -> void: _drop(swing))
-	($Play/PumpWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _pump_scene())
+	way_out($Play/PumpWatch as TriggerVolume, _pump_scene, _pump_waits)
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
 	_quiet_rooms()
@@ -536,8 +559,11 @@ func _drop(swing: SkipSwing) -> void:
 
 # ---- things to see -------------------------------------------------------
 
+func _pump_waits() -> bool:
+	return not (Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat())
+
 func _pump_scene() -> void:
-	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat() or not player.alive:
+	if not _pump_waits() or not player.alive:
 		return
 	Game.set_flag(&"l2_pump_seen")
 	var fx := WorldFx.current

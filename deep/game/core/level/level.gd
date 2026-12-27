@@ -24,6 +24,8 @@ var player: Player
 var hud: Node
 var zone: Zone
 var finished := false
+## Played before anybody wrote down who was killed: then nobody is left to fight.
+var peace := false
 ## What has been walked of the map, or null where there is no map.
 var walked: MapWalk
 
@@ -32,6 +34,7 @@ var their_zone: Zone
 
 var _seen_zones := {}
 var _loose := {}
+var _dead := {}
 var _keeping := false
 var _keep_at: Checkpoint
 
@@ -41,6 +44,8 @@ func _enter_tree() -> void:
 	Game.level = self
 	if level_id:
 		Game.level_id = level_id
+	var state: Dictionary = Game.level_states.get(String(level_id), {})
+	peace = Game.looking and state.get("peace", not state.has("dead"))
 	Coop.prepare(self)
 
 func _ready() -> void:
@@ -68,12 +73,12 @@ func _begin() -> void:
 	while Game.placing:
 		await get_tree().process_frame
 	await Coop.gather()
-	if first_objective and not Game.objective:
+	if (first_objective or Game.looking) and not Game.objective:
 		Game.set_objective(first_objective)
 	if not Game.checkpoint_id:
 		hud.show_title(title)
 		if intro_cutscene:
-			var seen: bool = Game.openings.has(String(level_id))
+			var seen: bool = Game.openings.has(String(level_id)) or not Game.looking.is_empty()
 			await Story.cutscene(intro_cutscene, seen)
 			# Left in the middle of it, the save may already be another one
 			if not seen and is_inside_tree() and process_mode != PROCESS_MODE_DISABLED and SaveFile.path == into:
@@ -151,7 +156,9 @@ func _check_navigation() -> void:
 
 ## Everything in group "persistent" has save_key(), save_state() and load_state(value).
 func save_state() -> Dictionary:
-	var out := {zones = _seen_zones.duplicate(), items = {}, objective = Game.objective, more = _save_more()}
+	var out := {zones = _seen_zones.duplicate(), items = {}, objective = Game.objective, more = _save_more(), dead = _dead.keys()}
+	if peace:
+		out.peace = true
 	for node: Node in get_tree().get_nodes_in_group(&"persistent"):
 		if is_ancestor_of(node):
 			var state: Variant = node.save_state()
@@ -204,6 +211,12 @@ func load_state(data: Dictionary) -> void:
 			node.load_state(value)
 			if node.is_queued_for_deletion():
 				_loose[key] = value
+	if Game.crossing:
+		for key: String in data.get("dead", []):
+			_dead[key] = true
+			var body := get_node_or_null(key) as Enemy
+			if body:
+				body.queue_free()
 	_load_more(data.get("more", {}))
 
 ## Extra per-level data. Return a dictionary of plain values.
@@ -212,6 +225,16 @@ func _save_more() -> Dictionary:
 
 func _load_more(_data: Dictionary) -> void:
 	pass
+
+## Whoever belongs to the level and has been killed since it was loaded.
+func note_dead(who: Enemy) -> void:
+	_dead[Persistent.key(who)] = true
+
+## Everybody leaves by a door. A fight that was half done does not begin again, but whoever was left of it is still there.
+func break_off() -> void:
+	for z: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
+		if is_ancestor_of(z):
+			z.break_off()
 
 ## Remember the state of something about to leave the tree.
 func keep(key: String, state: Variant) -> void:
@@ -227,11 +250,11 @@ func secrets() -> Vector2i:
 	return Vector2i(found, all.size())
 
 ## A way out that is walked into: `go` once everyone stands in it. Alone that is at once; of two, whoever comes first is told
-## to wait, and whoever is down has to be fetched.
-func way_out(door: TriggerVolume, go: Callable) -> void:
+## to wait, and whoever is down has to be fetched. Nobody waits while `open` says no.
+func way_out(door: TriggerVolume, go: Callable, open := func() -> bool: return true) -> void:
 	var waiting := [false]
 	door.player_entered.connect(func(_p: Player) -> void:
-		if waiting[0]:
+		if waiting[0] or not open.call():
 			return
 		waiting[0] = true
 		var told: Array[Node3D] = []
@@ -252,12 +275,17 @@ func finish() -> void:
 	if finished or Coop.guest:
 		return
 	finished = true
+	if Game.looking:
+		player.set_control(false)
+		Game.back_to_story()
+		return
 	if outro_cutscene:
 		await Story.cutscene(outro_cutscene)
 	player.set_control(false)
 	var s := secrets()
-	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
-	# The map of all places shows this level as it was left.
+	Game.note_cleared(level_id, s)
+	# For coming back, and for the map of all places
+	break_off()
 	Game.level_states[String(level_id)] = save_state()
 	ended.emit()
 	Game.save_completed()
