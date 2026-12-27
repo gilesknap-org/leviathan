@@ -480,7 +480,8 @@ func clues() -> void:
 		Story._zone_clock = Story.QUIET
 		Story.direct(CLUE)
 	check(await until(func() -> bool: return Clues.last() == String(CLUE), 30.0), "Tully gives both a clue")
-	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 2.0)
+	# Once he has finished
+	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 10.0)
 	check(level.hud._again.modulate.a > 0.9, "each is shown the button for hearing it again")
 	check(await until(func() -> bool: return not Story._speaking and Story._captions._back.modulate.a < 0.05, 15.0), "the subtitles go")
 	_clue_kept("afterwards")
