@@ -48,11 +48,11 @@ func _direct() -> void:
 	act(mine, func() -> void:
 		_put(marlow, SHORE, 188.0)
 		marlow.look(SHORE + Vector3(2.0, 0.4, 14.0)))
-	act(mine + 0.45, marlow.look.bind(SHORE + Vector3(-3.0, 9.0, 10.0)))
+	act(mine + 0.45, marlow.look.bind(SHORE + Vector3(-3.0, 5.6, 10.0)))
 	if pal:
 		act(mine, func() -> void:
 			_put(pal, SHORE + Vector3(-1.15, 0, -0.55), 196.0)
-			pal.look(SHORE + Vector3(-1.0, 7.0, 9.0)))
+			pal.look(SHORE + Vector3(-1.0, 4.8, 9.0)))
 	# Tully has gone to see about the wheel.
 	var ask := on(&"hgt_03", -3.4)
 	var stand := BOARD + Vector3(-0.98, 0, 0.42)

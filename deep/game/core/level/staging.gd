@@ -154,6 +154,7 @@ func _extra(number: int, at: Vector3, yaw: float, clip: StringName, under: Node3
 	extra.position = at
 	extra.rotation_degrees.y = yaw
 	extra.setup(number, clip)
+	extra.seated = true
 	if under != self:
 		_loops.append(extra)		# goes with the scene, not with what it stands on
 	return extra

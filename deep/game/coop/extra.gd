@@ -2,6 +2,13 @@ class_name CoopExtra extends Node3D
 # A player in a cutscene, seen from outside: their body, standing where the scene wants it and doing as it says. Made by
 # Staging.other() and Staging.me(). Whoever they really are stands wherever the scene found them, unseen.
 
+## A diving helmet sits on its collar: how far it tips forward and back there, radians, before the neck shows.
+const TIP := Vector2(-0.45, 0.16)
+
+## The helmet keeps to TIP. Staging sees to it; the opening film has its own poses.
+var seated := false
+## How far the back may bend for what TIP leaves over.
+var lean := 0.22
 ## What they do when nothing else is asked of them.
 var rest := &"idle"
 var suit: CoopSuit
@@ -75,3 +82,19 @@ func _shape() -> void:
 	if _head.length() > 0.01:
 		suit.turn("chest", Basis(Vector3.UP, _head.y * 0.25))
 		suit.turn("head", Basis.from_euler(Vector3(_head.x, _head.y * 0.75, 0)))
+	if seated:
+		_seat()
+
+## Whatever the clip and the look together ask for beyond TIP is done by the back, or not at all.
+func _seat() -> void:
+	var collar := _turned("chest")
+	var tip := (collar.inverse() * _turned("head")).get_euler()
+	var over := tip.x - clampf(tip.x, TIP.x, TIP.y)
+	if absf(over) < 0.005:
+		return
+	suit.turn("chest", Basis(collar.x.normalized(), clampf(over, -lean, lean)))
+	suit.look("head", _turned("chest") * Basis.from_euler(Vector3(tip.x - over, tip.y, tip.z)))
+
+## How a bone is turned from where it is at rest.
+func _turned(bone: String) -> Basis:
+	return (suit.at(bone).basis * suit.rest(bone).basis.inverse()).orthonormalized()

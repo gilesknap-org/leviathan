@@ -91,6 +91,7 @@ func _direct() -> void:
 ## The clip sits on a chair. Here the chair is gone: down on the sand, the boots out in front and the knees up.
 func _on_the_sand(who: CoopExtra, leans: bool) -> void:
 	who.position.y -= SEAT
+	who.lean = 0.0
 	var suit := who.suit
 	var boots: Array[Vector3] = []
 	for side in 2:
@@ -100,8 +101,8 @@ func _on_the_sand(who: CoopExtra, leans: bool) -> void:
 		var set_ := suit.bones.global_transform.affine_inverse() * global_transform
 		var lean := _lean if leans else 0.0
 		if lean > 0.0:
-			suit.turn("spine", Basis(Vector3.RIGHT, 0.62 * lean))
-			suit.turn("neck", Basis(Vector3.RIGHT, -0.4 * lean))
+			suit.turn("spine", Basis(Vector3.RIGHT, 0.52 * lean))
+			suit.turn("neck", Basis(Vector3.RIGHT, -0.38 * lean))
 		for side in 2:
 			var out := side * 2.0 - 1.0
 			suit.reach(&"leg", side, set_ * boots[side], Vector3(0.12 * out, 1.0, -0.5))
