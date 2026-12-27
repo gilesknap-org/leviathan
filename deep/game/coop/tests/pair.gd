@@ -13,14 +13,15 @@ extends SceneTree
 # number loses much the same ones, so several runs with one number are not several tries. still=<seconds>, with only=first:
 # both games stand still for so long while they load, as real ones do. ways=new+saved+again, with only=first: a new game; then one
 # carried on from its save; then the guest leaves and comes back. blink=0.1: the line fails for so long just as the host tells the
-# guest where the game is, which is what losing a packet there does to them.
+# guest where the game is, which is what losing a packet there does to them. draws=5: the guest is there, but stands still for a
+# third of a second again and again for so long, as with a card that takes its time over the first pictures.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
 ## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
 const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0, dice = 7.0, still = 0.0, ways = "new", blink = 0.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0, dice = 7.0, still = 0.0, ways = "new", blink = 0.0, draws = 0.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -37,6 +38,7 @@ func _run() -> void:
 	OS.set_environment("STILL", str(options.still))
 	OS.set_environment("WAYS", options.ways)
 	OS.set_environment("BLINK", str(options.blink))
+	OS.set_environment("DRAWS", str(options.draws))
 	folder = OS.get_cache_dir().path_join("coop_pair_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := _free_ports()
