@@ -14,9 +14,26 @@ const POOL := Vector3(0, 0.05, -14.2)
 const COLUMNS := 3
 const SOFT := Color("ffe2b0")
 
+## With two: the flowers stand in two bows, too far apart for one, and neither bow has both notes of an answer. Beside each a snail
+## hums, for whoever stands there and nobody else, the note that the other one has to play. The two are sung one straight after the other.
+const PAIRS := [[&"hello", [1, 2]], [&"here", [1, 2]], [&"please", [1, 2]], [&"go", [1, 2]], [&"thank_you", [1, 2]]]
+const ASIDE := Vector3(4.6, 0, 1.4)
+const LEFT: Array[StringName] = [&"D", &"F#", &"G", &"A"]
+const SNAIL := Vector3(2.7, 0, -7.4)
+## From how near its light is seen.
+const HUMS := 3.4
+## Seconds that a note hangs in the air, for the other one to join it.
+const LASTS := 2.8
+
+## Two on one machine, for tests.
+static var for_two := false
+
 var turn := 0
 var bud_open := false
 var singing := false
+## Only with two. `one`, by the host's word: all in one bow again, for a single pair of hands.
+var pair := false
+var one := false
 
 var _made: Array[StringName] = []
 var _voice: PhraseVoice
@@ -31,6 +48,15 @@ var _bud_petals: Array[Node3D] = []
 var _glades: Array[LightFixture] = []
 var _blooms: Array[Node3D] = []
 var _song := 0
+## Side -> [note, its light in the air].
+var _voices := {}
+var _left := 0.0
+var _alone := 0.0
+## 0: one bow in the middle. 1: two.
+var _apart := 0.0
+var _snails: Array[Node3D] = []
+var _hums: Array[MeshInstance3D] = []
+var _hum_paint: Array[StandardMaterial3D] = []
 
 # ---- singing together --------------------------------------------------
 
@@ -39,7 +65,7 @@ func word() -> StringName:
 
 ## Places in the word that are left to the player.
 func gaps() -> Array:
-	return ROUNDS[mini(turn, ROUNDS.size() - 1)][1]
+	return (PAIRS if in_two() else ROUNDS)[mini(turn, ROUNDS.size() - 1)][1]
 
 func rest() -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -51,17 +77,22 @@ func _process(delta: float) -> void:
 	_sway()
 	_open_now = move_toward(_open_now, 1.0 if bud_open else 0.0, delta * 0.45)
 	_pose_bud()
+	if pair:
+		_mind_two(delta)
 	for i in _glades.size():
 		_glades[i].base_energy = move_toward(_glades[i].base_energy, 2.2 if i < turn or is_solved else 0.35, delta * 1.1)
-	if is_solved or singing or not (occupied() or helping):
-		return
+	if is_solved or singing or not (occupied() or helping) or pair and Coop.guest:
+		return                                   # with two it asks when the host says: both hear the same
 	_wait -= delta
 	if _wait > 0.0:
 		return
 	if not _made.is_empty():
 		# They stopped half way: ask again.
 		_made.clear()
-	_ask()
+	if pair:
+		Coop.tell(self, &"asks", turn)
+	else:
+		_ask()
 
 ## The garden's part, with rings where the player's should be.
 func _ask() -> void:
@@ -81,6 +112,8 @@ func _ask() -> void:
 			return
 	_asked = true
 	singing = false
+	if in_two():
+		_hum()
 	# It asks again now and then, in no hurry.
 	_wait = 11.0
 
@@ -103,6 +136,9 @@ func _play(note: StringName) -> void:
 	if singing or not _asked:
 		# Playing while it sings is welcome, but it is not an answer.
 		return
+	if in_two():
+		_join(note)
+		return
 	var want := rest()
 	_hang(note, gaps()[_made.size()], false)
 	_made.append(note)
@@ -111,12 +147,16 @@ func _play(note: StringName) -> void:
 		_judge()
 
 func _judge() -> void:
+	var right := _made == rest()
+	_made.clear()
+	_reply(right)
+
+func _reply(right: bool) -> void:
 	singing = true
 	_asked = false
 	_song += 1
 	var mine := _song
-	var right := _made == rest()
-	_made.clear()
+	var next := turn + 1
 	await get_tree().create_timer(0.75, false).timeout
 	if mine != _song or not is_inside_tree():
 		return
@@ -142,7 +182,7 @@ func _judge() -> void:
 		if mine != _song or not is_inside_tree():
 			return
 	if right:
-		turn += 1
+		turn = next
 		_bloom(turn - 1, false)
 	singing = false
 	_wait = 2.4 if right else 1.6
@@ -165,12 +205,26 @@ func _until_still() -> void:
 		await get_tree().process_frame
 
 func _hint_branch() -> String:
+	if in_two():
+		return "_e" if turn >= ROUNDS.size() - 1 else "_d"
 	return "_b" if turn >= ROUNDS.size() - 1 else ""
 
 func _more() -> Dictionary:
-	return {turn = turn, bud = bud_open}
+	return {turn = turn, bud = bud_open, one = one} if pair and Coop.active else {turn = turn, bud = bud_open}
 
 func _more_back(data: Dictionary) -> void:
+	if pair and Coop.guest and _age > 0.5:
+		# It has heard what was sung; only what it missed is new
+		bud_open = bool(data.get("bud", false))
+		_for_one(bool(data.get("one", false)))
+		for i in range(turn, int(data.get("turn", 0))):
+			_bloom(i, false)
+		turn = int(data.get("turn", 0))
+		return
+	if pair:
+		one = bool(data.get("one", false))
+		_apart = float(in_two())
+		_lay()
 	_song += 1
 	turn = int(data.get("turn", 0))
 	bud_open = bool(data.get("bud", false))
@@ -190,6 +244,9 @@ func _celebrate(now: bool) -> void:
 	Phrases.learn(&"thank_you")
 	if now:
 		_open_now = 1.0
+		if pair:
+			_apart = 0.0
+			_lay()
 		for i in ROUNDS.size():
 			_bloom(i, true)
 		return
@@ -203,6 +260,166 @@ func _celebrate(now: bool) -> void:
 		_drift(note))
 	_voice.chorus()
 
+# ---- for two -----------------------------------------------------------
+
+## It takes a voice from either bow.
+func in_two() -> bool:
+	return pair and not one and not is_solved
+
+static func side_of(note: StringName) -> int:
+	return 0 if note in LEFT else 1
+
+func _mind_two(delta: float) -> void:
+	if not Coop.guest:
+		var here := Coop.together() and Coop.paired or for_two
+		_alone = 0.0 if here or Game.is_busy() else _alone + delta
+		_for_one(not here and (one or _alone >= CoopTale.ALONE) or helping)
+		if _voices.size() == 1:
+			_left -= delta
+			if _left <= 0.0:
+				Coop.tell(self, &"fades", _voices.keys()[0])
+	var to := float(in_two())
+	if _apart != to:
+		_apart = move_toward(_apart, to, delta * 0.36)
+		_lay()
+	_show_hums(delta)
+
+func _for_one(yes: bool) -> void:
+	if one == yes:
+		return
+	one = yes
+	_song += 1
+	_clear()
+	_made.clear()
+	_voices.clear()
+	singing = false
+	_asked = false
+	_wait = 1.5
+
+## One voice. The other one has to come in while this still hangs in the air, in whichever order.
+func _join(note: StringName) -> void:
+	var side := side_of(note)
+	if _voices.is_empty():
+		_left = LASTS
+	if _voices.has(side):
+		_fade(_voices[side][1])
+	_voices[side] = [note, _hang(note, _place_of(side), false)]
+	_wait = 9.0
+	if _voices.size() == 2 and not Coop.guest:
+		Coop.tell(self, &"sung", _voices[0][0] in rest() and _voices[1][0] in rest())
+
+func _place_of(side: int) -> int:
+	for i: int in gaps():
+		if side_of(Phrases.notes(word())[i]) == side:
+			return i
+	return gaps()[0]
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"asks" and value is int:
+		if Coop.guest:
+			turn = clampi(value, 0, ROUNDS.size() - 1)
+			_voices.clear()
+		_made.clear()
+		_ask()
+	elif what == &"sung" and value is bool:
+		_voices.clear()
+		_reply(value)
+	elif what == &"fades" and value is int:
+		# Nobody joined it: it goes out, and there is the ring again
+		if _voices.has(value):
+			_fade(_voices[value][1])
+			_voices.erase(value)
+			if _asked:
+				_ring(_place_of(value))
+			PuzzleSound.play(&"paper", to_global(POOL), -14.0, 0.6)
+	else:
+		super(what, value)
+
+## The snail beside each bow has the note of the other one. Of the one that Vance never found it has only an empty ring.
+func _hum() -> void:
+	for side in 2:
+		var note: StringName = Phrases.notes(word())[_place_of(1 - side)]
+		var m := _hums[side]
+		m.set_meta(&"note", note)
+		if note == Phrases.MISSING:
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.13
+			torus.outer_radius = 0.16
+			torus.ring_segments = 6
+			m.mesh = torus
+			m.rotation.x = PI * 0.5
+		else:
+			m.mesh = NoteShape.mesh(note, 0.36)
+			m.rotation.x = 0.0
+		_hum_paint[side].albedo_color = Color(SOFT if note == Phrases.MISSING else Phrases.color(note).lerp(Color.WHITE, 0.15), 0.0)
+		m.set_meta(&"told", false)
+
+func _show_hums(delta: float) -> void:
+	var me := (Game.level as Level).player if Game.level is Level else null
+	for side in 2:
+		var paint := _hum_paint[side]
+		var near := in_two() and _asked and is_instance_valid(me) and me.global_position.distance_to(_snails[side].global_position) < HUMS
+		paint.albedo_color.a = move_toward(paint.albedo_color.a, 0.95 if near else 0.0, delta * (1.6 if near else 3.0))
+		_hums[side].visible = paint.albedo_color.a > 0.01
+		_hums[side].position.y = 1.05 + 0.04 * sin(_age * 1.3 + side)
+		_snails[side].visible = _apart > 0.5
+		if near and not _hums[side].get_meta(&"told", true):
+			_hums[side].set_meta(&"told", true)
+			var note: StringName = _hums[side].get_meta(&"note")
+			if note == Phrases.MISSING:
+				PuzzleSound.play(&"paper", _snails[side].global_position, -8.0, 0.8)
+			else:
+				PuzzleSound.note(&"garden", note, _snails[side].global_position, -7.0)
+
+## Where the flowers are: they sink into the moss in one place and come up in the other.
+func _lay() -> void:
+	var two := _apart > 0.5
+	var up := smoothstep(0.0, 1.0, absf(_apart * 2.0 - 1.0))
+	for note: StringName in _flowers:
+		var key: KeyPiece = _flowers[note]
+		var at := pair_place(note) if two else flower_place(note)
+		var stand := STAND + side_way(side_of(note)) if two else STAND
+		key.position = at + Vector3.DOWN * 2.6 * (1.0 - up)
+		key.rotation.y = atan2(stand.x - at.x, stand.z - at.z)
+		key.enabled = up > 0.8
+
+static func side_way(side: int) -> Vector3:
+	return ASIDE * Vector3(-1.0 if side == 0 else 1.0, 1, 1)
+
+static func pair_place(note: StringName) -> Vector3:
+	var side := side_of(note)
+	var mine := Phrases.SCALE.filter(func(n: StringName) -> bool: return side_of(n) == side)
+	var a := deg_to_rad(lerpf(-74.0, -11.0, mine.find(note) / 3.0) + 85.0 * side)
+	return STAND + side_way(side) + Vector3(sin(a) * BOW, 0.72 + Phrases.height(note) * 0.95, -cos(a) * BOW)
+
+func _make_snails() -> void:
+	var m := Mold.new()
+	m.grime = 0.0
+	for side in 2:
+		m.lathe("~old_stone", [Vector2(0.95, 0), Vector2(0.93, 0.04), Vector2(0.86, 0.06), Vector2(0, 0.062)], STAND + side_way(side), 24)
+		var snail := Node3D.new()
+		snail.name = "Snail%d" % side
+		snail.position = SNAIL * Vector3(-1.0 if side == 0 else 1.0, 1, 1)
+		var to := STAND + side_way(side) - snail.position
+		snail.rotation.y = atan2(-to.x, -to.z)
+		add_child(snail)
+		for part: String in ["snail", "snail_shell"]:
+			snail.add_child(GardenLife.mesh_of(part))
+		_snails.append(snail)
+		var paint := PuzzleLook.veil(Color(SOFT, 0.0), true) as StandardMaterial3D
+		var hum := MeshInstance3D.new()
+		hum.name = "Hum"
+		hum.material_override = paint
+		hum.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hum.position.y = 1.05
+		hum.visible = false
+		snail.add_child(hum)
+		# The shape faces whoever stands at the bow
+		hum.rotation.y = PI
+		_hums.append(hum)
+		_hum_paint.append(paint)
+	m.build(self, "Stands")
+
 # ---- lights in the air -------------------------------------------------
 
 static func _column(i: int) -> float:
@@ -211,7 +428,7 @@ static func _column(i: int) -> float:
 static func _place(note: StringName, column: int) -> Vector3:
 	return POOL + Vector3(_column(column), 1.25 + Phrases.height(note) * 2.1, 0.8)
 
-func _hang(note: StringName, column: int, hers: bool) -> void:
+func _hang(note: StringName, column: int, hers: bool) -> MeshInstance3D:
 	if column < _rings.size() and _rings[column]:
 		_fade(_rings[column])
 		_rings[column] = null
@@ -227,6 +444,7 @@ func _hang(note: StringName, column: int, hers: bool) -> void:
 	tween.tween_property(paint, "albedo_color:a", 1.0, 0.1)
 	tween.parallel().tween_property(m, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(paint, "albedo_color:a", 0.7, 1.4)
+	return m
 
 func _ring(column: int) -> void:
 	while _rings.size() < COLUMNS:
@@ -431,6 +649,11 @@ func _build() -> void:
 	_pool()
 	_make_flowers()
 	_plants()
+	pair = Coop.active and Coop.paired or for_two
+	if pair:
+		_make_snails()
+		_apart = 1.0
+		_lay()
 	var lamp := PuzzleLamp.new()
 	lamp.name = "YellowLamp"
 	lamp.position = Vector3(2.6, 0.46, -5.5)
@@ -540,8 +763,9 @@ func _plants() -> void:
 	add_child(motes)
 
 func _bloom(i: int, now: bool) -> void:
-	if i >= _blooms.size():
+	if i >= _blooms.size() or _blooms[i].has_meta(&"out") and not now:
 		return
+	_blooms[i].set_meta(&"out", true)
 	var k := 0
 	for stalk: Node3D in _blooms[i].get_children():
 		if now:
@@ -554,10 +778,18 @@ func _bloom(i: int, now: bool) -> void:
 	if not now:
 		PuzzleSound.play(&"bloom", _blooms[i].global_position, -2.0, 1.0, 9.0)
 
-func stand_for(_p: PuzzlePiece) -> Vector3:
-	return STAND
+func stand_for(p: PuzzlePiece) -> Vector3:
+	return STAND + side_way(side_of(_flowers.find_key(p))) if in_two() else STAND
 
 func views() -> Array:
+	if for_two:
+		return [
+			["two", Vector3(0, 0, -2.6), 0.0, -4.0, ""],
+			["left", STAND + side_way(0), -28.0, -4.0, "asked", 3.4],
+			["right", STAND + side_way(1), 28.0, -4.0, "asked", 3.4],
+			["last", STAND + side_way(1), 28.0, -4.0, "last", 5.0],
+			["snail", STAND + side_way(0) + Vector3(0.6, 0, 0), -70.0, -14.0, "asked", 3.4],
+		]
 	return [
 		["garden", Vector3(0, 0, -4.6), 0.0, 0.0, ""],
 		["asks", STAND, 0.0, 2.0, "asked", 3.2],
@@ -568,6 +800,7 @@ func views() -> Array:
 	]
 
 func asked() -> void:
+	_voices.clear()
 	_ask()
 
 func last() -> void:

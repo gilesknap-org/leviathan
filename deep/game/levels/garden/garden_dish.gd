@@ -63,9 +63,16 @@ func settled() -> bool:
 	return _dir.dot(_want()) > 0.9995
 
 func _use(_player: Player) -> void:
-	value = (value + 1) % aims.size()
+	Coop.tell(self, &"turn", (value + 1) % aims.size())
+
+## With two, on both machines.
+func coop_told(_what: StringName, to: Variant) -> void:
+	if not to is int or to < 0 or to >= aims.size():
+		return
+	value = to
 	_glow = 1.0
-	Sfx.play(StringName("garden_note_%d" % [3, 5, 8, 6][value % 4]), heart())
+	if not Coop.guest:
+		Sfx.play(StringName("garden_note_%d" % [3, 5, 8, 6][value % 4]), heart())
 	var lv := Game.level
 	if lv and lv.has_method(&"ring"):
 		lv.ring(global_position + Vector3.UP * 0.2)
