@@ -31,6 +31,7 @@ func _join(port: int) -> bool:
 
 func play(args: PackedStringArray) -> void:
 	hosting = args[0] == "host"
+	Coop.trying = [&"induction"]       # the story leaves the course out unless asked
 	if hosting:
 		if not _say(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
