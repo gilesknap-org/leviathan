@@ -2,20 +2,23 @@ class_name Clues
 # Which of Tully's lines help with a place, and which of them have been given: Game.clues, [{id, later}], the newest last.
 # What is not in it has not been said yet and is shown nowhere. A new line of his that is a clue needs an entry here.
 
-## In the order of the story. What is not here is only a remark.
+## In the order of the story. `test hints` fails on a line that is neither here nor among the remarks.
 const PLACES := {
 	d1_span = "The jetty", d1_line = "The jetty", d1_airlock = "Surface yard", d1_hub = "Canteen", d1_light = "Dormitories",
 	d1_stalker = "Pump hall", d1_tunnel_two = "Service tunnel", d1_valves_two = "Valve room", d1_shaft_two = "Upper shaft",
 	dh_tokens = "Halden Heights",
-	d2_hub = "Marshalling Yard", d2_grapple = "The Sump", d2_spitter = "Timber Store", d2_boss = "Lift Floor",
+	d2_hub = "Marshalling Yard", d2_grapple = "The Sump", d2_spitter = "Timber Store", d2_store_two = "Timber Store", d2_hoist_two = "Timber Store",
+	d2_boss = "Lift Floor", d2_boss_two = "Lift Floor", d2_boss_bare = "Lift Floor",
 	d3_tide = "Lower Pool", d3_lab = "Middle Pool", d3_stalker = "The Choir",
 	dt_camp = "The beach", dt_blowhole = "The Blowhole",
 	d4_breath = "The Breathing Hall", d4_brood = "The Nursery",
 	dg_ride = "The Great Hollow", d5_sacs = "The Engine",
 }
+## Lines of his that help with nothing.
+const REMARKS: Array[String] = ["d1_thump", "d5_slow", "dt_turn", "dt_wreck_2", "dt_wreck_4", "dt_afloat"]
 const PUZZLES := {
 	boiler = ["l1_station", "The steam pipes"], post_1 = ["l1_station", "The brass keys"], charts = ["kettle", "The charts"],
-	railway = ["heights", "The model railway"], switchyard = ["l2_workings", "The switchyard"],
+	railway = ["heights", "The model railway"], switchyard = ["l2_workings", "The Switchyard"],
 	post_2 = ["l2_workings", "The slabs"], cards = ["l3_cisterns", "The Laboratory"], locks = ["l3_cisterns", "The boat"],
 	lens = ["topside", "The lens"], ring = ["topside", "The standing stones"], rhythm = ["l4_fever", "The Breathing Hall"],
 	duet = ["garden", "The bud"],

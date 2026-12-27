@@ -3,8 +3,6 @@ extends Node
 # instructions that stay up and take turns.
 
 const L1 := "res://tests/example_level.tscn"
-## Lines of his that help with nothing.
-const REMARKS: Array[String] = ["d1_thump", "d5_slow", "dt_turn", "dt_wreck_2", "dt_wreck_4", "dt_afloat"]
 
 var bad: Array[String] = []
 var level: Level:
@@ -62,6 +60,7 @@ func run() -> Array[String]:
 	SaveFile.erase()
 	Game.level_paths = {&"l1_station": L1}
 	_lines()
+	_prompts()
 	Game.new_game(Tuning.STANDARD)
 	await settle()
 	await _nothing_yet()
@@ -85,15 +84,53 @@ func run() -> Array[String]:
 func _lines() -> void:
 	for id: String in Story.script_data.direct:
 		if Story.script_data.direct[id].who == "tully":
-			check(Clues.PLACES.has(id) != (id in REMARKS), "%s is neither a clue with a place nor a remark, or both" % id)
+			check(Clues.PLACES.has(id) != (id in Clues.REMARKS), "Tully's line %s belongs in core/clues.gd, either in PLACES or in REMARKS" % id)
 	for id: String in Clues.PLACES:
-		check(not Story.find_line(StringName(id)).is_empty(), "%s is a clue that nobody says" % id)
+		check(Clues.about(id).size() == 2, "%s belongs to no chapter" % id)
 	for id: StringName in QuietPuzzle.hint_lines():
 		if "_hint_" in id:
 			check(Clues.about(id).size() == 2, "%s has no place" % id)
 	for part: String in HowTo.PARTS:
 		for id: String in HowTo.PARTS[part][1]:
 			check(HowTo.text(id) != "", "nothing says how to %s" % id)
+	for id in CoopCoach.ORDER:
+		check(HowTo.PARTS.values().any(func(part: Array) -> bool: return id in part[1]), "the prompt '%s' is not in ui/how_to.gd" % id)
+
+## Buttons that say how a table game or a door is used, there and then. Every other button is explained in how_to.gd.
+const AT_HAND: Array[String] = ["interact", "fire", "move_left", "move_right", "weapon_prev", "pause"]
+
+## Nobody explains a button, or teaches at all, in words of their own: they would not be in the journal.
+func _prompts() -> void:
+	var quoted := RegEx.create_from_string('"((?:[^"\\\\]|\\\\.)*)"')
+	var button := RegEx.create_from_string("\\{(\\w+)\\}")
+	var drawn := RegEx.create_from_string("(?<!set)_text\\(")
+	var files := _scripts("res://")
+	var teachers := 0
+	for path in files:
+		var text := FileAccess.get_file_as_string(path)
+		var teaches := "\nfunc sign_up(" in text
+		teachers += int(teaches)
+		for line in text.split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for q in quoted.search_all(line):
+				var said := q.get_string(1)
+				for b in button.search_all(said):
+					check(not Controls.TABLE.has(b.get_string(1)) or b.get_string(1) in AT_HAND,
+						"%s explains a button by itself; the words belong in ui/how_to.gd: %s" % [path, said])
+				# What the two-player display draws tells how things stand.
+				check(not teaches or not " " in said.strip_edges() or drawn.search(line) != null, "%s teaches in words of its own; they belong in ui/how_to.gd: %s" % [path, said])
+	check(files.size() > 300 and teachers >= 3, "the scripts were not looked through: %d, %d that teach" % [files.size(), teachers])
+
+func _scripts(at: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for d in DirAccess.get_directories_at(at):
+		if d not in ["test", "tests", ".godot"]:
+			out.append_array(_scripts(at.path_join(d)))
+	for f in DirAccess.get_files_at(at):
+		if f.ends_with(".gd") and f != "how_to.gd":
+			out.append(at.path_join(f))
+	return out
 
 func _nothing_yet() -> void:
 	check(Clues.last() == "" and Clues.by_place().is_empty(), "a new game knows clues")
@@ -145,6 +182,9 @@ func _given() -> void:
 	var leaf: JournalScreen = book()._leaf
 	var shown := words(book())
 	check("Service tunnel" in shown and "The shutters need power" not in shown, "looking up how to move shows a clue")
+	for b: Button in leaf._list.find_children("*", "Button", true, false):
+		b.grab_focus()
+		check(leaf._title.text == b.text, "%s is marked and the page shows %s" % [b.text, leaf._title.text])
 	leaf._show(all[1])
 	check("The shutters need power. The Line carries it. So does water." in words(book()), "the clue cannot be read again")
 	check("Listen" in leaf.footer, "the clue cannot be listened to")

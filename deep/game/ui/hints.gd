@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 	if _gap > 0.0 or not (player.get_parent() as Level).hud.may_teach(self):
 		return
 	if _walked > WALKED and not _knows(&"hint_sprint"):
-		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
+		_say(&"hint_sprint", HowTo.text("sprint"), [&"sprint", &"dash"])
 	elif _walked > WALKED * 3.0 and not _knows(&"hint_sense"):
 		_say(&"hint_sense", HowTo.text("sense"), [&"sense"])
 	elif _astray > WANDERING and not _knows(&"hint_sense_again"):
@@ -166,13 +166,7 @@ static func _learn(flag: StringName) -> void:
 ## The words differ as well as the pictures.
 func _on_device() -> void:
 	if _left > 0.0 and &"sprint" in _about:
-		set_text(sprint_text(), Look.play_size(23))
-
-static func sprint_text() -> String:
-	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
-		return "{jump} Jump   {sprint} Sprint while moving forwards. Press again to dash."
-	var latched := Controls.pad_active or Settings.on(&"toggle_sprint")
-	return "{jump} Jump   {sprint} %s   {dash} Dash" % ("Sprint" if latched else "Hold to sprint")
+		set_text(HowTo.text("sprint"), Look.play_size(23))
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	_learn(flag)

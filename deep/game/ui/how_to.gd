@@ -1,11 +1,11 @@
 class_name HowTo
 # How everything is done, in the words of the prompts that teach it. The one source for those prompts, for Journal, Hints and for
-# Pause, Two-player tools. Never what to do with it: that is for Tully.
+# Pause, Two-player tools: `test hints` fails on a prompt written anywhere else. Never what to do with it: that is for Tully.
 
 const TEXT := {
-	slide = "{crouch} Crouch. While sprinting, slide.",
+	slide = "{crouch} Crouch. Press while sprinting to slide.",
 	use = "{interact} Use what you are looking at",
-	lamp = "{lamp} Lamp on or off",
+	lamp = "{lamp} Turn the lamp on or off",
 	sense = "{sense} Show the objective and where to go",
 	map = "{map} Map",
 	swing = "{fire} Swing the spanner",
@@ -26,7 +26,7 @@ const TEXT := {
 	hang = "Lean to swing. Hold {grapple} to climb or {crouch} to slide down.",
 	leap = "Press {jump} while hanging to leap off.",
 	unclip = "Look away from rings and your partner. Tap {grapple} to unclip.",
-	hanging = "Tap twice if either of you is hanging.",
+	hanging = "Tap {grapple} twice if either of you is hanging.",
 	fork = "Aim at a frill and press {melee} to strike your fork.",
 	trade = "Face each other. Both hold {interact} to swap forks.",
 }
@@ -44,19 +44,25 @@ const PARTS := {
 static func text(id: String) -> String:
 	match id:
 		"sprint":
-			return Hints.sprint_text()
+			return _sprint()
 		"journal":
 			return "{%s} Journal" % journal_button()
 		"again":
 			return again()
 	return TEXT[id]
 
+static func _sprint() -> String:
+	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
+		return "{jump} Jump   {sprint} Sprint while moving forwards. Press again to dash."
+	var latched := Controls.pad_active or Settings.on(&"toggle_sprint")
+	return "{jump} Jump   {sprint} %s   {dash} Dash" % ("Sprint" if latched else "Hold to sprint")
+
 ## The pad has no button for the journal; there it is reached through the pause menu.
 static func journal_button() -> StringName:
 	return &"journal" if Controls.current_code(&"journal") != null else &"pause"
 
 static func kept() -> String:
-	return "{%s} Journal, Hints" % journal_button()
+	return "{%s} Journal > Hints" % journal_button()
 
 static func again() -> String:
 	return "Hold {replay} to hear Tully’s last clue again" if Controls.same_button(&"replay", &"map") else "{replay} Hear Tully’s last clue again"

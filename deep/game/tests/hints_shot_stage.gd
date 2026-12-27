@@ -11,6 +11,11 @@ func _save(title: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_out.path_join("%s_%s.png" % [title, "pad" if _pad else "keys"]))
 
+func _mark(leaf: JournalScreen, title: String) -> void:
+	for b: Button in leaf._list.find_children("*", "Button", true, false):
+		if b.text == title:
+			b.grab_focus()
+
 func shoot(opt: Dictionary) -> void:
 	_out = opt.out
 	_pad = opt.has("pad")
@@ -48,11 +53,11 @@ func shoot(opt: Dictionary) -> void:
 	hud.open_screen("res://ui/notebook.gd", {page = Notebook.JOURNAL})
 	await get_tree().create_timer(0.4).timeout
 	var leaf: JournalScreen = (hud._open as Notebook)._leaf
-	leaf._explain("line")
+	_mark(leaf, "The Line")
 	await _save("line")
-	leaf._explain("fighting")
+	_mark(leaf, "Fighting")
 	await _save("fighting")
-	leaf._show(Clues.by_place()[1])
+	_mark(leaf, "The steam pipes")
 	await _save("clues")
 	leaf.turn(JournalScreen.STORY)
 	await get_tree().create_timer(0.2).timeout
