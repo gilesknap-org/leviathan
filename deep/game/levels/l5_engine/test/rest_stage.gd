@@ -2,6 +2,7 @@ extends Node
 # See rest.gd.
 
 var level: Level
+var wrong := 0
 
 func play() -> void:
 	Settings.volatile = true
@@ -56,6 +57,7 @@ func _put(who: CharacterBody3D, at: Vector3) -> void:
 
 func _say(what: String, right: bool) -> void:
 	print("REST %s: %s" % [what, "right" if right else "WRONG"])
+	wrong += int(not right)
 
 func _wait(seconds: float) -> void:
 	for i in int(seconds * 60.0):
