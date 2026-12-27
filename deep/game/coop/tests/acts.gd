@@ -1007,12 +1007,10 @@ func first() -> void:
 	var draws := float(OS.get_environment("DRAWS"))
 	if not host and draws > 0.0:
 		Game.level_started.connect(func(_level: Node) -> void:
-			var from := Time.get_ticks_msec()
-			while Time.get_ticks_msec() - from < draws * 1000.0:
-				Game._busy = true
-				OS.delay_msec(300)
-				await get_tree().process_frame
-			Game._busy = false)
+			# Without a screen the first pictures are three
+			while Game.drawing:
+				OS.delay_msec(int(draws * 1000.0 / 3.0))
+				await get_tree().process_frame)
 	# The line fails for a moment, just as the host tells where the game is
 	var blink := float(OS.get_environment("BLINK"))
 	if host and blink > 0.0:
@@ -1078,21 +1076,21 @@ func _watch(way: String) -> void:
 	var peer: ENetPacketPeer = Coop.link._peer.get_peer(Coop.link.other)
 	var slow := 0
 	var last := from
-	var seen := 0.0		# when the last picture of the loading was gone, and when all was known
+	var seen := 0.0		# when everything had been drawn once under the black, and when all was known
 	var knew := 0.0
 	# Not by the clock: a picture that stood still is no quiet time
 	var quiet := 0.0
 	while is_instance_valid(level) and Time.get_ticks_msec() - from < 90000 and (quiet < 12.0 or not Game.objective or not Coop.tale.settled()):
 		var again := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE))
 		slow = maxi(slow, again)
-		var now := {loading = Game.is_busy(), settled = Coop.tale.settled(), objective = Game.objective, known = Coop.foes.count(),
+		var now := {loading = Game.is_busy(), drawing = Game.drawing, settled = Coop.tale.settled(), objective = Game.objective, known = Coop.foes.count(),
 			there = level.find_children("*", "Enemy", true, false).size(), movers = Coop.world.movers.size(), scene = String(Coop.tale._scene),
 			partner = is_instance_valid(partner) and partner.visible, moves = is_instance_valid(me) and me.controlled}
 		for k: String in now:
 			if was.get(k) != now[k]:
 				last = Time.get_ticks_msec()
 				quiet = 0.0
-				if k == "loading":
+				if k == "drawing":
 					seen = (last - from) / 1000.0
 				elif k == "settled" and now[k]:
 					knew = (last - from) / 1000.0
