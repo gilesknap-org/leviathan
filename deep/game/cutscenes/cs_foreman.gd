@@ -34,7 +34,6 @@ func _init() -> void:
 	tail = 4.3
 
 func _direct() -> void:
-	var mine := Coop.number(marlow())
 	for child in Game.level.get_node("Play/FightForeman").get_children():
 		if child is Foreman:
 			_boss = child
@@ -51,6 +50,7 @@ func _direct() -> void:
 	_saw = loop(&"foreman_saw", _dunmore, 2.0)
 
 	var people: Array[CoopExtra] = [me(CALL[0], 0.0), other(CALL[1], -8.0)]
+	var mine := people[0].number
 	var caller: CoopExtra
 	for p in people:
 		if not p:

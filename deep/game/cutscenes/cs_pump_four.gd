@@ -42,7 +42,7 @@ func _direct() -> void:
 	var bucket := after(&"pump_04", 0.5)
 	var that := on(&"pump_05", -1.35)
 	var still := after(&"pump_05", 0.7)
-	var mine := Coop.number(marlow())
+	var mine := _me.number
 	var last := Transform3D(Basis(Vector3.UP, deg_to_rad(66.0 if mine == 0 else 80.0)), (MARLOW if mine == 0 else MOSS) + Vector3.UP * 0.05)
 
 	# Marlow looks up, and there it is.
