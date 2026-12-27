@@ -27,12 +27,16 @@ func play(args: PackedStringArray) -> void:
 	_hands(false)
 	if host:
 		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
-			if zone.name != &"Stand":
+			if zone.name not in _spared():
 				zone.load_state(true)
 	for part_ in args[2].split("+"):
 		await _meet("begin " + part_)
 		await call("_" + part_)
 	await _meet("end")
+
+## The fights that are left to happen.
+func _spared() -> Array:
+	return [&"Stand"]
 
 func _swim() -> CisternSwim:
 	return _level.find_children("*", "CisternSwim", true, false)[0]
