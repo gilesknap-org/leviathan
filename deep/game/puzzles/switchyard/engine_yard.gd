@@ -13,6 +13,8 @@ const DECK := 0.4
 const ROOF := 2.42
 ## Lower edge of the slits in the cab's ends. Eyes are at 2.04: through them one sees signals, and no wagon.
 const SLIT := 2.06
+## Where the covers of the wagons are roped down.
+const ROPES: Array[float] = [-0.6, 0.0, 0.6]
 const SIDES := ["PointsWest", "PointsEast"]
 const POINT := ["P", "Q"]
 
@@ -512,16 +514,75 @@ func _fit_signals() -> void:
 		a.build(arrow, "Mesh", {glow = glow})
 
 func _fit_cover(on: Node3D) -> void:
-	var canvas := StandardMaterial3D.new()
-	canvas.albedo_color = Color("b3a684")
-	canvas.roughness = 0.95
+	# The cloth of every other cover, bleached. It goes with the wagon, so its weave is measured on the wagon
+	var canvas := (load("res://world/materials/tarp.tres") as ShaderMaterial).duplicate() as ShaderMaterial
+	for p: Array in [["tint", Color("a3946f")], ["local_space", true], ["wetness", 0.0], ["roughness", 0.95], ["relief", 1.0], ["scale", 1.6]]:
+		canvas.set_shader_parameter(p[0], p[1])
 	var cover := Node3D.new()
 	cover.name = "Canvas"
 	cover.position.y = 0.52
 	on.add_child(cover)
 	_covers.append(cover)
+	var cloth := MeshInstance3D.new()
+	cloth.name = "Cloth"
+	cloth.mesh = _cloth()
+	cloth.material_override = canvas
+	cover.add_child(cloth)
 	var m := Mold.new()
-	m.plate("canvas", PackedVector2Array([Vector2(-0.68, 0), Vector2(0.68, 0), Vector2(0.66, 0.85), Vector2(0.42, 1.2), Vector2(0.0, 1.34), Vector2(-0.42, 1.2), Vector2(-0.66, 0.85)]), 2.02, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-1.01, 0, 0)))
-	for x: float in [-0.6, 0.0, 0.6]:
-		m.tube("wood_dark", [Vector3(x, 0.02, 0.7), Vector3(x, 0.86, 0.675), Vector3(x, 1.22, 0.43), Vector3(x, 1.36, 0), Vector3(x, 1.22, -0.43), Vector3(x, 0.86, -0.675), Vector3(x, 0.02, -0.7)], 0.012, 6)
-	m.build(cover, "Mesh", {canvas = canvas})
+	for x: float in ROPES:
+		var rope: Array[Vector3] = []
+		for k in 17:
+			rope.append(_on_cloth(x, k / 16.0) * Vector3(1, 1, 1.012) + Vector3(0, 0.008, 0))
+		m.tube("wood_dark", rope, 0.012, 6)
+	m.build(cover, "Ropes")
+
+## A point of the cover: x along the wagon, t over it from hem to hem. Drawn in at the ropes, slack between them.
+static func _on_cloth(x: float, t: float) -> Vector3:
+	var a := (t - 0.5) * PI
+	var high := 1.0 - absf(t - 0.5) * 2.0
+	# Nearly upright at the sides, round on top
+	var p := Vector3(x, 1.34 * pow(cos(a), 0.62), 0.69 * signf(a) * pow(absf(sin(a)), 0.55))
+	var near := 1.0
+	for r: float in ROPES:
+		near = minf(near, absf(x - r) / 0.3)
+	var slack := smoothstep(0.0, 1.0, near)
+	p.y -= 0.045 * slack * smoothstep(0.5, 1.0, high)
+	p.z += signf(a) * (0.03 * slack + 0.018 * sin(x * 17.0 + signf(a) * 1.3) * (1.0 - high)) * smoothstep(1.0, 0.4, high)
+	# The hem hangs unevenly
+	p.y -= (0.03 + 0.025 * sin(x * 9.0 + signf(a))) * smoothstep(0.12, 0.0, high)
+	return p
+
+static func _cloth() -> ArrayMesh:
+	const LONG := 40
+	const ROUND := 36
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	for i in LONG + 1:
+		for k in ROUND + 1:
+			var t := float(k) / ROUND
+			# Dirt has come up from the hem
+			st.set_color(Color(0, 0.1 + 0.5 * smoothstep(0.3, 0.0, 1.0 - absf(t - 0.5) * 2.0), 0, 1))
+			st.add_vertex(_on_cloth(-1.01 + 2.02 * i / LONG, t))
+	for i in LONG:
+		for k in ROUND:
+			var a := i * (ROUND + 1) + k
+			var b := a + ROUND + 1
+			for n: int in [a, b, a + 1, a + 1, b, b + 1]:
+				st.add_index(n)
+	# Its two ends, folded in flat
+	for s: float in [-1.0, 1.0]:
+		var first := (LONG + 1) * (ROUND + 1) + (0 if s < 0.0 else ROUND + 2)
+		st.set_smooth_group(1 if s < 0.0 else 2)
+		st.set_color(Color(0, 0.25, 0, 1))
+		st.add_vertex(Vector3(s * 1.0, 0.5, 0))
+		for k in ROUND + 1:
+			st.add_vertex(_on_cloth(s * 1.01, float(k) / ROUND))
+		for k in ROUND:
+			for n: int in ([first, first + k + 1, first + k + 2] if s < 0.0 else [first, first + k + 2, first + k + 1]):
+				st.add_index(n)
+		# And across from hem to hem: the colour of the wagon must not show
+		for n: int in ([first, first + ROUND + 1, first + 1] if s < 0.0 else [first, first + 1, first + ROUND + 1]):
+			st.add_index(n)
+	st.generate_normals()
+	return st.commit()
