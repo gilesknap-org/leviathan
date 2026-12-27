@@ -140,6 +140,8 @@ Partner's places as in section 2: *pump_four* by the bucket, *foreman* a pace be
 
 `keep_progress`, the Switchyard, Dead Weight, the traps, rings on the pillars, Push Me, the arm plates, the scenes. Then `pair = true`.
 
+*27 December:* all but Push Me is built, and `pair = true`. Played from the balcony to the bottom of the shaft by two processes with keys and mouse (`levels/l2_workings/test/pair_shift.gd`), without wounds and with real fights: 16 to 26 minutes. The four places for two are played by `pair_rooms.gd`; the hoist twice in a row as well (`rooms=store+store`), for when both have fallen off the deck: the ore runs out of the skip, and it can be worked again. Not tried by people. For one player too: at the lift floor the way now leads to where the fight begins, and Tully names the grapple only to those who have it (`d2_boss_bare` is a draft).
+
 ## 9. The first step, in Station Nine
 
 Rule: from where both arrive, one thing is lit, one thing visibly leads from it to what is shut, and the hands find the rest. Tully speaks only after that.

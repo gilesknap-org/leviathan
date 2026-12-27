@@ -12,7 +12,7 @@ const SHIFT := [
 	["balcony", "go", Vector3(-11.3, 12, -11.3), ""],
 	["path", "go", Vector3(-37, 7.8, 0), ""],
 	["yard", "go", Vector3(0, 0, 28), ""],
-	["yard won", "clear", Vector3(0, 0, 30), "FightYard1"],
+	["over the yard", "go", Vector3(0, 0, 30), ""],
 	["office", "go", Vector3(-6, 0, 43), ""],
 	["breacher", "take", Vector3(44.4, 0, 18.2), "Breacher"],
 	["pit", "go", Vector3(64, -2, -6), ""],
