@@ -127,10 +127,20 @@ func compare(name_: String) -> void:
 	await wait(0.8 + Coop.link.round_trip)
 	var mine := {}
 	var theirs := {}
+	var odd: Array = []
 	# Something may be on its way at the very moment of looking. It has two more chances to arrive.
 	for turn in 3:
 		mine = digest()
 		theirs = await swap("%s%d" % [name_, turn], mine)
+		# In a fight that goes on, another one is on its way each time. Only one that stays unknown to either is wrong.
+		var only: Array = (mine.foes.keys() + theirs.get("foes", {}).keys()).filter(func(id: int) -> bool: return not (mine.foes.has(id) and theirs.get("foes", {}).has(id)))
+		odd = only if turn == 0 else only.filter(func(id: int) -> bool: return odd.has(id))
+		if only:
+			note("%s: only one of the two has %s; so all along %s" % [name_, only, odd])
+		if theirs.has("foes") and odd.is_empty():
+			for id: int in only:
+				mine.foes.erase(id)
+				theirs.foes.erase(id)
 		mine.erase("checkpoint")
 		theirs.erase("checkpoint")
 		if _alike(mine, theirs) or theirs.is_empty():
