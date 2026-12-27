@@ -153,7 +153,7 @@ def spot(name, x, y, z):
 def laboratory(L):
     x, y, z = camps.HER; yaw = camps.HER_YAW
     at = lambda dx, up, dz: (lambda q: (q[0], y + up, q[1]))(camps.local(x, z, yaw, dx, dz))
-    L.node("CisternFlag", (x - .2, y + 1.4, z - 1.2), name="AtHer", size=[3.6, 2.8, 3.6], flag="l3_at_her")
+    L.node("CisternFlag", (x - .2, y + 1.4, z - 1.2), name="AtHer", size=[3.6, 2.8, 3.6], flag="l3_at_her", together=9.0)
     L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found", extra_reach=.8); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL
