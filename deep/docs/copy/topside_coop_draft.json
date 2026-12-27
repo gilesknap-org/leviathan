@@ -4,7 +4,7 @@
     {
       "id": "cord",
       "when": "the cord by the window in the lamp room; follows 'Hold E'",
-      "text": "to hold the board open"
+      "text": "to keep the board open"
     },
     {
       "id": "mast_end",
@@ -28,7 +28,7 @@
       "id": "pz_lens_hint_2_d",
       "who": "tully",
       "when": "second hint in the lamp room, for two; the third stays as it is for one player",
-      "text": "At the window, say which marks are lit. At the prisms, bend a bar towards the fat side until you hear the one you want."
+      "text": "At the window, call out which marks are lit. At the prisms, remember that light bends towards the fat side."
     }
   ]
 }

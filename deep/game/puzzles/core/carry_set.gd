@@ -1,5 +1,6 @@
 class_name CarrySet extends Node3D
 # The places a few CarryPieces can be in, one each, and the hand that holds one of them.
+# With two, what the one has in the hand is gone for the other, and the host says who has it if both reach at once.
 
 class Slot extends PuzzlePiece:
 	var carry: CarrySet
@@ -22,6 +23,8 @@ var places: Array[Transform3D] = []
 var slots: Array[Slot] = []
 var items: Array[CarryPiece] = []
 var held: CarryPiece
+## What the other player has in the hand.
+var theirs: CarryPiece
 ## Where the thing is held: right, up, back from the eye.
 var hand := Vector3(0.26, -0.17, -0.55)
 var hand_turn := Vector3(-0.15, -0.25, 0.06)
@@ -56,8 +59,16 @@ func at(place: int) -> CarryPiece:
 			return i
 	return null
 
+func _ready() -> void:
+	Coop.tale.readied.connect(func() -> void:
+		if held and Coop.host:
+			_puzzle.say_hand(&"pick", held))
+
 func pick(item: CarryPiece, player: Player) -> void:
+	if item == theirs:
+		return
 	held = item
+	_puzzle.say_hand(&"pick", item)
 	_holder = player
 	PuzzleSound.play(&"paper", item.global_position, -6.0)
 	item.hold_in(player)
@@ -73,11 +84,39 @@ func put(place: int) -> void:
 	_holder = null
 	item.hold_in(null)
 	_offer()
+	_puzzle.say_hand(&"drop", item)
 	if place == item.value:
 		PuzzleSound.play(item.tick_sound, item.global_position, -7.0)
 		item.set_down.emit(item)
 	else:
 		item.try_value(place)
+
+## The other player has taken it. Host: false when it is in the hand here, so that they have to give it back.
+func they_pick(item: CarryPiece) -> bool:
+	if held == item:
+		if Coop.host:
+			return false
+		give_back()
+	theirs = item
+	_show_theirs()
+	return true
+
+func they_drop() -> void:
+	theirs = null
+	_show_theirs()
+
+## Taken from the hand again: the other one was quicker.
+func give_back() -> void:
+	if held:
+		var item := held
+		held = null
+		_holder = null
+		item.hold_in(null)
+		_offer()
+
+func _show_theirs() -> void:
+	for i in items:
+		i.visible = i != theirs
 
 func _offer() -> void:
 	for s in slots:
@@ -87,5 +126,7 @@ func _offer() -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Leave the room and it goes back where it was.
+	if theirs and not Coop.together():
+		they_drop()
 	if held and (not is_instance_valid(_holder) or _holder not in _puzzle._inside or _puzzle.is_solved):
 		put(held.value)
