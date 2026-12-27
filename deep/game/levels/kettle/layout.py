@@ -621,12 +621,12 @@ def holding_out(L):
     m = Mesh()
     for x, w in ((2.0, 0.055), (2.085, 0.05), (2.17, 0.055)):
         m.beam("steel_dark", (x, 0.0, 9.62), (x + 0.01, 1.68, 9.93), (w, 0.022), up=(0, 0, 1), bevel=0.004, grime=0.3)
-    m.beam("wood", (1.84, 0.0, 9.5), (1.85, 1.86, 9.89), (0.1, 0.1), up=(0, 0, 1), bevel=0.01, grime=0.4); m.box("wood_dark", (0.2, 0.07, 0.16), (1.845, 1.8, 9.86), euler(12), bevel=0.01)
+    m.beam("wood", (1.91, 0.0, 9.5), (1.915, 1.86, 9.89), (0.1, 0.1), up=(0, 0, 1), bevel=0.01, grime=0.4); m.box("wood_dark", (0.2, 0.07, 0.16), (1.91, 1.8, 9.86), euler(12), bevel=0.01)
     for x in (2.27, 3.8):
         for y in (0.3, 0.72, 1.36):
             m.span("steel_dark", (x - 0.035, y - 0.05, 9.9), (x + 0.035, y - 0.035, 10.0), bevel=0.004); m.span("steel_dark", (x - 0.035, y - 0.05, 9.9), (x + 0.035, y + 0.04, 9.912), bevel=0.004)
     L.mesh(m, solid=False, name="Bars")
-    add(L, things.stuffed_vent(), 1.0, 2.5, 9.985, 0, "StuffedVent")
+    add(L, things.stuffed_vent(), 0.68, 2.5, 9.985, 0, "StuffedVent")
 
 
 def staff(L):
