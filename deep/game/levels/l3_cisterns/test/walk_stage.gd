@@ -283,7 +283,7 @@ func _go(step: Array) -> bool:
 			player.view.set_facing(atan2(-to.x, -to.z), -0.1)
 		_press(&"move_forward", flat > 0.35)
 		_press(&"crouch", dive and swim.afloat and to.y < -0.3)
-		_press(&"jump", swim.under and to.y > 0.3)
+		_press(&"jump", swim.under and to.y > 0.3 or step[0] == "board" and swim.afloat)
 		if left < best - 0.05:
 			best = left
 			stuck = 0.0
@@ -298,14 +298,14 @@ func _go(step: Array) -> bool:
 	await _picture(step[0])
 	return Vector2(goal.x - player.global_position.x, goal.z - player.global_position.z).length() < 1.6 and absf(goal.y - player.global_position.y) < 2.6
 
-## At high water one easily swims under a raft instead of on to it, and up in the hollow below the ledge. A person sees that,
-## swims clear and tries again; pushing on there leads nowhere at any tide.
+## Without a jump at the rim one swims under a raft instead of on to it, and up in the hollow below the ledge. Whoever ends up
+## there swims clear and tries again; pushing on leads nowhere at any tide.
 func _ride(id: String, beside: Vector3) -> bool:
 	var raft: CisternRaft = level.get_node("Play/" + id)
 	for tries in 6:
-		await _go(["go", raft.global_position, 6.0])
+		await _go(["board", raft.global_position, 6.0])
 		await _wait(0.5)
-		if player.motor.on_ground and absf(player.global_position.y - raft.global_position.y) < 0.4:
+		if player.motor.on_ground and (player.global_position - raft.global_position).length() < raft.radius:
 			var time := 0.0
 			while WorldFx.tide < 1.0 and time < 40.0:
 				await _tick()
