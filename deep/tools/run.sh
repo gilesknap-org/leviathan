@@ -57,9 +57,12 @@ shared() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -s 8; e
 exclusive() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -x 8; exec 7>&-; }
 hidden() {
 	# The display is never smaller than the window.
-	local w=${size%x*} h=${size#*x}
+	local w=${size%x*} h=${size#*x} chip=()
+	# Without an Nvidia card, the processor's own graphics chip draws, some ten times faster than the processor. Mesa
+	# offers a hidden display to it only when asked to.
+	if [ ! -e /dev/nvidiactl ] && [ -w /dev/dri/renderD128 ]; then export MESA_VK_WSI_DEBUG=sw; chip=(--gpu-index 0); fi
 	timeout "$limit" xvfb-run -a -s "-screen 0 $((w > 2560 ? w : 2560))x$((h > 1440 ? h : 1440))x24" "$godot" --path "$game" \
-		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
+		--audio-driver Dummy --resolution "$size" "${chip[@]}" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
 }
 
 # If memory runs out, our job goes, not somebody's desktop or server. Kubernetes gives its pods up to 999.

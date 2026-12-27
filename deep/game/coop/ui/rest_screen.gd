@@ -1,7 +1,7 @@
 class_name CoopRestScreen extends Screen
 # After the last chapter there is for two so far. Marlow takes both back to the page where a game is chosen.
 
-const TITLE := "Station Nine complete"
+const TITLE := "%s complete"
 const TEXT := "That’s as far as you can go together for now. If the next chapter opens to two players, choose Continue to pick up here with all your gear."
 
 ## What went wrong with saving, if anything did.
@@ -14,7 +14,7 @@ func _build() -> void:
 	_backdrop.color = Color.BLACK
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
-	var menu := CoopScreen.make_menu(self, TITLE, "Two players")
+	var menu := CoopScreen.make_menu(self, TITLE % Game.title_of(Game.level_id), "Two players")
 	var text := Look.label(TEXT, 28, Look.BONE, &"Light")
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu.add_child(text)

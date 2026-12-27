@@ -30,6 +30,11 @@ func _direct() -> void:
 	var tully := actor(TULLY, _floor(31.75, 32.15), 134.0)
 	tully.settle_into(&"sad", 0.0)
 	tully.hide()
+	# The other one hangs back where they came in, and has put the lamp out.
+	var pal := other(_floor(31.1, 31.35), 156.0)
+	if pal:
+		pal.lit(false)
+		pal.look(HEAD)
 	# The kit's figure has a hand and a back worth looking at, and a face that is better soft
 	var herself := ResourceLoader.exists(CisternVance.HERSELF)
 	# Somebody listening at a wall. Marlow stops, and comes down to her height.

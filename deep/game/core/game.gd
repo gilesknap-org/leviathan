@@ -24,9 +24,9 @@ signal chapter_failed(text: String)
 ## are not offered it.
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine", pair = true},
-	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = false},
-	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = false},
-	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = false},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
+	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = false},
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},

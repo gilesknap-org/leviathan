@@ -89,7 +89,8 @@ func _start() -> void:
 		z.player_left.connect(_out_of.bind(z))
 	_hook(&"HubSeen", func() -> void: Game.set_flag(&"l4_hub"))
 	_all_healed()
-	_hook(&"TheEnd", _end)
+	if _part(&"TheEnd"):
+		way_out(_part(&"TheEnd"), _end)
 	_hook(&"KinTrigger", func() -> void:
 		if escort.survivors():
 			Game.set_flag(&"l4_side"))

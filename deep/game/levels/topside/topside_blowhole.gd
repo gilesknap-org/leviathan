@@ -45,6 +45,7 @@ func _ready() -> void:
 	_rope.verb = "Climb down the rope"
 	_rope.position = Vector3(RADIUS + 0.7, 0.75, -0.6)
 	_rope.extra_reach = 0.8
+	_rope.takes_all = true
 	_rope.used.connect(_on_rope)
 	add_child(_rope)
 	_line.visible = false

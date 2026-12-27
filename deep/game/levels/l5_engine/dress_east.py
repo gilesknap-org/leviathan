@@ -138,6 +138,18 @@ def ring(L):
     for phi, r, n, s in ((52, 31, "growth_large", 0.9), (72, 30, "growth_medium", 1.2), (40, 27, "growth_medium", 1.0), (66, 22, "growth_large", 0.8), (84, 26, "eggs_medium", 1.0), (30, 29, "eggs_small", 1.0), (57, 34, "eggs_large", 0.9)): L.piece(n, *p3(at(phi, r, 0.02)), phi * 3, scale=s, collide=False); L.pieces[-1]["drop"] = True
     L.litter((-38, -1, -38), (38, 4, 38), amount=0.8); arc = P.arc(-52, 84, 28, 0, step=8); L.path(*[p3(p) for p in arc], width=2.2); L.path(*[p3(p) for p in P.arc(94, 200, 31, 2.2, step=8)], width=2.0)
     for phi, y, n in ((22, 25.0, "drill_pipe_stack"), (36, 24.6, "crate_wood"), (39, 21.5, "gas_bottle"), (100, 25.2, "barrel_group"), (85, 25.4, "crate_steel"), (90, 25.6, "cable_bundle"), (3, 24.6, "cable_reel"), (-6, 21.4, "toolbox"), (55, 29.2, "crate_wood_small"), (68, 29.3, "crate_wood_small")): L.piece(n, *p3(at(phi, y, 8.0)), phi + 90 if "stack" in n else phi + 20)
+    # Behind the ring's outer edge the floor lies two metres lower. Whoever falls in there walks out over boards: up along the edge to the rib of rock and over it,
+    # and beyond the rib. Too narrow for the wardens' map (nav.res), so nothing follows anybody up them; the links are the player's alone.
+    # One piece each, bent so that the head lies square on the ring, and 7 cm clear of the rock all along: a joint or a stone that shows through stops a slow walker.
+    for i, way in enumerate((((24.03, 0.1, -24.43), (25.75, 2.26, -21.38), (25.74, 2.33, -20.86)), ((32.31, 0.59, -14.98), (32.62, 2.16, -12.42), (32.24, 2.25, -11.15)))):
+        P.solid(L, P.walkway(way, width=0.75, rails="", plank=True), f"RingBoards{i}", far=60)
+    m = Mesh()          # a hand lamp on a stake beside either foot, for it is dark down there
+    for (x, y, z), tall in (((24.55, 0.19, -24.72), 1.2), ((32.9, 1.51, -15.05), 0.5)):
+        q = np.array([x, y + tall - 0.32, z]); n = np.array([0.18, 0, -0.06]); g = q - n; m.beam("wood_dark", (x, y - 0.25, z), (x, y + tall, z), (0.07, 0.07), grime=0.4); m.tube("steel", [q + (0, 0.27, 0), g + (0, 0.29, 0), g + (0, 0.2, 0)], 0.008, 5)
+        m.cyl("steel_dark", 0.06, 0.04, g - (0, 0.1, 0), seg=12); m.cyl("lamp_amber", 0.045, 0.15, g - (0, 0.06, 0), seg=12); m.cyl("steel_dark", 0.065, 0.04, g + (0, 0.09, 0), seg=12); m.cyl("steel_dark", 0.03, 0.08, g + (0, 0.13, 0), seg=10)
+        L.light("fill", *p3(g - (0.15, -0.05, -0.1)), reach=6, energy=1.8, color="ffb868")
+    L.mesh(m, solid=False, name="RingLamps", far=60)
+    for foot, on in (((24.03, 0.1, -24.43), (25.6, 2.4, -19.9)), ((31.6, 0.62, -15.9), (32.1, 2.25, -10.4))): L.link(foot, on, kind="jump", enemies=False)
     for i, (phi, y) in enumerate(((-22, 1.4), (14, 6), (40, 4), (86, 5), (104, 6), (150, 7), (172, 8), (-60, 7), (-90, 8), (-130, 4), (-42, 12), (66, 9))): hang(L, ("vessel_opening", "drill_pipe_wound", "vessel_gill")[i % 3], at(phi, 30, y + 0.6), at(phi, 1), sink=0.12, scale=(1.3, 1.0, 1.8)[i % 3], far=14)
 
 

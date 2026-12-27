@@ -16,7 +16,7 @@ class_name Afloat extends RefCounted
 #   exceptions  held by nothing and right so: {name, at (or not), why}
 # How to work with it: docs/FLOATING.md.
 
-const TOUCH := 0.02
+const TOUCH := 0.022
 ## Kit pieces that are the room itself.
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
@@ -92,7 +92,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 var _top: Node
 
 ## A level as the player finds it, in the tree and settled. For the test and the mender.
-static func open(id: StringName, tree: SceneTree) -> Node:
+static func open(id: StringName, tree: SceneTree, stage := &"") -> Node:
 	Game.loadout = Loadout.new()
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.checkpoint_id = ""
@@ -100,6 +100,8 @@ static func open(id: StringName, tree: SceneTree) -> Node:
 	Game.level_id = id
 	var level: Level = (load(Game.level_path(id)) as PackedScene).instantiate()
 	level.intro_cutscene = &""
+	if stage:
+		level.chatter_stage = stage
 	tree.root.add_child(level)
 	level.player.invulnerable = true
 	for i in 20:

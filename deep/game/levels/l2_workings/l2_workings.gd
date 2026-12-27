@@ -168,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	_free_boss(delta)
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
-	lever.verb = _lever_verb if _all_aboard() else "Wait for " + Coop.partner_name()
+	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
 		var bit := _bits[i]
 		var on := bool(Game.flag("l2_rig%d" % (i + 1)))
@@ -429,7 +429,7 @@ func _pump_scene() -> void:
 
 ## Leaving the level cuts a scene short, and what waited for its end then runs: a load must not save.
 func _keep(checkpoint: Checkpoint) -> void:
-	if player.alive and not Game._busy:
+	if await Coop.until_up() and not Game._busy:
 		checkpoint.activate()
 
 func _tank() -> void:

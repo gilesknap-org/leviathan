@@ -1,17 +1,22 @@
 class_name CoopExtra extends Node3D
-# The other player in a cutscene: their body, standing where the scene wants it and doing as it says. Made by
-# Staging.other(). Whoever they really are stands wherever the scene found them, unseen.
+# A player in a cutscene, seen from outside: their body, standing where the scene wants it and doing as it says. Made by
+# Staging.other() and Staging.me(). Whoever they really are stands wherever the scene found them, unseen.
 
 ## What they do when nothing else is asked of them.
 var rest := &"idle"
 var suit: CoopSuit
+## 0 Marlow, 1 Moss.
+var number := 0
 
 var _at: Variant
 ## How far the head has turned: about the neck, in the body's own directions.
 var _head := Vector2.ZERO
 var _path := PackedVector3Array()
+var _speaking := 0.0
+var _clock := 0.0
 
-func setup(number: int, clip: StringName) -> void:
+func setup(number_: int, clip: StringName) -> void:
+	number = number_
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	suit = CoopSuit.body(number)
 	add_child(suit.model())
@@ -34,7 +39,17 @@ func walk(points: PackedVector3Array, clip := &"walk") -> void:
 	_path = points
 	play(clip)
 
+## A line has begun. There is no mouth to be seen, so the helmet says who speaks.
+func speak(seconds: float) -> void:
+	_speaking = seconds
+
+## Where the helmet is.
+func head() -> Vector3:
+	return suit.bones.global_transform * suit.at("head").origin
+
 func _process(delta: float) -> void:
+	_clock += delta
+	_speaking = maxf(_speaking - delta, 0.0)
 	if _path:
 		var to := _path[0] - position
 		to.y = 0.0
@@ -51,6 +66,8 @@ func _process(delta: float) -> void:
 	if _at != null:
 		var way := to_local((_at as Node3D).global_position if _at is Node3D else (get_parent() as Node3D).to_global(_at)) - Vector3.UP * float(suit.info.eye_height)
 		want = Vector2(clampf(atan2(way.y, Vector2(way.x, way.z).length()), -0.7, 0.7), clampf(atan2(-way.x, -way.z), -1.2, 1.2))
+	if _speaking > 0.0:
+		want += Vector2(sin(_clock * 5.3) * 0.5 + sin(_clock * 8.9) * 0.5, sin(_clock * 2.3) * 0.6) * 0.09 * minf(_speaking * 2.0, 1.0)
 	_head = _head.lerp(want, 1.0 - exp(-5.0 * delta))
 
 func _shape() -> void:

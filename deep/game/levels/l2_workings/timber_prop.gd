@@ -27,7 +27,7 @@ func _ready() -> void:
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.15
 	trunk.bottom_radius = 0.17
-	trunk.height = height
+	trunk.height = height - 0.01
 	trunk.radial_segments = 10
 	trunk.material = WorldMaterials.find("wood")
 	post.mesh = trunk

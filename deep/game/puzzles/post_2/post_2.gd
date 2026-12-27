@@ -167,13 +167,15 @@ func _sound() -> void:
 	_busy = false
 
 func _played(note: StringName) -> void:
-	if voice.singing or _made.is_empty():
+	var fresh := voice.singing or _made.is_empty()
+	voice.hear(note)
+	if fresh:
 		if not arrived:
 			board.wipe()
-		_made.clear()
+		# It may carry on what was played a while ago.
+		_made = voice.run.slice(0, -1)
 	board.mark(note, _made.size() % board.columns, false)
 	_made.append(note)
-	voice.hear(note)
 
 func _heard(_word: StringName) -> void:
 	_made.clear()
