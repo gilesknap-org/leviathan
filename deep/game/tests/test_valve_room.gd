@@ -5,6 +5,8 @@ extends Node
 
 const ROOM := AABB(Vector3(-20.6, -4.2, -52.6), Vector3(13.2, 4.4, 9.2))
 const EYES := -2.4
+## What stands further off than this from a face can be walked round.
+const NEAR := 0.6
 ## A face may be this much behind something: the wall's grain is 2 mm.
 const CLEAR := 0.001
 const SIGN := "name_u_safe_room"
@@ -69,7 +71,7 @@ func _before(eye: Vector3, point: Vector3, own: Array) -> Node:
 	return null
 
 ## The share of a flat face that is hidden, and by what. `face`: its middle, turned so that +Z looks at the reader.
-func _hidden(face: Transform3D, wide: float, tall: float, eye: Vector3, own: Array, round := false) -> Array:
+func _hidden(face: Transform3D, wide: float, tall: float, eye: Vector3, own: Array, round := false, near := INF) -> Array:
 	var shut := 0
 	var all := 0
 	var by := {}
@@ -79,7 +81,8 @@ func _hidden(face: Transform3D, wide: float, tall: float, eye: Vector3, own: Arr
 			if round and at.length() > wide * 0.49:
 				continue
 			all += 1
-			var in_the_way := _before(eye, face * Vector3(at.x, at.y, CLEAR), own)
+			var point := face * Vector3(at.x, at.y, CLEAR)
+			var in_the_way := _before(point.move_toward(eye, near), point, own)
 			if in_the_way:
 				shut += 1
 				by[String(in_the_way.get_parent().name) + "/" + in_the_way.name] = true
@@ -90,7 +93,7 @@ func _read(what: String, face: Transform3D, wide: float, tall: float, own: Array
 	for turn: float in [0.0, -50.0, 50.0]:
 		var eye := face.origin + off.rotated(Vector3.UP, deg_to_rad(turn)) * 1.6
 		eye.y = EYES
-		var got := _hidden(face, wide, tall, eye, own, round)
+		var got := _hidden(face, wide, tall, eye, own, round, NEAR)
 		print("VALVES %s from %+.0f degrees: %.0f %% hidden %s" % [what, turn, got[0] * 100.0, got[1]])
 		if got[0] > 0.0:
 			bad.append("%s, from %+.0f degrees: %.0f %% of it is behind %s" % [what, turn, got[0] * 100.0, got[1]])
@@ -99,7 +102,8 @@ func _faces(room: PairValves) -> void:
 	var v := room.valves
 	var lids: Array = room.covers.duplicate()
 	# The front of the disc, and its own needle and marks lie on it
-	for d: Array in [["the gauge", v._main_needle, 0.45], ["water gauge 1", v._needles[0], 0.22], ["water gauge 4", v._needles[3], 0.22]]:
+	for d: Array in [["the gauge", v._main_needle, 0.45], ["water gauge 1", v._needles[0], 0.22], ["water gauge 2", v._needles[1], 0.22],
+			["water gauge 3", v._needles[2], 0.22], ["water gauge 4", v._needles[3], 0.22]]:
 		var dial := (d[1] as Node3D).get_parent() as Node3D
 		_read(d[0], dial.global_transform.translated_local(Vector3(0, 0, 0.026)), d[2] * 2.0, d[2] * 2.0, [dial] + lids, true)
 	var crest: Node3D = v.get_node(^"Crest")
