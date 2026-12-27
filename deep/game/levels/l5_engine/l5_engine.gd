@@ -187,11 +187,11 @@ func _back_to_the_last_word() -> void:
 ## Come back to with the bore out and nothing said yet: she is as still as she was.
 func _still_silent() -> void:
 	_nobody_left()
-	if Coop.guest:
-		return                                   # hears from the host how far it has come: _tell_newcomer()
 	bore.gone()
 	heart.stop()
 	_hush(true)
+	if Coop.guest:
+		return                                   # hears from the host how far it has come: _tell_newcomer()
 	if Game.flag(&"l5_kept"):
 		_chimes()
 	else:
