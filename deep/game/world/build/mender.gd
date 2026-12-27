@@ -32,6 +32,8 @@ func run(level_id: String) -> void:
 	var count := {}
 	var pushed := {}
 	for f in found:
+		if f.volume > 0.0:
+			continue        # loose rock: that is for the layout
 		var it := scan.items[f.index]
 		var top := _flat_node(it.node)
 		var how := ""

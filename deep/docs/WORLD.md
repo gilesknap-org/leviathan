@@ -35,6 +35,7 @@ melt into each other. Noise then adds beds, blocks and cracks, except on flat fl
 | `shaft(x, z, radius, y0, y1, top_radius=)` | vertical pit; 60 m is fine |
 | `ledge(a, b, width=2, thick=1.2)` fills | shelf whose top runs from a to b |
 | `pillar(x, z, y0, y1, radius=)`, `arch(a, b, rise, radius=)` fill | column, natural bridge |
+| `core(x, z, y0, y1, radius=)` late fill | makes a broken pillar whole, or closes a cleft: laid after all cuts |
 | `terrain((x0, z0, x1, z1), height)` | open sky above a numpy function `height(x, z)` |
 | `carve_box(lo, hi)`, `fill_box(lo, hi)` | exact boxes with no noise |
 
