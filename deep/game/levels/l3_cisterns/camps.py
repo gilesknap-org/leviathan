@@ -103,7 +103,7 @@ def boat_camp(L):
     # Word cards on a line, for an echo
     a, b = (-4.9, y + 1.75, -46.4), (-3.5, y + 1.8, -49.8)
     yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
-    at = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - .16 * 4 * t * (1 - t) - .115, a[2] + (b[2] - a[2]) * t) for t in (.08 + i * .14 for i in range(7))]
+    at = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - .16 * 4 * t * (1 - t) - .115, a[2] + (b[2] - a[2]) * t) for t in (.08 + i * .113 for i in range(7))]        # the wall takes the last of the line
     string(L, a, b, .16, [(x, h + .106, z) for x, h, z in at])
     for i, w in enumerate(("hello", "here", "please", "yes", "no", "light", "water")):
         card(L, w, *at[i], yaw + 180 + (i % 3 - 1) * 5, roll=(i % 2) * 4 - 2)

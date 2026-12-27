@@ -126,6 +126,8 @@ func _mast() -> void:
 	_put(_land(mine.global_position + side * 0.9))
 	await _meet("at the mast")
 	_good(piece._ends[0].global_position.distance_to(piece._ends[1].global_position) > 4.5, "too far apart for one")
+	# The level offers it to one as the flag comes; the piece takes that back a tick later
+	await _secs(0.2)
 	_good(not (_find("Lift") as Interactable).enabled, "and nobody lifts it alone")
 	var before: Vector3 = (get_tree().get_nodes_in_group(&"fallen_mast")[0] as Node3D).position
 	if host:
