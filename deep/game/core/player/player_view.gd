@@ -19,8 +19,6 @@ var lamp := SpotLight3D.new()
 var hands := Node3D.new()
 var assist := AimAssist.new()
 var lamp_on := true
-## The physics step in which the player was last set down somewhere.
-var _set_down := -1
 ## With the lamp out, this much of it is left: a low, wide light for a face close by. See MeasureDoor.
 var lamp_low := 0.0
 ## The physics step in which the player was last set down somewhere.
