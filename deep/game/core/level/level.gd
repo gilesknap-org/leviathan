@@ -58,6 +58,8 @@ func _ready() -> void:
 	_begin.call_deferred()
 
 func _begin() -> void:
+	# A guest has its own save open, and what it knows of finished chapters and openings is the host's
+	var into := "" if Coop.guest else SaveFile.path
 	await get_tree().physics_frame
 	while Game.placing:
 		await get_tree().process_frame
@@ -69,8 +71,8 @@ func _begin() -> void:
 		if intro_cutscene:
 			var seen: bool = Game.openings.has(String(level_id))
 			await Story.cutscene(intro_cutscene, seen)
-			# Left in the middle of it, the save may already be another one's
-			if not seen and is_inside_tree() and process_mode != PROCESS_MODE_DISABLED:
+			# Left in the middle of it, the save may already be another one
+			if not seen and is_inside_tree() and process_mode != PROCESS_MODE_DISABLED and SaveFile.path == into:
 				Game.openings[String(level_id)] = true
 				Game.save_completed()
 	_start()

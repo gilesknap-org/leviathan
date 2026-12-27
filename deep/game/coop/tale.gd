@@ -204,6 +204,7 @@ func _on_joined() -> void:
 
 func _on_left() -> void:
 	_met = false
+	_wants_in = -1
 	_their_done = false
 	_their_hold = false
 	if not Coop.guest and is_instance_valid(Game.level):
