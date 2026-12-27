@@ -924,7 +924,7 @@ size = Vector3(2, 3, 2)
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -1.45, 0)
 
 [node name="ToKettle" type="Node3D" parent="Play" unique_id=1698561766]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 83.8, 1.25, 0.6)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 83.665, 1.46, 0.6)
 script = ExtResource("32_xlgus")
 to = &"kettle"
 arrive = "Play/StopStaff"

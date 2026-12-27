@@ -74,7 +74,7 @@ def machines(L):
     L.node("HeightsGate", (GATE, 0, 0), name="Gate"); L.node("TriggerVolume", (81.7, 1.5, 0), name="WayOut", size=(4.2, 3, 7.6), monitoring=False)
     # Up the stairs again later, to look round: one stands here, and the plate by the door leads down again
     L.checkpoint("CheckStairs", 81.6, 0, 0, yaw=90, size=(2, 3, 2), monitoring=False)
-    L.node("WayBack", (83.8, 1.25, 0.6), 90, name="ToKettle", to="kettle", arrive="Play/StopStaff", stop="Play/CheckStairs", verb="to go down to the Kettle")
+    L.node("WayBack", (83.665, 1.46, 0.6), 90, name="ToKettle", to="kettle", arrive="Play/StopStaff", stop="Play/CheckStairs", verb="to go down to the Kettle")
     L.node("Node3D", (0, 0, 0), name="SkyDoor", children=[dict(type="AnimatableBody3D", name="SkyPanel", pos=(42, 0.6, -31.75), yaw=0, collision_layer=1, collision_mask=0, sync_to_physics=False)])
     for i, (x, y, z, yaw, k) in enumerate(dress.CABINETS):
         first = all(c[4] % 6 != k % 6 for c in dress.CABINETS[:i])               # one of each game talks back, and says what is on its own sign
