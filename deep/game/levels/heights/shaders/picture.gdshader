@@ -11,6 +11,8 @@ void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec4 t = texture(picture, UV);
 	if (t.a < 0.5) discard;
+	// From behind it is a bare board: nobody reads a sign in a mirror
+	if (!FRONT_FACING) t.rgb = vec3(0.62, 0.55, 0.44);
 	vec2 at = vec2(wpos.x + wpos.z, wpos.y);
 	float n = texture(noise, at * 0.35).r, run = texture(noise, vec2(at.x * 0.9, at.y * 0.06)).g;
 	// Printer's ink fades before enamel does: the reds first

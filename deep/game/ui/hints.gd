@@ -51,6 +51,11 @@ func _place() -> void:
 
 func _process(delta: float) -> void:
 	_place()
+	# Put by, not used up: what is left of it is said afterwards. The chapter is named after its opening scene, too, and the
+	# hints wait for that.
+	if Story.in_cutscene:
+		modulate.a = 0.0
+		return
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 else 0.0, delta * 4.0)
 	if _left > 0.0:
 		_left -= delta
@@ -59,9 +64,6 @@ func _process(delta: float) -> void:
 			_left = minf(_left, 1.5)
 		if not player.alive or Game.in_combat() and not &"heal" in _about:
 			_left = 0.0
-		return
-	# The chapter is named after its opening scene, and the hints wait for that.
-	if Story.in_cutscene:
 		return
 	_gap -= delta
 	_watch()
