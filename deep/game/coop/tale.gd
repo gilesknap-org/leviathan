@@ -202,6 +202,7 @@ func _on_joined() -> void:
 
 func _on_left() -> void:
 	_met = false
+	_wants_in = -1
 	_their_done = false
 	_their_hold = false
 	if not Coop.guest and is_instance_valid(Game.level):
@@ -283,9 +284,9 @@ func _on_started(level: Level) -> void:
 	Coop.people.enter(level)
 	level.hud._root.add_child(CoopHud.new())
 	if Coop.guest:
-		_arrived.rpc_id(1, epoch)
+		_say_arrived()
 	elif _wants_in == epoch:
-		_welcome()
+		_let_in()
 	elif not Coop.link.other and needs_two():
 		_wait_for_two()
 	if _alone_now:
@@ -302,6 +303,21 @@ func _arrived(at: int) -> void:
 		return
 	_wants_in = at
 	if _here_now:
+		_let_in()
+
+## Guest: here, and the line fit for what comes next.
+func _say_arrived() -> void:
+	var at := epoch
+	await Coop.link.steady()
+	if at == epoch and _here_now and Coop.active and Coop.link.other:
+		_arrived.rpc_id(1, at)
+
+func _let_in() -> void:
+	var at := epoch
+	var who := Coop.link.other
+	await Coop.link.steady()
+	# Meanwhile either may have gone, or somebody have been let in
+	if at == epoch and at == _wants_in and who and who == Coop.link.other and here(at):
 		_welcome()
 
 func _welcome() -> void:
