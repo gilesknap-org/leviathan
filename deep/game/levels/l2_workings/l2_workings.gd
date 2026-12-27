@@ -224,8 +224,8 @@ func _mind_the_edge(delta: float) -> void:
 		return
 	_footing_wait = 0.25
 	_look_in()
-	# One of them lost in a corner must not keep the way to the Sump shut
-	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() else 0.0
+	# One of them lost in a corner must not keep the way to the Sump shut. The guest knows of no fight, and is told by the host
+	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() and not Coop.guest else 0.0
 	if _lull > 15.0:
 		_switchyard.seal(false)
 		_waived = true
