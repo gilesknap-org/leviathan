@@ -58,6 +58,8 @@ func play(args: PackedStringArray) -> void:
 	me.invulnerable = true
 	for id: String in ["StoreStair", "LadderUp", "CulvertGate", "CulvertBolt", "HookStore"]:
 		_say(level.find_child(id, true, false) == null, "%s is not there for two" % id)
+	var map := (level.get_node(^"Navigation") as NavigationRegion3D).navigation_mesh.resource_path.get_file()
+	_say(map == "nav_two.res", "two have their own walking map, without the stair: %s" % map)
 	var rig: Node = LevelRig.new()
 	rig.name = "Rig"
 	level.add_child(rig)

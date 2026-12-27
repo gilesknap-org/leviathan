@@ -74,7 +74,7 @@ Read `player.motor.crouched`, `view.yaw`, `view.forward()`, `velocity`, `alive`,
 ## Two layers of one level
 
 Group **`coop_only`**: gone in a solo game. Group **`solo_only`**: gone when two play. Taken out as the level enters the tree, before any `_ready`, navigation or save key.
-Nothing outside a layer may refer to a node in it. Bake navigation with both present and keep gates out of it (doors already are).
+Nothing outside a layer may refer to a node in it. Bake navigation with both present and keep gates out of it (doors already are). A mesh of its own that is there for one only and can be walked on (`L.mesh(..., group=)`, solid) gives two a walking map of their own, `nav_two.res`; `Coop.prepare()` puts it in, and `run.sh test one_way` sees that nobody walks on what is not there.
 
 ## Which machine runs what
 
