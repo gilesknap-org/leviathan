@@ -348,6 +348,7 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 - **The torn lines** blow on the clock that both share; before, the guest neither saw nor heard them, and was burnt all the same.
 - **The air** carries each player on their own machine. The host's used to take hold of whichever came last.
 - **Biscuit** stays on land when the one it is with floats. **The small ones** look up at either.
+- **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
 
 - **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
 
