@@ -995,6 +995,118 @@ func _in_there(guns: Array[StringName] = [&"spanner", &"rivet_gun", &"breacher"]
 	await meet("in")
 	return true
 
+## The first seconds of a level: when each has what. WAYS: a new game; "saved", the host carries on a saved one; "again", the guest
+## comes back into one that goes on.
+func first() -> void:
+	impatient()
+	var still := float(OS.get_environment("STILL"))
+	Game.entering.connect(func(_id: StringName) -> void:
+		await wait(0.2)
+		OS.delay_msec(int(still * 1000.0)))
+	# The guest is there, and stands still again and again for its first pictures, as with a slow card
+	var draws := float(OS.get_environment("DRAWS"))
+	if not host and draws > 0.0:
+		Game.level_started.connect(func(_level: Node) -> void:
+			# Without a screen the first pictures are three
+			while Game.drawing:
+				OS.delay_msec(int(draws * 1000.0 / 3.0))
+				await get_tree().process_frame)
+	# The line fails for a moment, just as the host tells where the game is
+	var blink := float(OS.get_environment("BLINK"))
+	if host and blink > 0.0:
+		Coop.tale.readied.connect(func() -> void:
+			var out: String = side.folder.path_join("cable_out")
+			FileAccess.open(out, FileAccess.WRITE).store_string("x")
+			await wait(blink)
+			DirAccess.remove_absolute(out))
+	await _host_and_guest(func() -> void:
+		if side.real == "l1_station":
+			Game.new_game(Tuning.STANDARD)
+		else:
+			Game.start_level(side.real))
+	await _watch("new")
+	var ways := OS.get_environment("WAYS").split("+")
+	if "saved" in ways:
+		var marks := level.find_children("*", "Checkpoint", true, false)
+		var mark: Checkpoint = marks[marks.size() / 2]
+		me.place(Transform3D(Basis(), mark.global_position + Vector3(0.7 if host else -0.7, 0.2, 0)))
+		await wait(1.0)
+		if host and Game.checkpoint_id != StringName(level.get_path_to(mark)):
+			mark.activate()
+		await wait(2.0)
+		note("saved at %s, %s" % [Game.checkpoint_id, Game.objective])
+		await meet("saved")
+		if host:
+			await wait(0.5)
+		Game.to_title()
+		await until(func() -> bool: return Game.level == null and not Game.is_busy() and not Coop.active, 15.0)
+		await wait(1.0)
+		await _host_and_guest(Game.continue_game, "_saved")
+		await _watch("saved")
+	if "again" in ways:
+		if not host:
+			Game.to_title()
+			await until(func() -> bool: return Game.level == null and not Game.is_busy(), 15.0)
+			await wait(1.0)
+		else:
+			await until(func() -> bool: return Coop.link.other == 0, 30.0)
+		await meet("gone")
+		if not host:
+			Coop.join("127.0.0.1:%d" % side.port)
+		await until(func() -> bool: return Coop.link.other != 0, 25.0)
+		await _watch("again")
+
+func _host_and_guest(start: Callable, name_ := "") -> void:
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+	await meet("open" + name_)
+	if not host:
+		Coop.join("127.0.0.1:%d" % side.port)
+	check(await until(func() -> bool: return Coop.link.other != 0, 20.0), "they are together")
+	if host:
+		await wait(1.0)
+		start.call()
+
+## When each has what, counted from its level's being there, and what both know when nothing has come for 12 s.
+func _watch(way: String) -> void:
+	await until(func() -> bool: return is_instance_valid(Game.level) and Coop.active and Coop.tale._here_now, 90.0)
+	var from := Time.get_ticks_msec()
+	var was := {}
+	var course: Array = []
+	var peer: ENetPacketPeer = Coop.link._peer.get_peer(Coop.link.other)
+	var slow := 0
+	var last := from
+	var seen := 0.0		# when everything had been drawn once under the black, and when all was known
+	var knew := 0.0
+	# Not by the clock: a picture that stood still is no quiet time
+	var quiet := 0.0
+	while is_instance_valid(level) and Time.get_ticks_msec() - from < 90000 and (quiet < 12.0 or not Game.objective or not Coop.tale.settled()):
+		var again := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE))
+		slow = maxi(slow, again)
+		var now := {loading = Game.is_busy(), drawing = Game.drawing, settled = Coop.tale.settled(), objective = Game.objective, known = Coop.foes.count(),
+			there = level.find_children("*", "Enemy", true, false).size(), movers = Coop.world.movers.size(), scene = String(Coop.tale._scene),
+			partner = is_instance_valid(partner) and partner.visible, moves = is_instance_valid(me) and me.controlled}
+		for k: String in now:
+			if was.get(k) != now[k]:
+				last = Time.get_ticks_msec()
+				quiet = 0.0
+				if k == "drawing":
+					seen = (last - from) / 1000.0
+				elif k == "settled" and now[k]:
+					knew = (last - from) / 1000.0
+				course.append("%s %.2f s  %s: %s%s" % [way, (last - from) / 1000.0, k, now[k], "; a lost packet again after %d ms" % again if k in ["settled", "loading"] else ""])
+		was = now
+		await get_tree().process_frame
+		quiet += minf(get_process_delta_time(), 0.1)
+	for line: String in course:
+		note(line)
+	note("%s: a lost packet is sent again after up to %d ms" % [way, slow])
+	# Each of the two asks the line for up to 3 s. That is for a line which stays bad, not for one that is only long
+	if not host:
+		check(knew - seen < 2.5 + 4.0 * Coop.link.round_trip, "%s: told %.1f s after the last picture of the loading, with %d ms there and back" % [way, knew - seen, Coop.link.round_trip * 1000.0])
+	await meet("looked_" + way)
+	await compare(way)
+
 func real() -> void:
 	if not await _in_there():
 		return
@@ -1225,6 +1337,52 @@ func _process(_delta: float) -> void:
 
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene
+
+# ---- the ending --------------------------------------------------------
+
+## Skipped by the two at the start, among friends, while she rises, at the rail, as she dives and by the radio; then as the
+## level itself plays it.
+func ending() -> void:
+	if not await _in_there():
+		return
+	_impatient = false
+	me.invulnerable = true
+	for at: float in [0.5, 9.0, 36.0, 45.5, 60.0, 72.0]:
+		await _skip_ending(at, func() -> void: Story.cutscene(&"cs_ending"))
+		check(await until(func() -> bool: return me.controlled), "both can move again")
+		check(get_viewport().get_camera_3d() == me.view.camera, "and see with their own eyes")
+	await compare("after")
+	await _skip_ending(20.0, func() -> void: level._aboard())
+	check(await until(func() -> bool:
+		if Engine.get_process_frames() % 30 == 0:
+			key(KEY_E, Engine.get_process_frames() % 60 == 0)
+		return level.hud._open is Summary, 60.0), "both come to the summary")
+	key(KEY_E, false)
+
+func _skip_ending(at: float, begin: Callable) -> void:
+	await meet("begin%d" % at)
+	var before := _cast()
+	if host:
+		begin.call()
+	if not check(await until(func() -> bool: return Story.in_cutscene, 30.0), "the ending plays for both"):
+		return
+	Engine.time_scale = 4.0
+	await get_tree().create_timer(at, true).timeout
+	Engine.time_scale = 1.0
+	await meet("there%d" % at)
+	if host:
+		key(KEY_E, true)
+		await wait(1.5)
+	check(Story.in_cutscene, "one alone cannot skip it at %.1f s" % at)
+	await meet("alone%d" % at)
+	key(KEY_E, true)
+	check(await until(func() -> bool: return not Story.in_cutscene, 6.0), "both together can")
+	key(KEY_E, false)
+	await wait(0.3)
+	check(_cast() == before and not (level.get("ending") as Node3D).visible, "nothing of it is left")
+
+func _cast() -> int:
+	return level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is CoopExtra or n is Actor or n is Staging).size()
 
 # ---- ways out ----------------------------------------------------------
 

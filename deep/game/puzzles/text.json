@@ -49,8 +49,17 @@
   "hint_2_b": "There are two tracks through the middle. Leave the full wagon on one. What could use the other?",
   "hint_3": "Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.",
   "hint_3_b": "Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.",
+  "hint_1_d": "The driver has a fine view of the gauge. How does the yard look from outside?",
+  "hint_2_d": "Driver, call out when the gauge reads six tons. That is the full wagon.",
+  "hint_3_d": "Pull the full wagon to the middle and unhook it. Hold the points while the engine goes round behind it. Then push.",
   "sign_rule": "THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.",
-  "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D."
+  "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D.",
+  "climb_in": "Climb into the cab",
+  "drive_west": "to drive west",
+  "drive_east": "to drive east",
+  "hold_points": "to switch the points",
+  "hook": "Hook on",
+  "unhook": "Unhook"
  },
  "railway": {
   "hint_1": "The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.",

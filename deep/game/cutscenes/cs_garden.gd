@@ -135,6 +135,7 @@ func _settle() -> void:
 	_young.show()
 	_young.position = floor_at(BESIDE.x, BESIDE.y)
 	_young.rotation_degrees.y = toward(_young.position, Vector3(HERD[0].x, 0, HERD[0].y))
+	_legs().speed_scale = 1.0
 	_clip(_young, &"idle", true)
 	_graze()
 	for one: Node3D in _herd + [_young]:
@@ -214,11 +215,14 @@ func _clip(who: Node3D, clip: StringName, round_and_round := false) -> void:
 			player.get_animation(&"idle").loop_mode = Animation.LOOP_LINEAR
 			player.queue(&"idle")
 
+func _legs() -> AnimationPlayer:
+	return _young.find_children("*", "AnimationPlayer", true, false)[0]
+
 ## At a gallop over the ground, slowing at the last; its legs go as fast as it does.
 func _run(way: Array, seconds: float) -> void:
 	_young.show()
 	_clip(_young, &"run", true)
-	var legs: AnimationPlayer = _young.find_children("*", "AnimationPlayer", true, false)[0]
+	var legs := _legs()
 	var line := Curve2D.new()
 	for p: Vector2 in way:
 		line.add_point(p)

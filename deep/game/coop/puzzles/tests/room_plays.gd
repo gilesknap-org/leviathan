@@ -1,11 +1,14 @@
 class_name RoomPlays extends RefCounted
 # How two people play each room of the test level. Used by the solving pairs, and in part by those who misbehave.
 
-var level: CoopTest
+var level: Level
 var room: Node3D
 var a: Pilot
 var b: Pilot
 var log_: Array[String] = []
+var line: CoopLine:
+	get:
+		return CoopLine.current
 ## Ticks to allow for word to come back from another process.
 var lag := 0
 
@@ -24,12 +27,13 @@ func start(tree: SceneTree, number: int) -> void:
 	CoopTest.only = number
 	CoopTest.scripted = true
 	Game.checkpoint_id = ""
-	level = load("res://levels/coop_test/coop_test.tscn").instantiate()
+	var test: CoopTest = load("res://levels/coop_test/coop_test.tscn").instantiate()
+	level = test
 	tree.root.add_child(level)
 	tree.current_scene = level
-	room = level.rooms[0]
-	a = level.pilots[0]
-	b = level.pilots[1]
+	room = test.rooms[0]
+	a = test.pilots[0]
+	b = test.pilots[1]
 	await ticks(30)
 
 func end() -> void:
@@ -86,6 +90,19 @@ func eye(p: Pilot) -> Vector3:
 func fork(p: Pilot) -> Node:
 	return p.fork_tool()
 
+## What stands against somebody who cannot get on.
+func _touching(p: Pilot) -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.5
+	body.height = 1.5
+	ask.shape = body
+	ask.transform = Transform3D(Basis(), p.player.global_position + Vector3.UP * 0.95)
+	ask.collision_mask = p.player.collision_mask
+	ask.exclude = [p.player.get_rid()]
+	return p.player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
+		return "%s at %s" % ["/".join(String((hit.collider as Node).get_path()).split("/").slice(-3)), room.to_local((hit.collider as Node3D).global_position)])
+
 ## Walk through each point in turn.
 func go(p: Pilot, path: Array, most := 10.0, run := false) -> bool:
 	p.look = Vector3.INF
@@ -100,7 +117,7 @@ func go(p: Pilot, path: Array, most := 10.0, run := false) -> bool:
 			var t := tool(p)
 			var why := "" if not t is LineTool else " (alive %s, health %.0f, mode %s, braced %s, plug '%s', pins %s, hanging %s, stick %s, speed %s)" % [
 				p.player.alive, p.player.health, p.player.motor.mode, t.braced, t.plug, t.pins, t.hanging, p.player.motor.input_vector(), p.player.velocity]
-			fail("%s could not walk to %s, stuck at %s%s" % [p.player.name, step, where, why])
+			fail("%s could not walk to %s, stuck at %s, touching %s%s" % [p.player.name, step, where, _touching(p), why])
 			return false
 	p.goal = Vector3.INF
 	p.run_to = false
@@ -136,7 +153,7 @@ func clip(p: Pilot, thing: Node3D) -> bool:
 ## Unclip, as anybody does: look where there is nothing to clip to, and tap.
 func let_line_go(p: Pilot) -> bool:
 	for way: Vector3 in [Vector3(0, 6, 2), Vector3(2, 6, -2), Vector3(-2, 6, 0), Vector3(0, -6, 2)]:
-		if not level.line.strung():
+		if not line.strung():
 			break
 		p.look = eye(p) + way
 		await ticks(4 + lag)
@@ -144,14 +161,14 @@ func let_line_go(p: Pilot) -> bool:
 			p.tap(&"grapple")
 			await ticks(8 + lag)
 	p.look = Vector3.INF
-	return check(not level.line.strung(), "%s could not let the line go at %s" % [p.player.name, at(p)])
+	return check(not line.strung(), "%s could not let the line go at %s" % [p.player.name, at(p)])
 
 func brace(p: Pilot, on := true) -> void:
 	if tool(p).braced != on:
 		p.tap(&"crouch")
 		await until(func() -> bool: return tool(p).braced == on, 1.0 + lag / 20.0)
-	check(tool(p).braced == on, "%s brace %s failed at %s: ends %s, bends %d, line %.2f used %.2f, grips %s, partner %s" % [p.player.name, on, at(p), level.line.ends,
-		level.line.path.bends.size(), level.line.length, level.line.used, level.line.grips, at(a if p == b else b)])
+	check(tool(p).braced == on, "%s brace %s failed at %s: ends %s, bends %d, line %.2f used %.2f, grips %s, partner %s" % [p.player.name, on, at(p), line.ends,
+		line.path.bends.size(), line.length, line.used, line.grips, at(a if p == b else b)])
 
 ## Swing along `way` (world) until `when`, then leap.
 func swing(p: Pilot, way: Vector3, when: Callable, most := 20.0, helper: Pilot = null, shortest := 5.0, longest := 9.0) -> bool:
@@ -168,7 +185,7 @@ func swing(p: Pilot, way: Vector3, when: Callable, most := 20.0, helper: Pilot =
 		p.lean = way * (signf(v) if absf(v) > 0.05 else 1.0)
 		p.look = eye(p) + way * 10.0
 		if helper and t.hanging:
-			var l := level.line
+			var l := line
 			var hang := l.length - l.spent_beyond(int(t.slot))
 			var off := CoopLine.chest(p.player) - l.pivot_for(int(t.slot))
 			var x := absf(off.dot(way)) / maxf(hang, 0.5)
@@ -205,7 +222,7 @@ func solve(number: int) -> bool:
 	return await call("play_%d" % number)
 
 func _hang_from_gantry(up: Pilot, down: Pilot, x: float, edge: float, depth: float) -> bool:
-	if not level.line.strung():
+	if not line.strung():
 		await clip(up, down.player)
 	await brace(up)
 	down.goal = room.to_global(Vector3(x, 0, edge - 1.3))
@@ -217,7 +234,7 @@ func _hang_from_gantry(up: Pilot, down: Pilot, x: float, edge: float, depth: flo
 
 ## Until the line is this long.
 func reel(p: Pilot, to: float, most := 9.0) -> bool:
-	var l := level.line
+	var l := line
 	p.stick = Vector2(0, -1 if l.length < to else 1)
 	var ok := await until(func() -> bool: return absf(l.length - to) < 0.08, most)
 	p.stick = Vector2.ZERO
@@ -285,12 +302,12 @@ func haul_in(up: Pilot, down: Pilot, way: Vector3, top: float, most := 16.0) -> 
 		if grounded(down) and at(down).y > top - 0.15:
 			ok = true
 			break
-		if not level.line.strung():
+		if not line.strung():
 			break
 		await ticks(1)
 	up.stick = Vector2.ZERO
 	down.rest()
-	if level.line.strung():
+	if line.strung():
 		await brace(up, false)
 	return ok
 
@@ -334,7 +351,7 @@ func _through_live(walker: Pilot, holder: Pilot, path: Array, want := 0.35) -> b
 		walker.goal = room.to_global(step)
 		var ok := false
 		for i in 900:
-			var l := level.line
+			var l := line
 			# The one at the socket keeps it nearly tight.
 			var spare := l.length - l.used
 			holder.stick = Vector2(0, -1 if spare < want * 0.6 else (1 if spare > want else 0))
@@ -342,7 +359,7 @@ func _through_live(walker: Pilot, holder: Pilot, path: Array, want := 0.35) -> b
 			if walker.there():
 				ok = true
 				break
-		if not check(ok, "%s could not get to %s live, at %s, tripped %.1f, length %.1f used %.1f, bends %d" % [walker.player.name, step, at(walker), level.line.tripped, level.line.length, level.line.used, level.line.path.bends.size()]):
+		if not check(ok, "%s could not get to %s live, at %s, tripped %.1f, length %.1f used %.1f, bends %d" % [walker.player.name, step, at(walker), line.tripped, line.length, line.used, line.path.bends.size()]):
 			holder.stick = Vector2.ZERO
 			return false
 	holder.stick = Vector2.ZERO
@@ -362,8 +379,8 @@ func play_3() -> bool:
 	await ticks(5)
 	await go(b, [Vector3(4, 0, -7), Vector3(4, 0, -5), Vector3(4.8, 0, -4.4)])
 	await go(a, [Vector3(0.6, 0, -2.6)])
-	if level.line.strung():
-		await let_line_go(a if level.line.holds(0) else b)
+	if line.strung():
+		await let_line_go(a if line.holds(0) else b)
 	if not await clip(b, a.player):
 		return false
 	await use(b, room.sockets[1]._use)
@@ -376,13 +393,13 @@ func play_3() -> bool:
 	await ticks(3 + lag)
 	a.tap(&"grapple")
 	await ticks(12 + lag)
-	check(not level.line.strung(), "A could not let the line go")
+	check(not line.strung(), "A could not let the line go")
 	await go(a, [Vector3(-4, -0.6, -20.4), Vector3(-1.2, -0.6, -20.2)])
 	await use(a, room.release.use)
 	b.tap(&"jump")
 	await ticks(5)
-	if level.line.strung():
-		await let_line_go(b if level.line.holds(1) else a)
+	if line.strung():
+		await let_line_go(b if line.holds(1) else a)
 	return await go(b, [Vector3(4, 0, -5), Vector3(4, -0.6, -16), Vector3(1.4, -0.6, -17), Vector3(1.4, -0.6, -20.5)])
 
 ## Drive the hook to a place, in the crane's own terms.
@@ -470,7 +487,7 @@ func _fetch(driver: Pilot, rider: Pilot) -> bool:
 	if not await clip(rider, c.ring):
 		return false
 	rider.goal = room.to_global(Vector3(0, 0, -5.4))
-	check(await until(func() -> bool: return tool(rider).hanging, 4.0), "the second is not on the hook: %s, mode %s, ends %s, line %.2f used %.2f locked %s, ring %s, still %s %s" % [at(rider), rider.player.motor.mode, level.line.ends, level.line.length, level.line.used, level.line.locked, room.to_local(c.ring.global_position), tool(rider).braced, tool(rider).pins])
+	check(await until(func() -> bool: return tool(rider).hanging, 4.0), "the second is not on the hook: %s, mode %s, ends %s, line %.2f used %.2f locked %s, ring %s, still %s %s" % [at(rider), rider.player.motor.mode, line.ends, line.length, line.used, line.locked, room.to_local(c.ring.global_position), tool(rider).braced, tool(rider).pins])
 	rider.goal = Vector3.INF
 	await climb(rider, 6.5)
 	await drive(driver, room.levers[1], Vector2(-0.5, -8.4))
@@ -505,7 +522,7 @@ func _climb_out(p: Pilot) -> bool:
 
 ## Hanging: to this much line below the pivot.
 func climb(p: Pilot, to: float) -> bool:
-	var l := level.line
+	var l := line
 	var slot: int = tool(p).slot
 	var hang := func() -> float: return l.length - l.spent_beyond(slot)
 	var up: bool = hang.call() > to
@@ -525,7 +542,7 @@ func play_5() -> bool:
 	# Weigh it down: hauling on a taut line pulls the cage to me.
 	a.stick = Vector2(0, 1)
 	var ok := await until(func() -> bool: return lift.p < 0.03, 14.0)
-	if not check(ok, "A could not weigh the cage down: p %.2f, weights %s, line %.1f of %.1f" % [lift.p, lift.weights(), level.line.used, level.line.length]):
+	if not check(ok, "A could not weigh the cage down: p %.2f, weights %s, line %.1f of %.1f" % [lift.p, lift.weights(), line.used, line.length]):
 		return false
 	await go(b, [Vector3(1.0, 0, -3.6), Vector3(1.1, 0, -6), Vector3(3, 0.0, -6)])
 	check(lift.weights().x > 1.5, "B is not on the cage: %s at %s" % [lift.weights(), at(b)])
@@ -555,7 +572,7 @@ func play_6() -> bool:
 	await go(b, [Vector3(1.0, 0, -3.2)])
 	await clip(a, b.player)
 	await clip(a, room.wheel)
-	if not check(level.line.over != "", "the line is not through the wheel"):
+	if not check(line.over != "", "the line is not through the wheel"):
 		return false
 	await brace(a)
 	if not await _push(b, a, Vector3(0, 0, -5.4), Vector3.FORWARD, func() -> bool: return grounded(b) and at(b).z < -21.8):
@@ -565,7 +582,7 @@ func play_6() -> bool:
 	await brace(a, false) if tool(a).braced else null
 	await go(a, [Vector3(0, 0, -3.2)])
 	await clip(a, room.wheel)
-	if not check(level.line.over != "", "the second line is not through the wheel: %s" % [level.line.ends]):
+	if not check(line.over != "", "the second line is not through the wheel: %s" % [line.ends]):
 		return false
 	await brace(b)
 	return await _push(a, b, Vector3(0, 0, -5.4), Vector3.FORWARD, func() -> bool: return grounded(a) and at(a).z < -21.8)
@@ -599,7 +616,7 @@ func _step_off(p: Pilot, up: float, ledge: Vector3, most := 16.0) -> bool:
 	var ok := await until(func() -> bool: return at(p).y > up, most)
 	var o := b if p == a else a
 	if not check(ok, "%s was only lifted to %s: up %s, health %.0f, floor %s, line %s; partner at %s, up %s; held %s, q %.1f" % [p.player.name, at(p), Pair.is_up(p.player),
-			p.player.health, p.player.is_on_floor(), level.line.ends, at(o), Pair.is_up(o.player), room.locks._held, room.locks.q]):
+			p.player.health, p.player.is_on_floor(), line.ends, at(o), Pair.is_up(o.player), room.locks._held, room.locks.q]):
 		return false
 	p.goal = room.to_global(ledge)
 	p.look = Vector3.INF
