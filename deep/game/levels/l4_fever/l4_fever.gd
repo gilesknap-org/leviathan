@@ -189,7 +189,8 @@ func _meet_together() -> void:
 	_asking = true
 	var court := (_part("Meeting") as Node3D).global_position
 	var told := false
-	while not Coop.gathered(court, COURT):
+	# Somebody has to be there: whoever waited may have left the game, and the other is somewhere else
+	while not Coop.gathered(court, COURT) or Coop.active and Coop.nearest(court).global_position.distance_to(court) > COURT:
 		var first := Coop.nearest(court)
 		if first.global_position.distance_to(court) > COURT:
 			_asking = false                      # gone away again

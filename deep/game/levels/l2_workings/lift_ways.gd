@@ -38,6 +38,7 @@ func setup(lift: WorkingsLift, fight: EncounterZone, aboard: Callable) -> void:
 		var turn := -90.0 if i == 0 else 0.0
 		var box := Build.joint(post, "Box", Vector3.ZERO, Vector3(0, turn, 0))
 		Build.part(box, Build.block(Vector3(0.24, 0.34, 0.12), 0.015), Build.paint("b98a25", 0.3, 0.6))
+		Build.part(box, Build.block(Vector3(0.1, 0.26, 0.15), 0.01), grey, Vector3(0, 0, -0.125))        # its bracket
 		Build.part(box, Build.tube(0.055, 0.055, 0.05), Build.paint("a03224", 0.2, 0.5, 0.5), Vector3(0, -0.04, 0.075), Vector3(90, 0, 0))
 		post.used.connect(_on_call.bind(i))
 		calls.append(post)
