@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Engine asks of two (deep/docs/COOP_STORY.md, section 16).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, up, iron, ring, bore, strokes, words, out; the last four in this order
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, rise, iron, ring, bore, strokes, words, out; the last four in this order
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -337,7 +337,7 @@ func _words() -> void:
 # ---- the way out -------------------------------------------------------
 
 ## The first one up waits, may go back for the other, and nobody is lifted out of their climb.
-func _up() -> void:
+func _rise() -> void:
 	await _quiet_fights()
 	if host:
 		Game.set_flag(&"l5_brood_dead")
