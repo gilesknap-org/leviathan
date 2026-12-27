@@ -16,7 +16,7 @@ func play(args: PackedStringArray) -> void:
 	var port := int(args[1])
 	Settings.volatile = true
 	SaveFile.path = OWN
-	SaveFile.write(SaveFile.upgrade({level = "l2_workings", chapter = "l2_workings", step = 4, reached = ["l1_station", "l2_workings"], completed = MINE, openings = {l2_workings = true}}))
+	SaveFile.write(SaveFile.upgrade({level = "l2_workings", chapter = "l2_workings", step = 4, reached = ["l1_station", "l2_workings"], completed = MINE.duplicate(true), openings = {l2_workings = true}}))
 	if host:
 		if not _good(Coop.open_game(port).is_empty() and await _until(func() -> bool: return Coop.link.other != 0), "somebody joins"):
 			return
