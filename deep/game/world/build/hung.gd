@@ -47,6 +47,7 @@ func look(top: Node) -> Array[Sheet]:
 	_ray.hit_from_inside = false
 	_front = PhysicsServer3D.space_create()
 	_collect(top)
+	_collect_rock(false)
 	for i in items.size():
 		_embody(i)
 	for i in 3:

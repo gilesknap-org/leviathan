@@ -32,13 +32,26 @@ func _level(id: StringName) -> void:
 	var level := await Afloat.open(id, get_tree())
 	var scan := Afloat.new()
 	var list := []
+	var rock: Array[Dictionary] = []
 	for f in await scan.scan(level):
+		if f.volume > 0.0:
+			rock.append(f)
+			continue
 		if f.lead != f:
 			continue
 		if _only:
 			print("  %-5s %-52s %-24s gap %5.2f over %s  %s x%d" % [f.why, f.name, f.at.snapped(Vector3.ONE * 0.1), f.gap, f.over, f.note, f.count])
 		list.append({name = "%s %s" % [f.why, f.name], at = [f.at.x, f.at.y, f.at.z], size = f.size.length()})
 		bad.append("%s: %s at %s (%s)" % [id, f.name, f.at.snapped(Vector3.ONE * 0.1), f.why])
+	rock.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.volume > b.volume)
+	for f in rock:
+		if _only:
+			var stand := scan.nearest(f.at)
+			print("  loose rock %7.3f m3 at %-22s size %-20s nearest to stand %-22s %4.1f m" % [f.volume, f.at.snapped(Vector3.ONE * 0.1), f.size.snapped(Vector3.ONE * 0.1), stand.snapped(Vector3.ONE * 0.1), stand.distance_to(f.at)])
+		if Afloat.own_rules(id).get("rock_mended", false):
+			bad.append("%s: loose rock at %s" % [id, f.at.snapped(Vector3.ONE * 0.1)])
+	if rock and not Afloat.own_rules(id).get("rock_mended", false):
+		print("  %s: %d loose pieces of rock, not mended yet" % [id, rock.size()])
 	if OS.get_environment("LIST"):
 		FileAccess.open(OS.get_environment("LIST"), FileAccess.WRITE).store_string(JSON.stringify(list))
 	for word in OS.get_environment("ASK").split(",", false):
