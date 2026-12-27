@@ -153,7 +153,7 @@ def one(args, tied=False):
     env, words = environment(), " ".join(args)
     two = "coop/tests/pair.gd" in words or "puzzles/tests/net.gd" in words
     if env.get("QUICK", "8") != "0" and args[0] in ("headless", "test") and "--fixed-fps" not in args:
-        so = CACHE + "/quickclock.so"
+        so = env.get("QUICK_SO", CACHE + "/quickclock.so")
         env.update(LD_PRELOAD=so, QUICK=env.get("QUICK", "8"))
         # Two games are seldom at work at the same moment; one alone gains nothing by that, and its work counts in full
         env.update({"QUICK_BUSY": "3", "QUICK_GRACE": "3"} if two else {"QUICK_ALONE": "1"})

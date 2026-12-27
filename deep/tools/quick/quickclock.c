@@ -2,6 +2,7 @@
 // All programs of one run share one clock (in shared memory). While every one of them sleeps, waiting for its next frame, it runs
 // QUICK times as fast. While one is at work, it runs QUICK_BUSY times as fast for the first QUICK_GRACE ms of that work and at real
 // pace after that: loading for five seconds is a standstill of five seconds in there as well.
+// A sleeping game whose other threads are busy is at work too.
 // The program that begins the run (the one carrying the packets) is not counted as at work, but with QUICK_ALONE=1 it is.
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -82,7 +83,7 @@ static void work(int on) {
 	if (!s || !counted()) return;
 	lock(); ns now = real(); look(now);
 	if (!on && s->who[mine].since) s->who[mine].worked += now - s->who[mine].since;
-	s->who[mine].since = on ? now : 0; unlock();
+	s->who[mine].since = on ? (s->who[mine].since ? s->who[mine].since : now) : 0; unlock();
 }
 
 __attribute__((constructor)) static void begin(void) {
@@ -141,13 +142,22 @@ int pthread_cond_timedwait(pthread_cond_t *c, pthread_mutex_t *m, const struct t
 	struct timespec u = ts(until->tv_sec * SEC + until->tv_nsec - (s->wall + shown()) + wall());
 	return was(c, m, &u);
 }
-// Sleeps until the shared clock has moved on by `want`.
+static ns spent(void) { struct timespec t; syscall(SYS_clock_gettime, CLOCK_PROCESS_CPUTIME_ID, &t); return t.tv_sec * SEC + t.tv_nsec; }
+// Sleeps until the shared clock has moved on by `want`. A game whose other threads are busy meanwhile (they build the walking map, or read
+// a level) is at work as well, or what they make would come later than it does in a game.
 static void rest(ns want) {
+	static int others;		// they were busy when last looked at
 	ns until = shown() + want, left;
-	work(0);
+	int me = counted();
+	if (!me || !others) work(0);
 	while ((left = until - shown()) > 0) {
-		struct timespec w = ts(max(1000, (ns)(left / s->fast)));
-		syscall(SYS_nanosleep, &w, NULL);
+		ns w = max(1000, (ns)(left / (me && others ? 1 : s->fast)));
+		if (me) w = min(w, SEC / 2000);
+		struct timespec t = ts(w);
+		ns r = real(), c = me ? spent() : 0;
+		syscall(SYS_nanosleep, &t, NULL);
+		if (me && (spent() - c) * 4 > real() - r) { if (!others) { others = 1; work(1); } }
+		else if (me && others) { others = 0; work(0); }
 	}
 	work(1);
 }
