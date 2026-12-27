@@ -1,9 +1,12 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games go through what Topside asks of two (deep/docs/COOP_STORY.md, section 13): the lamp room, the mast, and all that only
 # one of them touches and both must see.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=lens   or mast, kite, drill, boat, sneeze, descend, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=lens   or mast, alone, copy, kite, drill, boat, sneeze, descend, joined by +
+
+var _port := 0
 
 func play(args: PackedStringArray) -> void:
+	_port = int(args[1])
 	host = args[0] == "host"
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	Settings.volatile = true
@@ -145,6 +148,55 @@ func _mast() -> void:
 	var gap := _player.global_position.distance_to(_pal().global_position)
 	_good(gap > 0.75 and gap < 4.0, "they stand beside each other after it: %.2f m" % gap)
 	await _biscuit()
+
+## One person holds on to both ends.
+func _alone() -> void:
+	var piece := _find("PairMast") as PairMast
+	if host:
+		Game.set_flag(&"topside_saddle")
+	_put(_land(_level.find_child("Lift").global_position + Vector3(0, 0, 1.5) if host else _level.find_child("Lift").global_position + Vector3(9, 0, 9)))
+	await _meet("one at the mast")
+	if host:
+		piece._hear(&"grip", 0, ["End0", true, Vector2.ZERO])
+		piece._hear(&"grip", 0, ["End1", true, Vector2.ZERO])
+	await _secs(3.0)
+	_good(not piece.up and piece.strain < 0.2, "both ends in the hands of one: it only strains, %.2f" % piece.strain)
+	if host:
+		_good(piece.strain > 0.05, "but it does strain")
+		piece._hear(&"grip", 0, ["End0", false, Vector2.ZERO])
+		piece._hear(&"grip", 0, ["End1", false, Vector2.ZERO])
+	await _secs(0.5)
+
+## Somebody who joins after a checkpoint has something to carry on from, and what is saved between two checkpoints reaches them.
+func _copy() -> void:
+	var tale := Coop.tale
+	if host:
+		(_level as Level).keep_progress(_level.find_children("*", "Checkpoint", true, false)[0])
+	_good(await _ticks_until(func() -> bool: return Game.checkpoint_id != "" if host else tale.can_carry_on(), 10.0), "a checkpoint")
+	await _meet("going")
+	if not host:
+		await _secs(0.5)
+		Coop.leave()
+		_good(not tale.can_carry_on(), "gone, with nothing in the hand")
+		await _secs(1.5)
+		_good(await _join(_port), "the guest is let in again")
+	else:
+		await _until(func() -> bool: return Coop.link.other == 0, 20.0)
+	_good(await _until(func() -> bool: return _both() and Game.level_id == &"topside", 90.0), "both are there again")
+	_take_over()
+	_hands(false)
+	if not host:
+		_good(await _ticks_until(func() -> bool: return tale.can_carry_on(), 10.0), "whoever has just come could carry on")
+	var place: String = await _swap("place", Game.checkpoint_id if host else String(tale._copy.get("checkpoint", "")))
+	if not host:
+		_good(place == tale._copy.get("checkpoint", ""), "from where the save is: %s" % place)
+		_good(tale._copy.get("loadout", {}).get("weapons") == Game.loadout.to_dict().get("weapons"), "with their own things")
+	else:
+		Game.set_flag(&"test_between")
+		Game.save()
+	if not host:
+		_good(await _ticks_until(func() -> bool: return tale._copy.get("flags", {}).get("test_between", false), 10.0), "and what is saved between two checkpoints comes too")
+	await _meet("copied")
 
 func _biscuit() -> void:
 	var b: Biscuit = _level.get("biscuit")
