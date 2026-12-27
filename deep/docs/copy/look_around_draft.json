@@ -1,0 +1,12 @@
+{
+  "about": "Draft for Astra. Looking round a cleared level: chosen from Chapters, nobody is left to fight, and whatever is found counts in the story at once. One player only.",
+  "lines": [
+    {"id": "chapters_look", "where": "deep/game/ui/chapter_screen.gd", "when": "button beside a finished chapter's title", "new": "Look around"},
+    {"id": "chapters_again", "where": "deep/game/ui/chapter_screen.gd", "when": "button next to it; before, the title itself was the button. The question that follows is unchanged: 'Restart this chapter? ...' with 'Restart chapter'", "new": "Start again"},
+    {"id": "pause_back", "where": "deep/game/ui/pause_menu.gd", "when": "only while looking round, under Resume", "new": "Back to your story"},
+    {"id": "pause_checkpoint", "where": "deep/game/ui/pause_menu.gd", "when": "only while looking round, after Load last checkpoint; the button says 'Go back'", "old": "Go back to the last checkpoint? Anything since then is lost.", "new": "Go back to the last checkpoint? What you have found is kept."},
+    {"id": "pause_leave", "where": "deep/game/ui/pause_menu.gd", "when": "only while looking round, after Return to title screen; the button says 'Leave'", "old": "Return to the title screen? Progress since the last checkpoint will be lost.", "new": "Return to the title screen? What you have found is kept."},
+    {"id": "hoist_back", "where": "deep/game/people/food_hoist.gd", "when": "at the Kettle's food hoist while looking round; follows 'Hold E'", "old": "to go back down to the Workings", "new": "to go back to your story"},
+    {"id": "guide_look", "where": "deep/docs/PLAYER_GUIDE.md", "when": "new paragraph under 'Playing a chapter again'", "new": "A chapter you’ve finished offers two choices. **Start again** does the above. **Look around** lets you walk through it as you left it, with nobody left to fight. Anything you find counts and is saved at once. Your place in the story is safe: choose **Back to your story** in the pause menu, or **Continue** on the title screen."}
+  ]
+}
