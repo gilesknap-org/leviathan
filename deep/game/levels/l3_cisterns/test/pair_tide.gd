@@ -151,8 +151,8 @@ func _wall() -> void:
 
 ## Saved when somebody had reached her, or the lake, and what comes of it had not come: it comes when they are there again.
 func _spoiled() -> void:
-	await _secs(1.0)
-	_good(not Game.flag(&"l3_at_her") and not Game.flag(&"l3_lake"), "neither counts as reached")
+	# What is lost on the line just after loading is sent again only seconds later
+	_good(await _ticks_until(func() -> bool: return not Game.flag(&"l3_at_her") and not Game.flag(&"l3_lake"), 20.0), "neither counts as reached")
 	await _meet("not reached")
 	if host:
 		_put((_find("AtHer") as Node3D).global_position)
