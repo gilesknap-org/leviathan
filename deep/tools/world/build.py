@@ -117,6 +117,18 @@ def merge_boxes(boxes):
     return rest
 
 
+def one_lamp(L):
+    """A desk lamp is laid out twice: as a thing, which rides with its desk and has been set down on it, and as a light. The light takes the thing's place, and the thing goes."""
+    kept = []
+    for p in L.pieces:
+        twin = min((l for l in L.lights if l["kind"] == "desk"), key=lambda l: np.linalg.norm(np.subtract(l["pos"], p["pos"])), default=None) if p["name"] == "lamp_desk" else None
+        if twin and np.linalg.norm(np.subtract(twin["pos"], p["pos"])) < 0.3:
+            twin["pos"], twin["yaw"] = tuple(np.asarray(p["pos"], float).tolist()), p["yaw"]
+        else:
+            kept.append(p)
+    L.pieces[:] = kept
+
+
 def main():
     id, mode = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "all")
     started = time.time()
@@ -127,6 +139,7 @@ def main():
     L.settle()
     fix = rests.Rests(GAME / "levels" / id / "rests.json")
     fix.apply(L)
+    one_lamp(L)
     batches, boxes, shapes, singles, layered = place(L, kit)
     if wrong := L.check_puzzles():
         raise SystemExit("\n".join("Error: " + w for w in wrong))

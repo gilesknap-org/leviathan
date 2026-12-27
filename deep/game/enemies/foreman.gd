@@ -45,6 +45,13 @@ func _configure() -> void:
 		needs_token = false, sound = &"foreman_rev"})
 	attacks = [_saw, _slam]
 
+func _ready_more() -> void:
+	super()
+	if Coop.active:
+		var arms := ForemanArms.new()
+		arms.name = "Arms"
+		add_child(arms)
+
 func _combat(delta: float) -> Vector3:
 	model.spin(2.0 if _rest > 0.0 else 4.0)
 	var gap := flat_distance(senses.last_known)
@@ -130,6 +137,25 @@ func _vent() -> void:
 func _opened() -> void:
 	open = dazed
 	model.spin(0.0)
+
+## Two players have him by the arm (coop/puzzles/foreman_arms.gd): on his knees for so long, and open. False if he cannot be now.
+func brought_down(time: float) -> bool:
+	if not alive or _change > 0.0 or dazed > 0.0:
+		return false
+	if _charging:
+		_cooldown_charge()
+	_charging = false
+	_attack = null
+	dazed = time
+	velocity = Vector3.ZERO
+	_to(State.STAGGER)
+	model.play(&"stagger", model.length(&"stagger") / time)
+	speak(&"stagger")
+	Fx.burst(&"dust", global_position, Vector3.UP, 1.8)
+	Fx.shake(0.5, global_position, 20.0)
+	Sfx.play(&"charge_crash", global_position, 2.0)
+	_opened()
+	return true
 
 func _plate_torn(p: StringName) -> void:
 	open = maxf(open, 2.5)

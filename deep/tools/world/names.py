@@ -50,19 +50,20 @@ def picture(text, colour="teal"):
         return name, im.width / im.height
 
 
-def board(m, text, at, yaw, h=0.46, most=3.4, colour="teal"):
-    """A plate and its steel back into a mesh; at is the middle of its face. Returns its width."""
+def board(m, text, at, yaw, h=0.46, most=3.4, colour="teal", deep=0.03):
+    """A plate and its steel back, `deep` thick, into a mesh; at is the middle of its face. Returns its width."""
     name, ratio = picture(text, colour)
     h = min(h, most / ratio); w = h * ratio; r = solids.yaw_matrix(yaw)
-    m.quad(name, w, h, at, r); m.box("steel_dark", (w + 0.05, h + 0.05, 0.03), at + r @ (0, 0, 0.017), r, bevel=0.005)
+    m.quad(name, w, h, at, r); m.box("steel_dark", (w + 0.05, h + 0.05, deep), at + r @ (0, 0, deep / 2 + 0.002), r, bevel=0.005)
     return w, h
 
 
-def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colour="teal", lamp=True, aside=0.0):
-    """On the wall above a door or opening whose wall line runs through (x, z). back: how far the wall stands in front of that line there."""
+def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colour="teal", lamp=True, aside=0.0, deep=0.03):
+    """On the wall above a door or opening whose wall line runs through (x, z). back: how far the wall stands in front of that line there.
+    deep: how thick the box behind the plate is. Over a kit door hang a blank plate and conduits: back 0.33 and deep 0.09 take them in."""
     ax, az = AWAY[heads]; yaw = YAW[heads]; r = solids.yaw_matrix(yaw); m = solids.Mesh()
     at = solids.np.array([x + ax * (back + 0.05), y + up, z + az * (back + 0.05)]) + r @ (aside, 0, 0)
-    w, h = board(m, text, at, yaw, h, most, colour)
+    w, h = board(m, text, at, yaw, h, most, colour, deep)
     for s in (-0.4, 0.4):       # as far as the wall line, which is inside the wall however thick that is
         m.box("steel_dark", (0.05, 0.08, back + 0.04), at + r @ (s * w, 0, back / 2 + 0.03), r, bevel=0.0)
     if lamp:
