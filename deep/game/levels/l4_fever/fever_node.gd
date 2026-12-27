@@ -112,12 +112,14 @@ func _cough(delta: float) -> void:
 	if _dry > 0.0 or not Game.level or not Game.level.player or Game.in_combat():
 		return
 	_dry = 4.0
-	var p: Player = Game.level.player
-	var load_ := Game.loadout
-	if left() == 0 or not p.alive or p.global_position.distance_to(global_position) > 16.0 or absf(p.global_position.y - global_position.y) > 5.0:
+	# Of two, either: the host knows what both carry
+	var dry := Coop.players().filter(func(who: Player) -> bool:
+		var load_ := Coop.supplies(who)
+		return who.alive and who.global_position.distance_to(global_position) <= 16.0 and absf(who.global_position.y - global_position.y) <= 5.0 \
+			and int(load_.loaded.get(&"rivet_gun", 0)) + int(load_.loaded.get(&"breacher", 0)) + int(load_.reserve.get("rivets", 0)) + int(load_.reserve.get("shells", 0)) == 0)
+	if left() == 0 or dry.is_empty() or Coop.guest:
 		return
-	if p.arsenal.loaded(&"rivet_gun") + p.arsenal.loaded(&"breacher") + int(load_.reserve.get("rivets", 0)) + int(load_.reserve.get("shells", 0)) > 0:
-		return
+	var p: Player = dry[0]
 	_dry = 20.0
 	var way := (p.global_position - global_position) * Vector3(1, 0, 1)
 	Pickup.drop(get_parent(), global_position + way.normalized() * minf(way.length() * 0.6, 2.4) + Vector3.UP * 1.2, &"rivets", 14)
