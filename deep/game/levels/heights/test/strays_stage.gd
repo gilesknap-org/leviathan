@@ -1,7 +1,7 @@
 extends Node
 # The arcade's fight, and the player in different places of the arcade. One enemy is put where they got lost: it must come back in
 # or be gone, and the fight be over once it is dead; not under the player's eyes, nor on top of them. Then some come in by the
-# entrances while the player is about behind the counter, and must stay in.
+# entrances while the player is about behind the counter, and must stay in. Nobody is gone for good while the player looks at them.
 
 const LOST := {"outside, west": Vector3(2.9, 0.65, 35.2), "under the boards": Vector3.ZERO, "hung up behind the range": Vector3(31.7, 0.65, 41.0)}
 ## Where the player goes, to the next one every four seconds. A zone's own rule for the lost takes that for headway.
@@ -42,6 +42,9 @@ func play(args: PackedStringArray) -> void:
 		await _nobody_gone(level, "on the roof", "skitter*2", 2)
 		await _nobody_gone(level, "on a cabinet", "host, skitter*2", 3, 2.0)
 		await _nobody_gone(level, "on the counter", "host, skitter*2", 3, 1.4)
+	if "eyes" in args or args.is_empty():
+		await _not_before_their_eyes(level, "brought back three times", true)
+		await _not_before_their_eyes(level, "no entrance suits", false)
 	for id: String in ["skitter", "host"]:
 		if id in args or args.is_empty():
 			for lost: String in LOST:
@@ -152,6 +155,43 @@ func _one(level: Level, id: String, lost: String, place: String) -> void:
 	var over := await _end(fight)
 	bad += int(not (ok and over))
 	print("STRAYS %s %s %s, player %s: %s%s%s" % ["ok  " if ok and over else "LOST", id, lost, place, "back after %.0f s" % t if t < LONGEST else "STILL THERE after %.0f s" % t, note, "" if over else ", FIGHT NOT OVER"])
+
+## It stands in the range, in plain sight over the counter but where no way leads, and would be gone at once: not while the player looks at it, but as soon as they look away.
+func _not_before_their_eyes(level: Level, why: String, entrances: bool) -> void:
+	var fight := await _begin(level, "before the counter", "host", 1)
+	_round = []
+	var ground: HeightsGround = level.get_node("Play/FightArcadeGround")
+	var spots := fight.get_children().filter(func(spot: Node) -> bool: return spot is SpawnPoint and spot.enabled)
+	for spot: SpawnPoint in spots:
+		spot.enabled = entrances
+	var e := fight._alive[0]
+	e.run_speed = 0.0
+	e.walk_speed = 0.0
+	e.velocity = Vector3.ZERO
+	e.global_position = Vector3(32, 0.65, 33)
+	var at := Vector3(32, 0.65, 24)
+	var seen := 0
+	const LOOKS := 600
+	for i in LOOKS:
+		if not is_instance_valid(e):
+			break
+		_p.place(Transform3D(Basis(), at))
+		var to := e.global_position + Vector3.UP - _p.eye_position()
+		_p.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		if i == 10:
+			ground._back[e.get_instance_id()] = HeightsGround.TIMES if entrances else 0
+			ground._stray[e] = HeightsGround.STRAY + HeightsGround.SHY + 1.0
+		await get_tree().physics_frame
+		seen += int(is_instance_valid(e) and EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position))
+	var stayed := is_instance_valid(e)
+	_p.view.set_facing(_p.view.yaw + PI, 0.0)
+	var gone := await _until(func() -> bool: return not is_instance_valid(e), 3.0)
+	for spot: SpawnPoint in spots:
+		spot.enabled = true
+	var over := await _end(fight)
+	var ok := stayed and seen > LOOKS * 0.9 and gone and over
+	bad += int(not ok)
+	print("STRAYS %s %s: %s before the player's eyes (seen in %d of %d frames), %s once they looked away%s" % ["ok  " if ok else "LOST", why, "still there" if stayed else "GONE", seen, LOOKS, "gone" if gone else "STILL THERE", "" if over else ", FIGHT NOT OVER"])
 
 func _until(what: Callable, longest: float) -> bool:
 	for i in int(longest * 60.0):

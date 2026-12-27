@@ -161,7 +161,7 @@ Not tested: a person, a controller, how anything sounds, two players, frame rate
 - `CisternGround._walks` takes an enemy under a floor for one beside the player when the storeys are less than 3 m apart, so it is never brought back. `HeightsGround` adds
   `absf(path[-1].y - player.global_position.y) < 1.4`; the original may want it too.
 - The gallery's range behind the counter is an island in the walking map: near() in `enemy.gd` sends an enemy there, no way leads in, and it ends on the sand 2.2 m below. `HeightsGround._keep_in` turns
-  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone. `test/strays.gd` puts
+  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone, but only once nobody sees them. `test/strays.gd` puts
   them where they got lost. In the shared code two things remain, not changed: `EncounterZone._makes_way` takes the player's steps, or each new lap of a loop, for headway, so that its 25 s start again;
   and `CisternGround._bring_back` gives up when no entrance suits.
 - `Keepsake` lives in `levels/l2_workings`; the stamp and the darts use it here too, so it might move to `core`.
