@@ -282,18 +282,27 @@ func replay_level(id: StringName) -> void:
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
 	flags["seen_reveal"] = seen or knows(flags)
-	if start.has("read"):
-		for entry: Dictionary in journal:
-			if entry.id not in start.read:
-				entry["later"] = true
-	Clues.set_back(start.get("clues", []))
+	_set_back(start)
 	Clues.recall(flags)
-	if start.has("measured"):
-		for who: String in measured:
-			if who not in start.measured:
-				measured[who]["later"] = true
 	# Older saves have only the place itself.
 	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
+
+## What was found further on is out of sight from now on, and what was known as the chapter first began is not: an earlier one,
+## played again meanwhile, may have hidden it.
+func _set_back(start: Dictionary) -> void:
+	if start.has("read"):
+		for entry: Dictionary in journal:
+			put_off(entry, entry.id not in start.read)
+	if start.has("measured"):
+		for who: String in measured:
+			put_off(measured[who], who not in start.measured)
+	Clues.set_back(start.get("clues", []))
+
+static func put_off(entry: Dictionary, on: bool) -> void:
+	if on:
+		entry["later"] = true
+	else:
+		entry.erase("later")
 
 ## With `from_the_top` the level's opening is shown again.
 func continue_game(from_the_top := false) -> void:
