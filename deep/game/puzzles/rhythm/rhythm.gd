@@ -608,10 +608,12 @@ func _dress() -> void:
 		bud.add_child(heart)
 		_buds.append(bud)
 	# The settlers sat here, long before anyone, on a stone worn hollow; and brought a cradle, which says it all.
+	# With two they sat nearer the way in, or it would all stand between the one skin and the other.
+	var by := Vector3(1.4, 0, 2.3) if pair else Vector3.ZERO
 	var m := Mold.new()
 	m.grime = 0.1
-	m.block("~old_stone", Vector3(1.15, 0.42, 0.55), Mold.turned(Vector3(2.75, 0.21, -4.0), -38), 0.1, true, &"stone")
-	m.lathe("~old_stone", [Vector2(0.24, 0.0), Vector2(0.2, 0.025), Vector2(0, 0.012)], Mold.turned(Vector3(2.75, 0.415, -4.0), -38), 20)
+	m.block("~old_stone", Vector3(1.15, 0.42, 0.55), Mold.turned(Vector3(2.75, 0.21, -4.0) + by, -38), 0.1, true, &"stone")
+	m.lathe("~old_stone", [Vector2(0.24, 0.0), Vector2(0.2, 0.025), Vector2(0, 0.012)], Mold.turned(Vector3(2.75, 0.415, -4.0) + by, -38), 20)
 	# A slab with four rows of notches: close together, then further and further apart.
 	var slab := Mold.turned(Vector3(-2.75, 0.78, -4.95), 28, -12)
 	m.block("~old_stone", Vector3(1.25, 1.6, 0.2), slab, 0.07, true, &"stone")
@@ -621,7 +623,7 @@ func _dress() -> void:
 			m.block("window_dark", Vector3(0.026, 0.15, 0.012), slab * Transform3D(Basis(Vector3.BACK, 0.08 * sin(i * 5.0 + row)), Vector3(-0.45 + i * gap, 0.52 - row * 0.32, 0.1)), 0.004)
 	m.build(self, "Settlers")
 	_cradle.name = "Cradle"
-	_cradle.position = Vector3(1.75, 0.0, -3.15)
+	_cradle.position = Vector3(1.75, 0.0, -3.15) + by
 	_cradle.rotation.y = 0.5
 	add_child(_cradle)
 	var c := Mold.new()
@@ -643,7 +645,7 @@ func _dress() -> void:
 	c.build(_cradle, "Wood")
 	var lamp := PuzzleLamp.new()
 	lamp.name = "YellowLamp"
-	lamp.position = Vector3(2.45, 0.42, -4.24)
+	lamp.position = Vector3(2.45, 0.42, -4.24) + by
 	add_child(lamp)
 
 func stand_for(_p: PuzzlePiece) -> Vector3:
@@ -654,6 +656,7 @@ func views() -> Array:
 		return [
 			["two", Vector3(0, 0, -0.9), 0.0, 4.0, "four", 1.4],
 			["left", Vector3(-ASIDE, 0, SIDES + 1.0), -25.0, 2.0, ""],
+			["across", Vector3(-ASIDE, 0, SIDES + 1.0), -80.0, -4.0, ""],
 			["right", Vector3(ASIDE, 0, SIDES + 1.0), 25.0, 2.0, ""],
 			["right_down", Vector3(ASIDE - 0.2, 0, SIDES + 1.1), 0.0, -25.0, ""],
 		]
