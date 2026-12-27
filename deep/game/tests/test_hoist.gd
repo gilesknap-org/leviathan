@@ -20,6 +20,7 @@ func supper(level: Level) -> void:
 	level.player.invulnerable = true
 	var mark := level.get_node_or_null("BearingHoist") as ObjectiveMarker
 	check(mark != null and not mark.active, "the bearing leads to the hoist too early")
+	level.second_bell = 5.0
 	# Quietly: taking them starts fights
 	Game.flags.merge({&"l2_fuse_timber": true, &"l2_fuse_sump": true}, true)
 	(level.find_child("FuseBoardUse", true, false) as Interactable).use(level.player)
@@ -33,6 +34,13 @@ func supper(level: Level) -> void:
 		await get_tree().create_timer(0.25).timeout
 	check(bool(Game.flag(&"l2_supper")) and Game.objective == level.SUPPER, "nobody rings for supper: %s, fighting: %s" % [Game.objective, Game.in_combat()])
 	check(mark != null and mark.active, "the bearing does not lead to the hoist")
+	check(not Game.flag(&"l2_supper_twice"), "the second bell comes straight after the first")
+	for i in 40:
+		if Game.flag(&"l2_supper_twice"):
+			break
+		get_tree().call_group(&"enemy", &"queue_free")
+		await get_tree().create_timer(0.25).timeout
+	check(bool(Game.flag(&"l2_supper_twice")) and Game.objective == level.SUPPER, "no second bell, or it changes the objective: %s" % Game.objective)
 	(level.find_child("KettleHoist", true, false) as Interactable).use(level.player)
 	await settle()
 	(Game.level.find_child("Hoist", true, false) as FoodHoist).use((Game.level as Level).player)
