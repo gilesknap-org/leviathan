@@ -465,10 +465,11 @@ func _lying(at: int, id: int, kind: StringName, item: StringName, title: String,
 	p.amount = amount
 	p.dropped = true
 	p.name = "Dropped%d" % id
-	p.set_physics_process(false)
 	_ids[p.get_instance_id()] = id
 	_shots[id] = p
 	Game.level.add_child(p)
+	# Not before: coming into the tree would switch it on again
+	p.set_physics_process(false)
 	p.global_position = place
 	p.reset_physics_interpolation()
 

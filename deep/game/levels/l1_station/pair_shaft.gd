@@ -106,7 +106,7 @@ func _catch_in(lo: Vector3, hi: Vector3) -> void:
 		c.spots.append(Vector3(x, 0, -63.4))
 	c.spots.append_array([Vector3(-9.3, -4, -72.4), Vector3(-10.2, -8, -81.8)])
 	# Either side of the cart on the lift's balcony
-	for x: float in [0.2, 3.9]:
+	for x: float in [0.45, 3.5]:
 		c.spots.append_array([Vector3(x, -24, -90.6), Vector3(x, -24, -88.0)])
 	add_child(c)
 	catchers.append(c)
