@@ -39,10 +39,13 @@ var _lamp := true
 var _last := 0.0
 ## They are here for it, on this machine.
 var _on := false
+## Mr Lamb is wanted here, so nobody else sends him back to his stamping.
+static var fetched := false
 var _tape: Array[Node] = []
 
 func _ready() -> void:
 	super()
+	fetched = false
 	verb = "Stand against the door"
 	extra_reach = 0.4
 
@@ -98,7 +101,8 @@ func coop_told(what: StringName, _value: Variant) -> void:
 		&"begin":
 			_come()
 		&"hurry":
-			if _on and is_instance_valid(_tully):
+			# Not the one step up to be measured
+			if _on and is_instance_valid(_tully) and _tully.position.distance_to(tullys_mark) > 1.0:
 				_tully.hurry(HURRY)
 		&"end":
 			if _on:
@@ -106,6 +110,7 @@ func coop_told(what: StringName, _value: Variant) -> void:
 
 func _come() -> void:
 	_on = true
+	fetched = true
 	_hurried = false
 	_lamb = People.find(get_tree(), &"lamb")
 	Story.line_started.connect(_on_line)
@@ -126,10 +131,12 @@ func _come() -> void:
 
 func _go() -> void:
 	_on = false
+	fetched = false
 	Story.line_started.disconnect(_on_line)
 	if is_instance_valid(_lamb):
 		_lamb.gaze = null
-		_lamb.pastime = "work"
+		# Of two, one may be at the dominoes: no stamping among the tiles
+		_lamb.pastime = "listen" if TableGame.current is DominoTable else "work"
 		_lamb.stroll([corner, _lamb.home], true)
 		_put_away_tape()
 	if is_instance_valid(_tully):
@@ -158,10 +165,13 @@ func _wait_for_tully(line: Dictionary) -> bool:
 	# What opens the talk he calls out as he comes; anything else he says beside Mr Lamb
 	if line == _lines()[0] and _tully.position.distance_to(tullys_mark) < CALLING:
 		return false
+	_hurry()
+	return true
+
+func _hurry() -> void:
 	if not _hurried:
 		_hurried = true
 		Coop.tell(self, &"hurry")
-	return true
 
 func _on_line(id: StringName) -> void:
 	match id:
@@ -250,6 +260,7 @@ func _tick(delta: float) -> void:
 	if is_instance_valid(_chat):
 		if yes():
 			_chat.next()
+			_hurry()
 	elif _last > 0.0:
 		# Nobody has anything to add
 		_last -= delta

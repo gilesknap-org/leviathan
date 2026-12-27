@@ -66,8 +66,7 @@ func _opened() -> void:
 
 func _closed() -> void:
 	var with := People.find(get_tree(), opponent)
-	# Of two, the other one may have sent him to the measuring door meanwhile. That puts him back to work itself
-	if with and with.position.distance_to(with.home) < 0.1:
+	if with and not MeasureDoor.fetched:
 		with.pastime = "work"
 	_sweep()
 	_box.show()
