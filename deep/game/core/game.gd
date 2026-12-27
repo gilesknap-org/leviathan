@@ -6,6 +6,7 @@ signal flag_changed(flag: StringName, value: Variant)
 signal noise_made(position: Vector3, radius: float, source: Node)
 signal objective_changed(text: String)
 signal toast(text: String, icon: StringName)
+signal difficulty_changed
 signal item_taken(icon: StringName, text: String)
 signal checkpoint_reached
 ## The save has been written.
@@ -45,8 +46,11 @@ const SAVE_FAILED := "Could not save. Check free space and try again."
 var flags := {warden_truce = false, revealed = false}
 var difficulty := Tuning.STANDARD:
 	set(value):
+		var was := difficulty
 		difficulty = clampi(value, 0, 2)
 		Tuning.difficulty = difficulty
+		if difficulty != was:
+			difficulty_changed.emit()
 var loadout := Loadout.new()
 var level: Node
 var level_id := &""
@@ -697,6 +701,16 @@ func restore(data: Dictionary) -> void:
 	stats.merge(data.stats, true)
 	seconds = data.seconds
 	waiting = data.waiting
+
+## In the middle of a game: it counts from now on, and also when one goes back to the last save, of which nothing else changes.
+## False when that could not be written.
+func choose_difficulty(to: int) -> bool:
+	difficulty = to
+	var data := SaveFile.read()
+	if not data.level:
+		return true
+	data.difficulty = difficulty
+	return SaveFile.write(data)
 
 func save() -> bool:
 	if Coop.guest:

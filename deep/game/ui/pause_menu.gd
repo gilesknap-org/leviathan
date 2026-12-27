@@ -1,5 +1,8 @@
 class_name PauseMenu extends Screen
 
+var _difficulty: Button
+var _played := Look.label("", 22, Look.DIM)
+
 func _build() -> void:
 	backdrop()
 	var menu := column()
@@ -18,6 +21,12 @@ func _build() -> void:
 	if Notebook.has_map():
 		menu.add_child(button("Map", func() -> void: push(Notebook.new())))
 	menu.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
+	# The host's game: the guest only sees what it is set to
+	_difficulty = button("", func() -> void:
+		var page := DifficultyScreen.new()
+		page.changing = true
+		push(page), not Coop.guest)
+	menu.add_child(_difficulty)
 	if ToolsScreen.wanted():
 		menu.add_child(button("Two-player tools", func() -> void: push(ToolsScreen.new())))
 	if Coop.active:
@@ -47,8 +56,15 @@ func _build() -> void:
 		var s := level.secrets()
 		if s.y > 0:
 			facts.add_child(Look.label("%d of %d hidden places here" % [s.x, s.y], 22, Look.DIM))
-	facts.add_child(Look.label("%s in the dark, on %s" % [clock(Game.seconds), Tuning.NAMES[Game.difficulty]], 22, Look.DIM))
+	facts.add_child(_played)
 	side.add_child(facts)
+	Game.difficulty_changed.connect(_say_difficulty)
+	_say_difficulty()
+
+func _say_difficulty() -> void:
+	var now := Tuning.NAMES[Game.difficulty]
+	_difficulty.text = "Difficulty: %s" % now + (" (host only)" if Coop.guest else "")
+	_played.text = "%s in the dark, on %s" % [clock(Game.seconds), now]
 
 func _reload() -> void:
 	close()

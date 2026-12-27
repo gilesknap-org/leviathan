@@ -195,9 +195,9 @@ func join() -> void:
 		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
 			Game.loadout.give_weapon(id)
 			Game.loadout.loaded[id] = 12
-		Game.loadout.reserve = {rivets = 48, shells = 12}
+		Game.loadout.reserve = {rivets = 40, shells = 12}
 	check(await until(func() -> bool: return Game.loadout.has_weapon(&"rivet_gun") and Game.loadout.has_weapon(&"breacher")), "weapons are shared")
-	Game.loadout.reserve[&"rivets"] = 48
+	Game.loadout.reserve[&"rivets"] = 40
 	me.arsenal.select(&"rivet_gun")
 	check(await until(func() -> bool: return partner.weapon == &"rivet_gun"), "each sees what the other holds")
 	note("round trip %d ms" % roundi(Coop.link.round_trip * 1000.0))
@@ -281,6 +281,25 @@ func move() -> void:
 		if host == (turn == 0):
 			(level.hud._open as Screen).close()
 			check(await until(func() -> bool: return level.hud._open == null and me.controlled, 2.0), "and play goes on when they are back")
+	await _harder()
+
+## The host chooses another difficulty, and the guest, who cannot, sees it in the menu that is open there.
+func _harder() -> void:
+	level.hud._stop_for_player()
+	var menu := level.hud._open as PauseMenu
+	var tail := "" if host else " (host only)"
+	check(menu._difficulty.text == "Difficulty: Standard" + tail and menu._difficulty.disabled != host, "the menu says '%s'" % menu._difficulty.text)
+	await meet("menus")
+	if host:
+		check(Game.choose_difficulty(Tuning.NIGHTMARE), "the save is written")
+	check(await until(func() -> bool: return menu._difficulty.text == "Difficulty: Nightmare" + tail, 3.0), "then '%s'" % menu._difficulty.text)
+	check(Game.difficulty == Tuning.NIGHTMARE and (host or not Coop.tale._copy or int(Coop.tale._copy.difficulty) == Tuning.NIGHTMARE), "it counts for both")
+	await meet("harder")
+	if host:
+		Game.choose_difficulty(Tuning.STANDARD)
+	check(await until(func() -> bool: return Game.difficulty == Tuning.STANDARD, 3.0), "and back")
+	menu.close()
+	await until(func() -> bool: return level.hud._open == null and me.controlled, 2.0)
 
 ## A deck with a ladder, on both machines, and both players on it at once.
 func ladder() -> void:
