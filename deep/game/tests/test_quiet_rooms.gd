@@ -167,6 +167,11 @@ func hunted(which: String) -> void:
 	check(rounds() < had, "looking at %s one cannot fire" % p.name)
 	check(state() == was, "a shot moves the puzzle: %s, then %s" % [was, state()])
 	check(await kill(e), "it cannot be killed in here")
+	# Now and then something small creeps out of a dead host, and that hunts as well
+	await wait(1.5)
+	for small: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if is_instance_valid(small) and small.alive:
+			check(await kill(small), "what came out of it cannot be killed")
 	var hurt := 1000.0 - player.health
 	print("      %s: %s in the hand, %d rounds, %.0f health lost" % [which, p.name, had - rounds(), hurt])
 	await wait(6.0)

@@ -86,6 +86,9 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(piece) or not player.alive:
+		# Else whoever goes down with a hand on it keeps it from everybody
+		if is_instance_valid(piece):
+			piece.end_pull()
 		piece = null
 		set_process(false)
 		player.controlled = player.alive
