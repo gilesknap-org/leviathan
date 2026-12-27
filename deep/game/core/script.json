@@ -30,6 +30,7 @@
   "d5_sacs": {"who": "tully", "text": "It feeds through the sacs. Take those first."},
   "dh_tokens": {"who": "tully", "text": "Three tokens for the cable car. Arcade, golf, lake."},
   "dh_parade": {"who": "halden", "text": "The parade is starting early today! Do stay and watch."},
+  "dh_leave": {"who": "halden", "text": "The parade is over. You may now stop enjoying yourselves.", "do": "[a cheerful recorded announcement, quite delighted to grant permission, smiling to the very end] The parade is over. You may now stop enjoying yourselves."},
   "dt_camp": {"who": "tully", "text": "Smoke down the beach. I detect toast."},
   "dt_blowhole": {"who": "tully", "text": "The blowhole. Wait for her to breathe in."},
   "dt_turn": {"who": "tully", "text": "The sun is not moving. We are."},
@@ -344,6 +345,21 @@
     ],
     [
      {"id": "ans_05", "who": "anselm", "wait": 0.6, "text": "I've started a scarf for the little one. It's mostly neck."}
+    ]
+   ]
+  },
+  "overheard": {
+   "k1": [
+    [
+     {"id": "ovh_01", "who": "kit", "wait": 0.6, "text": "Still no tokens for the cable car?", "do": "[hopeful, as though the answer might have changed since breakfast] Still no tokens for the cable car?"},
+     {"id": "ovh_02", "who": "lamb", "wait": 0.8, "text": "Up the staff stairs to Halden Heights. Three games, a token for each. I've lodged an appeal.", "do": "[precise, entirely serious] Up the staff stairs to Halden Heights. Three games, a token for each. [short pause] I've lodged an appeal."}
+    ],
+    [
+     {"id": "ovh_03", "who": "olwen", "wait": 0.6, "text": "Forty-one plates. Only three to wash. I still count them.", "do": "[busy washing up] Forty-one plates. Only three to wash. [quietly, almost to herself] I still count them."}
+    ],
+    [
+     {"id": "ovh_04", "who": "kit", "wait": 0.6, "text": "It held again.", "do": "[a little surprised, pretending it was never in doubt] It held again."},
+     {"id": "ovh_05", "who": "lamb", "wait": 0.8, "text": "I'll put it down as satisfactory.", "do": "[already writing it down] I'll put it down as satisfactory."}
     ]
    ]
   },
