@@ -18,6 +18,20 @@ func _floor_at(spot: Vector3) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.8, spot + Vector3.DOWN * 1.6, Layers.WORLD)
 	return not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+## What the map shows and somebody with keys alone cannot take: hooks, crawlways, and updraughts that do not blow yet.
+static func only_real_ways(level: Node) -> void:
+	for link: Node in level.get_node("Links").get_children():
+		var kind: StringName = link.get_meta(&"kind", &"")
+		if link is NavigationLink3D and kind in [&"grapple", &"crawl"]:
+			(link as NavigationLink3D).enabled = false
+		elif link is NavigationLink3D and kind == &"lift":
+			var foot := (link as NavigationLink3D).get_global_start_position()
+			var lift: EngineLift
+			for n: Node in level.find_children("*", "EngineLift", true, false):
+				if not lift or (n as Node3D).global_position.distance_to(foot) < lift.global_position.distance_to(foot):
+					lift = n
+			(link as NavigationLink3D).enabled = not lift or lift.live() or lift.global_position.distance_to(foot) > 6.0
+
 const HANDS := preload("res://levels/l5_engine/test/hands.gd")
 
 ## Off for the way out, which is all updraughts and drops.

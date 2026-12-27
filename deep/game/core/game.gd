@@ -60,8 +60,8 @@ var waiting := false
 var looking := {}
 ## The level now loading is come to by a door, not from a save: whoever was killed in it stays dead.
 var crossing := false
-## The cleared levels this run of the story came through: {id: the mark that finishing left in `completed`}. Playing one again
-## changes its mark: what lies in it then no longer goes with what is carried here.
+## The cleared levels this run of the story came through: {id: a mark, new each time it is finished}. What lies in
+## `level_states` for one of these is always from that time through it (but for older saves, which may hold a later one).
 var behind := {}
 var checkpoint_id := ""
 ## Levels whose opening scene has been watched, so that dying does not bring it back.
@@ -269,14 +269,13 @@ func start_level(id: StringName, at := -1, room := {}) -> void:
 		return
 	step = at if at >= 0 else maxi(level_index(id), 0)
 	# The story comes through the Kettle a second time
-	if turn_of(step) > 0 and _came_by(String(id)):
+	if not room and turn_of(step) > 0 and behind.has(String(id)):
 		room = level_states.get(String(id), {})
 	looking = {}
 	waiting = false
+	_keep_room(String(id))
 	level_states.erase(String(id))
 	behind.erase(String(id))
-	if completed.has(String(id)):
-		completed[String(id)].erase("mark")
 	level_starts[String(id)] = _start_of(step)
 	if room:
 		level_states[String(id)] = room
@@ -440,11 +439,10 @@ func is_busy() -> bool:
 
 ## A level is over: how many hidden places were found, and that this run has come through it.
 func note_cleared(id: StringName, found: Vector2i) -> void:
-	var mark := randi()
-	completed[String(id)] = {secrets = found.x, of = found.y, mark = mark}
-	behind[String(id)] = mark
+	completed[String(id)] = {secrets = found.x, of = found.y}
+	behind[String(id)] = randi()
 
-## Whether a way to a level that has been played is open: the story came through it and nobody has started it again since. The Kettle
+## Whether a way to a level that has been played is open: the story came through it, however often it has been started again since. The Kettle
 ## is a place more than a level, and is open to whoever finds a way there. Into the story's own level it leads only to a spot
 ## already reached there, so no way round can pass over a part of the story.
 func leads_back(id: StringName, arrive: String) -> bool:
@@ -452,10 +450,7 @@ func leads_back(id: StringName, arrive: String) -> bool:
 		return false
 	if looking and id == StringName(str(looking.level)):
 		return arrive == str(looking.checkpoint) or level_states.get(String(id), {}).get("items", {}).has(arrive)
-	return id == &"kettle" or _came_by(String(id))
-
-func _came_by(id: String) -> bool:
-	return completed.get(id, {}).has("mark") and int(completed[id].mark) == int(behind.get(id, -1))
+	return id == &"kettle" or behind.has(String(id))
 
 ## Through a door to a level that has been played, or from there back towards the story: every crossing but the first one onwards,
 ## which is next_level(). The level is as it was left, and what is found or used up there counts in the story at once. `arrive` and
@@ -508,20 +503,24 @@ func back_to_story(arrive := "") -> void:
 ## things go with what was carried then: in level_starts, as `rooms`.
 func _keep_room(id: String) -> void:
 	for start: Dictionary in level_starts.values():
-		if _goes_with(start, id) and level_states.has(id) and id not in start.get_or_add("rooms", {}):
+		if _same_room(start, id) and level_states.has(id) and id not in start.get_or_add("rooms", {}):
 			start.rooms[id] = level_states[id].duplicate(true)
 
 ## A chapter is started again, with what was carried into it. The levels before it are again as they were then, so that whatever
-## was found in them since can be found again.
+## was found in them since can be found again. One that has been started again meanwhile and left half-way is whole again too.
 func _put_rooms_back(start: Dictionary) -> void:
-	for id: String in start.get("rooms", {}):
-		if _goes_with(start, id):
-			_keep_room(id)
+	for id: String in behind:
+		_keep_room(id)
+	for id: String in start.get("behind", {}):
+		if id in start.get("rooms", {}):
 			level_states[id] = start.rooms[id].duplicate(true)
+		elif not _same_room(start, id) and level_states.has(id):
+			# Older saves have not kept it. Whatever stands there now is at peace, as in Level.peace
+			level_states[id].erase("dead")
 
-## This beginning of a chapter comes after the level as it was last cleared.
-func _goes_with(start: Dictionary, id: String) -> bool:
-	return completed.get(id, {}).has("mark") and int(completed[id].mark) == int(start.get("behind", {}).get(id, -1))
+## This beginning of a chapter comes after the level as this run came through it.
+func _same_room(start: Dictionary, id: String) -> bool:
+	return behind.has(id) and int(behind[id]) == int(start.get("behind", {}).get(id, -1))
 
 ## Whatever is found while looking round is saved at once: the checkpoints there have done their work.
 func _keep_find() -> void:

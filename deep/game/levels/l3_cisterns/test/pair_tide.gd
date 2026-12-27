@@ -41,8 +41,8 @@ func _spared() -> Array:
 func _swim() -> CisternSwim:
 	return _level.find_children("*", "CisternSwim", true, false)[0]
 
-func _put(at: Vector3) -> void:
-	_player.place(Transform3D(Basis.IDENTITY, at))
+func _put(at: Vector3, yaw := 0.0) -> void:
+	_player.place(Transform3D(Basis(Vector3.UP, yaw), at))
 
 ## Hold on to this one thing, pressing only once it is in view, until `done`. The button stays down.
 func _grip(handle: Handle, done: Callable, longest: float) -> bool:
@@ -167,7 +167,7 @@ func _spoiled() -> void:
 		_put((_find("AtHer") as Node3D).global_position)
 	_good(await _until(func() -> bool: return bool(Game.flag(&"l3_found")) and not Story.in_cutscene, 60.0), "the scene comes to both")
 	await _meet("found")
-	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90))
+	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90), PI)
 	_good(await _ticks_until(func() -> bool: return (_find("Finale") as CisternFinale).running, 10.0), "and the last stand begins")
 
 # ---- the lake, lost ----------------------------------------------------
@@ -184,7 +184,11 @@ func _lost() -> void:
 	for turn in 2:
 		var stand := _find("Finale") as CisternFinale
 		_good(not stand.running and not stand._ended and not Game.flag(&"l3_lake"), "nothing has begun, turn %d" % turn)
-		_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90))
+		# The first time they look out over the water; the second time they only stay by it, with their backs to it
+		_put(Vector3(5, 23.5, 90.0 + 3.0 * turn) if host else Vector3(3, 23.5, 90.0 + 3.0 * turn), 0.0 if turn else PI)
+		if turn:
+			await _secs(5.0)
+			_good(not stand.running, "not at once for somebody who does not look")
 		_good(await _ticks_until(func() -> bool: return stand.running, 8.0), "it begins, turn %d" % turn)
 		if turn == 1:
 			break
@@ -206,14 +210,19 @@ func _lake() -> void:
 	var stand := _find("Finale") as CisternFinale
 	var said: Array[String] = []
 	Game.toast.connect(func(text: String, _icon: StringName) -> void: said.append(text))
-	_put(Vector3(5, 23.5, 90) if not host else Vector3(12.5, 23.9, 60))
+	# On the shore, but not to look at the water: both can turn round and go home
+	_put(Vector3(7, 23.5, 86) if host else Vector3(5, 23.5, 90))
+	await _secs(3.0)
+	_good(not Game.flag(&"l3_lake"), "nothing begins for two who only pass by")
+	await _meet("passed by")
+	_put(Vector3(5, 23.5, 90) if not host else Vector3(12.5, 23.9, 60), PI)
 	await _secs(3.0)
 	_good(not Game.flag(&"l3_lake"), "with one at the shore nothing begins")
 	if not host:
 		_good(said.any(func(t: String) -> bool: return t.begins_with("Wait for")), "and they are told: %s" % [said])
 	await _meet("alone at the shore")
 	if host:
-		_put(Vector3(3, 23.5, 90))
+		_put(Vector3(3, 23.5, 90), PI)
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l3_lake")) and stand.running, 5.0), "with both it does")
 	var strays := [0]
 	if not host:

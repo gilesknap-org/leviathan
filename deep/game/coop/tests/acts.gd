@@ -1406,7 +1406,7 @@ func _bosses() -> void:
 ## one that is just dropping in or being hit may differ once; twice running is wrong.
 func _same_foes(fight: String) -> void:
 	var worst := {}
-	for turn in 5:
+	for turn in 7:
 		await meet("%s_foes%d" % [fight, turn])
 		var mine := {}
 		for id: int in Coop.foes.roll():
@@ -1428,7 +1428,10 @@ func _same_foes(fight: String) -> void:
 		if turn > 0 and again.is_empty() or wrong.is_empty():
 			worst = {}
 			break
-		await wait(0.4)
+		# A wave that arrives in the middle of this comes one by one: once more when it is over
+		await wait(4.0 if turn == 4 else 0.4)
+		if worst and turn == 4:
+			note("%s: not the same yet: %s" % [fight, ", ".join(PackedStringArray(worst.values()))])
 	check(worst.is_empty(), "%s: every enemy is in the same place and as badly hurt for both %s" % [fight, ", ".join(PackedStringArray(worst.values()))])
 
 ## Any scenes that are playing or about to: see impatient().
