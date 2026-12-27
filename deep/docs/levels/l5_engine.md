@@ -199,6 +199,7 @@ A walk only counts if it was made after the last build.
 | `perch.gd -- x,y,z` | Can one walk off there, and does a way lead back? |
 | `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |
 | `again.gd` | Continue from the late saves (the ring, the drill deck once she has answered, under the sky): is everything as it should be? |
+| `shore.gd` | One player comes up under the sky and it is saved on the way to the rope; they die, quit and continue there, and still get the end, once |
 | `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |
 | `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
 
