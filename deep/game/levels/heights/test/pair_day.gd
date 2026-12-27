@@ -263,7 +263,8 @@ func _eat(s: Array) -> void:
 ## Both to the door, and one of them opens it.
 func _door(s: Array) -> void:
 	if part == DAY.size() - 1:
-		return await _down(s)
+		await _ride_down(s)
+		return
 	var door: KettleExit = _level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
 	await _walk(s[2] - door.global_basis.z * (0.0 if _my_turn() else 1.1), s[0], 0.7)
 	await _meet("at the door")
@@ -273,7 +274,7 @@ func _door(s: Array) -> void:
 	_bot.release_all()
 
 ## In the evening: three tokens into the slot, unless that is done, and both into the car behind the door.
-func _down(s: Array) -> void:
+func _ride_down(s: Array) -> void:
 	var slot := _find("TokenSlot") as KettleSlot
 	var car := _find("CableCar") as HeightsCableCar
 	await _walk(s[2] + Vector3(0.0 if _my_turn() else 1.3, 0, 0), s[0], 0.5)
