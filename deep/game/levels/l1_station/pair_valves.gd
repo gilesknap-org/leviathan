@@ -17,11 +17,12 @@ const DOORWAY := Vector2(-11.3, -8.7)
 const HALF_WALL := 0.25
 ## What Tully says as the cards and the crest come to light.
 const CARDS_LINE := &"d1_valves_two"
-## From the middle of the wall to what hangs on it: the concrete swells to 0.32, and to 0.37 at the piers the cards reach.
-const CARDS_OUT := 0.37
-const PLATE_OUT := 0.345
+## From the middle of the wall to what hangs on it: the concrete swells to 0.32.
+const OUT := 0.345
+## The middle of the three cards, which just fit on the concrete: past it are the window's strip and whoever stands by the door.
+const CARDS := -13.94
 ## The first of four that show how high the water stands: over the bench and clear of the pipes.
-const GAUGES := Vector3(-12.8, -1.45, -51.6)
+const GAUGES := Vector3(-12.8, -1.47, -51.52)
 
 var valves: ValveSet
 var door: Mover
@@ -33,7 +34,7 @@ func _ready() -> void:
 	_wall()
 	door = _mover("GlassDoor", Vector3(-10, -2.4, WALL + 0.34), Vector3(1.8, 3.2, 0.08), Vector3(-1.75, 0, 0), 0.9)
 	_glaze(door)
-	covers = [_mover("CardCover", Vector3(-14.1, -2.3, WALL - 0.455), Vector3(4.3, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
+	covers = [_mover("CardCover", Vector3(CARDS, -2.3, WALL - 0.44), Vector3(4.05, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
 		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.45), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
 	for c in covers:
 		_board(c)
@@ -58,9 +59,9 @@ func _spot(at: Vector3, turn: float) -> Array:
 
 func _places() -> Dictionary:
 	var out := {
-		papers = _spot(Vector3(-14.1, -2.3, WALL - CARDS_OUT), 180.0),
-		crest = _spot(Vector3(-13.6, -2.3, WALL + PLATE_OUT), 0.0),
-		dial = _spot(Vector3(-15.1, -2.2, WALL + PLATE_OUT), 0.0),
+		papers = _spot(Vector3(CARDS, -2.3, WALL - OUT), 180.0),
+		crest = _spot(Vector3(-13.6, -2.3, WALL + OUT), 0.0),
+		dial = _spot(Vector3(-15.1, -2.2, WALL + OUT), 0.0),
 		main = _spot(Vector3(-19.4, -2.25, -50.0), 90.0),
 		up = _spot(Vector3(-19.35, -2.8, -50.6), 90.0),
 		down = _spot(Vector3(-19.35, -2.8, -49.4), 90.0),
