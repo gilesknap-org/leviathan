@@ -9,6 +9,10 @@ var _hold := NAN
 var _look := -1.0
 var _rock: ShaderMaterial
 var _rising := true
+# The pools the rock knows of, how high each lies by its place in the level, and what PairLocks adds
+var _shores: Array[StringName] = []
+var _shore_y := PackedFloat32Array()
+var _lifted := {}
 @onready var _finale: CisternFinale = get_node("Play/Finale")
 
 func _enter_tree() -> void:
@@ -142,13 +146,26 @@ func _dress_rock() -> void:
 		if pool.is_in_group(&"tidal"):
 			ellipse.append(Vector4(pool.shore.x, pool.shore.y, pool.shore_radii.x, pool.shore_radii.y))
 			height.append(pool.position.y)
+			_shores.append(pool.name)
 	while ellipse.size() < 8:
 		ellipse.append(Vector4(0, 0, 0.01, 0.01))
 		height.append(-1000.0)
 	_rock.set_shader_parameter("pool", ellipse)
 	_rock.set_shader_parameter("pool_y", height)
+	_shore_y = height
 	for chunk: MeshInstance3D in get_node("Rock").find_children("Chunk*", "MeshInstance3D", true, false):
 		chunk.material_override = _rock
+
+## The bright line on the rock goes with a pool that stands otherwise than the tide has it.
+func lift_shore(pool: StringName, by: float) -> void:
+	var i := _shores.find(pool)
+	if i < 0 or absf(_lifted.get(pool, 0.0) - by) < 0.002:
+		return
+	_lifted[pool] = by
+	var height := _shore_y.duplicate()
+	for name_: StringName in _lifted:
+		height[_shores.find(name_)] += _lifted[name_]
+	_rock.set_shader_parameter("pool_y", height)
 
 func _dress_water() -> void:
 	var from: ShaderMaterial = WorldMaterials.find("tidal")
