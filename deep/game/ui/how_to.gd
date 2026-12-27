@@ -8,6 +8,7 @@ const TEXT := {
 	lamp = "{lamp} Turn the lamp on or off",
 	sense = "{sense} Show the objective and where to go",
 	map = "{map} Map",
+	phrases = "{sense} See your phrases again beside any yellow lamp",
 	swing = "{fire} Swing the spanner",
 	aim = "{fire} Shoot   {aim} Aim for the glowing parts",
 	reload = "{reload} Reload",
@@ -33,7 +34,7 @@ const TEXT := {
 
 const PARTS := {
 	moving = ["Moving", ["sprint", "slide", "use", "lamp"]],
-	way = ["Finding your way", ["sense", "map", "journal", "again"]],
+	way = ["Finding your way", ["sense", "map", "journal", "again", "phrases"]],
 	fighting = ["Fighting", ["swing", "strike", "aim", "reload", "wheel", "flare", "grapple", "heal"]],
 	together = ["Together", ["point", "door", "help"]],
 	line = ["The Line", ["clip", "ring", "brace", "reel", "hang", "leap", "unclip", "hanging"]],
@@ -107,4 +108,6 @@ static func _may(id: String) -> bool:
 			return Notebook.has_map()
 		"again":
 			return Clues.last() != ""
+		"phrases":
+			return not Phrases.known().is_empty()
 	return true

@@ -13,7 +13,6 @@ The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_
 - `ask_do`: to let Tully do it
 - `offer`: I could do this one. I would not tell anyone.
 - `phrase_learned`: Phrase learned
-- `phrase_again`: {sense} See your phrases again beside any yellow lamp
 
 ## `charts`: The Kettle
 
@@ -83,11 +82,20 @@ Written in the room (` / ` is a new line or a separate mark):
 - Second, later: There are two tracks through the middle. Leave the full wagon on one. What could use the other?
 - Third: Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.
 - Third, later: Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.
+- First hint, for two: The driver has a fine view of the gauge. How does the yard look from outside?
+- Second, for two: Driver, call out when the gauge reads six tons. That is the full wagon.
+- Third, for two: Pull the full wagon to the middle and unhook it. Hold the points while the engine goes round behind it. Then push.
 
 Written in the room (` / ` is a new line or a separate mark):
 
 - `sign_rule`: THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.
 - `sign_level`: IT PUSHES. IT CANNOT REACH ROUND ITSELF. D.
+- `climb_in`: Climb into the cab
+- `drive_west`: to drive west
+- `drive_east`: to drive east
+- `hold_points`: to switch the points
+- `hook`: Hook on
+- `unhook`: Unhook
 
 ## `post_2`: The Workings, optional
 

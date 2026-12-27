@@ -70,14 +70,13 @@ func _told(row: Control) -> Control:
 	column.add_theme_constant_override(&"separation", 14)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(column)
-	var words_: Dictionary = QuietPuzzle.words().shared
-	var title := Look.label(words_.phrase_learned, Look.play_size(28), Look.AMBER, &"SemiBold")
+	var title := Look.label(QuietPuzzle.words().shared.phrase_learned, Look.play_size(28), Look.AMBER, &"SemiBold")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(row)
 	var again := PromptLabel.new()
 	again.alignment = BoxContainer.ALIGNMENT_CENTER
-	again.set_text(words_.phrase_again, Look.play_size(21))
+	again.set_text(HowTo.text("phrases"), Look.play_size(21))
 	column.add_child(again)
 	return panel
 
