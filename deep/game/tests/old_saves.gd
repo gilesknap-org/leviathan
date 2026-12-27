@@ -4,6 +4,9 @@ extends SceneTree
 #   run.sh headless --fixed-fps 60 --script res://tests/old_saves.gd -- dir=<folder with *.json*>     none of them is written to
 # Two players' saves are left to coop/tests/pair_saves.gd.
 
+## In ticks. A save from before the opening was over sees it from the start, and that is a minute and a half.
+const LONGEST := 9000
+
 var _bad := 0
 
 func _init() -> void:
@@ -29,11 +32,11 @@ func _run() -> void:
 		var was: Dictionary = saves.read()
 		await game.continue_game()
 		var ticks := 0
-		while ticks < 3600 and (game.is_busy() or not game.level or not game.level.player or root.get_node(^"Story").in_cutscene or not game.level.player.motor.on_ground):
+		while ticks < LONGEST and (game.is_busy() or not game.level or not game.level.player or root.get_node(^"Story").in_cutscene or not game.level.player.motor.on_ground):
 			await physics_frame
 			ticks += 1
-		check(file, ticks < 3600, "goes on in %s after %d ticks" % [was.level, ticks])
-		if ticks >= 3600:
+		check(file, ticks < LONGEST, "goes on in %s after %d ticks" % [was.level, ticks])
+		if ticks >= LONGEST:
 			continue
 		for i in 120:
 			await physics_frame
