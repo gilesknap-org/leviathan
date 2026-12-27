@@ -18,6 +18,8 @@ const STROLL := [
 	["the last glade", "until", Vector3(2, -5, -287), "", &"garden_open"],
 	["the thin wall", "do", Vector3(2, -5, -314), "_way_out"],
 ]
+## Nobody comes back from a death with less health, whatever the difficulty.
+const LEAST := 50.0
 const SAVES := {Arrived = 0, Lip = 2, CutSave = 2, NearShelf = 7, FarShelf = 8, Picnic = 9, BeforeLast = 10}
 
 func _chapter() -> StringName:

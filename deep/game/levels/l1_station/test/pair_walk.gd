@@ -347,6 +347,7 @@ func _tick() -> void:
 		await _never
 	if _shut_in and is_instance_valid(_shut_in) and not _shut_in.sealed and not _shut_in.done:
 		_opened += 1
+	_count_dry()
 	if helping or not is_instance_valid(_player):       # in the middle of a reload
 		return
 	if (_player as CoopPlayer).down:

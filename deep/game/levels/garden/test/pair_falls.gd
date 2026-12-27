@@ -104,7 +104,7 @@ func _back_again(what: String, falls: bool, before: Dictionary) -> void:
 		await get_tree().physics_frame
 	var me := _player as CoopPlayer
 	var save := _find("BeforeLast") as Node3D
-	_good(me.alive and not me.down and me.controlled and me.health >= Game.RETRY_HEALTH, "on their feet, with %d health" % me.health)
+	_good(me.alive and not me.down and me.controlled and me.health >= LEAST, "on their feet, with %d health" % me.health)
 	_good(me.global_position.distance_to(save.global_position) < 5.0, "at the save before the glade: %s, it is at %s" % [_here(), save.global_position.snappedf(0.1)])
 	var now := _belongings()
 	for k: String in before:

@@ -394,7 +394,7 @@ func _both_fall(door: String) -> void:
 	if not await _in(Game.level_id):
 		return
 	# Whom they left there may have hit them since
-	_good(_player.alive and (_player.health >= Game.RETRY_HEALTH or _left_there.get(Game.level_id, []) != []), "with %d health" % _player.health)
+	_good(_player.alive and (_player.health >= LEAST or _left_there.get(Game.level_id, []) != []), "with %d health" % _player.health)
 	_good(_player.global_position.distance_to((_level.get_node(door) as Node3D).global_position) < 3.0, "at the door they came by: %s" % _here())
 	await _as_it_was(Game.level_id)
 	await _meet("after the fall %s" % _turn())
