@@ -168,7 +168,7 @@ def laboratory(L):
 
 
 def finale(L):
-    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake")
+    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake", together=18.0)
     ways = [("InWest", -40.5, 24.1, 102, -60), ("InEast", 40.5, 24.1, 102, 60), ("InWest2", -34, 23.7, 98, -60), ("InEast2", 34, 23.7, 98, 60)]
     L.node("CisternFinale", (0, 0, 0), name="Finale", eye="@Eye", stand="@Stand", children=[dict(type="Marker3D", name=n, pos=(x, y, z), yaw=float(a)) for n, x, y, z, a in ways] + [
         dict(type="Node3D", name="Way", pos=(0, 0, 0), yaw=0.0, children=[spot("Out", 27.6, 30.2, 51)]), spot("Watch", 3.0, 24.3, 95.5)])

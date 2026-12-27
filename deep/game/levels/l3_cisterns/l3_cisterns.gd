@@ -62,7 +62,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
 	if id == &"l3_at_her" and not Game.flag(&"l3_found"):
-		while Game.in_combat():
+		while Game.in_combat() or Coop.together() and not Coop.all_up():
 			await get_tree().create_timer(0.5, false).timeout
 		await Story.cutscene(&"cs_lab")
 		Game.set_objective("Take Vance's tuning fork")

@@ -20,6 +20,8 @@ func _init() -> void:
 	collision_layer = Layers.WORLD
 	collision_mask = 0
 	add_to_group(&"nav_ignore")
+	# Goes by the tide, whose clock two machines share
+	add_to_group(&"coop_local")
 	set_meta(&"surface", &"flesh")
 
 func _ready() -> void:
