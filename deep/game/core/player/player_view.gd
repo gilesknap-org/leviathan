@@ -19,6 +19,8 @@ var lamp := SpotLight3D.new()
 var hands := Node3D.new()
 var assist := AimAssist.new()
 var lamp_on := true
+## With the lamp out, this much of it is left: a low, wide light for a face close by. See MeasureDoor.
+var lamp_low := 0.0
 ## Radians the player has turned this frame, for weapon sway.
 var turned := Vector2.ZERO
 var bob := Vector3.ZERO
@@ -242,7 +244,7 @@ func _place(delta: float) -> void:
 
 func _light(delta: float) -> void:
 	_pulse = maxf(_pulse - delta * 0.7, 0.0)
-	var energy := 5.5 if lamp_on else 0.0
+	var energy := 5.5 * (1.0 if lamp_on else lamp_low)
 	# On request the lamp breathes towards the objective; see Player.sense().
 	energy += sin(_pulse * PI) * 3.0
 	if player.health < 25.0 and lamp_on:
@@ -255,6 +257,7 @@ func _light(delta: float) -> void:
 	energy *= _narrow
 	lamp.light_energy = lerpf(lamp.light_energy, energy, 1.0 - exp(-18.0 * delta))
 	lamp.visible = lamp.light_energy > 0.05
+	lamp.spot_angle = lerpf(lamp.spot_angle, 50.0 if lamp_low > 0.0 and not lamp_on else 27.0, 1.0 - exp(-18.0 * delta))
 	_fill.light_energy = lerpf(_fill.light_energy, 0.55 if lamp_on else 0.16, 1.0 - exp(-8.0 * delta))
 	lamp.basis = lamp.basis.slerp(Basis.from_euler(Vector3(_dip * 0.6 - turned.y * 1.4, -turned.x * 1.4, 0)), 1.0 - exp(-10.0 * delta))
 

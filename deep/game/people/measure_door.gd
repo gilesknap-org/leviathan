@@ -14,6 +14,9 @@ const TRUNDLE := 0.9
 const HURRY := 2.2
 ## The last picture is held this long.
 const HOLD := 1.6
+## How much of the player's lamp is left for it: the whole would bleach every face at this distance, and without
+## any Mr Lamb is a dark shape before a bright room.
+const LAMP_LOW := 0.08
 ## Whose marks are on the door, for the register: those who are here, and one who is not.
 const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &"lamb", &"iri", &"dobbs", &"anselm"]
 
@@ -59,9 +62,9 @@ func can_use(player: Player) -> bool:
 func _opened() -> void:
 	_lamb = People.find(get_tree(), &"lamb")
 	_aim = to_global(Vector3(0, 1.45, -4.0))
-	# Their lamp would bleach every face at this distance
 	_lamp = guest.view.lamp_on
 	guest.view.lamp_on = false
+	guest.view.lamp_low = LAMP_LOW
 	# Turned round and stood up straight, so that this is also where the player is afterwards.
 	guest.place(Transform3D(global_basis.orthonormalized(), to_global(Vector3(0, 0, -OUT))))
 	hint.set_text("{fire} Go on      {interact} Step away", 22)
@@ -81,6 +84,7 @@ func _opened() -> void:
 func _closed() -> void:
 	if is_instance_valid(guest):
 		guest.view.lamp_on = _lamp
+		guest.view.lamp_low = 0.0
 	if is_instance_valid(_chat) and Chat.current == _chat:
 		_chat.stop()
 	_chat = null
