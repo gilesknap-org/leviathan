@@ -112,9 +112,10 @@ There’s one saved game. **New game** replaces it.
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
-A chapter you’ve finished offers two choices. **Start again** does the above. **Look around** lets you walk through it as you
-left it, with nobody left to fight. Anything you find counts and is saved at once. Your place in the story is safe: choose
-**Back to your story** in the pause menu, or **Continue** on the title screen.
+In single player, you can also choose **Look around** for any chapter you’ve finished. There’s nobody
+left to fight, and anything you find is saved straight away. You keep your place in the story. Choose
+**Back to your story** in the pause menu or **Continue** on the title screen to pick up where you left
+off.
 
 ## If it runs slowly
 

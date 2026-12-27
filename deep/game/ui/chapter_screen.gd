@@ -32,7 +32,7 @@ func _build() -> void:
 		var first: Control
 		if Game.can_look(data, StringName(id)):
 			first = _name_only(name_)
-			choices = [button("Look around", Game.look_around.bind(StringName(id)), true, POINTS), button("Start again", again, true, POINTS)]
+			choices = [button("Look around", Game.look_around.bind(StringName(id)), true, POINTS), button("Restart chapter", again, true, POINTS)]
 		else:
 			first = button(name_, again, open, POINTS)
 			if open:

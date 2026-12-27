@@ -64,10 +64,10 @@ func _offered() -> void:
 	get_tree().root.add_child(screen)
 	await get_tree().create_timer(0.1).timeout
 	var words := screen.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled).map(func(b: Button) -> String: return b.text)
-	check(words.count("Look around") == 2 and words.count("Start again") == 2 and words.size() == 5, "Chapters offers %s" % [words])
+	check(words.count("Look around") == 2 and words.count("Restart chapter") == 2 and words.size() == 5, "Chapters offers %s" % [words])
 	var at := func() -> String: return (screen.get_viewport().gui_get_focus_owner() as Button).text
 	check(at.call() == "Look around", "the focus starts at %s" % at.call())
-	for step_: Array in [[&"ui_right", "Start again"], [&"ui_down", "Start again"], [&"ui_down", "3    Halden Heights"], [&"ui_up", "Look around"], [&"ui_up", "Look around"]]:
+	for step_: Array in [[&"ui_right", "Restart chapter"], [&"ui_down", "Restart chapter"], [&"ui_down", "3    Halden Heights"], [&"ui_up", "Look around"], [&"ui_up", "Look around"]]:
 		await _press(step_[0])
 		check(at.call() == step_[1], "%s leads to %s, not %s" % [step_[0], at.call(), step_[1]])
 	screen.free()

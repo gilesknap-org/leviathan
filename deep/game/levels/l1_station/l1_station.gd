@@ -52,6 +52,7 @@ func _start() -> void:
 		var way_on: Switch = $Play/LiftSwitch
 		way_on.is_on = false
 		way_on.spent = false
+		way_on.verb = "Take the lift back to your story"
 		way_on.used.connect(func(_p: Player) -> void: finish())
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
