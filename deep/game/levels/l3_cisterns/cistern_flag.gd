@@ -5,12 +5,21 @@ class_name CisternFlag extends TriggerVolume
 @export var delay := 0.0
 ## For what two must not begin apart: both are on their feet and within so many metres. 0 asks for nobody.
 @export var together := 0.0
+## For what nobody should set off in passing: somebody in here has looked along `ahead` for so many seconds. 0 asks for no look.
+@export var gaze := 0.0
+@export var ahead := Vector3.BACK
 
 var _asking := false
 
 func _entered(player: Player) -> void:
 	if Game.flag(flag) or Coop.guest or _asking:
 		return
+	if gaze > 0.0:
+		_asking = true
+		player = await _gazed()
+		_asking = false
+		if not player:
+			return
 	if together > 0.0 and not Coop.gathered(global_position, together):
 		await _gather(player)
 		if not is_inside_tree() or not has_player():
@@ -29,3 +38,17 @@ func _gather(player: Player) -> void:
 		if not is_inside_tree():
 			return
 	_asking = false
+
+## Whoever has stood and looked for long enough, or nobody when all have gone away again.
+func _gazed() -> Player:
+	var since := 0.0
+	while is_inside_tree() and has_player():
+		var who: Player = null
+		for p in Coop.players():
+			if p.alive and overlaps_body(p) and -p.global_basis.z.dot(ahead) > 0.6:
+				who = p
+		since = since + 0.1 if who else 0.0
+		if since >= gaze:
+			return who
+		await get_tree().create_timer(0.1, false).timeout
+	return null

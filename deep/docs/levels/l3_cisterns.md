@@ -96,7 +96,7 @@ Hand-placed groups are in `groves.py`. In the laboratory they follow her day: bo
 | Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
 | Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
 | Rib stair | 1 warden, old: 65 % health | it spends half its round at the lower window: go by behind it, go by the windows, or fight it at the stair's foot, round the stone. Legs from the front, anything while it is dazed |
-| Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
+| Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself. It begins only for somebody who goes on to the water and looks out over it for a moment (`gaze` of `cistern_flag.gd`): the mouth of the passage and the back of the shore are free to come and go |
 
 From the head of the rib stair to the lake there is no fight: the gallery, the cards and Vance are quiet, and so is the camp.
 
