@@ -8,6 +8,8 @@ const FULL := 1.5
 const LOW := 0.75
 const LEAK := 0.052
 const STILL := 0.15
+## The last metre or so.
+const NEAR := 0.2
 
 @export var other := Vector3(6, 0, 0)
 @export var rise := 5.4
@@ -34,6 +36,8 @@ var _chain: Array[MeshInstance3D] = []
 var _shown := 1.0
 var _alone := 0.0
 var _stood := 0.0
+## The hopper was opened as a platform came in: it fills the skip when that is there.
+var _due := false
 
 func _ready() -> void:
 	super()
@@ -81,9 +85,15 @@ func act(action: StringName, _slot: int, _arg: Variant) -> void:
 	if action == &"dump":
 		ore = LOW
 		Sfx.play(&"rockfall", skip.global_position, -6.0)
-	elif action == &"fill" and p > 0.97 or action == &"fill" and p < 0.03:
-		ore = FULL
-		Sfx.play(&"rockfall", skip.global_position, -3.0)
+	elif action == &"fill" and (p > 0.97 or p < 0.03):
+		_fill()
+	elif action == &"fill":
+		_due = p < NEAR and speed < 0.0 or p > 1.0 - NEAR and speed > 0.0
+
+func _fill() -> void:
+	_due = false
+	ore = FULL
+	Sfx.play(&"rockfall", skip.global_position, -3.0)
 
 func _on(body: Node3D) -> float:
 	var out := 0.0
@@ -137,10 +147,14 @@ func run(delta: float) -> void:
 		want = 0.0
 		speed = 0.0
 	speed = move_toward(speed, want, 1.1 / rise * delta * 2.0)
+	if _due and (speed > 0.0) != (p > 0.5):
+		_due = false
 	var was := p
 	p = clampf(p + speed * delta, 0.0, 1.0)
 	if p in [0.0, 1.0]:
 		speed = 0.0
+		if _due:
+			_fill()
 		if was != p:
 			arrived.emit(p == 1.0)
 

@@ -27,7 +27,8 @@ const CURTAINS := [
 	[Vector3(2.4, 10.2, -15.5), 0.0, 8.4, 8.8],
 ]
 const HOLES: Array[Vector3] = [Vector3(19.4, 9.7, -7.0), Vector3(-17.6, 14.2, -9.0)]
-const HOOKS: Array[StringName] = [&"HookFirst", &"HookSecond", &"HookLip", &"HookPerch"]
+## Every hook but the one down at the hollow: from the shore the higher ones lead past all three ways as well.
+const HOOKS: Array[StringName] = [&"HookFirst", &"HookSecond", &"HookLip", &"HookPerch", &"HookPerchBack", &"HookWindow", &"HookLight", &"HookLedge"]
 const TERRACE := AABB(Vector3(-21, 16.3, -52), Vector3(42, 9, 35))
 ## Degrees a second in somebody's hand, and by its own weight.
 const TURN := 55.0
@@ -186,20 +187,22 @@ func _hush() -> void:
 		var dazzled := false
 		for i in HOLES.size():
 			dazzled = dazzled or shut >> i & 1 and enemy.global_position.distance_to(HOLES[i]) < 4.5
-		if dazzled and not _dazzled.has(enemy):
-			_dazzled[enemy] = Vector2(enemy.senses.sight, enemy.senses.hearing)
+		if dazzled:
+			if not _dazzled.has(enemy):
+				_dazzled[enemy] = Vector2(enemy.senses.sight, enemy.senses.hearing)
+			# Every tick, for CisternGround sets them too
 			enemy.senses.sight = 0.0
 			enemy.senses.hearing = 0.0
-		elif not dazzled and _dazzled.has(enemy):
+		elif _dazzled.has(enemy):
 			enemy.senses.sight = _dazzled[enemy].x
 			enemy.senses.hearing = _dazzled[enemy].y
 			_dazzled.erase(enemy)
 
-## Both down there, the way tried, and nobody has come up it.
+## Both down there, the way tried, and nobody has come up it. Whoever hangs on it does not start the count anew.
 func _hint(delta: float) -> void:
 	var below := Coop.together() and Coop.players().all(func(p: Player) -> bool: return p.global_position.y < 5.0 and Vector2(p.global_position.x, p.global_position.z).length() < 23.0)
-	_puzzled = _puzzled + delta if below and _tried() else (0.0 if not below else _puzzled)
-	Pair.hear(&"d3_threads_two", _puzzled > 60.0)
+	_puzzled = _puzzled + delta if below and _tried() else (0.0 if one or not Coop.together() or Coop.players().any(func(p: Player) -> bool: return TERRACE.has_point(p.global_position)) else _puzzled)
+	Pair.hear(&"d3_threads_two", not one and _puzzled > 60.0)
 
 func _tried() -> bool:
 	return hands("Lamp") > 0 or Coop.players().any(func(p: Player) -> bool: return p.global_position.distance_to(STEPS[0]) < 7.0)
