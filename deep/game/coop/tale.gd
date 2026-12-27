@@ -11,6 +11,11 @@ const LOAD_TIME := 120.0
 const ALONE := 30.0
 
 signal readied
+## Guest, in the lobby: which game the host has there to go on with.
+signal offered
+
+## The chapter that game is in, by its title; empty when there is none.
+var offer := ""
 
 ## Counts level loads; a message about an earlier one is dropped.
 var epoch := 0
@@ -112,6 +117,9 @@ func _swapped(save: Dictionary) -> Dictionary:
 	var mine: Dictionary = save.loadout
 	save.loadout = save.level_states.get("coop", Coop.people.theirs_saved())
 	save.level_states["coop"] = mine
+	# In a save from before each had their own meal, the one there is was for both
+	if save.flags.get("own_meals", false):
+		Meals.change_over(save.flags)
 	return save
 
 ## Every save, not only those at a checkpoint: a level that has just begun has none yet.
@@ -137,6 +145,9 @@ func _on_checkpoint() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _saved(copy: Dictionary) -> void:
+	# Saved after the last chapter there is for two: alone from there, its end would not come again
+	if copy.get("waiting", false):
+		return
 	_copy = copy
 	# One of them may have been said while this machine could not hear it.
 	Game.clues = (copy.get("clues", []) as Array).duplicate(true)
@@ -214,8 +225,19 @@ func _show(level: Level, path: String, args := {}) -> void:
 
 # ---- levels ------------------------------------------------------------
 
+## Host, in the lobby: the chapter of the game that can be carried on, or nothing.
+func tell_offer(id: StringName) -> void:
+	if _leads() and Coop.link.other:
+		_offer.rpc_id(Coop.link.other, String(id))
+
+@rpc("authority", "call_remote", "reliable")
+func _offer(id: String) -> void:
+	offer = Game.title_of(StringName(id))
+	offered.emit()
+
 func _on_joined() -> void:
 	_alone = 0.0
+	offer = ""
 	if _leads() and not _home and (is_instance_valid(Game.level) or Game.is_busy()):
 		_send_level(Game.is_busy() and not _here_now)
 
@@ -349,7 +371,7 @@ func _welcome() -> void:
 	Coop.foes.greet()
 	_beat()
 	if Story.in_cutscene and _scene:
-		_play_scene.rpc_id(Coop.link.other, epoch, _scene)
+		_play_scene.rpc_id(Coop.link.other, epoch, _scene, false)
 	elif level.finished:
 		# Back when all is over: only the last pages are left.
 		_on_ended()
@@ -583,14 +605,14 @@ func _on_scene(id: StringName) -> void:
 	if Coop.active:
 		Coop.people.stand_up()
 	if _talks():
-		_play_scene.rpc_id(Coop.link.other, epoch, id)
+		_play_scene.rpc_id(Coop.link.other, epoch, id, Story.passing)
 
 @rpc("authority", "call_remote", "reliable")
-func _play_scene(at: int, id: StringName) -> void:
+func _play_scene(at: int, id: StringName, seen: bool) -> void:
 	if not here(at) or Story.in_cutscene:
 		return
 	Coop.telling = true
-	Story.cutscene(id)
+	Story.cutscene(id, seen)
 	Coop.telling = false
 
 func _on_scene_over(id: StringName) -> void:

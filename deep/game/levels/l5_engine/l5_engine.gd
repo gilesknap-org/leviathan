@@ -192,6 +192,9 @@ func _call_allies(prefix: String, where: Node) -> void:
 		e.reset_physics_interpolation()
 		_allies.append(e)
 
+func _living() -> int:
+	return _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size()
+
 # ---- the Brood Mother --------------------------------------------------------
 
 func _find_brood() -> void:
@@ -274,6 +277,8 @@ func _brood_dead() -> void:
 	for e: Node in fight.get_children():
 		if e is Enemy and (e as Enemy).alive and e != brood:
 			(e as Enemy).take_hit(Hit.make(9999.0, &"blast", null, (e as Enemy).global_position, Vector3.UP, 2.0))
+	# Counted now: after a reload from here on they are not all there
+	Game.set_flag(&"l5_wardens", _living())
 	Game.set_flag(&"l5_brood_dead")
 	EngineStill.let_go(find_child("Trunk", true, false))
 	heart.bare_wound()
@@ -435,7 +440,7 @@ func _aboard() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size())
+	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + int(Game.flags.get("l5_wardens", _living())))
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false

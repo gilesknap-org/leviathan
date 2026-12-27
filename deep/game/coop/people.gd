@@ -52,6 +52,7 @@ func recall() -> void:
 	_over = 0.0
 	var saved: Dictionary = Game.level_states.get("coop", {})
 	theirs = Loadout.from_dict(saved) if saved else Loadout.from_dict(Game.loadout.to_dict())
+	Meals.share_out()
 	_same_finds()
 	_keep()
 
@@ -234,7 +235,7 @@ func _did(at: int, what: StringName, with: Variant) -> void:
 
 func _on_noise(at: Vector3, radius: float, source: Node) -> void:
 	if Coop.guest and Coop.together() and source and source == _me():
-		_noise.rpc_id(1, Coop.tale.epoch, at, radius)
+		_noise.rpc_id(1, Coop.tale.epoch, at, radius * Game.hearing_scale)
 
 @rpc("any_peer", "call_remote", "reliable")
 func _noise(at_epoch: int, at: Vector3, radius: float) -> void:

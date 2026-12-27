@@ -9,6 +9,11 @@ var _hold := NAN
 var _look := -1.0
 var _rock: ShaderMaterial
 var _rising := true
+var _in_wall: AudioStreamPlayer3D
+# The pools the rock knows of, how high each lies by its place in the level, and what PairLocks adds
+var _shores: Array[StringName] = []
+var _shore_y := PackedFloat32Array()
+var _lifted := {}
 @onready var _finale: CisternFinale = get_node("Play/Finale")
 
 func _enter_tree() -> void:
@@ -42,11 +47,17 @@ func _start() -> void:
 	var swim := CisternSwim.new()
 	add_child(swim)
 	swim.setup(player)
+	# Saved when somebody was there and what follows had not come yet: it begins when they come again
+	for step: Array in [[&"l3_at_her", &"l3_found"], [&"l3_lake", &"revealed"]]:
+		if Game.flag(step[0]) and not Game.flag(step[1]):
+			Game.set_flag(step[0], false)
 	Game.flag_changed.connect(_on_flag)
 	Story.line_started.connect(_on_line)
 	Story.cutscene_started.connect(_on_scene)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
 		Story._voice.volume_db = 0.0
+		if is_instance_valid(_in_wall):
+			_in_wall.queue_free()
 		if id == &"cs_eye":
 			_finale.settle())
 	CisternSound.loop("fall", get_node("Play/Fall"), -8.0, 12.0).position.y = -20.0
@@ -62,7 +73,15 @@ func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
 	if id == &"l3_at_her" and not Game.flag(&"l3_found"):
-		while Game.in_combat():
+		if Coop.guest:
+			return                           # the host's scene is shown here, when it comes
+		# Whoever was there may have run off again in the meantime
+		var her: CisternFlag = get_node("Play/AtHer")
+		var asked := false
+		while Game.in_combat() or not Coop.gathered(her.global_position, her.together):
+			if not asked and not Game.in_combat() and Coop.all_up():
+				asked = true
+				Coop.tale.ask_to_wait(Coop.nearest(her.global_position))
 			await get_tree().create_timer(0.5, false).timeout
 		await Story.cutscene(&"cs_lab")
 		Game.set_objective("Take Vance's tuning fork")
@@ -90,6 +109,7 @@ func _on_line(id: StringName) -> void:
 	voice.unit_size = 9.0
 	voice.volume_db = 3.0
 	wall.add_child(voice)
+	_in_wall = voice
 	voice.play()
 	voice.finished.connect(voice.queue_free)
 
@@ -142,13 +162,26 @@ func _dress_rock() -> void:
 		if pool.is_in_group(&"tidal"):
 			ellipse.append(Vector4(pool.shore.x, pool.shore.y, pool.shore_radii.x, pool.shore_radii.y))
 			height.append(pool.position.y)
+			_shores.append(pool.name)
 	while ellipse.size() < 8:
 		ellipse.append(Vector4(0, 0, 0.01, 0.01))
 		height.append(-1000.0)
 	_rock.set_shader_parameter("pool", ellipse)
 	_rock.set_shader_parameter("pool_y", height)
+	_shore_y = height
 	for chunk: MeshInstance3D in get_node("Rock").find_children("Chunk*", "MeshInstance3D", true, false):
 		chunk.material_override = _rock
+
+## The bright line on the rock goes with a pool that stands otherwise than the tide has it.
+func lift_shore(pool: StringName, by: float) -> void:
+	var i := _shores.find(pool)
+	if i < 0 or absf(_lifted.get(pool, 0.0) - by) < 0.002:
+		return
+	_lifted[pool] = by
+	var height := _shore_y.duplicate()
+	for name_: StringName in _lifted:
+		height[_shores.find(name_)] += _lifted[name_]
+	_rock.set_shader_parameter("pool_y", height)
 
 func _dress_water() -> void:
 	var from: ShaderMaterial = WorldMaterials.find("tidal")

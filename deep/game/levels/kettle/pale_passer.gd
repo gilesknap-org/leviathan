@@ -35,6 +35,13 @@ func _ready() -> void:
 				arm.set_meta(&"phase", i * 0.9 + s * 1.4)
 				_limbs.append(arm)
 
+## Somebody has looked out long enough. Of two, both see the same one go by.
+func coop_asked(_who: Player, _what: StringName, _value: Variant) -> void:
+	Coop.tell(self, &"go")
+
+func coop_told(_what: StringName, _value: Variant) -> void:
+	go()
+
 ## Head first, down, taking `seconds`.
 func go(seconds := 11.0) -> void:
 	if passing:

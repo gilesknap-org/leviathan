@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 			m.position += Vector3(sin(time + t.top) * 0.6, t.speed, cos(time * 0.8 + t.top) * 0.6) * delta
 			m.rotation += t.spin * delta
 	if is_instance_valid(player) and player.alive:
-		if time > PULL + 1.0 and fmod(time, 0.35) < delta:
+		if Coop.host and time > PULL + 1.0 and fmod(time, 0.35) < delta:
 			Fx.shake(0.05 + 0.18 * blow, player.global_position, 30.0)
 		if time > PULL + 2.6:
 			var lift := smoothstep(PULL + 2.6, PULL + 6.0, time) * RISE

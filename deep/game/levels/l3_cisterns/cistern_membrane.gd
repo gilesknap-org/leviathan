@@ -10,6 +10,7 @@ signal opened
 
 var _mat := ShaderMaterial.new()
 var _shape := CollisionShape3D.new()
+var _parting := false
 
 func _ready() -> void:
 	collision_layer = Layers.WORLD
@@ -45,6 +46,13 @@ func _ready() -> void:
 	if Game.flag(flag):
 		_show(1.0)
 		_shape.disabled = true
+	else:
+		Game.flag_changed.connect(_on_flag)
+
+## Told that it is open without having been seen to open: by somebody who has just joined.
+func _on_flag(id: StringName, value: Variant) -> void:
+	if id == flag and value and not _parting:
+		part()
 
 func _show(v: float) -> void:
 	_mat.set_shader_parameter("open", v)
@@ -53,6 +61,7 @@ func ring() -> void:
 	create_tween().tween_method(func(v: float) -> void: _mat.set_shader_parameter("ring", v), 1.0, 0.0, 6.0)
 
 func part() -> void:
+	_parting = true
 	CisternSound.once("part", self, 4.0)
 	var tween := create_tween()
 	tween.tween_method(_show, 0.0, 0.18, 1.1).set_trans(Tween.TRANS_SINE)

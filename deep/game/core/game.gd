@@ -30,7 +30,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = true},
-	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = true},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
 	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
@@ -263,7 +263,7 @@ func start_level(id: StringName, at := -1) -> void:
 ## What they have as they come to this place in chapters(), for going back to it later.
 func _start_of(place: int) -> Dictionary:
 	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
-		step = place, turn = turn_of(place),
+		step = place, turn = turn_of(place), other = level_states.get("coop", {}).duplicate(true),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
 		clues = Clues.so_far(), measured = measured_so_far()}
 
@@ -274,6 +274,10 @@ func replay_level(id: StringName) -> void:
 		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
+	# The other player's things, in a game for two. Without any they get a copy of these
+	level_states.erase("coop")
+	if start.get("other"):
+		level_states["coop"] = start.other.duplicate(true)
 	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
@@ -300,9 +304,16 @@ static func put_off(entry: Dictionary, on: bool) -> void:
 	else:
 		entry.erase("later")
 
-func continue_game() -> void:
+## With `from_the_top` the level's opening is shown again.
+func continue_game(from_the_top := false) -> void:
 	if read_save():
+		if from_the_top:
+			openings.erase(String(level_id))
 		await _enter(level_id)
+
+## The save of a game that was begun and never played: the first chapter as it was entered, and nothing kept since.
+static func is_untouched(data: Dictionary) -> bool:
+	return data.level and int(data.step) == 0 and not data.checkpoint and not data.completed and float(data.seconds) < 10.0
 
 ## Nobody comes back from a death with less health than this. Nightmare gives nothing.
 const RETRY_HEALTH := 50.0
@@ -580,5 +591,7 @@ func read_save() -> bool:
 	var data := SaveFile.read()
 	if not data.level:
 		return false
+	# What was watched in another game, one player's or two's, was not watched in this one.
+	openings = {}
 	restore(data)
 	return true

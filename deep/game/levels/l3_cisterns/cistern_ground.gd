@@ -25,6 +25,8 @@ var _lost := {}
 var _stray := {}
 
 func _physics_process(delta: float) -> void:
+	if Coop.guest:
+		return
 	_clock += delta
 	if _clock < 0.4:
 		return
