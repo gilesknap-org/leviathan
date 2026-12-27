@@ -455,7 +455,7 @@ def bunks(L):
         x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, sags(x), 6.2, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
     L.mesh(m, solid=False, name="Curtains")
-    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.2, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.2, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
+    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.2, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.2, 6.2, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
     note(L, "OLWEN\nKnock. Then think.\nThen knock again.", -4.78, 1.55, 5.972, 180, (0.24, 0.15))
     note(L, "NIGHT SHIFT SLEEPING", -4.25, 1.72, 7.375, 0, (0.3, 0.08), "sign"); note(L, "NIGHT SHIFT STILL SLEEPING.\nWe have checked.", -4.2, 1.56, 7.37, 0, (0.2, 0.08))
     note(L, "This bunk:  KIT\nThat bunk:  also Kit\n(books)", -1.55, 1.6, 7.375, 0, (0.22, 0.14))
