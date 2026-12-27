@@ -53,6 +53,7 @@
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_reef.gd" id="51_t0jn5"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_puddle.gd" id="52_5neke"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/pair_locks.gd" id="53_pairl"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/pair_threads.gd" id="54_pairt"]
 
 [sub_resource type="Gradient" id="Gradient_j55sq"]
 interpolation_mode = 2
@@ -4621,6 +4622,9 @@ look_target = NodePath("../../LabMarks/LookWall")
 
 [node name="PairLocks" type="Node3D" parent="Play" unique_id=1730224511 groups=["coop_only"]]
 script = ExtResource("53_pairl")
+
+[node name="PairThreads" type="Node3D" parent="Play" unique_id=1730224512 groups=["coop_only"]]
+script = ExtResource("54_pairt")
 
 [node name="AtLake" type="Area3D" parent="Play" unique_id=234804684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 25, 89)

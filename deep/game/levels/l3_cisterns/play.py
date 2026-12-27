@@ -187,3 +187,5 @@ def pair(L):
     """What two players have and one has not (deep/docs/COOP_STORY.md, section 12)."""
     # The Lock-keepers: four hand pumps between the shafts of the Drowned Stair (pair_locks.gd)
     L.node("PairLocks", (0, 0, 0), name="PairLocks", groups=["coop_only"])
+    # The Threads: Vance's lamp on the shore, a mirror on the terrace, steps and curtains that fear their light (pair_threads.gd)
+    L.node("PairThreads", (0, 0, 0), name="PairThreads", groups=["coop_only"])
