@@ -337,6 +337,8 @@ func _on_started(level: Level) -> void:
 	if not Coop.active:
 		return
 	_here_now = true
+	# The level before may have begun after this one was asked for: a save loaded during its opening
+	_begun = false
 	level.began.connect(_on_begun)
 	level.ended.connect(_on_ended)
 	Coop.world.enter(level)
@@ -359,6 +361,8 @@ func _on_begun() -> void:
 	if not Coop.guest:
 		return
 	Coop.world.begin_showing()
+	# What it hears late may be over with the host by now. A scene of its own would hold somebody who has just come back
+	Coop.telling = false
 	for c: Dictionary in Game.flag_changed.get_connections():
 		if c.callable not in _heard:
 			for id: StringName in _early:

@@ -12,6 +12,7 @@ var birds := TopsideBirds.new()
 var biscuit: Biscuit
 var _mast := StaticBody3D.new()
 var _mast_down := false
+var _turning := false
 var _drill: AudioStreamPlayer3D
 var _feet := ""
 ## The last few places the player stood in the dry, oldest first.
@@ -56,7 +57,7 @@ func _hands(there: bool) -> void:
 
 func _start() -> void:
 	light.meadow.waders.append(player)
-	Coop.partner_joined.connect(_wade)
+	Coop.tale.readied.connect(_wade)
 	_wade()
 	birds.settle_puffins(func(x: float, z: float) -> float: return _floor(x, z))
 	_ground = light.paint_image()
@@ -143,6 +144,10 @@ func _give_job() -> void:
 
 ## The best thing in the level. Four stones light along the coast; a long pause; and then the shadows start to move.
 func _turn_to_the_sun() -> void:
+	# Whoever comes back just as the lens is solved hears of it twice: from the save and from the other
+	if _turning:
+		return
+	_turning = true
 	var lens := find_child("Lens") as TopsideLens
 	# It happens out of doors, and waits until you are there to see it
 	if lens.indoors():
