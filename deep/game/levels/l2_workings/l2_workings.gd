@@ -6,6 +6,8 @@ const SPURS: Array[StringName] = [&"east", &"timber", &"sump"]
 const GRAPPLES: Array[StringName] = [&"GrappleEast", &"GrappleTimber", &"GrappleSump"]
 ## Nothing on foot is lower than this until the lift runs.
 const DEEP := -10.9
+## Height of the lift at which there is time left for a line before it stops.
+const SPEAKS := -11.0
 ## Whoever lives here stays asleep until somebody comes this near: a shot in the yard must not wake the far rooms.
 const SLEEPERS := {
 	&"FightSpitter": AABB(Vector3(-64, -2, 24), Vector3(31, 5.5, 28)),
@@ -190,6 +192,8 @@ func _physics_process(delta: float) -> void:
 	_free_boss(delta)
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
+	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and Story.pending() == &"":
+		_advise(true)
 	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
 		var bit := _bits[i]
@@ -419,13 +423,14 @@ func _on_arrived(stop: int) -> void:
 		_keep($Play/CheckFloor)
 		_advise()
 
-## Nobody is told to use what they did not find.
-func _advise() -> void:
+## Nobody is told to use what they did not find. `riding`: said on the last of the way down, for on the floor there is a scene
+## within three steps, and then a fight. The line for one with the grapple keeps its old place, once they have stood there a while.
+func _advise(riding := false) -> void:
 	var id := &"d2_boss" if Game.loadout.has_weapon(&"grapple") else &"d2_boss_bare"
 	if id == &"d2_boss" and Coop.together() and Story.line("direct", &"d2_boss_two"):
 		id = &"d2_boss_two"
-	if Story.line("direct", id):
-		Story.direct(id)
+	if Story.line("direct", id) and not (riding and id == &"d2_boss"):
+		Story.direct(id, id != &"d2_boss")
 
 func _leave() -> void:
 	if _leaving:
