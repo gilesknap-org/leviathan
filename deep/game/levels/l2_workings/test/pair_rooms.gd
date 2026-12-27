@@ -1,6 +1,6 @@
 extends "res://coop/puzzles/tests/net_acts.gd"
 # Two processes play what the Workings have for two. The host plays both parts, the guest's through the rig.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=yard+store+culvert+floor
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=yard+back+fell+store+culvert+floor (gone: alone)
 # Nobody can be hurt and the fights are over, but for the last one, which is held still while the Line is laid.
 
 const LevelRig := preload("res://levels/induction/tests/rig.gd")
@@ -138,6 +138,7 @@ func _by_path(who: Pilot, to: Vector3) -> bool:
 
 func _store() -> void:
 	var p := plays
+	var again := bool(Game.flag(PairStore.LADDER))
 	if not await _one_up():
 		return
 	var here := level.get_node(^"Play/PairStore") as PairStore
@@ -147,7 +148,7 @@ func _store() -> void:
 	if not await p.clip(p.a, p.b.player):
 		return
 	await p.brace(p.b)
-	p.check(here.has_node(^"LadderDrawnUp") or bool(Game.flag(&"l2_fuse_timber")), "the ladder is down with only one up")
+	p.check(again or here.has_node(^"LadderDrawnUp"), "the ladder is down with only one up")
 	p.check(await p.haul_in(p.b, p.a, Vector3.FORWARD, 5.4), "whoever stayed below was not hauled up: %s" % p.at(p.a))
 	p.check(await p.until(func() -> bool: return here.has_node(^"StoreLadder"), 6.0) and bool(Game.flag(PairStore.LADDER)), "both have been up, and no ladder came down")
 
@@ -180,6 +181,17 @@ func _fell() -> void:
 		p.check(await p.until(func() -> bool: return p.at(who).y > PairStore.DECK - 0.15 and p.grounded(who), 8.0), "%s did not climb it: %s" % [who.player.name, p.at(who)])
 		who.rest()
 		await p.secs(0.5)
+
+## The partner is up, and then gone from the game: whoever is left gets the ladder. Last of all, for nobody comes back.
+func _gone() -> void:
+	var p := plays
+	if not await _one_up():
+		return
+	var here := level.get_node(^"Play/PairStore") as PairStore
+	FileAccess.open(OS.get_environment("XDG_DATA_HOME").get_base_dir().path_join("cable_out"), FileAccess.WRITE).close()
+	p.check(await _until(func() -> bool: return not Coop.together(), 40.0), "the partner is still there")
+	p.check(not here.has_node(^"StoreLadder"), "the ladder came down at once")
+	p.check(await _until(func() -> bool: return here.has_node(^"StoreLadder"), CoopTale.ALONE + 15.0), "no ladder for the one who is left")
 
 func _one_up() -> bool:
 	var p := plays
