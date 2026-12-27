@@ -357,6 +357,11 @@ func _foreman_gets_about() -> void:
 	boss.dormant = false
 	boss.model.freeze(false)
 	var map := level.get_world_3d().navigation_map
+	# Before it is made it answers (0, 0, 0) to everything
+	for i in 600:
+		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point(map, Vector3(-4, -36, -21)).distance_to(Vector3(-4, -36, -21)) < 5.0:
+			break
+		await get_tree().physics_frame
 	var spots: Array[Vector3] = [Vector3(-4, -36, -21), Vector3(4, -36, -21)]
 	for phi in range(0, 360, 30):
 		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
