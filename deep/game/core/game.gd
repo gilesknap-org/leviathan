@@ -351,17 +351,16 @@ static func is_untouched(data: Dictionary) -> bool:
 const RETRY := {health = 75.0, injectors = 1, rivets = 40, shells = 6}
 const RETRY_NIGHTMARE := {health = 50.0}
 
-## Back to the last checkpoint after death. Progress since then is lost.
-func retry() -> void:
+## Back to the last checkpoint, after a death or because the player asks for it. Progress since then is lost.
+func retry(died := true) -> void:
+	stats.deaths += int(died)
 	if looking:
 		# Nothing here is lost by dying, and the save has another place in it
-		stats.deaths += 1
 		crossing = true
 		_revive()
 		save()
 		await _enter(level_id, 0.25)
 		return
-	stats.deaths += 1
 	var deaths: int = stats.deaths
 	var heard := clues
 	var data := SaveFile.read()

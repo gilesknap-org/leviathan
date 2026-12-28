@@ -2,7 +2,7 @@ extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
 # with little blood left, a cab with somebody else at its levers from outside, a scene that waits for both, the last fight begun a second
 # time, and coming in anew when the other is far down.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+foreman+ask+rejoin+midride
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 
 var port := 0
 
@@ -233,6 +233,54 @@ func _bore() -> void:
 	_player.health = 100.0
 	_player.invulnerable = true
 	helping = false
+
+# ---- the lift, with one of them on the floor -----------------------------
+
+## Both are on the platform, but one has fallen: down, up and the last ride wait until they are on their feet.
+func _fallen() -> void:
+	helping = true
+	var lift: WorkingsLift = _level.lift
+	var ways: LiftWays = _level.get("_ways")
+	for ride: String in ["down", "up", "last"]:
+		var from := 0 if ride == "down" else 1
+		if host:
+			Game.set_flag(&"l2_power")
+			lift.load_state(from)
+			_level.lever.enabled = true
+			_level.foreman_fight.done = ride == "last"
+		await _ticks_until(func() -> bool: return lift.stop == from and absf(lift.position.y - WorkingsLift.STOPS[from]) < 0.1, 5.0)
+		# Put there too early, before the lift has come on this machine, one is taken for fallen. And whoever has just got up cannot be hurt for two seconds
+		for turn in 4:
+			if not lift.carries(_player):
+				_put(Vector3(1.0 if host else -1.0, WorkingsLift.STOPS[from] + 0.1, 0.6))
+			await _secs(0.8)
+		await _meet("aboard " + ride)
+		if not host:
+			_player.invulnerable = false
+			_player.health = 20.0
+			_player.take_hit(Hit.make(900.0, &"bullet", _player, _player.global_position + Vector3.UP, Vector3.UP))
+		_good(await _ticks_until(func() -> bool: return not Coop.all_up(), 5.0), "%s: one has fallen on the lift" % ride)
+		await _secs(0.3)
+		if host:
+			var use: Interactable = ways.up if ride == "up" else _level.lever
+			_good(lift.carries(Coop.partner_of(_player)) and use.enabled, "%s: both are on it: the other at %s, the lift at %.1f, enabled %s" % [ride, Coop.partner_of(_player).global_position.snapped(Vector3.ONE * 0.1), lift.position.y, use.enabled])
+			_good(use.prompt(_player).ends_with(Coop.wait_for_them()), "%s: it says: %s" % [ride, use.prompt(_player)])
+			use.use(_player)
+			await _secs(0.5)
+			_good(lift.stop == from and not lift.moving, "%s: it does not leave with them" % ride)
+			lift.moving = false
+		await _meet("tried " + ride)
+		if not host:
+			(_player as CoopPlayer).get_up()
+			_player.health = 100.0
+			_player.invulnerable = true
+		_good(await _ticks_until(func() -> bool: return Coop.all_up(), 5.0), "%s: on their feet again" % ride)
+	if host:
+		_level.foreman_fight.done = false
+		lift.load_state(0)
+	helping = false
+	_put(Vector3(1.0 if host else -1.0, 0.1, 8.0))
+	await _secs(1.0)
 
 # ---- the last fight, twice ---------------------------------------------
 

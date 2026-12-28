@@ -15,7 +15,9 @@ signal used(player: Player)
 @export var needs_flag := &""
 ## A way out: of two, both must be here and on their feet before it can be used.
 @export var takes_all := false
-## Shown instead of the verb while the flag is missing. Empty hides the prompt.
+## Not during a fight.
+@export var in_peace := false
+## Shown instead of the verb while the flag is missing, or a fight is on. Empty hides the prompt.
 @export var locked_text := ""
 
 var spent := false
@@ -29,7 +31,7 @@ func use_point() -> Vector3:
 	return _point.global_position if _point else global_position
 
 func ready_to_use() -> bool:
-	return not needs_flag or bool(Game.flag(needs_flag))
+	return (not needs_flag or bool(Game.flag(needs_flag))) and not (in_peace and Game.in_combat())
 
 func can_use(_player: Player) -> bool:
 	return enabled and not (once and spent) and is_visible_in_tree() and (ready_to_use() or locked_text != "")

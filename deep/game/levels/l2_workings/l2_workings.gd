@@ -530,9 +530,9 @@ func _on_zone(entered: Zone, first: bool) -> void:
 
 # ---- lift ----------------------------------------------------------------
 
-## Two go down together. One who is on the floor is waited for as well: help them up first.
+## Two ride together. One who has fallen is waited for as well, on the lift too: help them up first.
 func _all_aboard() -> bool:
-	return not Coop.partner_of(player) or Coop.players().all(func(p: Player) -> bool: return lift.carries(p))
+	return not Coop.partner_of(player) or Coop.all_up() and Coop.players().all(func(p: Player) -> bool: return lift.carries(p))
 
 func _on_lever(_player: Player) -> void:
 	if lift.moving:
