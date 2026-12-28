@@ -168,9 +168,10 @@ func _in_control() -> bool:
 	return level != null and is_instance_valid(level.player) and level.player.controlled and not get_tree().paused
 
 func _die() -> void:
+	# Before the wait: a guest that lags would look only after the host has begun again, and then wait for a second time
+	var was: int = Coop.tale.epoch
 	await _wait(1.0)
 	_began = -1.0
-	var was: int = Coop.tale.epoch
 	if host:
 		Game.retry()
 	_good(await _until(func() -> bool: return Coop.tale.epoch > was and Coop.together() and Coop.tale.settled() and not Game.is_busy()), "both are back after a death")
