@@ -59,6 +59,7 @@ func _ready() -> void:
 	Game.level_started.connect(_on_started)
 	Game.flag_changed.connect(_on_flag)
 	Game.objective_changed.connect(_on_objective)
+	Game.difficulty_changed.connect(_on_difficulty)
 	Game.toast.connect(_on_toast)
 	Game.secret_found.connect(_on_secret)
 	Game.log_opened.connect(_on_log)
@@ -129,7 +130,8 @@ func _snapshot(fresh: bool) -> Dictionary:
 ## Host: this save as the guest would carry on from it, with the two loadouts changed over.
 func _swapped(save: Dictionary) -> Dictionary:
 	var mine: Dictionary = save.loadout
-	save.loadout = save.level_states.get("coop", Coop.people.theirs_saved())
+	# Asked for only if need be: it puts back what the partner had before both went down
+	save.loadout = save.level_states.coop if save.level_states.has("coop") else Coop.people.theirs_saved()
 	save.level_states["coop"] = mine
 	# In a save from before each had their own meal, the one there is was for both
 	if save.flags.get("own_meals", false):
@@ -415,6 +417,7 @@ func _welcome() -> void:
 	var level := Game.level as Level
 	Coop.people.arrive(level)
 	_begin.rpc_id(Coop.link.other, epoch, Game.flags, Game.objective, Coop.people.spot_for_partner())
+	_on_difficulty()
 	_catch_up()
 	Coop.world.greet()
 	Coop.foes.greet()
@@ -588,6 +591,17 @@ func _take_objective(text: String) -> void:
 	giving_objective = true
 	Game.set_objective(text)
 	giving_objective = false
+
+## The host may choose another in the pause menu, also while the guest is still loading.
+func _on_difficulty() -> void:
+	if _talks():
+		_difficulty.rpc_id(Coop.link.other, Game.difficulty)
+
+@rpc("authority", "call_remote", "reliable")
+func _difficulty(now: int) -> void:
+	Game.difficulty = now
+	if _copy:
+		_copy.difficulty = now
 
 func _on_toast(text: String, icon: StringName) -> void:
 	if _talks() and not text.contains(Coop.partner_name()):

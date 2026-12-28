@@ -5,6 +5,7 @@ const SCENE := "res://levels/l5_engine/l5_engine.tscn"
 const FEEDS: Array[StringName] = [&"l5_seen", &"l5_control", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3"]
 
 var level: Level
+var wrong := 0
 
 func play() -> void:
 	Settings.volatile = true
@@ -101,3 +102,4 @@ func _until(what: Callable, most: float) -> void:
 
 func _say(what: String, good: bool) -> void:
 	print("AGAIN  %s: %s" % [what, "right" if good else "WRONG"])
+	wrong += int(not good)

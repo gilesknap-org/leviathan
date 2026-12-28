@@ -44,6 +44,8 @@ var trace := false
 var clock := 0.0
 var hurt := 0.0
 var deaths := 0
+## What foot.gd, walk.gd and the like end with: true until the stage has seen what it is there to see.
+var fell_short := true
 var kills := 0
 
 func play(args: PackedStringArray) -> void:
@@ -94,6 +96,7 @@ func play(args: PackedStringArray) -> void:
 		bot = await _again(bot, opt)
 		i = _resume(int(opt.from))
 		print("WALK   back at %s, on to '%s'" % [Game.checkpoint_id, STEPS[i][0] if i < STEPS.size() else "the end"])
+	fell_short = int(opt.to) >= STEPS.size() and not Game.level.finished
 	print("WALK end %.0fs, hurt %d, deaths %d" % [clock, hurt, deaths])
 
 func _arm(opt: Dictionary) -> Bot:

@@ -627,7 +627,6 @@ script = ExtResource("38_y87m0")
 waves = PackedStringArray("skitter*2")
 min_distance = 9.0
 flag_on_complete = &"topside_yard"
-nightmare_waves = PackedStringArray()
 size = Vector3(28, 12, 30)
 
 [node name="Spawn0" type="Marker3D" parent="Play/YardFight" unique_id=2011721602]
@@ -671,7 +670,6 @@ waves = PackedStringArray("skitter*2", "skitter*2, host")
 wave_delay = 4.0
 min_distance = 6.0
 flag_on_complete = &"topside_saddle"
-nightmare_waves = PackedStringArray()
 size = Vector3(19, 12, 22)
 
 [node name="Spawn0" type="Marker3D" parent="Play/BiscuitFight" unique_id=1997392774]
@@ -699,7 +697,6 @@ waves = PackedStringArray("skitter*2, host", "host, spitter", "skitter*3, host, 
 wave_delay = 4.0
 min_distance = 8.0
 flag_on_complete = &"topside_rig"
-nightmare_waves = PackedStringArray("host*2, spitter*2")
 size = Vector3(21, 18, 22)
 
 [node name="Spawn0" type="Marker3D" parent="Play/RigFight" unique_id=96593994]

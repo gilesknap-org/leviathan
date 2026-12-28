@@ -1,7 +1,6 @@
 extends "res://levels/l5_engine/test/again_stage.gd"
 # See shore.gd.
 
-var wrong := 0
 
 func play() -> void:
 	Settings.volatile = true
@@ -80,7 +79,3 @@ func _back(how: Callable) -> void:
 	await _until(func() -> bool: return not is_instance_id_valid(old) and is_instance_valid(Game.level) and not Game.is_busy(), 60.0)
 	level = Game.level
 	await _wait(4.0)
-
-func _say(what: String, good: bool) -> void:
-	super(what, good)
-	wrong += int(not good)

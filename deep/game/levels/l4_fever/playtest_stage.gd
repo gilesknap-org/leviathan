@@ -287,6 +287,9 @@ var clock := 0.0
 var hurt := 0.0
 var last := 100.0
 var moved := 0
+var _deaths_at := {}
+## Of walk alone, which playtest.gd ends with; the other parts say themselves what they found.
+var fell_short := false
 
 func walk() -> void:
 	_take_charge()
@@ -319,7 +322,11 @@ func walk() -> void:
 			await _do(r)
 		if not p.alive:
 			deaths += 1
-			if not options.has("retry") or deaths >= int(options.get("deaths", 4)):
+			var save := Game.checkpoint_id
+			_deaths_at[save] = _deaths_at.get(save, 0) + 1
+			# deaths=: so many in all; without it, seven after one save
+			if not options.has("retry") or options.has("deaths") and deaths >= int(options.deaths) or _deaths_at[save] > 6:
+				print("WALK   ended by deaths: %s" % _deaths_at)
 				break
 			i = await _again_from() - 1
 			first = 0
@@ -327,6 +334,7 @@ func walk() -> void:
 		print("STEP   %5.0f s %s, wardens %d" % [clock, r[0], (level as Node).escort.living().size()])
 		if i == int(options.get("to", 99)):
 			break
+	fell_short = moved > 0 or not p.alive or not options.has("to") and not level.finished
 	print("WALK   %.0f s, hurt %d, deaths %d, moved by hand %d times, finished %s, secrets %s" % [clock, hurt, deaths, moved, level.finished, level.secrets()])
 	bot.queue_free()
 
@@ -334,7 +342,7 @@ func _take_charge() -> void:
 	p.invulnerable = not options.has("mortal")
 	last = p.health
 	p.health_changed.connect(func(v: float) -> void: hurt += maxf(last - v, 0.0); last = v)
-	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
+	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
 		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, %s; of the last few one was idle for %.0f s, one out of sight for %.0f s" % [clock, zone.name, hurt, _load(), _worst(zone, 2), _worst(zone, 3)]))
@@ -443,7 +451,7 @@ var _last := {}
 
 func _time_the_last() -> void:
 	for zone: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
-		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone._all_waves().size():
+		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone.waves.size():
 			continue
 		for e: Enemy in zone._alive:
 			var its: Array = _last.get_or_add("%s/%s" % [zone.name, e.name], [0.0, 0.0, 0.0, 0.0])

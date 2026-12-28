@@ -2599,7 +2599,6 @@ next_when_left = 2
 min_distance = 6.0
 flag_on_complete = &"garden_defended"
 objective_on_complete = "Go through the thin wall"
-nightmare_waves = PackedStringArray()
 size = Vector3(24, 6, 20)
 
 [node name="East" type="Marker3D" parent="Play/Defend" unique_id=663882575]

@@ -32,7 +32,7 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - A timing run of the Workings froze three times: the NVIDIA driver 595.112.07 never reported a frame as finished, on the hidden display. No player has met it.
 - Quitting between pulling the bore and the heart's answer plays that scene again.
 - Hunters may have no way down from two high places in the Workings. The fight brings them in again by an entrance after 25 seconds.
-- Mortal walks have been done for Station Nine, Halden Heights, Topside, the Garden, the Fever and one way through the Cisterns, not for the Workings or the whole Engine. Nightmare is untried.
+- Mortal walks have been done for Station Nine, Halden Heights, Topside, the Garden, the Fever and one way through the Cisterns, not for the Workings or the whole Engine. They were walked on what is Nightmare now; the easier Standard of 27 December 2026 is new.
 
 ## Never yet tried
 Windows, two people on two PCs. Most of the sound has not been heard by a person.

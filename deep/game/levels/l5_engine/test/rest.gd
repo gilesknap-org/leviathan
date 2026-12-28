@@ -9,4 +9,4 @@ func _run() -> void:
 	var stage: Node = load("res://levels/l5_engine/test/rest_stage.gd").new()
 	root.add_child(stage)
 	await stage.play()
-	quit()
+	quit(1 if stage.wrong else 0)

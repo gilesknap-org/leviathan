@@ -62,7 +62,7 @@ hatch in his back; it opens when he runs into something solid, when he lets the 
 fireworks. Then the gate in the turnstile frees itself.
 
 Haldie does not swim: if you stand in the lake he throws sticks of rock from the promenade. He lets skitters out only when he can see you, and throws rivets to the crowd when you have fewer than twelve.
-As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once (three on Nightmare).
+As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once.
 
 **The way out** (`gate.gd`). Nobody leaves before the parade is over. The gate in the turnstile folds back for whoever comes in from the passage and shuts behind them; from inside it stays shut. Which side of it a player
 is on is kept for each of them, so whoever is out there, after a load or a fall or because they lingered, can always come in, and the other one cannot slip out past them. It needs nothing in the save: only `heights_parade_done`.
