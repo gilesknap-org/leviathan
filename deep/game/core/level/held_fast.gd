@@ -1,7 +1,8 @@
 extends Node
 # In rough rock are clefts between two steep walls that nobody walks, jumps or ducks out of. Whoever pushes all four ways there for some
 # seconds and gets nowhere is put back where they last walked. Who leans on a wall has one way free, and is let be.
-# For levels with such rock: add_child(preload("res://core/level/held_fast.gd").new())
+# For levels with such rock: add_child(preload("res://core/level/held_fast.gd").new()), with `where` set to the rock. In a room, somebody
+# crouched at a desk or aiming out of a corner looks just like it.
 
 const LOOK := 0.1
 const LONG := 4.0
@@ -13,6 +14,9 @@ const HARDLY := 1.2
 const STEPS := 24
 ## The last step before a cleft may be on its very edge.
 const OFF := 1.5
+
+## Whether there is such rock about this place.
+var where := func(_at: Vector3) -> bool: return true
 
 var _wait := 0.0
 var _began := Vector3.INF
@@ -28,7 +32,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_wait = LOOK
 	var player := (Game.level as Level).player if Game.level else null
-	if not player or not player.alive or not player.controlled or Story.in_cutscene or _hangs(player) or _by_somebody(player):
+	if not player or not player.alive or not player.controlled or Story.in_cutscene \
+			or not where.call(player.global_position) or _hangs(player) or _by_somebody(player):
 		_began = Vector3.INF
 		return
 	var at := player.global_position
@@ -72,9 +77,10 @@ func _mark(player: Player) -> void:
 		if _trail.size() > STEPS:
 			_trail.pop_front()
 
+## On a ladder or a line, or with their feet planted for whoever is on it.
 func _hangs(player: Player) -> bool:
 	var tool := LineTool.of(player)
-	return player.motor.mode in [PlayerMotor.Mode.LADDER, PlayerMotor.Mode.HOOK] or (tool and tool.hanging)
+	return player.motor.mode in [PlayerMotor.Mode.LADDER, PlayerMotor.Mode.HOOK] or (tool and (tool.hanging or tool.still()))
 
 ## Hemmed in by enemies, or by the other player, is no cleft.
 func _by_somebody(player: Player) -> bool:

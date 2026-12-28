@@ -3,7 +3,7 @@
 **Feeling.** Dread, with a few warm lamps to be sorry to leave. **Landmarks:** the lighthouse beam outside, rain falling through the canteen roof
 inside, the lit far wall of the shaft below.
 
-Built by `build.sh level l1_station` from `layout.py`; writing in `texts.py`; logic in `l1_station.gd`, which also puts back whoever is held in a cleft of the western headland (`core/level/held_fast.gd`); the waltz from `sounds.py`. North is -Z.
+Built by `build.sh level l1_station` from `layout.py`; writing in `texts.py`; logic in `l1_station.gd`, which also puts back whoever is held in a cleft of the headlands (`core/level/held_fast.gd`); the waltz from `sounds.py`. North is -Z.
 Maps: [surface](l1_station_surface.png), [ground floor](l1_station_ground.png), [below](l1_station_below.png), [the shaft](l1_station_deep.png).
 
 Pictures, on High: [the jetty](../art/l1_jetty.jpg), [the front door](../art/l1_front.jpg), [the lighthouse](../art/l1_lighthouse.jpg), [the canteen](../art/l1_canteen.jpg), [from its balcony](../art/l1_canteen_balcony.jpg), [the workshop](../art/l1_workshop.jpg), [the service tunnel](../art/l1_service_tunnel.jpg), [the overlook console](../art/l1_overlook_console.jpg), [the pump hall](../art/l1_pump_hall.jpg), [the survey gallery](../art/l1_survey_gallery.jpg), [candlelight under the landing](../art/l1_candlelight.jpg), [the door at the bottom](../art/l1_kettle_door.jpg).

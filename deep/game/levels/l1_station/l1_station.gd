@@ -19,7 +19,10 @@ var _held := {}
 var _lull := {}
 
 func _ready() -> void:
-	add_child(HELD_FAST.new())
+	var held := HELD_FAST.new()
+	# The headlands on both sides of the jetty. No fight and nothing to work at is out there
+	held.where = func(at: Vector3) -> bool: return at.z > 3.0 and absf(at.x) > 20.0
+	add_child(held)
 	# Whoever takes the dormitories first has only the spanner: no host then
 	var common := find_child("CommonFight") as EncounterZone
 	common.started.connect(func() -> void:
