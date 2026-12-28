@@ -30,7 +30,7 @@ class Legs extends EngineWalk:
 		_push()
 		_count()
 		# Doors that open give ways that are none for the walker's map
-		if fmod(clock, 1.0) < 0.016:
+		if Engine.get_physics_frames() % 60 == 0:
 			CarefulBot.only_real_ways(level)
 
 	## Something near hunts them, but nobody has come into view for a while: a person goes on.

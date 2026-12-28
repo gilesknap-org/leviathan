@@ -243,9 +243,10 @@ func _tick() -> void:
 	# It pressed "use" and got a bench or a note
 	if get_tree().paused and is_instance_valid(level.hud._open):
 		level.hud._open.queue_free()
-	if fmod(clock, 1.0) < 0.016:
+	# By ticks: the clock adds up sixtieths, and from the 361st second on it was never again just past a whole one
+	if Engine.get_physics_frames() % 60 == 0:
 		CarefulBot.only_real_ways(level)
-	if fmod(clock, 60.0) < 0.016:
+	if Engine.get_physics_frames() % 3600 == 0:
 		at("  ..%s%s" % [" paused" if get_tree().paused else "", " cutscene" if Story.in_cutscene else ""])
 
 func _lay_route(goal: Vector3) -> void:
