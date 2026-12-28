@@ -25,11 +25,19 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def sculpt(pieces, mats, emit, finish=None):
+def sculpt(pieces, mats, emit, finish=None, cache=None):
     for p in pieces:
-        p.hi = mesh.sculpt(p.make(), p.detail, p.fibre, p.masks)
-        if finish:
-            finish(p.hi)
+        # A stage may explicitly reuse its sculpt across preview, UV and bake runs.
+        # Store geometry and masks only. Rebuild shader graphs on every invocation.
+        path = CACHE / f"{cache}_{p.name}.blend" if cache else None
+        if path and path.exists():
+            p.hi, = read_objects(path)
+        else:
+            p.hi = mesh.sculpt(p.make(), p.detail, p.fibre, p.masks)
+            if finish:
+                finish(p.hi)
+            if path:
+                write_objects(path, [p.hi])
     # One material per combination actually used, so rays do not pay for layers that are not there.
     made = {}
     for p in pieces:
@@ -39,6 +47,18 @@ def sculpt(pieces, mats, emit, finish=None):
             made[key] = look.material("hi", key, emit)
         p.hi.data.materials.append(made[key])
     return list(made.values())
+
+
+def write_objects(path, objects):
+    bpy.data.libraries.write(str(path), set(objects), path_remap="ABSOLUTE")
+
+
+def read_objects(path):
+    with bpy.data.libraries.load(str(path)) as (src, dst):
+        dst.objects = src.objects
+    for ob in dst.objects:
+        bpy.context.collection.objects.link(ob)
+    return dst.objects
 
 
 def save(name):

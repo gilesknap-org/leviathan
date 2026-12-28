@@ -1,0 +1,65 @@
+"""Export a replacement skin on the shipped rig. Run in Blender after the model step.
+
+The clip scripts re-seat feet and dying bodies against each new mesh. For a
+purely visual replacement copy the shipped tracks, including root corrections,
+verbatim instead. The current game file can be used as its own reference.
+"""
+import json
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from lib import build
+
+
+def read(path):
+    raw = path.read_bytes()
+    n, = struct.unpack_from("<I", raw, 12)
+    return json.loads(raw[20:20+n]), raw[28+n:]
+
+
+def replace(path, reference):
+    original, source = read(reference)
+    model, data = read(path)
+    assert not model.get("animations")
+    assert [n["name"] for n in original["nodes"]] == [n["name"] for n in model["nodes"]]
+    assert original["skins"][0]["joints"] == model["skins"][0]["joints"]
+    for old, new in zip(original["nodes"], model["nodes"]):
+        for key in ("translation", "rotation", "scale", "children", "skin", "mesh"):
+            assert old.get(key) == new.get(key), (old["name"], key, old.get(key), new.get(key))
+    payload = bytearray(data)
+    # Each Blender animation accessor has its own tightly packed view.
+    remap = {}
+    for clip in original["animations"]:
+        for sampler in clip["samplers"]:
+            for key in ("input", "output"):
+                idx = sampler[key]
+                if idx not in remap:
+                    a = original["accessors"][idx].copy()
+                    view = original["bufferViews"][a["bufferView"]].copy()
+                    start = view.get("byteOffset", 0)
+                    view["byteOffset"] = len(payload)
+                    payload.extend(source[start:start+view["byteLength"]])
+                    payload.extend(bytes(-len(payload) % 4))
+                    a["bufferView"] = len(model["bufferViews"])
+                    model["bufferViews"].append(view)
+                    remap[idx] = len(model["accessors"])
+                    model["accessors"].append(a)
+                sampler[key] = remap[idx]
+    model["animations"] = original["animations"]
+    model["buffers"][0]["byteLength"] = len(payload)
+    header = json.dumps(model, separators=(",", ":")).encode()
+    header += b" " * (-len(header) % 4)
+    return (struct.pack("<4sIII4s", b"glTF", 2, len(header)+len(payload)+28, len(header), b"JSON")
+            + header + struct.pack("<I4s", len(payload), b"BIN\0") + payload)
+
+
+if __name__ == "__main__":
+    name, *args = sys.argv[sys.argv.index("--")+1:]
+    target = HERE.parents[1] / "game/models/creatures" / (name + ".glb")
+    build.load(name)
+    fresh = build.CACHE / (name + "_skin.glb")
+    build.export(fresh)
+    target.write_bytes(replace(fresh, Path(args[0]) if args else target))

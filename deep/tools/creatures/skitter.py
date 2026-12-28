@@ -56,12 +56,12 @@ def pieces(rig):
 
 if __name__ == "__main__":
     stages = sys.argv[sys.argv.index("--") + 1:]
-    if "preview" in stages or "model" in stages:
+    if {"preview", "sculpt", "model"} & set(stages):
         build.reset()
         rig = K.make()
         ps = pieces(rig)
         shell.install()
-        hm = build.sculpt(ps, MATS, 1.6, shell.thickness)
+        hm = build.sculpt(ps, MATS, 1.6, shell.thickness, "skitter" if "cache" in stages else None)
         if "preview" in stages:
             c = (0, .04, .27)
             build.preview(ps, build.CACHE / "skitter_hi.jpg", [(28, 14, 2.5, c), (90, 6, 2.5, c), (0, 5, 2.3, c), (205, 32, 2.5, c)])
