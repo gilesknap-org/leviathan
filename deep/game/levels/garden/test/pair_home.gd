@@ -305,6 +305,8 @@ func _arrived(id: StringName, from: StringName) -> bool:
 		return false
 	var stop := _stop(from)
 	_good(_player.global_position.distance_to(stop) < 3.0 and _player.is_on_floor(), "%s: by the door from %s: %s, it is at %s" % [id, from, _here(), stop.snappedf(0.1)])
+	# Until their first word comes the other is unseen, and kept where this one stands
+	_good(await _until(func() -> bool: return _pal().visible, 20.0), "%s: the other is to be seen" % id)
 	var gap := _pal().global_position.distance_to(_player.global_position)
 	_good(gap > 0.5 and gap < 4.0, "%s: both at one place: %.1f m apart" % [id, gap])
 	await _as_it_was(id)
