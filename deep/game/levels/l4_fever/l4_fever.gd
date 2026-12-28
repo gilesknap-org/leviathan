@@ -119,6 +119,11 @@ func _start() -> void:
 		if node:
 			node.opened.connect(rage.start)
 			node.burnt.connect(_scour.bind(node))
+	# Whoever is quick crosses the save between two waves. What they won is saved too, once it is won, however far on they are
+	for pair: Array in [["Bore1", "BoreSave"], ["Bore2", "BoreSave2"]]:
+		(_part(pair[0]) as EncounterZone).completed.connect(func() -> void:
+			if (_part(pair[1]) as Checkpoint).used:
+				keep_progress())
 	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
 		for i in PLACES.size():
 			if healed[i] >= 1.0 and lamp.light and lamp.color == HOT and lamp.global_position.distance_to(PLACES[i].at) < PLACES[i].reach * 1.1:
