@@ -35,6 +35,8 @@ class Fingers extends "res://puzzles/test/hands.gd":
 var host := false
 var folder := ""
 var at_step := 0
+## Real milliseconds that one waits for the other.
+var longest_wait := 240000
 var swapped := 0
 var helping := false
 var downs := 0
@@ -121,10 +123,12 @@ func _all_steps(to: int) -> void:
 	_bot.release_all()
 	_good(stuck == 0, "nobody needed help from outside: %d times" % stuck)
 	_say("over in %.0f s, hurt %d, down %d times, back to a checkpoint %d times, %s" % [clock, hurt, downs, retries, _state()])
-	_say("count of downs %s; of both down %s" % [downs_in, retries_in])
+	_say("count of downs %s; of both down %s; seconds in a fight with both guns empty %s" % [downs_in, retries_in, dry_in])
 	await _meet("over")
 	if to >= steps.size() - 1:
 		await _the_end()
+	else:
+		_say("cut short on purpose after '%s': THE END WAS LEFT OUT" % steps[to][0])
 
 ## On to the next chapter there is for two, still joined.
 func _the_end() -> void:
@@ -242,7 +246,7 @@ func _swap(what: String, mine: Variant) -> Variant:
 	var other := base + str(int(not host))
 	var from := Time.get_ticks_msec()
 	while not FileAccess.file_exists(other):
-		if Coop.link.other == 0 or Time.get_ticks_msec() - from > 240000:
+		if Coop.link.other == 0 or Time.get_ticks_msec() - from > longest_wait:
 			_good(false, "the other one never came to '%s'" % what)
 			return null
 		await _tick()
@@ -347,6 +351,7 @@ func _tick() -> void:
 		await _never
 	if _shut_in and is_instance_valid(_shut_in) and not _shut_in.sealed and not _shut_in.done:
 		_opened += 1
+	_count_dry()
 	if helping or not is_instance_valid(_player):       # in the middle of a reload
 		return
 	if (_player as CoopPlayer).down:
@@ -362,6 +367,19 @@ func _tick() -> void:
 		_say("up again, %s" % _state())
 	elif is_instance_valid(_pal()) and _pal().down:
 		await _help_up()
+
+## How long this one stood in a fight with nothing left for either gun, and in which steps.
+var dry_in := {}
+var _dry := false
+
+func _count_dry() -> void:
+	var now: bool = is_instance_valid(_player) and _player.alive and Game.in_combat() and Arsenal.spent(Game.loadout)
+	var place: String = steps[mini(at_step, steps.size() - 1)][0]
+	if now:
+		dry_in[place] = dry_in.get(place, 0.0) + 1.0 / 60.0
+	if now and not _dry:
+		_say("DRY in '%s', lance %d, %s" % [place, Game.loadout.loaded.get(&"arc_lance", 0), _state()])
+	_dry = now
 
 func _note_blow(amount: float, _angle: float, hit: Hit) -> void:
 	var by: Variant = hit.source.get(&"id") if is_instance_valid(hit.source) else null

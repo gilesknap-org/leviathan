@@ -263,3 +263,67 @@ def tape_deck():
     for i in range(5):
         m.box("plastic_beige", (0.04, 0.02, 0.03), (-0.12 + i * 0.06, 0.217, -0.12), bevel=0.003)
     return m
+
+
+def face_down(m, x, y, z, mug_x, mug_z):
+    """A place that nobody uses: the plate and the mug turned over, to keep the dust out."""
+    m.lathe("ceramic", [(0.12, 0), (0.12, 0.004), (0.078, 0.022), (0.064, 0.022), (0.062, 0.018), (0, 0.018)], (x, y, z), seg=22, grime=0.45)
+    m.lathe("ceramic", [(0.036, 0), (0.036, 0.081), (0.032, 0.085), (0, 0.083)], (mug_x, y, mug_z), seg=14, grime=0.45)
+    a = x * 97 + z * 31; c, s = math.cos(a), math.sin(a)   # any way round
+    m.tube("ceramic", [(mug_x + c * r, y + h, mug_z + s * r) for r, h in ((0.034, 0.02), (0.055, 0.026), (0.058, 0.05), (0.034, 0.064))], 0.005, 6)
+
+
+def bedding():
+    """A bed somebody makes every morning, for the top of two benches. Head at -Z, 1.96 long."""
+    m = Mesh()
+    m.box("linen", (0.62, 0.11, 1.96), (0, 0.055, 0), bevel=0.04, wear=0.0, grime=0.3)
+    m.box("blanket_grey", (0.67, 0.13, 1.36), (0, 0.075, 0.28), bevel=0.045, wear=0.0, grime=0.2)
+    m.box("linen", (0.675, 0.022, 0.2), (0, 0.142, -0.32), bevel=0.01, wear=0.0, grime=0.2)   # the sheet, turned down
+    m.box("linen", (0.46, 0.1, 0.3), (0, 0.145, -0.76), euler(-8), bevel=0.045, wear=0.0, grime=0.15)
+    for i in range(2):   # what is put on top when it gets colder
+        m.box(("fabric_blanket", "wool")[i], (0.5, 0.045, 0.34), (0.01 * i, 0.162 + 0.045 * i, 0.72), 3 - 5 * i, bevel=0.018, wear=0.0)
+    return m
+
+
+def sock(m, mat, peg, turn=0.0, long=0.22):
+    """Hung by its toe or not at all: peg is where the line is."""
+    x, y, z = peg; r = euler(0, turn)
+    m.box("wood", (0.022, 0.05, 0.012), (x, y + 0.004, z), r, bevel=0.003)
+    m.box(mat, (0.014, long, 0.085), (x, y - long / 2, z), r, bevel=0.006, wear=0.0, grime=0.3)
+    m.box(mat, (0.014, 0.08, 0.16), (x, y - long - 0.02, z + 0.037), r, bevel=0.006, wear=0.0, grime=0.4)
+
+
+def bucket():
+    m = Mesh()
+    m.lathe("steel_galv", [(0, 0.012), (0.105, 0.012), (0.105, 0), (0.112, 0), (0.148, 0.27), (0.155, 0.275), (0.148, 0.282), (0.142, 0.275), (0.108, 0.018), (0, 0.018)], seg=26, grime=0.4)
+    m.lathe("glass_dark", [(0.128, 0.165), (0, 0.165)], seg=26)
+    m.tube("steel_dark", [(math.cos(t) * 0.152, 0.262 - 0.03 * math.sin(t), 0.02 + math.sin(t) * 0.145) for t in np.linspace(0, math.pi, 12)], 0.004, 6)   # the handle, down
+    return m
+
+
+def mending():
+    """A shirt on the seat of an armchair, its patch half sewn on, the needle left in."""
+    m = Mesh()
+    m.box("fabric_white", (0.36, 0.024, 0.28), (0, 0.012, -0.08), 8, bevel=0.01, wear=0.0, grime=0.2); m.box("fabric_white", (0.12, 0.02, 0.3), (0.19, 0.018, -0.12), 34, bevel=0.009, wear=0.0, grime=0.2)
+    m.box("paint_mustard", (0.1, 0.004, 0.09), (-0.05, 0.026, -0.1), 14, bevel=0.001, wear=0.0)
+    for i in range(6):
+        m.box("rubber", (0.008, 0.002, 0.002), (-0.095 + 0.017 * i, 0.029, -0.055 - 0.004 * i), 90, bevel=0.0005)
+    m.tube("rubber", [(-0.01, 0.028, -0.075), (0.04, 0.034, -0.05), (0.08, 0.03, -0.09)], 0.0008, 4); m.rod("steel", (0.08, 0.03, -0.09), (0.12, 0.036, -0.1), 0.001, seg=5)
+    return m
+
+
+def stuffed_vent(w=0.66, h=0.42):
+    """An air vent with blankets pushed into it and boards nailed across. Back at z = 0, facing -Z."""
+    m = Mesh()
+    m.span("rubber", (-w / 2, -h / 2, -0.012), (w / 2, h / 2, 0), bevel=0.001)
+    for lo, hi in (((-w / 2 - 0.04, h / 2 - 0.02, -0.04), (w / 2 + 0.04, h / 2 + 0.03, 0)), ((-w / 2 - 0.04, -h / 2 - 0.03, -0.04), (w / 2 + 0.04, -h / 2 + 0.02, 0)), ((-w / 2 - 0.04, -h / 2, -0.04), (-w / 2 + 0.01, h / 2, 0)), ((w / 2 - 0.01, -h / 2, -0.04), (w / 2 + 0.04, h / 2, 0))):
+        m.span("steel_dark", lo, hi, bevel=0.005, grime=0.5)
+    for i, (x, y, r) in enumerate(((-0.2, 0.08, 0.17), (0.03, -0.05, 0.2), (0.21, 0.07, 0.17), (-0.19, -0.1, 0.16), (0.2, -0.1, 0.16), (0.02, 0.12, 0.15), (-0.03, -0.14, 0.14))):
+        m.rock(("blanket_grey", "fabric_blanket", "linen")[i % 3], r, (x, y, -0.015), seed=i + 21, detail=3, rough=0.3, squash=(1, 0.7, 0.4), facet=0.0, grime=0.5)
+    for y, turn, long in ((0.13, 4, 0.86), (-0.01, -7, 0.9), (-0.14, 3, 0.84)):
+        m.box("wood", (long, 0.085, 0.02), (0, y, -0.066), euler(0, 0, turn), bevel=0.004, grime=0.4)
+        for s in (-1, 1):
+            for k in (-0.018, 0.02):
+                a = math.radians(turn); p = (s * (long / 2 - 0.05) * math.cos(a), y + k + s * (long / 2 - 0.05) * math.sin(a))
+                m.rod("steel", (p[0], p[1], -0.074), (p[0], p[1], -0.081), 0.005, seg=6)
+    return m

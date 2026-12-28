@@ -49,6 +49,7 @@ func _build() -> Node3D:
 		Build.part(top, wheel, WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.08), Vector3(90, 0, 0))
 		Build.part(top, Build.tube(0.018, 0.018, 0.07, 12), WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.055), Vector3(90, 0, 0))
 		Build.part(top, Build.block(Vector3(0.19, 0.018, 0.018), 0.004), WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.075), Vector3(0, 0, 25))
+	_held(top)
 	_hatch = Build.joint(top, "hatch", Vector3(0, 1.62, 0.035))
 	Build.part(_hatch, Build.block(Vector3(0.48, 0.21, 0.014), 0.004), steel)
 	Build.part(_hatch, Build.ball(Vector3(0.03, 0.03, 0.03)), WorldMaterials.find("brass"), Vector3(-0.18, 0, 0.012))
@@ -62,6 +63,20 @@ func _build() -> Node3D:
 	add_child(_glow)
 	add_child(hinge)
 	return hinge
+
+## The side towards the room: hooks for three bars, the paint gone where they go in every night, and the steel pushed in
+## from the landing. Nobody says by what.
+func _held(top: Node3D) -> void:
+	var bare := WorldMaterials.find("steel_galv")
+	for y: float in [0.3, 0.72, 1.36]:
+		for s: float in [-1.0, 1.0]:
+			Build.part(top, Build.block(Vector3(0.08, 0.02, 0.065), 0.004), bare, Vector3(s * 0.42, y - 0.05, 0.06))
+			Build.part(top, Build.block(Vector3(0.08, 0.1, 0.014), 0.004), bare, Vector3(s * 0.42, y - 0.01, 0.092))
+			for k in 4:
+				Build.part(top, Build.block(Vector3(0.34 - 0.07 * k, 0.007, 0.002), 0.0008), bare, Vector3(s * (0.24 - 0.04 * k), y + 0.035 + 0.02 * k, 0.0304), Vector3(0, 0, s * (3.0 + 4.0 * k)))
+	for dent: Array in [[Vector3(-0.1, 0.92, 0.012), 0.44], [Vector3(0.14, 0.21, 0.012), 0.34], [Vector3(-0.22, 1.33, 0.012), 0.3]]:
+		var wide: float = dent[1]
+		Build.part(top, Build.ball(Vector3(wide, wide * 0.75, 0.056), 40), WorldMaterials.find("paint_green"), dent[0])
 
 ## Somebody looks out. The light comes out first.
 func open_hatch() -> void:

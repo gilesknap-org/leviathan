@@ -108,6 +108,12 @@ LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://level
 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=stair+calm
 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=threads+calm
 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_coast.gd delay=40 loss=2 most=2000 rooms=coast+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_descent.gd delay=40 loss=2 most=2000 rooms=down+calm
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_stroll.gd delay=40 loss=2 most=900 rooms=stroll+swap+seed3+tries9
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_falls.gd delay=40 loss=2 most=600 rooms=falls
+LIMIT=3600 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_ascent.gd delay=40 loss=2 most=3200 rooms=up+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_home.gd delay=40 loss=2 most=2000 rooms=one
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_home.gd delay=40 loss=2 most=2000 rooms=two+swap
 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/induction/tests/course.gd delay=40 loss=2 most=1200 rooms=all
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/induction/tests/course.gd delay=40 loss=2 most=600 rooms=left
 
@@ -244,3 +250,5 @@ LAST=1 LIMIT=5400 WANT="LEVEL FINISHED true" headless --fixed-fps 60 --script re
 LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_shift.gd delay=40 loss=2 most=2000 rooms=0-99+tries20
 LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=choir+tries20
 LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_coast.gd delay=40 loss=2 most=2000 rooms=coast+tries20
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_descent.gd delay=40 loss=2 most=2000 rooms=down+swap+seed3+tries20
+LAST=1 LIMIT=3600 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_ascent.gd delay=40 loss=2 most=3200 rooms=up+swap+seed3+tries20
