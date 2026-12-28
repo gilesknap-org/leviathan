@@ -59,6 +59,7 @@ func _ready() -> void:
 	Game.level_started.connect(_on_started)
 	Game.flag_changed.connect(_on_flag)
 	Game.objective_changed.connect(_on_objective)
+	Game.difficulty_changed.connect(_on_difficulty)
 	Game.toast.connect(_on_toast)
 	Game.secret_found.connect(_on_secret)
 	Game.log_opened.connect(_on_log)
@@ -415,6 +416,7 @@ func _welcome() -> void:
 	var level := Game.level as Level
 	Coop.people.arrive(level)
 	_begin.rpc_id(Coop.link.other, epoch, Game.flags, Game.objective, Coop.people.spot_for_partner())
+	_on_difficulty()
 	_catch_up()
 	Coop.world.greet()
 	Coop.foes.greet()
@@ -588,6 +590,17 @@ func _take_objective(text: String) -> void:
 	giving_objective = true
 	Game.set_objective(text)
 	giving_objective = false
+
+## The host may choose another in the pause menu, also while the guest is still loading.
+func _on_difficulty() -> void:
+	if _talks():
+		_difficulty.rpc_id(Coop.link.other, Game.difficulty)
+
+@rpc("authority", "call_remote", "reliable")
+func _difficulty(now: int) -> void:
+	Game.difficulty = now
+	if _copy:
+		_copy.difficulty = now
 
 func _on_toast(text: String, icon: StringName) -> void:
 	if _talks() and not text.contains(Coop.partner_name()):

@@ -90,7 +90,7 @@ static func _cast(level: Level) -> Array[StringName]:
 	for node: Node in level.get_tree().get_nodes_in_group(&"encounter"):
 		var zone := node as EncounterZone
 		if zone and not zone.done:
-			for wave in zone.waves + zone.nightmare_waves:
+			for wave in zone.waves:
 				for id in EncounterZone.parse(wave):
 					if id not in ids:
 						ids.append(id)

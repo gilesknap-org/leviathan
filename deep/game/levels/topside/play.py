@@ -50,7 +50,7 @@ def fights(L):
         spawns=[at(x - 7.5, z - 5, -90), at(x + 6, z - 7, 40), at(x - 6, z + 9.5, -150), at(x + 7.5, z + 1.5, 90)], flag_on_complete="topside_saddle")
     # 3. The drill, the hard one
     x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*2, host", "host, spitter", "skitter*3, host, spitter"], next_when_left=1, wave_delay=4.0, min_distance=8.0,
-        residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig", nightmare_waves=["host*2, spitter*2"])
+        residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig")
 
 
 def finds(L):

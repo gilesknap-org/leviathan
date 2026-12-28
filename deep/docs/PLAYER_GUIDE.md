@@ -92,11 +92,11 @@ If it says **Versions differ**, copy the same version to both computers.
 
 ## Difficulty
 
-You choose when you start a new game, and it stays the same for that game.
+Choose a difficulty when you start a new game. You can change it at any time in the pause menu. With two players, only the host can change it.
 
-- **Story**: more ammunition, and enemies hurt less. Best if you want to look around.
-- **Standard**: enemies hit hard. A real challenge even if you play a lot of shooters.
-- **Nightmare**: less ammunition, and faster enemies with a harder bite.
+- **Story.** Plenty of ammunition, and enemies hurt less. A good choice if you want to look around.
+- **Standard.** Enemies are dangerous, but ammunition is easier to find and injectors heal more than on Nightmare. If you die, you come back with enough to fight on.
+- **Nightmare.** Enemies hit hard, ammunition is scarce and you come back with very little if you die.
 
 ## Saving
 

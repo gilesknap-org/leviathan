@@ -4989,7 +4989,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*4", "spitter*2, skitter*3")
 min_distance = 12.0
-nightmare_waves = PackedStringArray()
 size = Vector3(52, 7, 43)
 
 [node name="Floor0" type="Marker3D" parent="Play/Welcome" unique_id=1943064367]
@@ -5115,7 +5114,6 @@ next_when_left = 2
 min_distance = 12.0
 flag_on_complete = &"l4_gate"
 objective_on_complete = "Go through the gate"
-nightmare_waves = PackedStringArray("foreman, skitter*4")
 size = Vector3(64, 15, 64)
 
 [node name="Floor0" type="Marker3D" parent="Play/Hold" unique_id=1544318868]
@@ -5414,7 +5412,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*3")
 min_distance = 3.0
-nightmare_waves = PackedStringArray()
 size = Vector3(20, 6.5, 20)
 
 [node name="Wall0" type="Marker3D" parent="Play/Underneath" unique_id=1533423090]
@@ -5579,7 +5576,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*4", "spitter, host, skitter*3", "host*2, spitter, skitter*3")
 min_distance = 6.0
-nightmare_waves = PackedStringArray()
 size = Vector3(24, 36, 26)
 
 [node name="Floor0" type="Marker3D" parent="Play/GardenFight" unique_id=2089934992]
@@ -5682,7 +5678,6 @@ script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*4, spitter")
 trigger = 2
 min_distance = 4.0
-nightmare_waves = PackedStringArray()
 size = Vector3(26, 10, 26)
 
 [node name="Floor0" type="Marker3D" parent="Play/GardenRage" unique_id=2035070494]
@@ -6017,7 +6012,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*3", "skitter*2")
 min_distance = 5.0
-nightmare_waves = PackedStringArray()
 size = Vector3(13, 10, 30)
 
 [node name="Wall0" type="Marker3D" parent="Play/Rapids" unique_id=471264751]
@@ -6051,7 +6045,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*3", "spitter, skitter*2")
 min_distance = 5.0
-nightmare_waves = PackedStringArray()
 size = Vector3(20, 15, 20)
 
 [node name="Floor0" type="Marker3D" parent="Play/ValveRoom" unique_id=1730998093]
@@ -6151,7 +6144,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*3")
 min_distance = 8.0
-nightmare_waves = PackedStringArray()
 size = Vector3(20, 9, 11)
 
 [node name="Wall0" type="Marker3D" parent="Play/FineVessel" unique_id=784398390]
@@ -6240,7 +6232,6 @@ collision_mask = 2
 script = ExtResource("31_k2hjl")
 waves = PackedStringArray("host*2, skitter*3", "spitter*2, skitter*4", "host*2, stalker")
 min_distance = 6.0
-nightmare_waves = PackedStringArray()
 size = Vector3(28, 13, 25)
 
 [node name="Floor0" type="Marker3D" parent="Play/BasinFight" unique_id=67644250]
@@ -6312,7 +6303,6 @@ script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*5, host")
 trigger = 2
 min_distance = 6.0
-nightmare_waves = PackedStringArray()
 size = Vector3(28, 13, 25)
 
 [node name="Floor0" type="Marker3D" parent="Play/CanalRage" unique_id=1578000891]
@@ -6451,7 +6441,6 @@ script = ExtResource("31_k2hjl")
 waves = PackedStringArray("skitter*4", "host*2, skitter*3")
 next_when_left = 2
 min_distance = 10.0
-nightmare_waves = PackedStringArray()
 size = Vector3(20, 11, 20)
 
 [node name="Floor0" type="Marker3D" parent="Play/Bore1" unique_id=1836042080]
@@ -6495,7 +6484,6 @@ script = ExtResource("31_k2hjl")
 waves = PackedStringArray("host, spitter, skitter*3", "host*2, skitter*4")
 next_when_left = 2
 min_distance = 10.0
-nightmare_waves = PackedStringArray()
 size = Vector3(18, 12, 32)
 
 [node name="Floor0" type="Marker3D" parent="Play/Bore2" unique_id=181881338]
@@ -6544,7 +6532,6 @@ script = ExtResource("31_k2hjl")
 waves = PackedStringArray("stalker, skitter*4", "host*3, spitter, skitter*4")
 next_when_left = 2
 min_distance = 10.0
-nightmare_waves = PackedStringArray("foreman")
 size = Vector3(22, 13, 28)
 
 [node name="Floor0" type="Marker3D" parent="Play/Bore3" unique_id=665318351]
