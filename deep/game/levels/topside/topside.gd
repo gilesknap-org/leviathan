@@ -270,12 +270,24 @@ func _drop_mast(at_once: bool) -> void:
 	for m: Node3D in get_tree().get_nodes_in_group(&"fallen_mast"):
 		# Two may have it up a hand's breadth already
 		var lay: Vector3 = m.get_meta(&"lay", m.position)
+		var aside := Transform3D(m.basis, lay + Vector3(-2.6, -0.5, -2.8))
+		if m.name == "Cable2":
+			aside = _loose_end(m as MeshInstance3D, aside)
 		if at_once:
-			m.position = lay + Vector3(-2.6, -0.5, -2.8)
+			m.transform = aside
 			continue
 		var t := create_tween()
 		t.tween_property(m, "position", lay + Vector3(-0.4, 0.9, -0.5), 1.5).set_trans(Tween.TRANS_SINE)
-		t.tween_property(m, "position", lay + Vector3(-2.6, -0.5, -2.8), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		t.tween_property(m, "transform", aside, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+## The stay that was moored uphill would end in the air once the mast lies aside, across whoever stands there: from the mast
+## it hangs to the ground.
+func _loose_end(stay: MeshInstance3D, at: Transform3D) -> Transform3D:
+	var points: PackedVector3Array = stay.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var top := at * points[0]
+	var way := at * points[-1] - top
+	var turn := Basis(Quaternion(way.normalized(), (way + Vector3.DOWN * 0.7).normalized()))
+	return Transform3D(turn * at.basis, top + turn * (at.origin - top))
 
 # ---- the place ---------------------------------------------------------
 

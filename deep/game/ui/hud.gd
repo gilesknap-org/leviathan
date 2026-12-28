@@ -162,6 +162,8 @@ func _show_prompts(delta: float) -> void:
 		_kept.offset_bottom = _kept.offset_top
 		_put(_kept, HowTo.kept(), Look.play_size(17), Color(Look.BONE, 0.75))
 	_kept.modulate.a = up.modulate.a if up else move_toward(_kept.modulate.a, 0.0, delta * 4.0)
+	# What a scene covers keeps its own strength
+	_kept.visible = not Story.in_cutscene
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not Settings.volatile:

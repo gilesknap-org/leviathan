@@ -41,10 +41,11 @@ static func count() -> Array:
 func _line(what: String, value: String) -> void:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = 620
-	var left := Look.label(what, 28, Look.DIM)
+	# They stand in the sunset itself
+	var left := Look.halo(Look.label(what, 28))
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
-	row.add_child(Look.label(value, 30, Look.BONE, &"SemiBold"))
+	row.add_child(Look.halo(Look.label(value, 30, Look.BONE, &"SemiBold")))
 	_box.add_child(row)
 
 func _unhandled_input(event: InputEvent) -> void:
