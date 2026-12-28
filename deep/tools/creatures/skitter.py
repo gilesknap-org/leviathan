@@ -35,16 +35,18 @@ def pieces(rig):
     J[:3, 3] = K.JAW
     JL = np.diag([-1., 1, 1, 1]) @ J
     parts = [
-        Piece("body", M.body, 10400, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
-              M.relief, M.body_masks, chart=.12, keep=lambda v: .35 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2])),
-        Piece("jaw", M.mandible, 1370, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
+        Piece("body", M.body, 11000, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
+              M.relief, M.body_masks, chart=.12, keep=lambda v: np.maximum(
+                  .46 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2]),
+                  .66 * smoothstep(.39, .435, v[:, 2]))),
+        Piece("jaw", M.mandible, 1450, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
         Piece("coxa", M.coxa, 122, legs("coxa"), .8, half),
         Piece("femur", M.femur, 520, legs("femur"), 1.0, half),
         Piece("tibia", M.tibia, 403, legs("tibia"), 1.0, half),
         Piece("tarsus", M.tarsus, 225, legs("tarsus"), 1.0, half),
         Piece("arm1", M.arm_upper, 480, [at("arm_upper_r"), at("arm_upper_l")], 1.0, half),
-        Piece("arm2", M.arm_fore, 525, [at("arm_fore_r"), at("arm_fore_l")], 1.0, half),
-        Piece("arm3", M.arm_scythe, 525, [at("arm_scythe_r"), at("arm_scythe_l")], 1.0, half),
+        Piece("arm2", M.arm_fore, 605, [at("arm_fore_r"), at("arm_fore_l")], 1.0, half),
+        Piece("arm3", M.arm_scythe, 635, [at("arm_scythe_r"), at("arm_scythe_l")], 1.0, half),
     ]
     for piece in parts[2:]:
         piece.fibre = mesh.axis_grain((0,0,0), (0,0,1), .17)
@@ -63,6 +65,13 @@ if __name__ == "__main__":
         ps = pieces(rig)
         shell.install()
         hm = build.sculpt(ps, MATS, 1.6, shell.thickness, "skitter" if "cache" in stages else None)
+        # Darken the pharynx behind the teeth. The same control drives the
+        # mouth lining on the adult. Work on the displaced surface for a clean lip.
+        me = ps[0].hi.data
+        x, y, z = mesh.coords(me).T
+        ring = np.hypot(x, (z-.249)*1.12)
+        inside = smoothstep(.046, .029, ring) * smoothstep(.307,.338,y)
+        mesh.put(me, "grime", inside)
         if "inspect" in stages:
             build.preview(ps, build.CACHE / "skitter_detail.jpg",
                           [(30, 12, .94, (0,.358,.274)), (54, 31, 1.25, (.23,.21,.35)),

@@ -29,22 +29,23 @@ def carapace(g, p, f, a):
     grain = g.noise(f, .0055, 3, .53, seed=5)
     c = g.mix(scale.step(.32, .69), (.008, .012, .022), (.053, .104, .119))
     c = g.mix((thin * .36 + bands * 1.1).clamp(), c, (.236, .086, .032))
-    c = g.mix((wear * .75 + bands * .48) * grain.step(.19, .67), c, (.61, .356, .142))
+    c = g.mix((wear * .68 + bands * .30) * grain.step(.19, .67), c, (.61, .356, .142))
     pores = g.cells(p, .0047).step(.31, .08)
     scratch = g.veins(f, .021, .012, 1, 4) * scale.step(.48, .61)
     c = g.mix(scratch * .6, c, (.42, .32, .185))
     c = g.tint(c, .78 + grain * .4 - pores * .35)
     h = grain * .00045 - pores * .00027 - scratch * .00023
-    return c, .41 + .27 * scale - .18 * wear + .1 * pores, 0., None, h
+    return c, .51 + .245 * scale - .15 * wear + .1 * pores, 0., None, h
 
 
 def horn(g, p, f, a):
     thin = g.attr("thin")
     fibre = g.noise(f, .005, 4, seed=10)
     edge = a["cav"].step(.47, .73)
-    c = g.mix((thin * .65 + fibre * .34 + edge * .32).step(.3, 1), (.31, .14, .047), (.91, .78, .56))
+    c = g.mix((thin * .65 + fibre * .34 + edge * .32).step(.3, 1), (.24, .109, .045), (.91, .78, .56))
     crack = g.veins(f, .016, .012, 2, 2)
     c = g.mix(crack * .55, c, (.12, .043, .015))
+    c = g.tint(c, .62 + .55 * fibre + .14 * thin)
     return c, .33 + fibre * .18 - edge * .13, 0., None, fibre * .0004 - crack * .00029
 
 

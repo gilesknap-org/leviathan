@@ -31,7 +31,7 @@ def proof(name, root, sites):
     small = name == "skitter"
     # 2-up plates. Retain the uncropped distances and motion frames beside the sheet.
     w, gap, pad = 1520, 32, 56
-    plate = Image.new("RGB", (2*(w+pad)+gap, 3940), BG)
+    plate = Image.new("RGB", (2*(w+pad)+gap, 4340), BG)
     text(plate, (pad, 54), "STATION NINE    /    " + name.upper(), 35, GOLD, True)
     text(plate, (pad, 100), "4K    •    HIGH    /    MATCHED CAMERA AND LIGHT", 21)
     for side, folder in enumerate(("old", "new")):
@@ -40,13 +40,18 @@ def proof(name, root, sites):
         y = 161
         text(plate, (x, y), "01    ORIGINAL" if side == 0 else "02    NEW SKIN", 27, FG, True)
         y += 36
-        detail(plate, base/"studio_1_040.jpg", x, y, w, 830, 1.20 if small else 1.32, .5 if small else .39)
+        detail(plate, base/"studio_1_040.jpg", x, y, w, 830, 1.22 if small else 1.32, .62 if small else .39)
         y += 875
+        if small:
+            text(plate, (x, y), "DETAIL     /     MANDIBLES    •    VENTRAL SAC", 21, GOLD)
+            for i, angle in enumerate(("000", "180")):
+                detail(plate, base/f"studio_1_{angle}.jpg", x+i*765, y+30, 755, 446, 4.08, .644)
+            y += 515
         text(plate, (x, y), "STUDIO     /     FRONT    •    FLANK    •    BACK", 21, GOLD)
         y += 30
         for i, angle in enumerate(("000", "090", "180")):
-            detail(plate, base/f"studio_{'1' if small else '2.5'}_{angle}.jpg", x + 510*i, y, 500, 435, 1.02 if small else 1.28)
-        y += 472
+            detail(plate, base/f"studio_{'1' if small else '2.5'}_{angle}.jpg", x + 510*i, y, 500, 325 if small else 435, 1.08 if small else 1.12, .60 if small else .5)
+        y += 365 if small else 472
         text(plate, (x, y), "DISTANCE     /     2.5 M    •    6 M    •    15 M     /     SAME CENTRAL CROP", 21, GOLD)
         y += 30
         for i, dist in enumerate(("2.5", "6", "15")):
