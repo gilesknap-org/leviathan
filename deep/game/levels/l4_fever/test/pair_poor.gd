@@ -28,6 +28,8 @@ func _take_away() -> void:
 		things.loaded.breacher = 0
 		things.reserve.rivets = 11
 		things.reserve.shells = 0
+	# The save may fall between two waves. Here it is what comes after that fight that counts
+	save.level_states.l4_fever["Play/Bore2"] = true
 	_good(save.level_states.has("coop") and SaveFile.write(save), "the save holds next to nothing for either")
 
 func _whole_step(i: int) -> void:
