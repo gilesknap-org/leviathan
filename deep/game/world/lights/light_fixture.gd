@@ -114,6 +114,8 @@ func power(on: bool, delay := 0.0) -> void:
 
 ## A nudge from the pulse, a blast or a passing monster.
 func sway(force: Vector2) -> void:
+	if _hang and _mesh:
+		RestPaint.hold(_mesh)
 	_swing_speed += force
 
 func _process(delta: float) -> void:

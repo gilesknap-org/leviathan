@@ -18,6 +18,8 @@ func _build() -> void:
 	_key.set_anchors_preset(PRESET_FULL_RECT)
 	_key.mouse_filter = MOUSE_FILTER_IGNORE
 	_key.draw.connect(_draw_key)
+	# With two the game goes on behind the map
+	Game.flag_changed.connect(_key.queue_redraw.unbind(2))
 	_map.add_child(_key)
 	_key.z_index = 3
 	# The sheet has its size only now.
@@ -72,8 +74,17 @@ func _draw_key() -> void:
 		sizes.append(s)
 		high += s.y + points * 0.55
 		wide = maxf(wide, s.x)
-	if rows:
-		var pad := points * 0.9
+	var pad := points * 0.9
+	# What they carry for a purpose, as over the health: without words
+	var things := Carried.here()
+	if things and Carried.over(things):
+		things = {}
+	var found := Carried.states(things)
+	var big := points * 1.4 / Carried.TALL
+	if things:
+		high += points * 1.95
+		wide = maxf(wide, Carried.wide(found) * big - pad * 2.0)
+	if rows or things:
 		var corner := Vector2(22, _key.size.y - 22 - high - pad)
 		_key.draw_rect(Rect2(corner, Vector2(wide + pad * 3.6, high + pad)), Color("d8d1bd", 0.93))
 		_key.draw_rect(Rect2(corner, Vector2(wide + pad * 3.6, high + pad)), Color(MapView.LEAD, 0.45), false, 1.5)
@@ -86,6 +97,8 @@ func _draw_key() -> void:
 				MapView.flag(_key, mark + Vector2(-points * 0.2, points * 0.6), points * 0.52)
 			_key.draw_multiline_string(face, Vector2(corner.x + pad * 2.6, y + face.get_ascent(points)), rows[i], HORIZONTAL_ALIGNMENT_LEFT, room, points, -1, MapView.PLAN_INK)
 			y += sizes[i].y + points * 0.55
+		if things:
+			Carried.paint(_key, things, found, Vector2(corner.x + pad * 0.8, y + points * 1.4), big, 1.0, [], true)
 	var all := _map.storeys()
 	if all.size() < 2:
 		return

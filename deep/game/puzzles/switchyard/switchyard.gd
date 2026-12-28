@@ -13,6 +13,9 @@ const MIDDLE := -9.6
 const BOW := 1.35
 const FRAME := Vector3(0, 0.6, -3.7)
 const WEIGHT := [3.0, 6.0, 1.0]
+## Length of the weighbridge's plate, and how far a vehicle's axles are from its middle.
+const PLATE := 2.5
+const AXLE := 0.58
 
 ## Where engine, full wagon and empty wagon are.
 var cells: Array[String] = ["W0", "S0", "M0"]
@@ -29,6 +32,8 @@ var _branch: Array[String] = ["M", "M", "M"]
 var _wheels: Array = [[], [], []]
 var _table := {}
 var _dial: PressureDial
+## The weight the scale last came to rest with.
+var _heard := 0.0
 var _gate: Node3D
 var _arrows := {}
 var _blades := {}
@@ -175,7 +180,7 @@ func _more_back(data: Dictionary) -> void:
 		_set_on(i, cells[i])
 	if yard:
 		yard.keep_points()
-	_weigh(true)
+	_weigh(_age < 0.5)
 
 # ---- driving -----------------------------------------------------------
 
@@ -222,7 +227,6 @@ func _go(way: int) -> void:
 		_set_on(i, cells[i])
 	PuzzleSound.play(&"wagon_touch", _vehicles[0].global_position, -4.0, 1.0, 8.0)
 	busy = false
-	_weigh(false)
 	changed.emit()
 	check()
 
@@ -230,17 +234,31 @@ func _until_still() -> void:
 	while busy and is_inside_tree():
 		await get_tree().process_frame
 
+## How much of a vehicle the plate carries: half of it by each axle.
+func _on_plate(i: int) -> float:
+	var off := _vehicles[i].position.x - on_rails(-1.0, "M").x
+	var part := 0.0
+	for axle: float in [-AXLE, AXLE]:
+		part += 0.5 * clampf((PLATE * 0.5 + 0.12 - absf(off + axle)) / 0.24, 0.0, 1.0)
+	return part
+
+## The dial goes by where the wheels are seen to be, on every machine alike, so nobody has to tell anybody.
 func _weigh(now: bool) -> void:
-	if not _dial:
-		return
-	var on := cells.find("W0")
-	var w: float = WEIGHT[on] if on >= 0 else 0.0
+	var w := 0.0
+	var whole := not busy
+	for i in 3:
+		var part := _on_plate(i)
+		w += WEIGHT[i] * part
+		whole = whole and part in [0.0, 1.0]
 	if now:
 		_dial.show_now(w)
-	elif not is_equal_approx(_dial.reading, w):
+		_heard = w
+	else:
 		_dial.reading = w
-		PuzzleSound.play(&"clunk", _dial.global_position, -5.0, 1.0, 6.0)
-	_dial.please(w == 6.0)
+		if whole and not is_equal_approx(_heard, w):
+			_heard = w
+			PuzzleSound.play(&"clunk", _dial.global_position, -5.0, 1.0, 6.0)
+	_dial.please(whole and w == WEIGHT[1] and cells[1] == "W0")
 
 func _refresh(now: bool) -> void:
 	for id: String in _arrows:
@@ -359,6 +377,10 @@ func _build() -> void:
 	_lights()
 	if yard:
 		yard.fit()
+	_weigh(true)
+
+func _process(_delta: float) -> void:
+	_weigh(false)
 
 func _roof(m: Mold) -> void:
 	# Timber frames across, big enough to have been a ship.
@@ -515,9 +537,9 @@ func _rolling() -> void:
 			m.drum("steel", 0.13, 0.05, Mold.along(Vector3(s * (1.15 if s > 0 else 1.15), 0.47, 0), Vector3(s, 0, 0)), 18)
 			for z: float in [-1.0, 1.0]:
 				var w := Node3D.new()
-				w.transform = Mold.along(Vector3(s * 0.58, 0.33, z * 0.42), Vector3(0, 0, z))
+				w.transform = Mold.along(Vector3(s * AXLE, 0.33, z * 0.42), Vector3(0, 0, z))
 				if low and s > 0.0:
-					w.transform = Mold.along(Vector3(0.58, 0.248, z * 0.42), Vector3(0, 0, z)).scaled_local(Vector3.ONE * 0.55)
+					w.transform = Mold.along(Vector3(AXLE, 0.248, z * 0.42), Vector3(0, 0, z)).scaled_local(Vector3.ONE * 0.55)
 				v.add_child(w)
 				_wheels[i].append(w)
 				var wheel := Mold.new()
@@ -619,7 +641,7 @@ func _weighbridge() -> void:
 	var p := on_rails(-1.0, "M")
 	var m := Mold.new()
 	m.grime = 0.25
-	m.block("floor_plate", Vector3(2.5, 0.05, 2.3), p + Vector3(0, 0.065, 0), 0.008)
+	m.block("floor_plate", Vector3(PLATE, 0.05, 2.3), p + Vector3(0, 0.065, 0), 0.008)
 	m.block("paint_stripe", Vector3(0.08, 0.06, 2.4), p + Vector3(1.28, 0.07, 0), 0.004)
 	m.tube("steel_dark", [p + Vector3(-0.2, 0, -2.1), p + Vector3(-0.2, 2.3, -2.1)], 0.09, 12)
 	m.lathe("steel_dark", [Vector2(0.09, 0), Vector2(0.22, 0), Vector2(0.22, 0.05), Vector2(0.09, 0.1)], p + Vector3(-0.2, 0, -2.1), 18)

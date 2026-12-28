@@ -31,6 +31,7 @@ func run() -> Array[String]:
 	_both_at_a_lever()
 	_on_the_rails()
 	_loaded()
+	await _scale()
 	await _alone()
 	driver.queue_free()
 	mate.queue_free()
@@ -289,6 +290,7 @@ func _left_behind() -> void:
 		_want(p.state() == full, "loaded %s as %s" % [full, p.state()])
 		_want(not p.next_move().is_empty(), "alone after a load, Tully knows no way on from %s" % [full])
 	_want(tried > 0, "there is no place that only two get to")
+	await _scale_of_one(p)
 	p.queue_free()
 
 func _on_the_rails() -> void:
@@ -319,3 +321,54 @@ func _alone() -> void:
 		await get_tree().create_timer(0.5).timeout
 		t += 0.5
 	_want(room.is_solved, "Tully cannot finish what two have begun: %s" % [room.state()])
+
+func _lit(of: SwitchyardPuzzle) -> bool:
+	return of._dial._face.emission_energy_multiplier > 0.3
+
+## The big dial goes by what stands on the plate, all the way on and off, on the host and on the guest.
+func _scale() -> void:
+	_aboard = true
+	for guest: bool in [false, true]:
+		var who := "the guest's" if guest else "the host's"
+		_afresh()
+		await get_tree().process_frame
+		_want(room._dial.reading == 3.0, "the engine stands on it and %s scale says %s" % [who, room._dial.reading])
+		_hold("East", true)
+		var seen := []
+		for i in 20:
+			_tick(0.15)
+			# There the bodies come from the host and nothing else does before the next message
+			Coop.guest = guest
+			await get_tree().process_frame
+			Coop.guest = false
+			seen.append(room._dial.reading)
+			if room.cells[0] != "W0":
+				_hold("East", false)
+		var falls := range(1, seen.size()).all(func(i: int) -> bool: return seen[i] <= seen[i - 1])
+		_want(falls and seen[-1] == 0.0 and seen.any(func(w: float) -> bool: return w > 0.1 and w < 2.9), "the engine rolls off and %s scale says %s" % [who, seen])
+	# Loaded with the empty wagon on the plate, and with the full one
+	for row: Array in [[["M1", "M0", "W0"], 1.0], [["P", "W0", "M0"], 6.0]]:
+		_afresh()
+		room.load_state({solved = false, hints = 0, places = {PointsWest = 0, PointsEast = 0, Hook = 0}, more = {cells = row[0]}})
+		await get_tree().process_frame
+		_want(room._dial.reading == row[1] and _lit(room) == (row[1] == 6.0), "loaded with %s, the scale says %s and is %s" % [row[0], room._dial.reading, "lit" if _lit(room) else "dark"])
+	_afresh()
+
+func _scale_of_one(p: SwitchyardPuzzle) -> void:
+	p.load_state({solved = false, hints = 0, places = {PointsWest = 0, PointsEast = 0, Hook = 0}, more = {cells = SwitchyardPuzzle.START}})
+	await get_tree().process_frame
+	_want(p._dial.reading == 3.0 and not _lit(p), "alone, the engine stands on the scale and it says %s" % p._dial.reading)
+	p._go(1)
+	var part := false
+	for i in 1200:
+		await get_tree().process_frame
+		part = part or p._dial.reading > 0.1 and p._dial.reading < 2.9
+		if not p.busy:
+			break
+	_want(part and p._dial.reading == 0.0, "alone, the engine rolls off the scale and it says %s" % p._dial.reading)
+	p._go(-1)
+	for i in 1200:
+		await get_tree().process_frame
+		if not p.busy:
+			break
+	_want(p.cells[0] != "W0" or p._dial.reading == 3.0, "alone, the engine is back on the scale and it says %s" % p._dial.reading)

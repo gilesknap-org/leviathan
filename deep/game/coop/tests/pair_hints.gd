@@ -26,7 +26,7 @@ func _all_steps(_to: int) -> void:
 		_good(await _clip(tool, CoopLine.current), "it is tried at once")
 	_good(await _ticks_until(tool.on_line, 10.0), "they are on the Line")
 	if host:
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, true)
 	var left := coach._left
 	for i in 60:
 		await _tick()
@@ -35,12 +35,13 @@ func _all_steps(_to: int) -> void:
 	_good(await _ticks_until(func() -> bool: return coach._now != "clip" and coach._left > 0.0, 25.0), "then comes the next")
 	_good(coach._now == ("reel" if host else "brace"), "which is what this one has not found out alone: %s" % coach._now)
 	await _meet("both told")
-	await _tap_key(KEY_CTRL)
+	_press_key(KEY_CTRL, not host)
 	_good(await _ticks_until(func() -> bool: return tool.braced != host, 3.0), "they change places")
 	if host:
 		await Story._say(&"d1_line", Story.find_line(&"d1_line"))
 		await Story._say(&"d1_line", Story.find_line(&"d1_line"))
 	_good(await _until(func() -> bool: return Clues.last() == "d1_line", 12.0), "Tully says something about it")
+	_press_key(KEY_CTRL, false)
 	await _meet("clue")
 	await _until(func() -> bool: return not Story._speaking, 8.0)
 	await _look_up("on the jetty")
@@ -76,7 +77,7 @@ func _look_up(when: String) -> void:
 		for g: Node in row.get_children():
 			if g is Glyph:
 				caps[g.action] = Glyph.name_of(g.code())
-	_good(LINES.all(func(id: String) -> bool: return HowTo.TEXT[id] in said), "%s: everything about the Line is there" % when)
+	_good(LINES.all(func(id: String) -> bool: return HowTo.text(id) in said), "%s: everything about the Line is there" % when)
 	_good(caps.get(&"grapple") == ("RB" if host else "C") and caps.get(&"crouch") == ("B" if host else "Ctrl"), "%s: with this one's own buttons: %s" % [when, caps])
 	_good(not Story.find_line(&"d1_line").text in leaf._words.text, "%s: and no clue among it" % when)
 	var given := Clues.by_place().filter(func(e: Dictionary) -> bool: return e.title == "The jetty")

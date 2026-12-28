@@ -1128,6 +1128,14 @@ def fungus_shelf():
     return m
 
 
+def feet(name):
+    """Where each mushroom of a cluster is rooted, and how far from the rock that may be: a plate still holds by half of its rim."""
+    m = PIECES[name][0]()
+    for stem, cap in zip(m.parts["fungus_stem"], m.parts["fungus_cap"]):
+        foot, r = stem[0][:7].mean(0), np.ptp(cap[0], axis=0).max() / 2
+        yield foot, 0.5 * r if np.linalg.norm(cap[0].mean(0) - foot) < 0.5 * r else 0.0
+
+
 @kit(collide=None, far=40)
 def roots():
     m = Mesh(); rng = np.random.default_rng(16)

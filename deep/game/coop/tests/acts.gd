@@ -1479,6 +1479,10 @@ func _bosses() -> void:
 			await wait(1.0)
 	check(await until(func() -> bool: return not is_instance_valid(boss) or not boss.alive, 40.0), "%s is dead for both" % boss.title)
 	check(await until(func() -> bool: return Game.boss == null), "and its bar is gone")
+	if side.real == "heights":
+		# The puppet has no bones for coop/tests/pair_bodies.gd to look at. Its last clip takes some seconds.
+		await wait(6.0)
+		check(not is_instance_valid(boss) or (boss.model as HeightsHaldieModel)._clip == &"death_a", "and he lies as he fell")
 	await sit_through()
 
 ## In the middle of a fight: every enemy is there for both, in one place, as badly hurt. The guest sees all a moment later, so
@@ -1658,6 +1662,14 @@ func cable_down() -> void:
 	var car: HeightsCableCar = level.find_child("CableCar", true, false)
 	var slot: KettleSlot = level.find_child("TokenSlot", true, false)
 	check(not car.open, "shut before it is paid")
+	# Both come with the soup of the level before in them, and choose tea now
+	me.health = Player.MAX_HEALTH + Meals.SOUP
+	Game.loadout.health = me.health
+	if host:
+		Coop.people.theirs.health = me.health
+	await meet("fed")
+	await _have("tea", Game.loadout.injectors)
+	await meet("tea")
 	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
 	if not host:
 		_stand(slot.global_position + Vector3(0.3, -1.1, 0.9))
@@ -1670,6 +1682,9 @@ func cable_down() -> void:
 	await _on_foot(car._pad, far, func() -> bool: return car.away)
 	check(await until(func() -> bool: return me.global_position.y < -2.0, 8.0), "it takes both down, here to %.1f" % me.global_position.y)
 	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 60.0), "to the Workings")
+	# The host has been down in between, and is up again with less
+	check(is_equal_approx(me.health, Player.MAX_HEALTH) or host and me.health < Player.MAX_HEALTH, "with tea in them and no soup: %.0f health" % me.health)
+	check(not host or is_equal_approx(Coop.people.theirs.health, Player.MAX_HEALTH), "nor is there any in what the host keeps for the guest: %.0f" % Coop.people.theirs.health)
 	await meet("below")
 
 ## The way out of a level waits until both are there and on their feet.
@@ -2613,6 +2628,75 @@ func _toys_lies() -> void:
 	await wait(1.0 + Coop.link.round_trip)
 	check(was == [course.strokes, course.done, Game.flag(&"score_strength"), Game.flag(&"score_golf")] and course._theirs < 0 and not game._up and not game._theirs, "nothing comes of what is not true")
 
+## Both choose on the weapon wheel with the left stick, each another weapon, and nobody walks with it.
+func wheel() -> void:
+	if not await _in_there(Arsenal.SLOTS):
+		return
+	me.invulnerable = true
+	_stand(Vector3(32.5 if host else 31.5, 0.65, 27.2))
+	await wait(0.6)
+	var ways: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	for turn in 4:
+		var i := turn if host else (turn + 1) % 4
+		me.arsenal.select(Arsenal.SLOTS[(i + 2) % 4])
+		await wait(0.8)
+		await meet("turn%d" % turn)
+		var from := me.global_position
+		_pad_y(true)
+		check(await until(func() -> bool: return me.arsenal.wheel_open, 2.0) and Engine.time_scale == 1.0, "the wheel is open, at full speed")
+		_pad_stick(ways[i])
+		await wait(0.4)
+		_pad_y(false)
+		await wait(0.4)
+		check(me.global_position.distance_to(from) < 0.02, "with the stick still over they stay where they are: %.2f m" % me.global_position.distance_to(from))
+		_pad_stick(Vector2.ZERO)
+		var theirs := Arsenal.SLOTS[(turn + 1) % 4 if host else turn]
+		check(await until(func() -> bool: return me.arsenal.current == Arsenal.SLOTS[i] and partner.weapon == theirs, 3.0),
+			"this one has %s, the other %s" % [me.arsenal.current, partner.weapon])
+	await meet("chosen")
+	await wait(0.2)
+	var was := me.global_position
+	_pad_stick(Vector2.DOWN)
+	await wait(0.3)
+	_pad_stick(Vector2.ZERO)
+	check(me.global_position.distance_to(was) > 0.3, "and then the stick walks again")
+	# On the run already, and Y held too long for a tap: the same weapon, and no stop
+	for ticks: int in [12, 30]:
+		_stand(Vector3(20, 0.1, 0.6 if host else 1.8))
+		me.view.set_facing(-PI * 0.5)
+		me.arsenal.select(&"rivet_gun")
+		await wait(0.8)
+		await meet("run%d" % ticks)
+		_pad_stick(Vector2.UP)
+		await wait(0.3)
+		check(me.velocity.length() > 2.0, "on the run")
+		var opened := [false]
+		_pad_y(true)
+		for i in ticks:
+			await get_tree().physics_frame
+			opened[0] = opened[0] or me.arsenal.wheel_open
+		_pad_y(false)
+		await wait(0.1)
+		check(opened[0] and me.velocity.length() > 2.0, "Y held for %d ticks on the run: the wheel was open and they run on, %.1f m/s" % [ticks, me.velocity.length()])
+		_pad_stick(Vector2.ZERO)
+		await wait(0.6)
+		check(me.arsenal.current == &"rivet_gun", "with %s in hand" % me.arsenal.current)
+	Controls.pad_active = false
+	await meet("wheel over")
+
+func _pad_y(on: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_Y
+	e.pressed = on
+	Input.parse_input_event(e)
+
+func _pad_stick(way: Vector2) -> void:
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axis
+		e.axis_value = way.x if axis == JOY_AXIS_LEFT_X else way.y
+		Input.parse_input_event(e)
+
 ## What two find who left Station Nine with the spanner only; and the third token, taken while one of them waits on the promenade.
 func cue() -> void:
 	if not await _in_there([&"spanner"]):
@@ -2761,6 +2845,7 @@ func _tokens(by_host: bool) -> void:
 		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
 		await wait(0.5 + Coop.link.round_trip)
 		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		check((level.hud as Hud).vitals.carried._now.count(Carried.HELD) == before + 1, "%s: both see how many there are: %s" % [title, (level.hud as Hud).vitals.carried._now])
 		await meet("taken")
 	await compare("tokens")
 

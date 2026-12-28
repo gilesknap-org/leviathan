@@ -314,7 +314,8 @@ func mouth_position() -> Vector3:
 
 ## How fast the spinning part turns, in turns a second.
 func spin(rate: float) -> void:
-	if _spin:
+	if _spin and _spin.rate != rate:
+		did.emit(&"spin", [rate])
 		_spin.rate = rate
 
 ## Throw off a separate mesh.

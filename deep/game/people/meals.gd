@@ -88,8 +88,9 @@ func _on_level(level: Node) -> void:
 		# Whoever is away has it in what the host keeps for them
 		if not bound:
 			Game.set_flag(level_flag, id)
-			if meal == &"soup":
-				_health(who == me, SOUP, INF)
+			# Whatever the meal before gave ended with its level
+			var more := SOUP if meal == &"soup" else 0.0
+			_health(who == me, more, Player.MAX_HEALTH + more)
 		elif bound != id:
 			Game.set_flag(whose(&"meal", who), "")
 			Game.set_flag(level_flag, "")
