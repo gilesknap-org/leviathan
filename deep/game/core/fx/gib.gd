@@ -6,6 +6,7 @@ var sound := &""
 var _age := 0.0
 var _life := 8.0
 var _hits := 0
+var _size := 1.0
 var mesh := MeshInstance3D.new()
 var _shape := CollisionShape3D.new()
 
@@ -22,7 +23,7 @@ func _init() -> void:
 	add_child(mesh)
 	body_entered.connect(_on_touch)
 
-func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material, radius: float, life: float) -> void:
+func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material, radius: float, life: float, size := 1.0) -> void:
 	mesh.mesh = mesh_
 	mesh.material_override = material
 	(_shape.shape as SphereShape3D).radius = radius
@@ -30,7 +31,8 @@ func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material
 	reset_physics_interpolation()
 	linear_velocity = velocity
 	angular_velocity = Vector3(randf_range(-14, 14), randf_range(-14, 14), randf_range(-14, 14))
-	mesh.scale = Vector3.ONE
+	_size = size
+	mesh.scale = Vector3.ONE * size
 	freeze = false
 	sleeping = false
 	show()
@@ -47,7 +49,7 @@ func retire() -> void:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age > _life:
-		mesh.scale = Vector3.ONE * maxf(0.01, 1.0 - (_age - _life) * 2.0)
+		mesh.scale = Vector3.ONE * _size * maxf(0.01, 1.0 - (_age - _life) * 2.0)
 		if _age > _life + 0.5:
 			retire()
 

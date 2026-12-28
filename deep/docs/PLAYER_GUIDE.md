@@ -84,6 +84,8 @@ Both computers need to be on the same home network, and both need the same versi
 
 The first computer keeps the save. Your two-player save is separate from your solo game. If Moss drops out, Marlow can carry on and Moss can rejoin the same way.
 
+**The Line.** Crouch on solid ground to brace. Stay crouched while you work the winch. Hold S to haul in the Line or W to let it out. On a controller, pull the left stick back to haul in or push forwards to let out.
+
 **If the game isn’t in the list:**
 
 1. Type the address shown on the first computer, then choose **Join by address**.
