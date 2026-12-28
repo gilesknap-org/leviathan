@@ -5,6 +5,8 @@ extends SceneTree
 const DIR := "res://levels/kettle/materials/"
 const CLEAN := {
 	"cream": ["paint_cream", {tint = "cdbb8e", streaks = 0.1, grime = 0.25, chips = 0.03, wear = 0.3}],
+	# The measuring board: the same, but it throws back less than half, or two headlamps burn the pencil marks out
+	"board": ["paint_cream", {tint = "897d5f", streaks = 0.1, grime = 0.25, chips = 0.03, wear = 0.3}],
 	"green": ["paint_green", {tint = "3f6450", streaks = 0.1, grime = 0.4, chips = 0.05, wear = 0.6}],
 	"teal": ["paint_teal", {streaks = 0.1, grime = 0.4, chips = 0.06, wear = 0.6}],
 	"red": ["paint_red", {tint = "96352a", streaks = 0.1, grime = 0.4, chips = 0.06, wear = 0.6}],

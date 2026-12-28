@@ -77,8 +77,8 @@ static func play(parent: Node3D, name: String, at := Vector3.ZERO, volume_db := 
 	p.position = at
 	if not p.stream:
 		return p
-	if loop and p.stream is AudioStreamOggVorbis:
-		p.stream.loop = true
+	if loop:
+		p.stream = Sfx.looped(p.stream)
 	else:
 		p.finished.connect(p.queue_free)
 	p.play()

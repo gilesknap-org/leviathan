@@ -221,7 +221,7 @@ def hall(L):
 def measuring(L):
     """The painted board beside the bunk corridor, where everybody has been measured. Heights from docs/HEIGHTS_REGISTER.md."""
     z0, z1 = 7.5, 7.84
-    m = Mesh(); m.span(shell.OWN + "cream", (0.0, 0.13, z0), (0.024, 2.2, z1), bevel=0.004); L.mesh(m, solid=False, name="MeasuringBoard")
+    m = Mesh(); m.span(shell.OWN + "board", (0.0, 0.13, z0), (0.024, 2.2, z1), bevel=0.004); L.mesh(m, solid=False, name="MeasuringBoard")
     def mark(name, metres, when="", side=0, length=0.09, lean=0.0, size=(0.17, 0.026)):
         """A pencil line at the height itself and the words just above it. side: 0 by the opening, 1 by the far edge."""
         z = z0 + 0.012 if side == 0 else z1 - 0.012 - length

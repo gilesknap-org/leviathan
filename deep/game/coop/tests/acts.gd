@@ -1658,6 +1658,14 @@ func cable_down() -> void:
 	var car: HeightsCableCar = level.find_child("CableCar", true, false)
 	var slot: KettleSlot = level.find_child("TokenSlot", true, false)
 	check(not car.open, "shut before it is paid")
+	# Both come with the soup of the level before in them, and choose tea now
+	me.health = Player.MAX_HEALTH + Meals.SOUP
+	Game.loadout.health = me.health
+	if host:
+		Coop.people.theirs.health = me.health
+	await meet("fed")
+	await _have("tea", Game.loadout.injectors)
+	await meet("tea")
 	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
 	if not host:
 		_stand(slot.global_position + Vector3(0.3, -1.1, 0.9))
@@ -1670,6 +1678,9 @@ func cable_down() -> void:
 	await _on_foot(car._pad, far, func() -> bool: return car.away)
 	check(await until(func() -> bool: return me.global_position.y < -2.0, 8.0), "it takes both down, here to %.1f" % me.global_position.y)
 	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 60.0), "to the Workings")
+	# The host has been down in between, and is up again with less
+	check(is_equal_approx(me.health, Player.MAX_HEALTH) or host and me.health < Player.MAX_HEALTH, "with tea in them and no soup: %.0f health" % me.health)
+	check(not host or is_equal_approx(Coop.people.theirs.health, Player.MAX_HEALTH), "nor is there any in what the host keeps for the guest: %.0f" % Coop.people.theirs.health)
 	await meet("below")
 
 ## The way out of a level waits until both are there and on their feet.
