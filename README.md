@@ -1,70 +1,60 @@
-# Leviathan
+# Station Nine
 
-A first-person adventure for two people on separate PCs. A human and a robot explore a living world where ancient engineering meets fantastical anatomy. Either character must be enjoyable on either input device.
+A first-person shooter for one or two players, with puzzles to solve and an island to explore.
 
-## Playable build
+Forty-one people work at Station Nine. The last supply boat went there five months ago. Now there’s a voice on the radio asking for help.
 
-[Quick start](QUICKSTART.md) covers Linux and Windows, hosting and controls. Try one chapter with `./play-preview.sh` on Linux or add `--preview` to the server command for two PCs. The preview keeps separate progress and roles. Calibration starts by default. The story server connects 20 chapters with 19 continuous walks and rides. Both players must reach the next chapter before it starts.
+You’re Marlow, a salvage engineer aboard the cutter *Nellie*. Your crew is Tully, a dented and very literal robot. You reckon it’s half an hour’s work. Tully has heard that before.
 
-For one player, see [three-chapter solo demo](SOLO.md). Use `--server --story --playtest` for a shared break after chapter one. See [LAN beta distribution](beta/README.md) for versioned archives, address configuration and the download site.
+[![The opening scene: Marlow and Tully approach the island in the rain](deep/docs/art/opening.webp)](deep/docs/art/opening.mp4)
 
-For a standalone walk with a local companion, see [The Sunward Eye](game/labs/vista/README.md). Start as either visitor or switch viewpoints during the walk.
+*Part of the opening scene, drawn by the game itself. Click the picture for a longer cut with sound.*
 
-The score changes as the pair separate and reunite. Room acoustics affect footsteps and nearby sounds. Music recedes for listening puzzles. The campaign supports optional [AI-generated story voice](STORY_VOICE.md) with subtitles and a separate volume control.
+- **Play alone or together.** Every chapter works for one player, or for two on separate computers on the same home network. When you play together, some puzzles need both of you.
+- **Tense fights, quiet puzzles.** Enemies hunt you, and some try to get round behind you. A yellow lamp marks a quiet room, where nothing hurries you.
+- **Retrace your steps.** Most routes work both ways. You’ll find each place as you left it.
+- **Three difficulties.** Choose Story, Standard or Nightmare. You can switch during play. With two players, only the host can switch.
+- **Controller or mouse and keyboard**, on Windows and Linux.
 
-Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
+Expect dark places, sudden noises and some gore.
 
-## What an evening feels like
+## Play
 
-Give the pair a distant landmark worth walking towards. Let them discover how the landscape works by trying things together. Split their paths, keep them in sight of each other where possible, then give them a reason to be delighted when they meet again. Leave quiet stretches to enjoy the view.
+There’s no public download. If you’ve been given a copy, unzip it, open its folder and start **Station Nine**. For two players, both computers need the same version. It’s shown in the bottom right corner of the title screen.
 
-Build on three pleasures from The Drowned Station — finding a way through moving spaces, improvising together during a developing emergency, and bringing everything learned into a satisfying finale. Each player should get to discover, propose and act. Avoid long waits while a partner operates something.
+- [Player guide](deep/docs/PLAYER_GUIDE.md): controls, playing together, saving, and what to do if it runs slowly
+- [What’s new](deep/docs/WHATS_NEW.md) in Build 12
 
-- Aim for 6–10 hours across several evenings in a continuous, authored world. Measure pacing from play before expanding.
-- Use colour, light, scale, spatial sound and visible changes in the landscape to tell an emotional story. Mix environmental clues, conversations, records and short cinematic moments. Keep horror occasional and follow it with relief.
-- Offer optional hints in stages, from a useful observation to an explicit next step. Allow time to discuss and experiment.
-- Keep combat occasional. Reward positioning, cooperation and creative use of the environment. Avoid precision aiming or tight simultaneous inputs as progression requirements.
-- Discover tools and upgrades. Skip hunger and shelter chores. Allow rescues, quick retries and persistent shared progress. Preserve equipment and solved puzzles after a wipe.
+## Work on it
 
-## Architecture
+> [!WARNING]
+> **Spoilers.** Everything under `deep/` apart from the two pages above may give the story away, starting with the design document. Play it first.
 
-Godot 4.5.1 with matching export templates builds native Linux and Windows clients from typed GDScript. A headless authoritative server connects two clients using ENet over UDP. Host on the Linux gaming PC first. Keep saves in a configurable directory so a single Kubernetes pod with persistent storage is an option later.
+The game is made with [Godot](https://godotengine.org) 4.7.2 and typed GDScript. The project is in `deep/game`. Python and Blender scripts in `deep/tools` build the levels and models.
 
-The server owns puzzle state, progression and checkpoints. Clients respond immediately to local movement and smooth remote movement. On disconnect, pause dangerous events, reserve the missing role and restore the shared state on rejoin. Test this over simulated Wi-Fi disruption.
+Start Godot through `deep/tools/run.sh`, which keeps heavy jobs from crowding each other out. It looks for Godot at `~/.local/bin/godot`, or wherever `GODOT` points.
 
-Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support controller-only menus, remapping, sensitivity, dead zones, inverted look and adjustable aim assistance. Provide a spoiler-free input check. Mix for stereo speakers and headphones with captions and visual cues for essential sounds. Assume players can talk independently of the game.
+```sh
+deep/tools/run.sh import                          # once, and after assets change
+deep/tools/run.sh check                           # compile every script
+deep/tools/run.sh test                            # the headless checks
+deep/tools/release.sh origin/main "Build 13"      # Linux and Windows builds, in deep/build
+```
 
-## Local build and checks
+| Read this | For |
+| --- | --- |
+| [STATUS.md](deep/docs/STATUS.md) | Where things stand, and known faults |
+| [DESIGN.md](deep/docs/DESIGN.md) | The whole story, the rules and the layout of the project |
+| [LEVEL_API.md](deep/docs/LEVEL_API.md), [WORLD.md](deep/docs/WORLD.md), [KIT.md](deep/docs/KIT.md) | Building levels |
+| [COOP.md](deep/docs/COOP.md), [COOP_API.md](deep/docs/COOP_API.md) | How two players work |
+| [PUZZLES.md](deep/docs/PUZZLES.md), [AUDIO.md](deep/docs/AUDIO.md), [LOOK.md](deep/docs/LOOK.md) | Puzzles, sound and the look |
 
-Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`. Use `LEVIATHAN_OUT=dist/development tests/build.sh` to keep existing builds intact.
+Changes go to `main` by pull request.
 
-- `python3 tests/headless.py vista vista_robot` checks the Sunward Eye encounter from both viewpoints without rendering.
-- `python3 tests/headless.py paper_fleet` checks optional discoveries from both player viewpoints.
-- With a Vulkan display, run `godot --path game --resolution 480x270 --script ../tests/deck_frames.gd` to check that deck textures stay fixed across chapter handoffs.
-- `python3 tests/headless.py cooperation grove prism aerie loom tide resonance` checks both roles, including shared actions interrupted by a rejoin. Use matching clients and server for the new puzzle rules. Existing campaign checkpoints still load.
-- `python3 tests/headless.py canopy` checks the sculpted arches against the incoming and outgoing travel routes.
-- `OUT="$PWD/dist/gallery" godot --path game --audio-driver Dummy --fixed-fps 30 --script ../tests/sunward.gd` captures both players’ starting views across all 20 chapters. Use a Vulkan display. The images contain spoilers.
-- `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
-- `PREVIEW=1 python3 tests/network.py` drives two normal menu clients through the preview and a server restart. `BUILD` selects the server. Set `PREVIOUS_BUILD` to an Alpha Linux executable to also check protocol refusal and save upgrades on disposable copies.
-- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Logs contain spoilers. Select a region by name or zero-based index with `REGION`. Add `THROUGH` for an inclusive range. For example, `STORY=1 REGION=9 THROUGH=10 LOSSY_ROLE=0 python3 tests/network.py` puts the human on the unreliable connection.
-- `STORY=1 STORY_JOBS=3 python3 tests/network.py` divides the campaign across three independent servers and alternates the unreliable connection. Routes overlap by one region to cover every transition. Omit `STORY_JOBS` for a continuous playthrough.
-- `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
-- `python3 tests/headless.py` runs the standalone checks with a timeout and fails on script errors. Pass names to select checks, e.g. `python3 tests/headless.py transitions checkpoint`. The checkpoint, preview and travel tests need loopback sockets. Run `python3 tests/headless.py crossing travel travel_rejoin` for both roles across all connections, checkpoint restores, live reconnects and protocol rejection.
+## The first Leviathan
 
-List the current chapter identifiers with `godot --headless --path game -- --list-regions`. To test a chapter locally, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=10 --save=user://chapter-test.cfg` and join from the two standard clients. Use a new save filename each time. An existing save takes precedence over `--test-region`.
+This repository began as a different game: a co-op adventure for a human and a robot. It is still here in `game/`, with its [quick start](QUICKSTART.md), [solo demo](SOLO.md), [beta notes](beta/README.md) and a [look back](RETROSPECTIVE.md) at why we started again. It isn’t being developed any more.
 
-## Delivery and verification
+## Credits and licence
 
-1. **Prove the setup.** Launch two clients and a server. Join, choose roles, move, disconnect, rejoin and resume after a server restart. Export both platforms. Record which builds actually ran.
-   Include a spoiler-free test scene with one animated character and representative scenery. Use Forward+ with a provisional target of 60 fps at 1440p on the RTX 3090. Provide a short hardware check for both PCs, the Bluetooth pad, audio and Wi-Fi. Software rendering can check composition only.
-2. **Finish one short section.** Target 15–20 minutes with representative art, sound, exploration, a cooperative puzzle, an emergency, recovery and a quiet payoff. Review rendered footage, readability and pacing before producing more regions. Keep this section for the players to discover.
-3. **Expand in playable increments.** Keep an end-to-end route working. Use automated players through normal inputs in both role assignments. Check that neither can complete cooperative challenges alone. Test hints, retries, packet loss, save reloads and recovery from unusual action orders.
-4. **Reserve time for the ending and polish.** Run the full route on a clean save and across interrupted sessions. Separate automated results from real Windows, Linux, Bluetooth, audio and GPU checks.
-
-Astra 6.3 builds. Opus independently reviews evidence and tries to find failures at milestone boundaries. Keep story details, solutions, screenshots and test walkthroughs out of player-facing progress reports. Track asset licences. Use original or appropriately licensed material with no paid services assumed.
-
-Aim for one weekly allocation on each subscription, with a second week as the outer limit. Check available usage after setup and after the first section. Reserve a quarter of the budget for the ending, full runs and polish. Estimate how many sections fit using measured production cost. If the full length looks out of reach, propose a shorter complete arc before committing the remaining budget.
-
-## Licence
-
-Leviathan is licensed under the [Apache License 2.0](LICENSE). Third-party assets, fonts and tools and the AI-generated voices keep their own terms: see [CREDITS.md](deep/docs/CREDITS.md) for `deep/` and [STORY_VOICE.md](STORY_VOICE.md) for the voices in `game/`.
+Station Nine is licensed under the [Apache License 2.0](LICENSE). Its voices are AI-generated. Third-party assets, fonts and tools keep their own terms: see [CREDITS.md](deep/docs/CREDITS.md) for `deep/`, and [STORY_VOICE.md](STORY_VOICE.md) for the voices in `game/`.
