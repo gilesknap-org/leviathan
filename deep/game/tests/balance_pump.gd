@@ -1,7 +1,7 @@
 extends SceneTree
 # The pump hall of Station Nine with a bot, from what a player has there. Changes no game file:
 #   run.sh headless --fixed-fps 60 --script res://tests/balance_pump.gd -- [runs=20] [from=0] [skill=average,competent,wild]
-#       [tune=enemy_damage:1.1,stalker.enemy_damage:1.0] [boxes=1] [health=100] [kit=12+28] [injectors=1] [name=today] [out=rows.jsonl]
+#       [tune=enemy_damage:1.1,stalker.enemy_damage:1.0] [boxes=1] [without=RivetsPump4,InjectorPump2] [health=100] [kit=12+28] [injectors=1] [name=today] [out=rows.jsonl]
 #   With arena=<mix;mix> the fights are those of balance_stage.gd, under the same `tune`.
 
 func _init() -> void:

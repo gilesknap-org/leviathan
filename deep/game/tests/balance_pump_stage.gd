@@ -7,7 +7,7 @@ const LONGEST := 300.0
 var _wave := -1
 
 func report(opt: Variant) -> void:
-	var o := {runs = "20", from = "0", skill = "average,competent", boxes = "1", health = "100", kit = "12+28", injectors = "1", name = "today", out = "user://pump.jsonl"}
+	var o := {runs = "20", from = "0", skill = "average,competent", boxes = "1", health = "100", kit = "12+28", injectors = "1", name = "today", without = "", out = "user://pump.jsonl"}
 	o.merge(opt, true)
 	Settings.volatile = true
 	SaveFile.path = "user://balance.json"
@@ -45,7 +45,12 @@ func pump(o: Dictionary, skill: StringName, number: int) -> Dictionary:
 			z.load_state(true)
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		e.queue_free()
-	for id: String in ["RivetsPump1", "RivetsPump2", "InjectorPump"]:
+	# Not every state of the game has all of them
+	var there := ["RivetsPump1", "RivetsPump2", "RivetsPump3", "RivetsPump4", "InjectorPump", "InjectorPump2"].filter(func(id: String) -> bool: return level.find_child(id) != null)
+	for id: String in o.without.split(",", false):
+		level.find_child(id).free()
+		there.erase(id)
+	for id: String in there:
 		(level.find_child(id) as Pickup).amount *= int(o.boxes)
 	for i in 30:
 		await get_tree().physics_frame
@@ -71,7 +76,7 @@ func pump(o: Dictionary, skill: StringName, number: int) -> Dictionary:
 	zone.wave_started.connect(func(index: int) -> void:
 		_wave = index
 		_result.waves.append({at = _result.time, health = player.health, rivets = _rivets(), injectors = Game.loadout.injectors, taken = _result.taken}))
-	for id: String in ["RivetsPump1", "RivetsPump2", "InjectorPump"]:
+	for id: String in there:
 		(level.find_child(id) as Pickup).taken.connect(func() -> void: _result.boxes.append([id, _wave, snappedf(_result.time, 0.1)]))
 	level._world.set_power("main", true)
 	Game.set_flag(&"l1_awake")
