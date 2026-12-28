@@ -151,7 +151,7 @@ func _start() -> void:
 func _power() -> void:
 	if visit == 1:
 		WorldFx.current.swap_look("kettle", "kettle_low", 0.0)
-	for row: Array in [["kettle_cold", true], ["kettle_b", visit >= 2], ["kettle_c", visit >= 3], ["dobbs", People.saved(&"dobbs")]]:
+	for row: Array in [["kettle_cold", visit == 1], ["kettle_b", visit >= 2], ["kettle_c", visit >= 3], ["dobbs", People.saved(&"dobbs")]]:
 		WorldFx.current.set_power(row[0], row[1], 0.0)
 
 func _on_record(index: int) -> void:

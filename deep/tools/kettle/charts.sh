@@ -1,5 +1,5 @@
 #!/bin/bash
-# What burns Kit's charts out, and what cures it: tools/kettle/charts.sh <folder>. Takes about a minute.
+# What burns Kit's charts out, and what cures it: tools/kettle/charts.sh <folder>. Takes some five minutes.
 # Run it on a computer with an Nvidia card: other graphics chips draw the light wrongly.
 #   charts_board_*.png   from where one works them, at High, 1920x1080: as it was, each light taken away, darker paper
 #   charts_kit_*.png     the same from the middle of the snug
