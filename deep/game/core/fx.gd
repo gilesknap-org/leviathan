@@ -285,8 +285,7 @@ func gibs(at: Vector3, direction: Vector3, count: int, pale := false, power := 5
 		var away := (direction + Vector3(randf_range(-0.8, 0.8), randf_range(0.2, 1.1), randf_range(-0.8, 0.8))).normalized()
 		var size := randf_range(0.07, 0.17)
 		g.throw(Transform3D(Basis.from_euler(Vector3(randf(), randf(), randf()) * TAU).scaled(Vector3.ONE), at + away * 0.2),
-			away * power * randf_range(0.5, 1.2), _gib_meshes[randi() % _gib_meshes.size()], _materials[&"ichor" if pale else &"meat"], size * 0.7, 9.0)
-		g.mesh.scale = Vector3.ONE * size
+			away * power * randf_range(0.5, 1.2), _gib_meshes[randi() % _gib_meshes.size()], _materials[&"ichor" if pale else &"meat"], size * 0.7, 9.0, size)
 
 ## Throw any mesh as debris, for example a torn-off limb or an ejected casing.
 func scrap(mesh: Mesh, material: Material, from: Transform3D, velocity: Vector3, radius := 0.06, life := 8.0, sound := &"", wet := false) -> void:

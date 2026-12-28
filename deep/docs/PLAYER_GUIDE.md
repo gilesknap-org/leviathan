@@ -56,6 +56,7 @@ or while moving in another direction, to dash. Changing layout resets your contr
 - **Journal > Hints** shows your buttons, explains how to use the Line and keeps Tully’s clues. **Story** keeps the notes and recordings you find. Each player has their own journal.
 - The map names the rooms you’ve visited. The red arrow is you. Orange marks your objective or points towards it. The flag marks your last save.
   Change floors with R and F, or D-pad up and down.
+- The icons above your health bar show items you need, such as fuses. Bright icons show what you’re carrying. A tick means you’ve used it. An outline means you still need to find it.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
 - Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
@@ -82,6 +83,8 @@ Both computers need to be on the same home network, and both need the same versi
 3. **On the first computer**, when it says **Moss is here**, choose **New game**. To play on from last time, choose **Continue**.
 
 The first computer keeps the save. Your two-player save is separate from your solo game. If Moss drops out, Marlow can carry on and Moss can rejoin the same way.
+
+**The Line.** Crouch on solid ground to brace. Stay crouched while you work the winch. Hold S to haul in the Line or W to let it out. On a controller, pull the left stick back to haul in or push forwards to let out.
 
 **If the game isn’t in the list:**
 
