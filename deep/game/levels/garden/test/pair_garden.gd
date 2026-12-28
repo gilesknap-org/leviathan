@@ -179,6 +179,10 @@ func _light() -> void:
 func _water() -> void:
 	var m := _level.get("mending") as GardenMending
 	var pad := func(i: int) -> Vector3: return m.pads[i].global_position + Vector3.UP * 0.4
+	# Biscuit comes along, and would hold a cushion down as well: that is another way to do it
+	var small := _level.get("biscuit") as Node3D
+	small.set_physics_process(false)
+	small.global_position = pad.call(0) + Vector3(-9, 0.4, 0)
 	_put(pad.call(0) if host else pad.call(0) + Vector3(-4, 0.4, 0))
 	await _meet("one is on it")
 	await _secs(3.0)
