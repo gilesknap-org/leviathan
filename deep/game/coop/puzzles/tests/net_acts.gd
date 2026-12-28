@@ -49,7 +49,7 @@ func play(args: PackedStringArray) -> void:
 		if not joined:
 			print("FAIL guest was not let in")
 			return
-	if not await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Game.is_busy() and Game.level is CoopTest and is_instance_valid(CoopLine.current), 60.0):
+	if not await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and Game.level is CoopTest and is_instance_valid(CoopLine.current), 60.0):
 		print("FAIL not together in the level")
 		return
 	var level := Game.level as CoopTest

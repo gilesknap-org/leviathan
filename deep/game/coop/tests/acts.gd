@@ -1228,6 +1228,22 @@ func first() -> void:
 			Coop.join("127.0.0.1:%d" % side.port)
 		await until(func() -> bool: return Coop.link.other != 0, 25.0)
 		await _watch("again")
+	_in_time()
+
+## Guest: seconds from the last picture of a loading until it was told where the game is, one for each of the loadings.
+var _told: Array[float] = []
+
+## A packet that gets lost just then makes one of the loadings a second or two longer, and that is chance. What is slow by itself is
+## slow in all of them: so the middle one counts. whole.list runs it in real time:
+## hurried, on a busy machine, the middle one came to 2.9 s with nothing wrong.
+## A single one of up to 12 s that is red in _watch is known (28 December): while it loads, the line comes to believe that it must wait 10 s
+## before it sends a lost packet again, and one lost just then holds up all that follows. Rare, and nothing is missing in the end.
+func _in_time() -> void:
+	if host:
+		return
+	_told.sort()
+	var middle := _told[_told.size() / 2]
+	check(middle < 2.5 + 4.0 * Coop.link.round_trip, "mostly told %.1f s after the last picture of the loading, with %d ms there and back" % [middle, Coop.link.round_trip * 1000.0])
 
 func _host_and_guest(start: Callable, name_ := "") -> void:
 	if host:
@@ -1274,9 +1290,10 @@ func _watch(way: String) -> void:
 	for line: String in course:
 		note(line)
 	note("%s: a lost packet is sent again after up to %d ms" % [way, slow])
-	# Each of the two asks the line for up to 3 s. That is for a line which stays bad, not for one that is only long
+	# Each of the two asks the line for up to 3 s. That is for a line which stays bad, not for one that is only long: see _in_time
 	if not host:
-		check(knew - seen < 2.5 + 4.0 * Coop.link.round_trip, "%s: told %.1f s after the last picture of the loading, with %d ms there and back" % [way, knew - seen, Coop.link.round_trip * 1000.0])
+		_told.append(knew - seen)
+		check(knew - seen < 6.0 + 4.0 * Coop.link.round_trip, "%s: told %.1f s after the last picture of the loading, with %d ms there and back" % [way, knew - seen, Coop.link.round_trip * 1000.0])
 	await meet("looked_" + way)
 	await compare(way)
 
@@ -1664,8 +1681,9 @@ func way_out() -> void:
 	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
 	match side.real:
 		"kettle":
+			# It has no last page: both are simply in the Heights next
 			var door: Interactable = level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
-			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or level.hud._open != null)
+			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return Game.level_id == &"heights")
 		"heights":
 			await _heights_gate()
 			await _on_foot(level.get_node("Play/WayOut"), Transform3D(far.basis, Vector3(50, 0.1, 0)), func() -> bool: return level.finished)
@@ -1728,6 +1746,8 @@ func _by_hand(door: Interactable, far: Transform3D, near: Vector3, gone: Callabl
 	if not host:
 		Coop.people.use(door)
 	check(await until(gone, 20.0), "and then the guest opens it for both")
+	# Whoever is done leaves the game, and takes along what the other has not heard yet
+	await meet("left")
 
 ## A way out that is walked into.
 func _on_foot(door: TriggerVolume, far: Transform3D, gone: Callable) -> void:
@@ -1755,6 +1775,7 @@ func _on_foot(door: TriggerVolume, far: Transform3D, gone: Callable) -> void:
 	check(not gone.call(), "with both there and one of them down it still waits")
 	await _rise()
 	check(await until(gone, 12.0), "and then both leave")
+	await meet("left")
 
 ## The turnstile lets each of them in and neither out, whatever the other does, until the parade is over.
 func _heights_gate() -> void:

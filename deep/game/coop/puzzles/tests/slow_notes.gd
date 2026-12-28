@@ -42,7 +42,7 @@ func play(args: PackedStringArray) -> void:
 				break
 		if not _say(Coop.active, "the guest is let in"):
 			return
-	if not _say(await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Game.is_busy() and Game.level is PuzzleStage, 60.0), "both are in the level"):
+	if not _say(await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and Game.level is PuzzleStage, 60.0), "both are in the level"):
 		return
 	var puzzle := (Game.level as PuzzleStage).puzzle()
 	var voice: PhraseVoice = puzzle.voice

@@ -40,7 +40,7 @@ func _me() -> Player:
 	return (Game.level as Level).player
 
 func _both() -> bool:
-	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and is_instance_valid(Game.level) and is_instance_valid(_me())
+	return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and is_instance_valid(Game.level) and is_instance_valid(_me())
 
 func _join(port: int) -> bool:
 	for i in 20:

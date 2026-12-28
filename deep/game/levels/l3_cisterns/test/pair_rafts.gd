@@ -27,7 +27,7 @@ func play(args: PackedStringArray) -> void:
 			Coop.join("127.0.0.1:%d" % int(args[1]))
 			if await _until(func() -> bool: return Coop.active, 3.0):
 				break
-	if not await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Game.is_busy() and Game.level is Level, 90.0):
+	if not await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and Game.level is Level, 90.0):
 		print("FAIL %s: not together in the level" % args[0])
 		return
 	_take_over()

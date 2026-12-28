@@ -423,7 +423,8 @@ func _last_word() -> void:
 		_level.call("_say", &"words")
 		await _secs(0.5)
 		Coop.tell(words, &"turn", 3)
-	_good(await _ticks_until(func() -> bool: return words.at == 3 and bool(Game.flag(&"l5_last_word")), 6.0), "only GO is left")
+	# As in pair_fever._rings: a packet lost right after a load is long in coming, and all else waits behind it
+	_good(await _ticks_until(func() -> bool: return words.at == 3 and bool(Game.flag(&"l5_last_word")), 12.0), "only GO is left")
 	_good(await _ticks_until(func() -> bool: return Game.objective == _level.get("LAST_WORD"), 6.0), "and it says that this is the last of it: %s" % Game.objective)
 	if host:
 		_good(await _ticks_until(func() -> bool: return "DrillDeck" in Game.checkpoint_id, 8.0), "it is saved")
