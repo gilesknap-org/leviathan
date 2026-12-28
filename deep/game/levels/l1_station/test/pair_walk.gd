@@ -217,7 +217,7 @@ func _say(text: String) -> void:
 	print("      %5.0f  %s" % [clock, text])
 
 func _both() -> bool:
-	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and is_instance_valid(Game.level)
+	return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and is_instance_valid(Game.level)
 
 func _until(what: Callable, longest: float) -> bool:
 	var from := Time.get_ticks_msec()

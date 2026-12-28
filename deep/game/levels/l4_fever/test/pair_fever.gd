@@ -242,7 +242,8 @@ func _rings() -> void:
 			zone.done = true
 		Game.set_flag(&"l4_gate")
 		Game.set_flag(&"l4_bore")
-	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l4_bore")), 5.0), "the way down is open")
+	# Right after a load a lost packet is sent again after a second, and one lost twice after three; what was said later waits behind it
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l4_bore")), 12.0), "the way down is open")
 	var rig: FeverRig = _level.get("rig")
 	var side := Vector3(0.6 if host else -0.6, 0.4, 0)
 	for id: String in ["Closing0", "Closing2"]:

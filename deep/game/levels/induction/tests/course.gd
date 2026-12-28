@@ -20,7 +20,7 @@ func _say(good: bool, text: String) -> bool:
 	return good
 
 func _here() -> bool:
-	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and Game.level is Induction
+	return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and Game.level is Induction
 
 func _join(port: int) -> bool:
 	for attempt in 20:
