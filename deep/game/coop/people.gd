@@ -188,7 +188,8 @@ func _send(me: CoopPlayer) -> void:
 		_pack.put_float(value)
 	_pack.put_u16(flags)
 	_pack.put_u8(clampi(ceili(me.health), 0, 255))
-	_pack.put_u8(WeaponData.ALL.find(arsenal.current) + 1)
+	# Put away where nobody fights (Holster): empty hands for the other one too
+	_pack.put_u8(WeaponData.ALL.find(arsenal.current) + 1 if arsenal.hands.visible else 0)
 	_pack.put_u8(me.motor.mode)
 	var head: Vector3 = arsenal.grapple._head if flags & CoopPartner.HOOK else Vector3.ZERO
 	for value: float in [head.x, head.y, head.z]:
