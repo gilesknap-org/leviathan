@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byi3hnh16jbyk"
-path="res://.godot/imported/vance_vance3_normal.jpg-8a1ca0415b64e914a0a311a90678f337.ctex"
+path.bptc="res://.godot/imported/vance_vance3_normal.jpg-8a1ca0415b64e914a0a311a90678f337.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "09e5e45602fa08bd2341e8a6b34e1760"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/people/vance_vance3_normal.jpg"
-dest_files=["res://.godot/imported/vance_vance3_normal.jpg-8a1ca0415b64e914a0a311a90678f337.ctex"]
+dest_files=["res://.godot/imported/vance_vance3_normal.jpg-8a1ca0415b64e914a0a311a90678f337.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

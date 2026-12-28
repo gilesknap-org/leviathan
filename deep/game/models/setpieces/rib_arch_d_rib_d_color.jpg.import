@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cynd68xnvrw2j"
-path="res://.godot/imported/rib_arch_d_rib_d_color.jpg-b4329725cd81d5f07ad65685b03ca723.ctex"
+path.bptc="res://.godot/imported/rib_arch_d_rib_d_color.jpg-b4329725cd81d5f07ad65685b03ca723.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "47f28145a43789e63b654513faa0a91b"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/setpieces/rib_arch_d_rib_d_color.jpg"
-dest_files=["res://.godot/imported/rib_arch_d_rib_d_color.jpg-b4329725cd81d5f07ad65685b03ca723.ctex"]
+dest_files=["res://.godot/imported/rib_arch_d_rib_d_color.jpg-b4329725cd81d5f07ad65685b03ca723.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
