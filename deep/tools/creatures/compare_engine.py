@@ -35,7 +35,7 @@ for ground in ("stairs", "slope"):
         files = [f"{prefix}_{i}" for i in range(8)]
         if all((p / (f + ".jpg")).exists() for p in (old, new) for f in files):
             strips(prefix, [f"{ground}   {action}   {i + 1}" for i in range(8)], files)
-for dist in ("1.0", "2.5", "6.0", "15.0"):
+for dist in ("1.0", "2.5", "6.0", "10.0", "15.0", "25.0"):
     angles = ("0", "45", "90", "180")
     files = [f"view_{dist}_{a}" for a in angles]
     if (new / (files[0] + ".jpg")).exists():
@@ -48,3 +48,7 @@ for fight in ("CommonFight", "ShopFight", "PumpFight"):
             if (new / (files[0] + ".jpg")).exists():
                 titles = [f"{dist} m   {a}°   lamp {lamp}" for a in (0, 45, 90, 180) for lamp in ("off", "on")]
                 strips(prefix, titles, files, 450, dist != "1.0")
+
+if (new / "marks_5.jpg").exists():
+    strips("marks", ["Before", "Shot", "Blow", "Blast", "Fire", "Dried, 24 s"],
+           [f"marks_{i}" for i in range(6)], 510)

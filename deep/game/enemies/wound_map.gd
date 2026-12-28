@@ -29,7 +29,8 @@ func _hit(hit: Hit) -> void:
 	if bone < 0:
 		return
 	var sk := model.skeleton
-	var at := (sk.global_transform * sk.get_bone_global_pose(bone)).affine_inverse() * hit.position
+	var local := (sk.global_transform * sk.get_bone_global_pose(bone)).affine_inverse()
+	var at := local * hit.position
 	var radius := 0.074
 	match hit.kind:
 		&"pellet": radius = 0.056
@@ -40,7 +41,10 @@ func _hit(hit: Hit) -> void:
 	# Repeated burn ticks share a single charred area.
 	if hit.kind == &"fire" and history and history.back()[2] == radius:
 		return
-	var mark := [sk.get_bone_name(bone), at, radius]
+	# A box encloses the skin. Sink the centre along the incident ray so
+	# corner hits reach the surface, retaining the actual point for replay.
+	var inset := minf(0.061, radius * 0.78) if radius > 0 and hit.kind != &"blast" else 0.0
+	var mark := [sk.get_bone_name(bone), at, radius, local.basis * hit.direction.normalized() * inset]
 	add_mark(mark)
 	model.did.emit(&"wound", mark)
 
@@ -69,9 +73,11 @@ func add_mark(mark: Array, age := 0.0) -> void:
 
 func _process_modification_with_delta(delta: float) -> void:
 	var frame := Engine.get_process_frames()
-	if _frame == frame and _shown:
+	if _frame == frame:
 		return
 	_frame = frame
+	if delta <= 0.0:
+		delta = get_process_delta_time()
 	_clock += delta
 	_cooldown -= delta
 	var cam := get_viewport().get_camera_3d()
@@ -85,10 +91,10 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	if _shown and _cooldown > 0.0:
 		return
-	_cooldown = 0.05 if dist > 81.0 else 0.0
+	_cooldown = 0.05 if dist > 42.25 else (0.033 if dist > 16.0 else 0.0)
 	var sk := get_skeleton()
 	for i in history.size():
-		var point: Vector3 = sk.get_bone_global_pose(_indices[i]) * (history[i][1] as Vector3)
+		var point: Vector3 = sk.get_bone_global_pose(_indices[i]) * ((history[i][1] as Vector3) + (history[i][3] as Vector3))
 		_centres[i] = Vector4(point.x, point.y, point.z, history[i][2])
 	for paint in surfaces:
 		paint.set_shader_parameter(&"centres", _centres)

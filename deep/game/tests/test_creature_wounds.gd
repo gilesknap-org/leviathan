@@ -17,6 +17,10 @@ func run() -> Array[String]:
 		var place: Vector3 = sk.global_transform * sk.get_bone_global_pose(marks._indices[0]) * (marks.history[0][1] as Vector3)
 		if place.distance_to(arm.global_position + Vector3.UP * 0.003) > 0.0001:
 			bad.append("wound did not keep its address")
+	marks._clock += 18.0
+	var snapshot := marks.snapshot()
+	if snapshot.size() != 12 or not is_equal_approx(snapshot[0][1], 0.75):
+		bad.append("late join reset drying age")
 	var fire := Hit.make(4, &"fire", null, e.aim_point(), Vector3.UP)
 	e.damaged.emit(fire)
 	if marks.history.back()[2] >= 0.0:

@@ -4,6 +4,10 @@ extends Node
 
 func run() -> Array[String]:
 	var bad: Array[String] = []
+	var target := Player.new()
+	target.position = Vector3(2.5, 1.0, -2)
+	add_child(target)
+	target.set_physics_process(false)
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 1, -3)
 	add_child(cam)
@@ -25,6 +29,8 @@ func run() -> Array[String]:
 		add_child(e)
 		e.set_physics_process(false)
 		var m := e.model
+		e.senses.target = target
+		e.state = Enemy.State.HUNT
 		m.move(0.0, 0.016)
 		if not m._ground:
 			m._fit()
@@ -36,12 +42,20 @@ func run() -> Array[String]:
 			await get_tree().physics_frame
 		if pose._up.x > -0.07:
 			bad.append("%s ignored the slope" % e.id)
+		if pose._head >= 0 and (pose._gaze.x > -0.04 or pose._gaze.x < -0.481 or absf(pose._gaze.y) > 0.321):
+			bad.append("%s did not track within limits" % e.id)
 		var root := sk.find_bone("root")
 		var original := sk.get_bone_pose(root)
 		m.play_attack(&"attack_a", 0.4)
 		pose._process_modification_with_delta(0.016)
 		if sk.get_bone_pose(root) != original or pose._share != 0.0:
 			bad.append("%s modified attack" % e.id)
+		m._action = &""
+		Settings.values.quality = 0
+		pose._process_modification_with_delta(0.016)
+		if pose._share or m._posed:
+			bad.append("%s still posing on Low" % e.id)
+		Settings.values.quality = 2
 		e.free()
 	Settings.values.quality = quality
 	return bad

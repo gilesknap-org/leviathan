@@ -27,7 +27,14 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 base = texture(base_map, UV).rgb * tint.rgb;
+	vec3 pigment = texture(base_map, UV).rgb;
+	vec3 base = pigment * tint.rgb;
+	if (workwear && !mapped) {
+		// The old overall and both reflective strips share an atlas. Dye the
+		// fabric without turning the silver tape brown under a warm lamp.
+		float neutral = 1.0 - smoothstep(0.035, 0.18, abs(pigment.r - pigment.b));
+		base = mix(base, pigment, neutral * smoothstep(0.08, 0.34, pigment.g));
+	}
 	vec3 packed = texture(orm, UV).rgb;
 	vec3 bump = texture(normal_map, UV).rgb;
 	if (!FRONT_FACING) {
@@ -108,16 +115,17 @@ void fragment() {
 		}
 		damage *= close;
 		heat *= close;
-		vec3 blood = ichor ? vec3(0.03, 0.135, 0.15) : vec3(0.145, 0.008, 0.004);
+		vec3 blood = ichor ? vec3(0.03, 0.135, 0.15) : vec3(0.087, 0.005, 0.003);
 		float torn = smoothstep(0.34, 0.53, damage);
 		float rim = torn * (1.0 - smoothstep(0.56, 0.73, damage));
-		vec3 cut = blood * (0.42 + wet * 0.75 + rim * 1.15);
-		ALBEDO = mix(ALBEDO, cut, damage * 0.68 + 0.29 * torn);
+		float pit = smoothstep(0.76, 1.0, damage - grain * 0.55);
+		vec3 cut = blood * (0.56 + wet * 0.52 + rim * 0.96) * (1.0 - 0.57 * pit);
+		ALBEDO = mix(ALBEDO, cut, damage * 0.6 + 0.32 * torn);
 		ALBEDO = mix(ALBEDO, vec3(0.014, 0.009, 0.006) + base * 0.09, heat);
 		ROUGHNESS = mix(ROUGHNESS, 0.69 - wet * 0.55, damage);
 		ROUGHNESS = mix(ROUGHNESS, 0.92, heat);
 		METALLIC *= 1.0 - max(torn, heat);
-		CLEARCOAT = mix(CLEARCOAT, 0.75 * wet, max(damage, heat));
+		CLEARCOAT = mix(CLEARCOAT, 0.54 * wet, max(damage, heat));
 		BACKLIGHT *= 1.0 - heat;
 	}
 }

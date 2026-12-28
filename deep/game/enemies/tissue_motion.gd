@@ -54,11 +54,14 @@ func struck(hit: Hit, share: float) -> void:
 	_kick += (twist + Vector3.UP.cross(local) * 0.45) * share * clampf(hit.damage * 0.2, 1.2, 5.0)
 
 func _process_modification_with_delta(delta: float) -> void:
+	if not model.body.alive or model._frozen or model._ground.reused:
+		return
 	var cam := get_viewport().get_camera_3d()
-	var enabled: bool = model.body.alive and not model._frozen and Settings.values.quality > 0 and cam and model.is_visible_in_tree()
+	var enabled: bool = Settings.values.quality > 0 and cam and model.is_visible_in_tree()
 	if not enabled or cam.global_position.distance_squared_to(model.body.global_position) > 144.0:
 		_near = false
 		return
+	delta = model._ground.solved_delta if model._ground.solved_delta > 0.0 else delta
 	var sk := get_skeleton()
 	var world := sk.global_transform
 	var home := world.basis.inverse()

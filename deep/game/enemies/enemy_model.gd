@@ -128,8 +128,8 @@ func _fit() -> void:
 ## Remember only render corrections. At death the skeleton has already restored the
 ## authored clip, but the physical bones must start from what was on screen.
 func pose_bone(bone: int, pose: Transform3D) -> void:
-	_posed[bone] = pose
 	skeleton.set_bone_global_pose(bone, pose)
+	_posed[bone] = skeleton.get_bone_pose(bone)
 
 func hand_over() -> void:
 	if _posed.is_empty():
@@ -140,7 +140,7 @@ func hand_over() -> void:
 	# Write from the root outwards, even if the flinch came last.
 	for bone in skeleton.get_bone_count():
 		if _posed.has(bone):
-			skeleton.set_bone_global_pose(bone, _posed[bone])
+			skeleton.set_bone_pose(bone, _posed[bone])
 	_posed.clear()
 
 ## A body part may use a chain of boxes. Find the closest matching one,

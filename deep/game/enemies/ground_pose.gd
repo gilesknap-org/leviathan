@@ -8,6 +8,7 @@ class Leg:
 	var knee: int
 	var ankle: int
 	var sole: Vector3
+	var toe := Vector3.ZERO
 	var pin := Vector3.INF
 	var normal := Vector3.UP
 	var ground := Vector3.INF
@@ -24,6 +25,11 @@ var _gaze := Vector2.ZERO
 var _up := Vector3.UP
 var _share := 0.0
 var _tick := 0
+var reused := false
+var solved_delta := 0.0
+var _elapsed := 0.0
+var _last_frame := -1
+var _next := 0.0
 var _turn_group := 0
 var _turn_time := 0.0
 var _last_yaw := 0.0
@@ -61,6 +67,12 @@ func bind(to: EnemyModel) -> void:
 			at.z -= minf(0.12, at.y * 0.55)
 		at.y = 0.0
 		leg.sole = rest.affine_inverse() * at
+		if prefix == "foot":
+			for child in sk.get_bone_children(i):
+				if String(sk.get_bone_name(child)).begins_with("toe"):
+					var ball := sk.get_bone_global_rest(child).origin
+					ball.y = 0.0
+					leg.toe = rest.basis.inverse() * (ball - at) * 1.65
 		leg.group = int(label.ends_with("_r")) ^ int(prefix in ["hoof", "fist", "hand", "tarsus2"])
 		_legs.append(leg)
 	sk.add_child(self)
@@ -68,7 +80,8 @@ func bind(to: EnemyModel) -> void:
 func _process_modification_with_delta(delta: float) -> void:
 	if not model or not model.body.alive or model._frozen:
 		return
-	model._posed.clear()
+	reused = false
+	solved_delta = 0.0
 	var body := model.body
 	var camera := get_viewport().get_camera_3d()
 	var range_sq := camera.global_position.distance_squared_to(body.global_position) if camera else INF
@@ -77,6 +90,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var enabled: bool = quality > 0 and range_sq < reach * reach and model.is_visible_in_tree()
 	var base: bool = model._action == &"" and body.state != Enemy.State.ATTACK
 	if not enabled or not base or body.global_basis.y.y < 0.7:
+		model._posed.clear()
+		_next = 0.0
+		_elapsed = 0.0
 		if _share > 0.0:
 			_share = 0.0
 			_up = Vector3.UP
@@ -86,10 +102,39 @@ func _process_modification_with_delta(delta: float) -> void:
 				leg.ground = Vector3.INF
 				leg.stepping = 0.0
 		return
+	# A modifier can run more than once for a single animation frame. Farther
+	# from the camera, solve at 15–30 Hz while the clip continues at full rate.
+	var frame := Engine.get_process_frames()
+	if frame != _last_frame:
+		# Fetching a bone or drawing a second viewport can flush a zero-delta
+		# pose before the ordinary skeleton update. Count frame time once.
+		if delta <= 0.0:
+			delta = get_process_delta_time()
+		_elapsed += delta
+		_next -= delta
+		_last_frame = frame
+	if _next > 0.00001 and _share > 0.0:
+		reused = true
+		var sk := get_skeleton()
+		var previous := model._posed
+		for bone: int in previous:
+			sk.set_bone_pose(bone, previous[bone])
+		return
+	model._posed.clear()
+	delta = _elapsed
+	solved_delta = delta
+	_elapsed = 0.0
+	_next = 0.001
+	if range_sq > 42.25 or (_legs.size() > 4 and range_sq > 16.0):
+		_next = 1.0 / 15.0
+	elif range_sq > 16.0 or (_legs.size() > 4 and range_sq > 10.24):
+		_next = 1.0 / 20.0
+	elif range_sq > 9.0:
+		_next = 1.0 / 30.0
 	_share = minf(_share + delta * 8.0, 1.0 - smoothstep(reach * reach * 0.46, reach * reach, range_sq))
 	var sk := get_skeleton()
 	if _legs and _root >= 0:
-		_feet(sk, body, minf(delta, 0.05))
+		_feet(sk, body, minf(delta, 0.05), range_sq < 16.0)
 	if _head >= 0:
 		_look(sk, body, delta)
 
@@ -115,7 +160,7 @@ func _turn(sk: Skeleton3D, bone: int, by: Vector2) -> void:
 	pose.basis = Basis(Vector3.UP, by.x) * Basis(Vector3.RIGHT, by.y) * pose.basis
 	model.pose_bone(bone, pose)
 
-func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
+func _feet(sk: Skeleton3D, body: Enemy, dt: float, close: bool) -> void:
 	var world := sk.global_transform
 	var home := world.affine_inverse()
 	var idle: bool = model.player.current_animation == &"idle"
@@ -135,7 +180,7 @@ func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 	var normal := Vector3.ZERO
 	var slope := Vector3.ZERO
 	var span := 0.0
-	var stride := 2 if _legs.size() < 5 else 3
+	var stride := 1 if close or _next > 0.025 else 2
 	_tick += 1
 	var root := sk.get_bone_global_pose(_root)
 	var pivot := Vector3.UP * body.body_height * 0.45
@@ -160,7 +205,7 @@ func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 			if leg.start != Vector3.INF:
 				point = leg.start.lerp(sole, smoothstep(0.0, 0.17, 0.17 - leg.stepping))
 			lift += 0.066 * sin(PI * leg.stepping / 0.17)
-		if leg.ground == Vector3.INF or (_tick + n) % stride == 0:
+		if leg.ground == Vector3.INF or ((_tick + n) % stride == 0 and (swinging or not idle or turning)):
 			_ray.from = Vector3(point.x, origin.y + 0.48, point.z)
 			_ray.to = _ray.from + Vector3.DOWN * 0.98
 			var hit := space.intersect_ray(_ray)
@@ -170,6 +215,15 @@ func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 				continue
 			leg.normal = hit.normal
 			leg.ground = hit.position
+			# On a tread a boot can span two different heights. Only lift the
+			# sole if the raised toe itself would otherwise enter the next step.
+			if close and leg.normal.y > 0.995 and leg.toe != Vector3.ZERO:
+				var offset := world.basis * unshift.basis * ankle.basis * leg.toe
+				_ray.from += Vector3(offset.x, 0, offset.z)
+				_ray.to = _ray.from + Vector3.DOWN * 0.98
+				var edge := space.intersect_ray(_ray)
+				if edge and edge.normal.y > 0.95:
+					leg.ground.y = maxf(leg.ground.y, edge.position.y - maxf(0, offset.y))
 		normal += leg.normal
 		var offset := leg.ground - origin
 		if leg.normal.y > 0.995:

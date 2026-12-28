@@ -144,6 +144,8 @@ static func dress(skeleton: Skeleton3D, look: Dictionary) -> void:
 		scale_skin.size = size
 		scale_skin.roots = skeleton.get_parentless_bones()
 		skeleton.add_child(scale_skin)
+		# The guest may already have ground, wound and hide modifiers.
+		skeleton.move_child(scale_skin, 0)
 
 # Godot restores the authored pose after rendering modifiers. Physics always sees that pose.
 class ScaleSkin extends SkeletonModifier3D:

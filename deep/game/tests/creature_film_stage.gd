@@ -8,17 +8,28 @@ class Probe extends SkeletonModifier3D:
 	var start: Probe
 	var stamp := 0
 	var samples := PackedInt32Array()
+	var last := -1
+	var zero_time := 0
+	var calls := 0
 
 	func _process_modification_with_delta(_dt: float) -> void:
 		if start:
-			samples.append(Time.get_ticks_usec() - start.stamp)
+			var cost := Time.get_ticks_usec() - start.stamp
+			calls += 1
+			zero_time += int(_dt <= 0.0)
+			var frame := Engine.get_process_frames()
+			if frame == last:
+				samples[-1] += cost
+			else:
+				samples.append(cost)
+			last = frame
 		else:
 			stamp = Time.get_ticks_usec()
 
-var camera := Camera3D.new()
+var camera: Camera3D
 var folder: String
 var kind := "host"
-var stage := Node3D.new()
+var stage: Node3D
 var height: float
 
 func run() -> void:
@@ -27,7 +38,6 @@ func run() -> void:
 	folder = args[0]
 	if args.size() > 1:
 		kind = args[1]
-	DirAccess.make_dir_recursive_absolute(folder)
 	var prefs := get_tree().root.get_node("Settings")
 	prefs.volatile = true
 	prefs.put(&"quality", 2)
@@ -35,11 +45,24 @@ func run() -> void:
 	prefs.put(&"vsync", false)
 	# Xvfb presentation can take far longer than drawing the actual scene.
 	RenderingServer.render_loop_enabled = false
+	if kind == "review":
+		for id: String in ["bench", "host", "skitter", "marks", "station"]:
+			kind = id
+			folder = args[0].path_join(id)
+			await _take()
+			await get_tree().process_frame
+	else:
+		await _take()
+
+func _take() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
 	seed(127)
+	camera = Camera3D.new()
+	stage = Node3D.new()
 	get_tree().root.add_child(stage)
 	stage.add_child(camera)
 	camera.fov = 51
-	if kind == "station":
+	if kind in ["station", "shop"]:
 		await _station()
 		stage.queue_free()
 		return
@@ -66,7 +89,9 @@ func run() -> void:
 		_floor(Vector3(4, 0.16, 0.4), Vector3(20, i * 0.16 - 0.08, -i * 0.4))
 	await get_tree().physics_frame
 	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " ", RenderingServer.get_video_adapter_name())
-	if kind == "bench":
+	if kind == "marks":
+		await _marks()
+	elif kind == "bench":
 		await _bench()
 	else:
 		var e := _make(kind)
@@ -76,12 +101,15 @@ func run() -> void:
 		for i in 45:
 			await get_tree().process_frame
 			RenderingServer.force_draw(false, 1.0 / 60)
-		for d: float in [1.0, 2.5, 6.0, 15.0]:
+		for d: float in [1.0, 2.5, 6.0, 10.0, 15.0, 25.0]:
 			for yaw: int in [0, 45, 90, 180]:
 				_frame(e, deg_to_rad(yaw), d)
 				for i in 4:
 					await get_tree().process_frame
 				await _shot("view_%s_%d" % [d, yaw])
+				if yaw == 0:
+					var rid := get_tree().root.get_viewport_rid()
+					print("LOD ", kind, " ", d, " scene primitives ", RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
 		e.free()
 		for x: int in [10, 20]:
 			for action: String in ["walk", "run", "turn", "attack_a", "hit", "death"]:
@@ -110,9 +138,9 @@ func _floor(size: Vector3, at: Vector3, pitch := 0.0) -> void:
 	Build.part(ground, Build.block(size, 0.012), Build.paint("445259", 0.26, 0.76))
 	stage.add_child(ground)
 
-func _frame(e: Enemy, yaw: float, distance: float) -> void:
+func _frame(e: Enemy, yaw: float, distance: float, elevation := 0.14) -> void:
 	var at := e.position + Vector3.UP * height * (0.68 if distance == 1.0 else 0.49)
-	camera.look_at_from_position(at + Vector3(sin(yaw), 0.14, -cos(yaw)).normalized() * distance, at)
+	camera.look_at_from_position(at + Vector3(sin(yaw), elevation, -cos(yaw)).normalized() * distance, at)
 
 func _strip(action: String, x: int) -> void:
 	var e := _make(kind)
@@ -129,9 +157,12 @@ func _strip(action: String, x: int) -> void:
 			if action == "turn":
 				e.rotation.y = maxf(i, 0) * 1.75 / ticks
 			m.move(speed, 1.0 / 60.0)
-			_frame(e, 0.95, height * 1.46)
+			if height < 0.8:
+				_frame(e, 1.22, 2.05, 0.55)
+			else:
+				_frame(e, 0.95, height * 1.46)
 			if i == 1:
-				var h := Hit.make(22, &"rivet", null, e.position + Vector3(0.09, height * 0.69, -0.13), Vector3(-0.5, 0.1, 0.85), 3.0)
+				var h := _impact(e, e.position + Vector3(0.09, height * 0.69, -0.13), &"rivet")
 				match action:
 					"attack_a": m.play_attack(&"attack_a", m.contact(&"attack_a"))
 					"hit":
@@ -150,6 +181,46 @@ func _shot(label: String) -> void:
 	await get_tree().process_frame
 	RenderingServer.force_draw(false, 1.0 / 60)
 	get_tree().root.get_texture().get_image().save_jpg(folder.path_join(label + ".jpg"), 0.94)
+
+# Use the same world/area query as the spanner. No painted-on screen coordinates.
+func _impact(e: Enemy, point: Vector3, cause: StringName) -> Hit:
+	var eye := camera.global_position
+	var dir := eye.direction_to(point)
+	var ray := PhysicsRayQueryParameters3D.create(eye, point + dir * 0.35, Layers.HITBOX)
+	ray.collide_with_bodies = false
+	ray.collide_with_areas = true
+	var found := e.get_world_3d().direct_space_state.intersect_ray(ray)
+	var hit := Hit.make(22, cause, null, found.position if found else point, dir, 3.0)
+	if found and found.collider is Hitbox:
+		hit.part = found.collider.part
+	return hit
+
+func _marks() -> void:
+	var e := _make("host")
+	e.model.move(0, 1.0 / 60.0)
+	var at := Vector3(0, 1.17, -0.11)
+	camera.look_at_from_position(at + Vector3(0.14, 0.06, -0.84), at)
+	for i in 30:
+		await get_tree().physics_frame
+		e.model.move(0, 1.0 / 60.0)
+		RenderingServer.force_draw(false, 1.0 / 60.0)
+	e.model.player.pause()
+	for i in 2:
+		await get_tree().physics_frame
+		e.model.move(0, 1.0 / 60.0)
+	await _shot("marks_0")
+	var spots := [Vector3(0.07, 1.34, -0.11), Vector3(-0.13, 1.18, -0.11), Vector3(0.16, 1.02, -0.09), Vector3(-0.1, 0.84, -0.09)]
+	for i in spots.size():
+		var hit := _impact(e, spots[i], [&"rivet", &"melee", &"blast", &"fire"][i])
+		print("MARK ", hit.kind, " ", hit.part, " ", hit.position)
+		e.damaged.emit(hit)
+		for frame in 3:
+			await get_tree().process_frame
+		await _shot("marks_%d" % (i + 1))
+	for i in 1480:
+		await get_tree().process_frame
+	await _shot("marks_5")
+	e.free()
 
 func _bench() -> void:
 	var crowd: Array[Enemy] = []
@@ -194,8 +265,12 @@ func _bench() -> void:
 		for sample in us:
 			total += sample
 		all += float(total) / us.size()
-		print("POSE ", crowd[i].id, " mean us ", float(total) / us.size(), " median ", us[us.size() / 2], " p95 ", us[int(us.size() * 0.95)])
+		print("POSE ", crowd[i].id, " N ", us.size(), " mean us ", float(total) / us.size(), " median ", us[us.size() / 2], " p95 ", us[int(us.size() * 0.95)])
 	print("TEN mean us per skeleton ", all / probes.size())
+	print("CALLBACKS ", probes[0].calls, " with zero dt ", probes[0].zero_time)
+	var fitter: Variant = crowd[0].model.get("_ground")
+	if fitter:
+		print("SOLVE weight ", fitter._share, " interval left ", fitter._next, " step ", fitter._tick)
 	await _shot("ten")
 
 # The light in three fights from the first chapter. Keep the camera and its actual
@@ -215,19 +290,23 @@ func _station() -> void:
 		await get_tree().physics_frame
 	var space := level.get_world_3d().direct_space_state
 	for fight: String in ["CommonFight", "ShopFight", "PumpFight"]:
+		if kind == "shop" and fight != "ShopFight":
+			continue
 		var zone := level.get_node("Play/" + fight) as EncounterZone
 		var best := -1.0
 		var place := Vector3.ZERO
 		var angle := 0.0
-		for dx in range(-3, 4, 2):
-			for dz in range(-3, 4, 2):
+		var offsets := range(-6, 7) if fight == "ShopFight" else range(-3, 4, 2)
+		var steps := 48 if fight == "ShopFight" else 16
+		for dx: int in offsets:
+			for dz: int in offsets:
 				var at := zone.global_position + Vector3(dx, 0, dz)
 				at.y = 1.5
 				var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.0, Layers.WORLD))
 				if not floor_hit or floor_hit.normal.y < 0.95 or absf(floor_hit.position.y) > 0.25:
 					continue
-				for i in 16:
-					var direction := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 8.0)
+				for i in steps:
+					var direction := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / steps)
 					var room := 16.0
 					for h: float in [0.34, 1.28, 1.7]:
 						var p: Vector3 = floor_hit.position + Vector3.UP * h
@@ -237,7 +316,7 @@ func _station() -> void:
 					if room > best:
 						best = room
 						place = floor_hit.position
-						angle = i * PI / 8.0
+						angle = i * TAU / steps
 		print("STATION ", fight, " ", place, " yaw ", angle, " clear ", best)
 		for id: String in ["host", "skitter"]:
 			var e := _make(id)
