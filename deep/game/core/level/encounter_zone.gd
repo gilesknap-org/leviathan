@@ -70,7 +70,7 @@ func save_state() -> Variant:
 	if _survivors.any(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive):
 		return {left = _survivors.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive).map(func(e: Enemy) -> Array:
 			var at := e.global_position
-			return [String(e.id), at.x, at.y, at.z, e.global_rotation.y, e.model.look])}
+			return [String(e.id), at.x, at.y, at.z, e.global_rotation.y, e.model.look_name()])}
 	var alone := trigger == Trigger.ON_FLAG or trigger == Trigger.MANUAL and not _boss
 	return true if done else ("running" if running and alone else null)
 
@@ -86,8 +86,7 @@ func load_state(value: Variant) -> void:
 		_quiet()
 		for one: Array in value.left:
 			var e: Enemy = (load("res://enemies/%s.tscn" % one[0]) as PackedScene).instantiate()
-			if one.size() > 5:
-				e.model.look = int(one[5])
+			e.model.look = EnemyModel.Looks.named(e.id, str(one[5])) if one.size() > 5 else -1
 			add_child(e)
 			e.global_position = Vector3(one[1], one[2], one[3])
 			e.rotation.y = one[4]
@@ -197,10 +196,13 @@ func _next_wave(delay: float) -> void:
 	wave_started.emit(wave)
 	var ids := Coop.wave(parse(waves[wave]), self)
 	_pending += ids.size()
+	var positions := {}
+	var number := wave + 1
 	for id in ids:
 		if not is_inside_tree() or done:
 			return
-		await _bring(id)
+		positions[id] = positions.get(id, 0) + 1
+		await _bring(id, "%s/wave/%d/%d" % [save_key(), number, positions[id]])
 		_pending -= 1
 		await get_tree().create_timer(arrival_gap * randf_range(0.6, 1.3), false).timeout
 	_check()
@@ -214,7 +216,7 @@ static func parse(text: String) -> Array[StringName]:
 			out.append(StringName(bits[0].strip_edges()))
 	return out
 
-func _bring(id: StringName) -> void:
+func _bring(id: StringName, key := "") -> void:
 	var path := "res://enemies/%s.tscn" % id
 	if not ResourceLoader.exists(path):
 		push_warning("%s: no enemy '%s'" % [name, id])
@@ -227,7 +229,7 @@ func _bring(id: StringName) -> void:
 		return
 	var e: Enemy = (load(path) as PackedScene).instantiate()
 	_arrival += 1
-	e.model.spawn_key = "%s/%s/%d" % [save_key(), spot.name, _arrival]
+	e.model.spawn_key = key if key else "%s/extra/%s/%d" % [save_key(), id, _arrival]
 	add_child(e)
 	var off := Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4))
 	if spot is SpawnPoint and spot.on_surface:

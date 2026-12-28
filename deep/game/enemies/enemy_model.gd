@@ -58,11 +58,7 @@ func setup(owner_body: Enemy) -> void:
 		if data is Dictionary:
 			info = data
 	var art := Looks.select(self)
-	if look == -2:
-		look = -1
-	var file := "%s%s.glb" % [DIR, art.get("model", body.id)]
-	if not ResourceLoader.exists(file):
-		file = "%s%s.glb" % [DIR, body.id]
+	var file := "%s%s.glb" % [DIR, body.id]
 	_use_scene((load(file) as PackedScene).instantiate(), art)
 	_glow.light_energy = 0.0
 	_glow.omni_range = 2.5
@@ -88,7 +84,7 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
 		return
 	skeleton = skeletons[0]
-	if art:
+	if art or Looks.rows(body.id):
 		Looks.dress(skeleton, art)
 	wounds = WoundMap.new()
 	if not _silent:
@@ -103,6 +99,25 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 		_spin.bone = RigHitboxes.find_bone(skeleton, [info.spin_bone])
 		skeleton.add_child(_spin)
 	RigHitboxes.build(self)
+
+func look_name() -> String:
+	return Looks.label(body.id, look)
+
+## Residents are already in the guest's scene when the host names their look.
+## No new AI, animation, hitboxes or bone attachments on a late join.
+func receive_look(choice: String) -> void:
+	var next := Looks.named(body.id, choice)
+	if next < 0 or next == look or not skeleton:
+		return
+	look = next
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
+			mesh.set_surface_override_material(i, null)
+	Looks.dress(skeleton, Looks.rows(body.id)[look])
+	if not _silent:
+		_emitters.clear()
+		wounds.surfaces.clear()
+		_own_light()
 
 func _fit() -> void:
 	_ground = GroundPose.new()
@@ -410,12 +425,26 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 	if not cover or not cover.visible:
 		return
 	if _silent:
-		cover.hide()
+		for mesh in _pieces(cover):
+			mesh.hide()
 		return
-	var baked := cover.bake_mesh_from_current_skeleton_pose()
-	cover.hide()
-	var middle := baked.get_aabb().get_center()
+	var main := cover.bake_mesh_from_current_skeleton_pose()
+	var middle := main.get_aabb().get_center()
 	var centred := ArrayMesh.new()
+	for mesh in _pieces(cover):
+		if mesh.visible:
+			_append_scrap(centred, mesh, middle, main if mesh == cover else mesh.bake_mesh_from_current_skeleton_pose())
+			mesh.hide()
+	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
+
+func _pieces(cover: MeshInstance3D) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = [cover]
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		if mesh.get_meta(&"piece", "") == String(cover.name):
+			out.append(mesh)
+	return out
+
+func _append_scrap(centred: ArrayMesh, cover: MeshInstance3D, middle: Vector3, baked: ArrayMesh) -> void:
 	for s in baked.get_surface_count():
 		var arrays := baked.surface_get_arrays(s)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -428,8 +457,7 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 			# Scrap has a new origin and is no longer skinned.
 			material = material.duplicate()
 			material.set_shader_parameter(&"count", 0)
-		centred.surface_set_material(s, material)
-	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
+		centred.surface_set_material(centred.get_surface_count() - 1, material)
 
 func detach(part: StringName, direction: Vector3) -> void:
 	did.emit(&"detach", [part, direction])
@@ -452,6 +480,11 @@ func restore(part: StringName) -> void:
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = Layers.HITBOX
+	if body.loose_parts.has(part):
+		var cover := skin_mesh(body.loose_parts[part])
+		if cover:
+			for mesh in _pieces(cover):
+				mesh.show()
 	if _hider:
 		_hider.show_bone(RigHitboxes.bone_for(self, part))
 

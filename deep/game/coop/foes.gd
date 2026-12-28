@@ -128,7 +128,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look, e.model.wounds.history if e.model.wounds else [])
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look_name(), e.model.wounds.snapshot() if e.model.wounds else [])
 		_watched.erase(id)
 		if e.model._spin:
 			_on_did(&"spin", [e.model._spin.rate], id)
@@ -258,7 +258,7 @@ func _stray(e: Variant) -> void:
 		e.queue_free()
 
 @rpc("authority", "call_remote", "reliable")
-func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float, look: int, wounds: Array) -> void:
+func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float, look: String, wounds: Array) -> void:
 	if not Coop.tale.here(at) or _foes.has(id):
 		return
 	var e := CoopWorld.node_at(path) as Enemy if path else null
@@ -269,10 +269,12 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 		_making = true
 		e = ShowWarden.new() if kind == SHOWN else (load(scene) as PackedScene).instantiate()
 		e.dormant = dormant
-		e.model.look = look
+		e.model.look = EnemyModel.Looks.named(e.id, look)
 		Game.level.add_child(e)
 		_making = false
 		_quieten(e)
+	else:
+		e.model.receive_look(look)
 	e.global_transform = place
 	e.reset_physics_interpolation()
 	e.max_health = max_health
@@ -282,7 +284,7 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 		e.model.release()
 		e.model.freeze(false)
 	for mark: Array in wounds:
-		e.model.wounds.add_mark(mark)
+		e.model.wounds.add_mark(mark[0], mark[1])
 	for part: StringName in lost:
 		e.lost[part] = true
 		e.model.detach(part, Vector3.UP)

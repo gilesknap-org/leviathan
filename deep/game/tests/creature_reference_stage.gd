@@ -7,10 +7,12 @@ func run() -> void:
 	var folder := OS.get_cmdline_user_args()[0]
 	var trace := FileAccess.open(folder.path_join("hits.txt"), FileAccess.WRITE)
 	var sizes := {}
+	var rigs := {}
 	for id: String in ["host", "skitter", "spitter", "stalker", "warden", "foreman", "brood"]:
 		var e: Enemy = load("res://enemies/%s.tscn" % id).instantiate()
 		get_tree().root.add_child(e)
 		var m := e.model
+		rigs[id] = preload("res://tests/creature_rig.gd").record(m)
 		var sk := m.skeleton
 		var outline := []
 		var loose := {}
@@ -39,6 +41,8 @@ func run() -> void:
 					var size: Vector3 = shape.size if shape is BoxShape3D else Vector3(shape.radius, shape.height if shape is CapsuleShape3D else 0.0, 0)
 					trace.store_line(str([id, clip, i, box.part, box.multiplier, size, box.global_transform, box.collision_layer]))
 		e.free()
+	var report := FileAccess.open(folder.path_join("creature_rigs.json"), FileAccess.WRITE)
+	report.store_string(JSON.stringify(rigs, "\t") + "\n")
 	var file := FileAccess.open(folder.path_join("body_sizes.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(sizes, "\t", true, true) + "\n")
 

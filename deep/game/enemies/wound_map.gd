@@ -10,6 +10,7 @@ var _indices := PackedInt32Array()
 var _centres := PackedVector4Array()
 var _born := PackedFloat32Array()
 var _clock := 0.0
+var _frame := -1
 var _shown := false
 var _cooldown := 0.0
 
@@ -43,7 +44,13 @@ func _hit(hit: Hit) -> void:
 	add_mark(mark)
 	model.did.emit(&"wound", mark)
 
-func add_mark(mark: Array) -> void:
+func snapshot() -> Array:
+	var out := []
+	for i in history.size():
+		out.append([history[i], clampf(_clock / DRY - _born[i], 0.0, 1.0)])
+	return out
+
+func add_mark(mark: Array, age := 0.0) -> void:
 	var bone := model.skeleton.find_bone(mark[0])
 	if bone < 0:
 		return
@@ -52,7 +59,7 @@ func add_mark(mark: Array) -> void:
 		_indices.remove_at(0)
 		_born.remove_at(0)
 		_born.append(0.0)
-	_born[history.size()] = _clock / DRY
+	_born[history.size()] = _clock / DRY - age
 	history.append(mark)
 	_indices.append(bone)
 	active = not surfaces.is_empty()
@@ -61,6 +68,10 @@ func add_mark(mark: Array) -> void:
 		paint.set_shader_parameter(&"born", _born)
 
 func _process_modification_with_delta(delta: float) -> void:
+	var frame := Engine.get_process_frames()
+	if _frame == frame and _shown:
+		return
+	_frame = frame
 	_clock += delta
 	_cooldown -= delta
 	var cam := get_viewport().get_camera_3d()

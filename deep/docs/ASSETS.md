@@ -46,18 +46,27 @@ Import as data, with mipmaps. R is soft skin, G is wet film, B is the solid mate
 over either hard or soft areas. Metal comes from ORM and suppresses soft shading. No alpha needed. Without a map the shader estimates
 these from colour, metal and roughness. Leave glass, cutouts and special shaders on their own materials.
 
-Optional `res://models/creatures/<id>.looks.json` example
+### Add a look in five steps
+
+1. Add a uniquely named row to `res://models/creatures/<id>.looks.json`. Omit `levels` to include all levels. Weight defaults to 1, zero means fixed placements only.
+2. Supply a sibling GLB stem as `model` to swap meshes. Keep the same named skin binds, rest pose and damage splits. The base GLB supplies the animation.
+3. Name optional meshes `piece__slot__choice` on the same skeleton. Use one surface per insert, weighted entirely to its piece. An unselected insert never draws.
+4. List selected slots in `parts`, and whole mesh names in `show` or `hide`. Keep damage meshes present. Material overrides and albedo multipliers use the original material name. Size is clamped to 0.96–1.04.
+5. For a specific resident or wave, add a level and key to `fixed`. Run `tools/run.sh test creature_looks creature_rigs` from deep.
 
 ```json
-{"looks":[
-  {"weight":3},
-  {"levels":["l1_station","l2_workings"], "weight":1, "model":"host_shift", "size":0.99,
-   "show":["badge"], "hide":["cap"], "tints":{"host_body":"c1d6cd"},
-   "materials":{"host_body":"res://models/creatures/shift.tres"}}
-]}
+{"fixed":{"l1_station":{"Play/CommonFight/wave/2/1":"shift","Play/Zone/Resident":"shift"}},
+ "looks":[
+  {"name":"plain","weight":3},
+  {"name":"shift","levels":["l1_station","l2_workings"],"weight":1,"model":"host_shift","size":0.99,
+   "parts":{"hair":"crop","cuffs":"sealed"},"show":["badge"],"hide":["cap"],
+   "tints":{"host_body":"c1d6cd"},"materials":{"host_body":"res://models/creatures/shift.tres"}}
+ ]}
 ```
 
-Model is a sibling GLB stem. Use the same rig and animation as the default. Show/hide name **mesh nodes**.
-Group each optional piece into a single surface. Do not use damage meshes as optional pieces.
-Materials replace by original material name and tints multiply albedo only. Size is clamped to 0.96–1.04.
-Omit levels for all levels. Weight defaults to 1, zero disables a row. An empty row is the base art.
+Use the resident path relative to the Level. For waves use the zone path followed by `/wave/<wave>/<ordinal>`.
+Both numbers start at 1. Count just this kind after co-op scaling. The host sends the chosen name. Missing names and legacy
+survivor records give the plain model. A standalone cutscene can call `EnemyModel.Looks.actor(&"host", "1")` for a dressed scene.
+For example `head__hair__crop` leaves with `head`. Split a sleeve guard at `arm_hook`. Use ordinary bone weights for a hidden left arm.
+Where practical bake an entire outfit down to the existing pieces. Costumes never supply the measurements in
+`enemies/body_sizes.json`. The reference and rig fixtures come from running `tests/creature_reference.gd` on the approved base meshes.
