@@ -129,10 +129,13 @@ func _direct() -> void:
 		act(after(&"ket_06", 2.0), func() -> void:
 			pal.position = Vector3(4.3, 0, 6.3)
 			pal.rotation_degrees.y = 62.0
-			pal.look(_olwen))
+			pal.look(_olwen)
+			# In from the cold: that light reaches the legs through the open door and stops at the belt
+			_put_on(pal, WARM_ONLY)
+			lamp(Vector3(3.5, 1.9, 7.3), Color("ffc890"), 0.5, 2.4))
 	act(after(&"ket_06", tail - 0.7), func() -> void: _arms.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_arms, "position:y", _arms.position.y - 0.45, 0.6))
 
-func _put_on(who: Survivor, layer: int) -> void:
+func _put_on(who: Node3D, layer: int) -> void:
 	for part: GeometryInstance3D in who.find_children("*", "GeometryInstance3D", true, false):
 		part.layers = layer
 
