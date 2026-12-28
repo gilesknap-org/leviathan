@@ -742,6 +742,9 @@ func _on_scene(id: StringName) -> void:
 func _play_scene(at: int, count: int, id: StringName, seen: bool) -> void:
 	if not here(at) or Story.in_cutscene or count <= _shown:
 		return
+	# Back in the middle of it: whoever is in it stands there only once the level has begun. It is told again in a moment
+	if not _begun and id != (Game.level as Level).intro_cutscene:
+		return
 	_shown = count
 	Coop.telling = true
 	showing = true
