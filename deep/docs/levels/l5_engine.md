@@ -312,6 +312,13 @@ What is left in a fight is honest work: creatures and the player's lamp move, an
 
 ## Needs from others
 
+- **Whoever is put somewhere in the middle of a pull goes back again** (`core/player/player.gd`, `place()`). It sets the place, but a pull over an edge goes on and sets the body to its own end in the next tick, and a hook goes on pulling. Shown in the Engine: put from the ledge at (-24, 12.2, 28.7) to (3, 1.8, 24), a player stood at (-24, 12.2, 29) again 1.5 s later, or hung at (-12.7, 10.3, 26.7) with the hook. Probably why `pair.gd level=l5_engine` once waited 45 s for the Brood Mother: her scene waits for both in the ring. With this patch, tried for a pull, a hook and a ladder, they stay where they are put. As the first lines of `place()`:
+
+  ```gdscript
+  	# A pull over an edge, a hook or a ladder would carry them straight back
+  	if motor.mode != PlayerMotor.Mode.WALK:
+  		motor._enter(PlayerMotor.Mode.WALK)
+  ```
 - **Every lamp draws its shadows again five times a second** (`world/world_fx.gd`, `_share_shadows`). It sets `shadow_enabled` on every lamp in reach every 0.2 s, and Godot counts even the same value as a change (`light_set_shadow` raises the light's version), so
   all sixteen draw everything twice, in two pictures one after the other. Behind the separator that is 860 to 880 draws instead of 0 to 17. Patch, in the last loop:
 
