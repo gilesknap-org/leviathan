@@ -89,7 +89,13 @@ func length(clip: StringName) -> float:
 func contact(clip: StringName) -> float:
 	return length(clip) * CONTACT.get(clip, 0.45)
 
+# Like the base class, each says what was asked of it: a guest's copy of him does it after the host's.
 func play(clip: StringName, speed := 1.0) -> void:
+	did.emit(&"play", [clip, speed])
+	_start(clip, speed)
+
+## Also what the base class plays clips with, for a flinch. It would look for an AnimationPlayer, and he has none.
+func _start(clip: StringName, speed := 1.0) -> void:
 	if not has_clip(clip):
 		return
 	_clip = clip
@@ -100,27 +106,27 @@ func play(clip: StringName, speed := 1.0) -> void:
 	_action_left = length(clip) / speed
 	_contact_in = -1.0
 
-## What the base class plays clips with, for a flinch. It would look for an AnimationPlayer, and he has none.
-func _start(clip: StringName, speed := 1.0) -> void:
-	play(clip, speed)
-
 func play_attack(clip: StringName, windup: float) -> void:
+	did.emit(&"play_attack", [clip, windup])
 	if not has_clip(clip):
 		return
-	play(clip, contact(clip) / maxf(windup, 0.05))
+	_start(clip, contact(clip) / maxf(windup, 0.05))
 	_contact_in = windup
 	_action_left = windup + length(clip) - contact(clip)
 
 func hold(clip: StringName) -> void:
-	play(clip)
+	did.emit(&"hold", [clip])
+	_start(clip)
 	_held = true
 	_action_left = 1000.0
 
 func release() -> void:
+	did.emit(&"release", [])
 	_held = false
 	_action_left = 0.0
 
 func freeze(on: bool) -> void:
+	did.emit(&"freeze", [on])
 	_frozen = on
 
 func move(speed: float, delta: float) -> void:
@@ -141,9 +147,10 @@ func move(speed: float, delta: float) -> void:
 	_advance(delta)
 	_spring(delta)
 
-func die(_hit: Hit) -> void:
+func die(hit: Hit) -> void:
+	did.emit(&"die", _facts(hit))
 	_glow.visible = false
-	play(&"death_a")
+	_start(&"death_a")
 	_dead = true
 
 func _process(delta: float) -> void:

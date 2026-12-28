@@ -171,6 +171,7 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/openi
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=whole
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_begins.gd delay=40 loss=2 most=500 rooms=line+copy+again+hoist
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_hints.gd rooms=0-0+calm delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
 headless --script res://coop/tests/names.gd --
 headless --script res://coop/tests/stands.gd --
 
