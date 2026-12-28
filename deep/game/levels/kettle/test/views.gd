@@ -2,6 +2,7 @@ extends SceneTree
 # What the Kettle looks like to whoever comes in: the same places each time, through the player's own eyes, without words on
 # the picture. tools/kettle/views.sh runs it.
 #   run.sh render --fixed-fps 60 --script res://levels/kettle/test/views.gd -- out=<folder> [visit=1] [only=door,back] [lamp=0]
+#   lamp=2 is the other player's headlamp as well, from beside
 #   cost=1   no pictures: the graphics card's time for each of them, in milliseconds (without --fixed-fps, at SIZE=3840x2160)
 
 ## Where the feet are, and what is looked at.
@@ -20,6 +21,7 @@ const VIEWS := {
 	staff_door = [Vector3(10.8, 0.6, 2.6), Vector3(10.8, 1.9, 0.0)],	# and to the stairs
 	stairs = [Vector3(10.8, 0.6, -3.6), Vector3(10.9, 2.2, -8.0)],
 	stairs_back = [Vector3(10.8, 0.6, -7.2), Vector3(10.8, 1.9, 0.0)],
+	marks = [Vector3(1.0, 0, 7.67), Vector3(0.02, 1.9, 7.67)],		# both players' height marks, with lamp=0, 1 and 2
 	# Where one stands to work Kit's charts: every corner of the sheets has to be seen. The third number is the height of the eyes.
 	board = [Vector3(12.26, 0.6, 3.1), Vector3(13.4, 1.8, 3.1)],
 	board_left = [Vector3(12.26, 0.6, 2.5), Vector3(13.4, 1.8, 3.1)],
