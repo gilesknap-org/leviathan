@@ -29,6 +29,11 @@ func film(args: PackedStringArray) -> void:
 		Game.loadout = kit
 	if opt.has("seed"):
 		seed(int(opt.seed))
+	for flag: String in opt.get("flags", "").split(",", false):
+		Game.flags[flag] = true
+	if opt.has("size"):
+		Settings.put(&"hud_size", float(opt.size))
+	Game.checkpoint_id = opt.get("stop", "")
 	if opt.has("enter"):
 		# The way the game does it: black, load, warm up, fade.
 		await Game._enter(StringName(opt.enter), 0.1)
@@ -58,6 +63,7 @@ func film(args: PackedStringArray) -> void:
 	if opt.has("open"):
 		var args_ := {}
 		match opt.open:
+			"notebook": args_ = {page = int(opt.get("page", "0"))}
 			"bench": args_ = {player = player}
 			"summary": args_ = {level = Game.level}
 			"death_screen": args_ = {hit = Hit.make(5, StringName(opt.get("by", "acid")), null, Vector3.ZERO, Vector3.ZERO)}
@@ -153,6 +159,9 @@ func _kill(kind: StringName, push: Vector3, part: StringName) -> void:
 		enemy.take_hit(hit)
 
 func _act(what: String) -> void:
+	if what.begins_with("+"):
+		Game.set_flag(StringName(what.trim_prefix("+")))
+		return
 	if what.begins_with("kill/"):
 		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]), StringName(what.get_slice("/", 3)) if what.count("/") > 2 else &"")
 		return

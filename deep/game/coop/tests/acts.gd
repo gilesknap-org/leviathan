@@ -2761,6 +2761,7 @@ func _tokens(by_host: bool) -> void:
 		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
 		await wait(0.5 + Coop.link.round_trip)
 		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		check((level.hud as Hud).vitals.carried._now.count(Carried.HELD) == before + 1, "%s: both see how many there are: %s" % [title, (level.hud as Hud).vitals.carried._now])
 		await meet("taken")
 	await compare("tokens")
 
