@@ -108,6 +108,8 @@ def done(folder, kin, pid, sides):
     who = ["host", "guest", "again"][min(sorted(sides).index(pid), 2)]
     try:
         return "DONE" in open(f"{folder}/{who}.log", errors="replace").read()
+    except FileNotFoundError:
+        return bool(folder)     # a test that has passed clears its logs away before it ends, and only then
     except OSError:
         return False
 
@@ -240,7 +242,7 @@ def one(args, tied=False):
         gone = [p for p in sides if sides[p] and time.time() - sides[p] > 10]
         if seen["bad"] and still > seen["wait"]:
             why = f"nothing more after: {seen['bad'][:200]}"
-        elif gone and len(gone) < len(sides) and any(not done(folder, kin, p, sides) for p in gone):
+        elif gone and any(p in kin for p in sides) and any(not done(folder, kin, p, sides) for p in gone):
             why = "one of the two games is gone before it was done"
         elif quiet and still > quiet:
             why = f"no line of output for {still:.0f} s"
@@ -447,7 +449,13 @@ def many(args):
     jobs.sort(key=lambda j: (j[1] != ["check"], "LAST" in j[0], -times.get(title(*j[:2]), [120])[0]))
     run = time.strftime("%d-%H%M%S")
     logs = f"{CACHE}/runs/{run}"
-    os.makedirs(logs)
+    while True:
+        try:
+            os.makedirs(logs)
+            break
+        except FileExistsError:     # another list was begun in the same second
+            run += "b"
+            logs = f"{CACHE}/runs/{run}"
     name = re.sub(r"\W+", "-", os.path.basename(os.path.dirname(here)))[-40:] + f"-{zlib.crc32((ME + here).encode()):08x}"
     hosts = only or HOSTS
     # Two lists of one checkout would change each other's copies while games run in them
