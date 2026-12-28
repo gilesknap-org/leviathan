@@ -46,8 +46,8 @@ func _process(delta: float) -> void:
 	_listen(me, tool)
 	if _left > 0.0:
 		_left -= delta
-		if _now == "unclip" and _hanging() != _with_hanging:
-			_show()
+		# Other words when somebody comes to hang, or picks up a controller
+		_show()
 		return
 	_gap -= delta
 	if _gap > 0.0 or not _waiting or not level.hud.may_teach(self):

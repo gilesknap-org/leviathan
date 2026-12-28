@@ -170,7 +170,9 @@ def sump(L):
     L.tunnel([(10, -8.8, 92.4), (9, -10.2, 97)], radius=1.8, **red)
     # secret: under a low arch, head just above the brine
     L.tunnel([(10, -10.2, 98), (9, -10.2, 104)], radius=1.15, stretch=1.0, **red); L.chamber((8, -7.6, 107), (3.6, 3.0, 3.0), floor=-8.9, **red)
-    L.water(-22, 62, 46, 112, -9.15, "brine", depth=1.4)
+    L.bank((-11, -8.93, 64.1), (-4, -8.93, 64.1), 3.4, wet=1.0, flesh=0.18)       # holds the brine out of the culvert: its edge is inside
+    L.water(-29, 64.1, 46, 112, -9.15, "brine", depth=1.4); L.water(14, 62, 26, 64.1, -9.15, "brine", depth=1.4)      # and up to its shore on the way down from the yard
+    L.rooted((-13, -12, 20), (1, -4, 77))
 
 
 def arena(L):

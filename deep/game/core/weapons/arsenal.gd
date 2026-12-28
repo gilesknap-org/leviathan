@@ -349,8 +349,10 @@ func _read_wheel(delta: float) -> void:
 				wheel_index = posmod(roundi((_wheel_aim.angle() + PI * 0.5) / TAU * SLOTS.size()), SLOTS.size())
 		return
 	if wheel_open:
+		# Closing it puts the index back to the weapon in hand
+		var chosen := SLOTS[wheel_index]
 		_open_wheel(false)
-		select(SLOTS[wheel_index])
+		select(chosen)
 	else:
 		# A tap swaps to the last weapon if there is one, otherwise to the next.
 		if _last and _last != current and Game.loadout.has_weapon(_last):

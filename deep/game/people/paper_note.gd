@@ -17,7 +17,7 @@ const LOOKS := {
 	"painted": ["7a2f22", "f0cf86", &"Heavy", false, 0.80],
 	"tape": ["cdbf96", "26221c", &"SemiBold", false, 0.90],
 	"stamp": ["", "9c1f1a", &"Heavy", false, 0.78],
-	"pencil": ["", "4a443c", &"Regular", true, 0.96],
+	"pencil": ["", "1c1814", &"Regular", true, 0.96],
 	"lit": ["1a0e0a", "ff5a34", &"Heavy", false, 0.72],
 }
 

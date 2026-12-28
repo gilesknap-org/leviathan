@@ -274,6 +274,17 @@ func _yard() -> void:
 	var answer: Array = tester._answer()
 	tester.free()
 	var at_frame := true
+	# On either machine the scale carries what stands on it, all the way on and off
+	var scale := func() -> bool:
+		var on := 0.0
+		for i in 3:
+			if room.cells[i] == "W0":
+				on = SwitchyardPuzzle.WEIGHT[i]
+		return is_equal_approx(room._dial.reading, on)
+	p.check(await p.until(scale, 2.0) and room._dial.reading == 3.0, "the engine stands on the scale and it says %s" % room._dial.reading)
+	var half := [false]
+	var look := func() -> void: half[0] = half[0] or room._dial.reading > 0.1 and room._dial.reading < 2.9
+	get_tree().process_frame.connect(look)
 	for move: Array in answer:
 		if move[0] == "hook":
 			await _to_frame(false) if at_frame else null
@@ -316,10 +327,13 @@ func _yard() -> void:
 		await p.until(func() -> bool: return yard.way == 0, 8.0)
 		p.a.let_go()
 		await p.ticks(8 + p.lag)
+		p.check(await p.until(scale, 2.0), "%s: it stands at %s and the scale says %s" % [move, room.cells, room._dial.reading])
 		if not p.check(room.cells == want, "%s: it stands at %s, driver at %s, hands %s" % [move, room.cells, yard.engine().to_local(p.b.player.global_position), yard._held]):
 			return
 		if not p.check(yard.in_cab(p.b.player), "the driver fell out: %s" % yard.engine().to_local(p.b.player.global_position)):
 			return
+	get_tree().process_frame.disconnect(look)
+	p.check(half[0], "the scale jumps when the engine rolls off it")
 	p.check(await p.until(func() -> bool: return bool(Game.flag(&"puzzle_switchyard")), 8.0), "it is not solved: %s" % [room.cells])
 	if on_foot:
 		await _until(func() -> bool: return not Story.in_cutscene and p.a.player.controlled, 20.0)

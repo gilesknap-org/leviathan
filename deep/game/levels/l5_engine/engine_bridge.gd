@@ -25,6 +25,7 @@ func _ready() -> void:
 	if own:
 		own.reparent.call_deferred(self, true)
 	(func() -> void:
+		RestPaint.hold(self)
 		if not Game.flag(flag):
 			position = _home + away).call_deferred()
 	Game.flag_changed.connect(_on_flag)

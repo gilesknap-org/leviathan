@@ -8,6 +8,8 @@ var _roar: AudioStreamPlayer
 
 const ALL: Array[StringName] = [&"bandstand_creak", &"drip", &"land", &"low_health", &"metal_groan", &"rivet_impact_metal", &"rockfall", &"ship_bell",
 	&"spanner_hit_metal", &"step_water", &"step_water_run", &"thump_far", &"waterfall_loop"]
+## These go on until finish(): the roar and the heartbeat last into the waking.
+const ON: Array[StringName] = [&"low_health", &"waterfall_loop"]
 
 ## Read from the disk while the scene is made, not in the frame they are heard.
 func _init() -> void:
@@ -25,7 +27,7 @@ func cue(t: float, start: float, sound: StringName, db: float, pitch := 1.0, off
 	if not stream or t - start > 0.2:
 		return null
 	var voice := AudioStreamPlayer.new()
-	voice.stream = stream
+	voice.stream = Sfx.looped(stream) if sound in ON else stream
 	voice.bus = &"Sfx"
 	voice.pitch_scale = pitch
 	voice.volume_db = Sfx.level(sound) + db

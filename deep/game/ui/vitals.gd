@@ -2,6 +2,7 @@ class_name Vitals extends Control
 # Health, injectors, ammunition and flares: thin, in the corners, gone when nothing changes.
 
 var player: Player
+var carried := Carried.new()
 
 var _health_seen := 0.0
 var _ammo_seen := 0.0
@@ -13,9 +14,11 @@ var _last := ""
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(carried)
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
+	carried.setup(player)
 	_shown_health = player.health
 	_lost = player.health
 	player.health_changed.connect(func(_v: float) -> void: _health_seen = 5.0)

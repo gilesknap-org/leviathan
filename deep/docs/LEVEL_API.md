@@ -64,6 +64,8 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `JammedDoor` | as `Door`, and `tool`, `free_flag`, `past_flag`, `jammed_text`, `lever_text`, `lever_time`, `tried_flag`, `tried_objective` | Stuck until somebody with the tool levers it. `past_flag` spares older saves. |
 | `ObjectiveMarker` | `active`, `when_flag`, `until_flag`, `hush_flag` | Nothing is drawn. The player presses "Get bearings" for a two-second hint towards the nearest active one, so keep exactly the right ones active. `hush_flag` silences one for as long as the flag is set, such as while something is being carried elsewhere. |
 
+Something that has to be carried somewhere, or a number of them found, belongs in `Carried.KINDS` (`ui/carried.gd`) with its flags and a drawing: it is then shown over the health and on the map, for one and for two. Nothing shows before the first find. Not for what is a secret or tells of what comes later.
+
 ## Fights: `EncounterZone`
 
 Marker3D or `SpawnPoint` descendants are entrances. Enemy scenes placed as direct children are **residents**: they are there from
