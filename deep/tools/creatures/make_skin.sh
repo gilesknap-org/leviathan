@@ -18,6 +18,21 @@ case $id in
         time "$run" blender "$here/$id.py" cache sculpt
         bake uv normal albedo orm emit finish
         ;;
+    host)
+        if [[ ! -s "$CREATURE_CACHE/base/skull.npz" || ! -s "$CREATURE_CACHE/base/body.npz" ]]; then
+            time "$run" blender "$here/base_extract.py" "${HUMAN_BASE:?path to the CC0 Human Base Meshes bundle blend}"
+        fi
+        time "$run" blender "$here/host.py" cache drape
+        for batch in body,hand_l head,para claw,hook,dead; do
+            time "$run" blender "$here/host.py" cache sculpt "only=$batch"
+        done
+        for atlas in body parasite; do
+            bake "atlas=$atlas" uv normal
+            bake "atlas=$atlas" albedo
+            bake "atlas=$atlas" orm emit finish
+        done
+        time "$run" blender "$here/host.py" join
+        ;;
     *) echo "No recipe for $id" >&2; exit 2 ;;
 esac
 time "$here/import_skin.sh" "$@"

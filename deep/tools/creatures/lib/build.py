@@ -112,7 +112,7 @@ def _unwrap(ps, at, offs, chart_margin):
     return low
 
 
-def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=2.0, quality=90, ao_strength=.6, chart_margin=.0022, stages=None):
+def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=2.0, quality=90, ao_strength=.6, chart_margin=.0022, stages=None, half=()):
     """Low-poly objects with baked materials.
 
     mat_of: {object name: atlas tag} when objects use different atlases. Returns {object name: object}."""
@@ -120,6 +120,9 @@ def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=
     atlases = {}
     for p in pieces:
         atlases.setdefault(mat_of.get(p.at[0][1], tag), []).append(p)
+    # The packed material and glow maps can use half linear resolution.
+    # Normal, colour and the AO projection retain the full atlas density.
+    assert set(half).issubset({"orm", "emit"})
     objs = {}
     outdir.mkdir(parents=True, exist_ok=True)
     built = []
@@ -142,15 +145,21 @@ def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=
             if any("amber" in p.hi["mats"] or "eye" in p.hi["mats"].split(",") for p in ps):
                 channels.append("emit")
             todo = [ch for ch in channels if ch in stages]
-            if todo:
-                baked = mesh.bake(low, [p.hi for p in ps], hi_mat, side, outdir, at, extrude, only=todo)
+            for div in (1, 2):
+                group = [ch for ch in todo if (ch in half) == (div == 2)]
+                if not group:
+                    continue
+                baked = mesh.bake(low, [p.hi for p in ps], hi_mat, side//div, outdir, at, extrude, only=group)
                 for ch, px in baked.items():
                     np.save(CACHE / f"{at}_{ch}.npy", px)
+                del baked, px
             if "finish" not in stages:
                 continue
             bpy.context.scene.render.engine = "CYCLES"
             img = {ch: np.load(CACHE / f"{at}_{ch}.npy", mmap_mode="c") for ch in channels}
-            assert all(px.shape[:2] == (side, side) for px in img.values())
+            for ch, px in img.items():
+                extent = side//2 if ch in half else side
+                assert px.shape[:2] == (extent, extent), (ch, px.shape, extent)
         else:
             img = mesh.bake(low, [p.hi for p in ps], hi_mat, side, outdir, at, extrude)
         built.append((at, ps, low, img, offs))
@@ -224,7 +233,8 @@ def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=
         for o in parts:
             o.hide_render = False
             o.data.materials.clear()
-        img["orm"][..., 0] *= 1 - ao_strength * (1 - ao)
+        surface_ao = ao if img["orm"].shape[0] == sz else ao.reshape(sz//2,2,sz//2,2).mean((1,3))
+        img["orm"][..., 0] *= 1 - ao_strength * (1 - surface_ao)
         img["albedo"] *= (0.7 + 0.3 * ao)[..., None]
         files = {}
         for ch, px in img.items():

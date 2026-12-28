@@ -85,7 +85,7 @@ if __name__ == "__main__":
                           res=(430, 560), cols=3, scale=1.6, samples=10)
         if "model" in stages or passes:
             objs = build.assemble(ps, hm, 4096, build.CACHE / "tex", "host", ATLAS,
-                                  quality=94, chart_margin=.00125, stages=passes)
+                                  quality=94, chart_margin=.00125, stages=passes, half=("orm","emit"))
             if passes and objs:
                 build.write_objects(build.CACHE / (atlas + "_game.blend"), objs.values())
             elif objs:
