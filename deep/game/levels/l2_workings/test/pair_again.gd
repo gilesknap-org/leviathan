@@ -379,7 +379,8 @@ func _midride() -> void:
 			await _until(func() -> bool: return lift.position.y > -28.0 if up else lift.position.y < -11.5, 30.0)
 			# It stands until the other has loaded, then goes on at its pace
 			lift.set_physics_process(false)
-			await _until(func() -> bool: return Coop.tale._wants_in == Coop.tale.epoch, 60.0)
+			# Already in when this is looked at, if the news of both come at once
+			await _until(func() -> bool: return Coop.tale._wants_in == Coop.tale.epoch or _both.call(), 60.0)
 			lift.set_physics_process(true)
 			_good(await _until(_both, 90.0), "and is back, the lift at %.1f" % lift.position.y)
 			await _secs(8.0)

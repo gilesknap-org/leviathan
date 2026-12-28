@@ -635,8 +635,11 @@ func friend() -> void:
 					var gap := w.flat_distance(me.global_position)
 					check(gap > 1.4 and gap < 7.0, "it steps back from the one it stands in (%.1f m)" % gap)
 				await meet("stood%d" % turn)
+			# It walks with whoever is nearest: both stand in one place
+			me.place(Transform3D(Basis(), Vector3(-4 if host else -5.5, 0.05, 17)))
+			await wait(0.3 + Coop.link.round_trip)
+			await meet("both aside")
 			if host:
-				me.place(Transform3D(Basis(), Vector3(-4, 0.05, 17)))
 				w.global_position = Vector3(9, 0.05, 10)
 				w._to(Enemy.State.IDLE)
 				await until(func() -> bool: return w.flat_distance(me.global_position) < 6.5, 10.0)

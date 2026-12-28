@@ -187,7 +187,7 @@ func _water() -> void:
 	if host:
 		_put(pad.call(1))
 	await _secs(2.2)
-	_good(m.pressed[0] < 0.25 and not Game.flag(&"garden_water"), "it is up again before one can be on the other: %.2f" % m.pressed[0])
+	_good(m.pressed[0] < 0.25 and not Game.flag(&"garden_water"), "it is up again before one can be on the other: %.2f, Biscuit %.1f m from it, the players %s" % [m.pressed[0], (_level.biscuit as Node3D).global_position.distance_to(m.pads[0].global_position) if is_instance_valid(_level.biscuit) else INF, Coop.players().map(func(who: Node3D) -> String: return "%.1f m" % who.global_position.distance_to(m.pads[0].global_position))])
 	await _meet("not alone")
 	if not host:
 		_put(pad.call(0))
