@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from lib import build, mesh
+from lib import build, mesh, shell
 from lib.build import Piece, smoothstep
 import skitter_model as M
 import skitter_rig as K
@@ -34,18 +34,24 @@ def pieces(rig):
     J = np.eye(4)
     J[:3, 3] = K.JAW
     JL = np.diag([-1., 1, 1, 1]) @ J
-    return [
-        Piece("body", M.body, 4560, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
+    parts = [
+        Piece("body", M.body, 10400, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
               M.relief, M.body_masks, chart=.12, keep=lambda v: .35 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2])),
-        Piece("jaw", M.mandible, 420, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
-        Piece("coxa", M.coxa, 48, legs("coxa"), .8, half),
-        Piece("femur", M.femur, 220, legs("femur"), 1.0, half),
-        Piece("tibia", M.tibia, 180, legs("tibia"), 1.0, half),
-        Piece("tarsus", M.tarsus, 96, legs("tarsus"), 1.0, half),
-        Piece("arm1", M.arm_upper, 180, [at("arm_upper_r"), at("arm_upper_l")], 1.0, half),
-        Piece("arm2", M.arm_fore, 220, [at("arm_fore_r"), at("arm_fore_l")], 1.0, half),
-        Piece("arm3", M.arm_scythe, 220, [at("arm_scythe_r"), at("arm_scythe_l")], 1.0, half),
+        Piece("jaw", M.mandible, 1370, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
+        Piece("coxa", M.coxa, 122, legs("coxa"), .8, half),
+        Piece("femur", M.femur, 520, legs("femur"), 1.0, half),
+        Piece("tibia", M.tibia, 403, legs("tibia"), 1.0, half),
+        Piece("tarsus", M.tarsus, 225, legs("tarsus"), 1.0, half),
+        Piece("arm1", M.arm_upper, 480, [at("arm_upper_r"), at("arm_upper_l")], 1.0, half),
+        Piece("arm2", M.arm_fore, 525, [at("arm_fore_r"), at("arm_fore_l")], 1.0, half),
+        Piece("arm3", M.arm_scythe, 525, [at("arm_scythe_r"), at("arm_scythe_l")], 1.0, half),
     ]
+    for piece in parts[2:]:
+        piece.fibre = mesh.axis_grain((0,0,0), (0,0,1), .17)
+        piece.detail, piece.masks = shell.fluting, shell.leg_masks
+        piece.presmooth = 3
+    parts[1].fibre = mesh.axis_grain((0,0,0), (0,1,0), .2)
+    return parts
 
 
 if __name__ == "__main__":
@@ -54,12 +60,13 @@ if __name__ == "__main__":
         build.reset()
         rig = K.make()
         ps = pieces(rig)
-        hm = build.sculpt(ps, MATS, 1.6)
+        shell.install()
+        hm = build.sculpt(ps, MATS, 1.6, shell.thickness)
         if "preview" in stages:
             c = (0, .04, .27)
             build.preview(ps, build.CACHE / "skitter_hi.jpg", [(28, 14, 2.5, c), (90, 6, 2.5, c), (0, 5, 2.3, c), (205, 32, 2.5, c)])
         if "model" in stages:
-            objs = build.assemble(ps, hm, 1024, build.CACHE / "tex", "skitter")
+            objs = build.assemble(ps, hm, 2048, build.CACHE / "tex", "skitter", quality=96, extrude=.004, chart_margin=.0018)
             arm = rig.build()
             build.attach(objs, arm)
             print(build.tri_count(objs))

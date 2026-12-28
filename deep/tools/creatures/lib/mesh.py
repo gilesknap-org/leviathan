@@ -142,6 +142,8 @@ def sculpt(part, detail=None, fibre=None, masks=None, crumbs=0.02):
     extra = masks(o, n, W, cav) if masks else {}
     for k in MASKS:
         put(me, k, cav if k == "cav" else np.broadcast_to(np.asarray(extra.get(k, 0.0), np.float32), len(v)))
+    for k in extra.keys() - set(MASKS):
+        put(me, k, extra[k])
     for m in part.mats:
         put(me, "w_" + m, W[m])
     ob["mats"] = ",".join(part.mats)

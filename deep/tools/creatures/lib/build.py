@@ -25,9 +25,11 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def sculpt(pieces, mats, emit):
+def sculpt(pieces, mats, emit, finish=None):
     for p in pieces:
         p.hi = mesh.sculpt(p.make(), p.detail, p.fibre, p.masks)
+        if finish:
+            finish(p.hi)
     # One material per combination actually used, so rays do not pay for layers that are not there.
     made = {}
     for p in pieces:
