@@ -133,6 +133,8 @@ By a bot that cannot be hurt, in one go from the turnstile to the end of the lev
   turnstile; nothing else moved them, the put-back rule included.
 - After the floating things were mended (branch `float/heights`) seeds 1, 2 and 3 finish again, in 363 to 462 s, never stuck. Seed 1 had been stopping at (14.7, 0.6, 32.6) in the arcade: only the walker did, which stood
   aiming at enemies it could hear under the floor. A player held against the same spot gets away in all 16 directions. The walker now forgets enemies while no fight is on.
+- With real fights (`honest=1 retry=1 seed=`, without `calm=1`) it dies as anyone does and goes on from the last save, up to six times from one save. On Standard sixteen walks out of sixteen finish, with none to three
+  deaths each, all at the parade. The same seed does not give the same walk twice.
 - The attractions are done in one fixed order only.
 - `tour=1` goes to every mark on foot: 48 of 54. The other six are the flare on the tunnel's staff ledge, three things in the float shed (shut until the parade has left it) and two on top of the helter-skelter (the bot
   cannot use a ladder). Each is reached with held keys.
