@@ -12,6 +12,20 @@ var _failed := 0
 func _init() -> void:
 	_run.call_deferred()
 
+## Two next to each other, as in coop/tests/pair.gd: even numbers below those that the system hands out, one pair for each process, and free.
+func _free_ports() -> int:
+	var port := 0
+	for turn in 50:
+		port = 16000 + (OS.get_process_id() + turn * 97) % 8000 * 2
+		var one := PacketPeerUDP.new()
+		var two := PacketPeerUDP.new()
+		var free := one.bind(port) == OK and two.bind(port + 1) == OK
+		one.close()
+		two.close()
+		if free:
+			break
+	return port
+
 func _run() -> void:
 	var o := {rooms = "1", delay = "0", loss = "0", most = "240", acts = "res://coop/puzzles/tests/net_acts.gd", show = ""}
 	for arg in OS.get_cmdline_user_args():
@@ -19,7 +33,7 @@ func _run() -> void:
 	var started := Time.get_ticks_msec()
 	var folder := OS.get_cache_dir().path_join("coop_puzzles_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder)
-	var port := 30000 + OS.get_process_id() % 20000
+	var port := _free_ports()
 	var line := PairLine.new(port + 1, port, float(o.delay) / 1000.0, 0.0, float(o.loss) / 100.0)
 	OS.set_environment("PICTURES", o.show)
 	OS.set_environment("LOSS", o.loss)
