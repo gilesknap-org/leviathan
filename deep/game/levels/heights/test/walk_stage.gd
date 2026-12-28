@@ -31,6 +31,13 @@ var deaths := 0
 ## What foot.gd, walk.gd and the like end with: true until the stage has seen what it is there to see.
 var fell_short := true
 var _last := 100.0
+## retry=1: a death is told and the walk goes on from the last save. More than so many at one save is a failure.
+const LIVES := 6
+## The step that was on its way when a save was made, and how often somebody died who had come from there.
+var _step_at := {"": 0}
+var _deaths_at := {}
+var _doing := 0
+var _dead := false
 ## honest=1: nothing moves the player, frees it, uses things for it or hands it anything. Keys and aim only; it stops where it sticks.
 var honest := false
 var failed := false
@@ -41,6 +48,9 @@ var _moved := 0
 ## Tells of anything that moves the player further in a frame than legs, a fall, a step up or a boat could: the level's own put-back rule, too.
 func _physics_process(_delta: float) -> void:
 	if not honest or not is_instance_valid(Game.level) or not is_instance_valid(Game.level.player):
+		return
+	if _dead:
+		_last_at = Vector3.INF
 		return
 	var at := player_at()
 	if _last_at != Vector3.INF and at.distance_to(_last_at) > 0.7:
@@ -80,28 +90,23 @@ func play(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_file("res://levels/heights/heights.tscn")
 	for i in 20:
 		await get_tree().physics_frame
+	Game.checkpoint_reached.connect(func() -> void:
+		_step_at[Game.checkpoint_id] = _doing
+		print("WALK   %5.0fs saved %s, %s" % [clock, Game.checkpoint_id, _state()]))
+	Story.cutscene_started.connect(func(id: StringName) -> void: print("WALK   %5.0fs cutscene %s" % [clock, id]))
+	var bot := _into_the_level(opt)
 	var level: Level = Game.level
 	var player := level.player
-	player.invulnerable = opt.has("calm")
-	player.health_changed.connect(func(v: float) -> void: _note_health(v))
-	player.died.connect(func(hit: Hit) -> void: print("WALK   died at %s to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else hit.kind]); deaths += 1)
-	Story.cutscene_started.connect(func(id: StringName) -> void: print("WALK   %5.0fs cutscene %s" % [clock, id]))
-	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: print("WALK   %5.0fs fight %s, hp %d, rivets %s" % [clock, zone.name, player.health, Game.loadout.reserve.get("rivets", 0)]))
-		zone.completed.connect(func() -> void: print("WALK   %5.0fs won %s, hp %d, rivets %s injectors %d" % [clock, zone.name, player.health, Game.loadout.reserve.get("rivets", 0), Game.loadout.injectors]))
-	var bot := Bot.new()
-	bot.setup(player, StringName(opt.skill), int(opt.seed))
-	add_child(bot)
 	if opt.has("tour"):
 		Game.set_flag(&"heights_seen_sea")
 		player.global_position = Vector3(57, 0.1, 0)
 		await tour(player, bot, level)
 		fell_short = false
 		return
-	for i in STEPS.size():
+	var i := -1
+	while i < mini(int(opt.to), STEPS.size() - 1):
+		i += 1
 		var step: Array = STEPS[i]
-		if i > int(opt.to):
-			break
 		if i < int(opt.from):
 			if step[3]:
 				Game.set_flag(StringName(step[3]))
@@ -111,16 +116,70 @@ func play(args: PackedStringArray) -> void:
 			continue
 		if step[0] == opt.get("skip", ""):
 			continue
-		if i == int(opt.from) and i > 0:
+		if i == int(opt.from) and i > 0 and not deaths:
 			player.global_position = (STEPS[i - 1][1] as Vector3) + Vector3.UP * 0.2
+			_step_at[""] = i
+		_doing = i
 		await _step(step, player, bot, level)
-		if deaths or failed:
-			print("WALK stopped at step %d, %s" % [i, "dead" if deaths else "honestly stuck"])
+		if _dead and opt.has("retry"):
+			bot = await _back_to_the_save(step[0], bot, opt)
+			if not bot:
+				return
+			level = Game.level
+			player = level.player
+			i = _step_at.get(Game.checkpoint_id, _step_at[""])
+			while STEPS[i][3] and Game.flag(STEPS[i][3]):
+				i += 1
+			print("WALK   %5.0fs BACK at the save '%s' after death %d, on to '%s', %s" % [clock, Game.checkpoint_id, deaths, STEPS[i][0], _state()])
+			i -= 1
+			continue
+		if _dead or failed:
+			print("WALK stopped at step %d, %s" % [i, "dead" if _dead else "honestly stuck"])
 			return
 	if honest:
 		print("WALK   moved by something else %d times" % _moved)
 	fell_short = int(opt.to) >= STEPS.size() - 1 and not level.finished
-	print("WALK end %.0fs, hurt %d, deaths %d, finished %s" % [clock, hurt, deaths, level.finished])
+	print("WALK end %.0fs, hurt %d, deaths %d %s, finished %s" % [clock, hurt, deaths, _deaths_at, level.finished])
+
+func _state() -> String:
+	return "hp %d, rivets %s, injectors %d" % [Game.level.player.health, Game.loadout.reserve.get("rivets", 0), Game.loadout.injectors]
+
+## This level's player, and a new bot for them: at the start, and after each death.
+func _into_the_level(opt: Dictionary) -> Bot:
+	var level: Level = Game.level
+	var player := level.player
+	player.invulnerable = opt.has("calm")
+	_last = player.health
+	_last_at = Vector3.INF
+	_dead = false
+	failed = false
+	player.health_changed.connect(func(v: float) -> void: _note_health(v))
+	player.died.connect(func(hit: Hit) -> void:
+		_dead = true
+		deaths += 1
+		print("WALK   %5.0fs DIED at %s to %s" % [clock, player.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else str(hit.kind)]))
+	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: print("WALK   %5.0fs fight %s, %s" % [clock, zone.name, _state()]))
+		zone.completed.connect(func() -> void: print("WALK   %5.0fs won %s, %s" % [clock, zone.name, _state()]))
+	var bot := Bot.new()
+	bot.setup(player, StringName(opt.skill), int(opt.seed) + deaths)
+	add_child(bot)
+	return bot
+
+## What "Try again" does on the death screen. Null if this was the end of the walk.
+func _back_to_the_save(title: String, bot: Bot, opt: Dictionary) -> Bot:
+	var save := Game.checkpoint_id
+	_deaths_at[save] = _deaths_at.get(save, 0) + 1
+	if _deaths_at[save] > LIVES:
+		print("WALK FAILED: died %d times after the save %s, the last time on the way to '%s'" % [_deaths_at[save], save, title])
+		return null
+	bot.release_all()
+	bot.queue_free()
+	await get_tree().create_timer(2.0).timeout
+	await Game.retry()
+	for i in 20:
+		await get_tree().physics_frame
+	return _into_the_level(opt)
 
 func _note_health(v: float) -> void:
 	hurt += maxf(_last - v, 0.0)
@@ -135,16 +194,25 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 	bot.goal = goal
 	var time := 0.0
 	var best := INF
+	var shortest := INF
 	var stuck := 0.0
+	var still := 0.0
+	var aside := 0
+	var was := player_at()
 	while true:
 		await _tick()
 		var delta := 1.0 / Engine.physics_ticks_per_second
-		if deaths:
+		if _dead:
 			return
 		if Story.in_cutscene:
 			continue
 		time += delta
 		var left := player.global_position.distance_to(goal)
+		# Round a corner it goes away from there for a while
+		var along := _way_left(player, bot) if honest else left
+		if honest and along < shortest - 0.3:
+			shortest = along
+			stuck = 0.0
 		if left < best - 0.3 or Game.in_combat():
 			best = minf(best, left)
 			stuck = 0.0
@@ -157,6 +225,18 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 				bot._known.clear()
 				bot._target = null
 			_hop(player, bot)
+			if HeightsGround.RANGE.has_point(player_at()) and not Game.in_combat():
+				await _over_the_counter(player, bot)
+				if failed or _dead:
+					return
+			still += delta
+			if player_at().distance_to(was) > 0.4 or Game.in_combat():
+				was = player_at()
+				still = 0.0
+			elif still > 1.5:
+				aside += 1
+				still = 0.0
+				await _step_aside(bot, aside)
 			if stuck > 20.0 or time > 300.0:
 				print("WALK   STUCK at %s, %.1f m from '%s', path %s" % [player.global_position.snapped(Vector3.ONE * 0.01), left, step[0], bot._path.slice(0, 4)])
 				print("WALK   %s, in combat %s, rivets %d, minding %s, swan %.1f m off, keys %s" % ["time up" if time > 300.0 else "no nearer for 20 s", Game.in_combat(), int(Game.loadout.reserve.get("rivets", 0)), "%s at %s, hunting %s" % [bot._target.id, bot._target.global_position.snapped(Vector3.ONE * 0.1), bot._target.is_hunting()] if is_instance_valid(bot._target) else "nobody", (get_tree().get_first_node_in_group(&"heights_swans") as HeightsSwans).nearest(player.global_position).global_position.distance_to(player.global_position), bot._down.keys()])
@@ -223,6 +303,8 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			print("WALK %5.0fs %s, at %s" % [clock, "LEVEL FINISHED" if level.finished else "the level did not end", player.global_position.snapped(Vector3.ONE * 0.1)])
 	for i in 10:
 		await _tick()
+	if _dead:
+		return
 	print("WALK %5.0fs reached %-13s in %3.0f s  hp %3d%s" % [clock, step[0], time, player.health, "" if not step[3] or Game.flag(step[3]) else "  FLAG %s MISSING" % step[3]])
 
 ## A ledge in the way, higher than a step: press jump, as anyone would who sees it. Every such place is printed once.
@@ -241,6 +323,50 @@ func _hop(player: Player, bot: Bot) -> void:
 				_hops.append(player.global_position)
 				print("WALK   jumps at %s for a ledge %.2f m up at %s" % [player.global_position.snapped(Vector3.ONE * 0.01), off.y, p.snapped(Vector3.ONE * 0.01)])
 			return
+
+## How far it is still along the bot's own path.
+func _way_left(player: Player, bot: Bot) -> float:
+	if bot._path.is_empty():
+		return INF
+	var out := player.global_position.distance_to(bot._path[0])
+	for i in range(1, bot._path.size()):
+		out += bot._path[i].distance_to(bot._path[i - 1])
+	return out + bot._path[-1].distance_to(bot.goal)
+
+## Behind the gallery's counter after a fight: the walking map knows no way out of there, and anyone climbs back over it.
+func _over_the_counter(player: Player, bot: Bot) -> void:
+	var from := player_at()
+	bot.active = false
+	bot.release_all()
+	var t := 0.0
+	while player_at().z > HeightsGround.COUNTER and t < 15.0 and not _dead:
+		# To the middle of it first, over the shelves
+		var way := Vector3(31.0, 0, 29.8) - player_at() if player_at().z > 31.0 else Vector3.FORWARD
+		player.view.set_facing(atan2(-way.x, -way.z), 0.0)
+		if fmod(t, 1.0) < 0.017:
+			Input.action_press(&"jump")
+		Input.action_press(&"move_forward")
+		if fmod(t, 1.0) > 0.3:
+			Input.action_release(&"jump")
+		await _tick()
+		t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	failed = failed or t >= 15.0
+	print("WALK   back over the counter: from %s to %s in %.1f s%s" % [from.snapped(Vector3.ONE * 0.1), player_at().snapped(Vector3.ONE * 0.1), t, ", COULD NOT" if t >= 15.0 else ""])
+	bot.active = true
+
+## Up against something and not a step further: one to the side, then a longer one to the other, by the keys like all the rest.
+func _step_aside(bot: Bot, times: int) -> void:
+	var key := &"move_left" if times % 2 else &"move_right"
+	print("WALK   steps aside at %s, %s" % [player_at().snapped(Vector3.ONE * 0.01), key])
+	bot.active = false
+	bot.release_all()
+	Input.action_press(key)
+	for i in mini(20 + 15 * times, 90):
+		await _tick()
+	Input.action_release(key)
+	bot.active = true
 
 ## tour=1: on foot to everything the level lays out, nearest first, by the same rules. Where it sticks it says so and starts again from the
 ## last place it reached.
@@ -324,11 +450,25 @@ func _solve_by_hand(player: Player, bot: Bot, room: Node3D, puzzle: QuietPuzzle)
 		bot.active = false
 	bot.active = true
 
-## Short of rivets: walk to what has been dropped, as anyone would.
+## With real fights nobody waits for the last six.
+func _short() -> bool:
+	return int(Game.loadout.reserve.get("rivets", 0)) < (6 if Game.level.player.invulnerable else 20)
+
+## Out of rivets, and none about: up to them with the spanner, instead of away from them for ever.
+func _spanner(player: Player, bot: Bot) -> void:
+	var dry := player.arsenal.loaded(&"rivet_gun") + int(Game.loadout.reserve.get("rivets", 0)) == 0
+	bot._p = Bot.SKILLS[bot.skill].merged({range = 1.0}, true) if dry else Bot.SKILLS[bot.skill]
+
+## Short of rivets: walk to what has been dropped, as anyone would. Whoever can be hurt does not leave an injector lying either.
 func _fetch(bot: Bot) -> void:
 	var near: Pickup
+	var kinds: Array[StringName] = []
+	if _short():
+		kinds.append(&"rivets")
+	if not Game.level.player.invulnerable and Game.loadout.injectors < 3:
+		kinds.append(&"injector")
 	for p: Pickup in Game.level.find_children("*", "Pickup", true, false):
-		if p.kind == "rivets" and absf(p.global_position.y - player_at().y) < 1.0 and p.global_position.distance_to(player_at()) < (near.global_position.distance_to(player_at()) if near else 14.0):
+		if StringName(p.kind) in kinds and absf(p.global_position.y - player_at().y) < 1.0 and p.global_position.distance_to(player_at()) < (near.global_position.distance_to(player_at()) if near else 14.0):
 			near = p
 	if not near:
 		return
@@ -383,10 +523,12 @@ func _until(flag: String, limit: float) -> void:
 	var bot := get_children().filter(func(n: Node) -> bool: return n is Bot)[0] as Bot
 	var still := 0.0
 	var was := player_at()
-	while not Game.flag(flag) and t < limit and not deaths:
+	while not Game.flag(flag) and t < limit and not _dead:
 		await _tick()
-		if honest and bot.active and int(Game.loadout.reserve.get("rivets", 0)) < 6 and fmod(t, 2.0) < 0.017:
+		if honest and bot.active and fmod(t, 2.0) < 0.017:
 			await _fetch(bot)
+			if not Game.level.player.invulnerable:
+				_spanner(Game.level.player, bot)
 		t += 1.0 / 60.0
 		still += 1.0 / 60.0
 		if not honest:
