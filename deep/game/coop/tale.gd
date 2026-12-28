@@ -130,7 +130,8 @@ func _snapshot(fresh: bool) -> Dictionary:
 ## Host: this save as the guest would carry on from it, with the two loadouts changed over.
 func _swapped(save: Dictionary) -> Dictionary:
 	var mine: Dictionary = save.loadout
-	save.loadout = save.level_states.get("coop", Coop.people.theirs_saved())
+	# Asked for only if need be: it puts back what the partner had before both went down
+	save.loadout = save.level_states.coop if save.level_states.has("coop") else Coop.people.theirs_saved()
 	save.level_states["coop"] = mine
 	# In a save from before each had their own meal, the one there is was for both
 	if save.flags.get("own_meals", false):

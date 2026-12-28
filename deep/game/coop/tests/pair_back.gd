@@ -130,11 +130,26 @@ func act_death(_port: int) -> void:
 	await _meet("mortal")
 	# From good health one blow does not kill
 	_player.health = 20.0
+	# With next to nothing left, and the host has heard of it
+	var l := Game.loadout
+	l.injectors = 0
+	l.loaded[&"rivet_gun"] = 3
+	l.reserve[&"rivets"] = 0
+	l.changed.emit()
+	await _secs(1.5)
+	if host:
+		var theirs := Coop.people.theirs
+		_good(theirs.health == 20.0 and theirs.injectors == 0 and int(theirs.reserve.get(&"rivets", 0)) == 0, "the host knows how little they have: %s" % theirs.to_dict())
+	await _meet("weak")
 	_player.take_hit(Hit.make(500.0, &"claw", _player, _player.global_position, Vector3.FORWARD))
 	_good(await _until(func() -> bool: return not is_instance_id_valid(level), 20.0), "both down: it begins again")
 	if not await _in(THERE):
 		return
-	_good(_player.health >= Game.retry_floor().health, "with %d health" % _player.health)
+	var least := Game.retry_floor()
+	l = Game.loadout
+	var rivets := int(l.loaded.get(&"rivet_gun", 0)) + int(l.reserve.get(&"rivets", 0))
+	_good(_player.health >= least.health and l.injectors >= int(least.injectors) and rivets >= int(least.rivets),
+		"with what everyone has after a death: %d health, %d injectors, %d rivets" % [_player.health, l.injectors, rivets])
 	await _side_by_side("back at the door")
 	_good(Coop.cleared(), "and still a visit")
 	await _one_left()
