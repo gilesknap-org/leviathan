@@ -292,7 +292,7 @@ func _stone() -> void:
 	body.collision_mask = 0
 	body.set_meta(&"surface", &"stone")
 	geo.add_child(body)
-	for s: CollisionShape3D in metal.find_children("Custom*", "CollisionShape3D", false, false):
+	for s: CollisionShape3D in metal.find_children("*", "CollisionShape3D", false, false):
 		if stones.has(s.position.snapped(Vector3.ONE * 0.01)):
 			s.reparent(body)
 
