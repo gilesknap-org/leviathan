@@ -218,7 +218,13 @@ func _ride(s: Array) -> void:
 			_bot.release_all()
 		await _ticks_until(func() -> bool: return lift.stop == s[4], 6.0)
 		await _ticks_until(func() -> bool: return _level.finished or not lift.moving and (host or absf(lift.global_position.y - WorkingsLift.STOPS[lift.stop]) < 0.1), 90.0)
-		if await _swap("rode %d %d" % [s[4], turn], lift.stop == s[4] and absf(_player.global_position.y - lift.global_position.y) < 3.0) and lift.stop == s[4]:
+		# Each takes the same two answers, so that nobody tries again alone: 2 the level is over, 1 rode along, 0 did not
+		var mine := 2 if _level.finished else int(lift.stop == s[4] and absf(_player.global_position.y - lift.global_position.y) < 3.0)
+		var theirs: Variant = await _swap("rode %d %d" % [s[4], turn], mine)
+		if theirs == null or maxi(mine, theirs) == 2:
+			await _ticks_until(func() -> bool: return _level.finished, 30.0)
+			break
+		if mine and theirs:
 			break
 	# The level is over while it is still on its way to the bottom, for each at its own moment, and whoever is done stands still
 	var under := WorkingsLift.STOPS[s[4]] if not _level.finished else WorkingsLift.STOPS[s[4] - 1] - 5.0

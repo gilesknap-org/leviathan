@@ -12,6 +12,9 @@ var careful := 0.0
 
 var _spot := Vector3.INF
 var _slow := 0.0
+## Where it was held up last, and how often there: each time it goes further aside, or it comes back to the same corner.
+var _held_at := Vector3.INF
+var _held_times := 0
 var _lost := 0.0
 var _aside := Vector3.ZERO
 var _aside_left := 0.0
@@ -36,7 +39,8 @@ func _physics_process(delta: float) -> void:
 	if player.motor.on_ground and _jump_wait <= 0.0 and careful <= 0.0 and _gap(way):
 		tap("jump", 0.15)
 		_jump_wait = 0.8
-	if player.global_position.distance_to(_spot) > 0.7:
+	# On the flat: a jump on the spot gets nobody anywhere
+	if ((player.global_position - _spot) * Vector3(1, 0, 1)).length() > 0.7:
 		_spot = player.global_position
 		_slow = 0.0
 	_slow += delta
@@ -45,10 +49,12 @@ func _physics_process(delta: float) -> void:
 		_jump_wait = 1.0
 	if _slow > 3.5:
 		_slow = 0.6
+		_held_times = _held_times + 1 if player.global_position.distance_to(_held_at) < 1.5 else 1
+		_held_at = player.global_position
 		fumbles += 1
 		print("FOOT     held up at %s, going %s; steps aside" % [player.global_position.snapped(Vector3.ONE * 0.1), way.snapped(Vector3.ONE * 0.1)])
 		_aside = way.normalized().rotated(Vector3.UP, [PI * 0.5, -PI * 0.5, PI, PI * 0.75][fumbles % 4]) * 2.0
-		_aside_left = 0.7
+		_aside_left = 0.7 * mini(_held_times, 4)
 
 ## In among crates, where the paths end short of the goal: a person jumps out over them.
 func _over_the_top(delta: float) -> void:
