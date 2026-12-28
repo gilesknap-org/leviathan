@@ -128,7 +128,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look, e.model.wounds.history if e.model.wounds else [])
 		_watched.erase(id)
 		if e.model._spin:
 			_on_did(&"spin", [e.model._spin.rate], id)
@@ -258,7 +258,7 @@ func _stray(e: Variant) -> void:
 		e.queue_free()
 
 @rpc("authority", "call_remote", "reliable")
-func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float, look: int) -> void:
+func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float, look: int, wounds: Array) -> void:
 	if not Coop.tale.here(at) or _foes.has(id):
 		return
 	var e := CoopWorld.node_at(path) as Enemy if path else null
@@ -281,6 +281,8 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 		_wake(e)
 		e.model.release()
 		e.model.freeze(false)
+	for mark: Array in wounds:
+		e.model.wounds.add_mark(mark)
 	for part: StringName in lost:
 		e.lost[part] = true
 		e.model.detach(part, Vector3.UP)
@@ -367,6 +369,8 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 	if not e or not Coop.tale.here(at):
 		return
 	match what:
+		&"wound":
+			e.model.wounds.add_mark(args)
 		&"watch":
 			var players := Coop.players()
 			e.model.watching = players[args[0]] if args[0] >= 0 and args[0] < players.size() else null

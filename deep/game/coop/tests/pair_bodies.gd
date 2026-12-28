@@ -80,7 +80,7 @@ func _death(kind: String, way: String) -> void:
 	# Longer than any death clip, or what they were doing before
 	await _wait(e.model.length(&"death_a"))
 	await _picture(called + " 3 later", e)
-	var mine := {look = e.model.look, state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
+	var mine := {marks = e.model.wounds.history, look = e.model.look, state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
 	var fallen := e.model._doll != null or clip.begins_with("death")
 	var high := _height(e)
 	var theirs: Variant = await _swap(called + " body", mine)
@@ -170,6 +170,7 @@ func _kill(e: Enemy, way: String) -> void:
 	if hit.weak:
 		hit.part = &"head"
 	_awake(e)
+	e.damaged.emit(hit)
 	e._die(hit)
 
 func _height(e: Enemy) -> float:

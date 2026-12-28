@@ -1,0 +1,86 @@
+extends SkeletonModifier3D
+# A small ring of spherical stamps in bone space. The host sends that address, so
+# interpolation delay, rig pose and where the guest is standing make no difference.
+const LIMIT := 12
+const DRY := 24.0
+var model: EnemyModel
+var surfaces: Array[ShaderMaterial] = []
+var history: Array = []
+var _indices := PackedInt32Array()
+var _centres := PackedVector4Array()
+var _born := PackedFloat32Array()
+var _clock := 0.0
+var _shown := false
+var _cooldown := 0.0
+
+func bind(to: EnemyModel) -> void:
+	model = to
+	_centres.resize(LIMIT)
+	_born.resize(LIMIT)
+	active = false
+	model.skeleton.add_child(self)
+	model.body.damaged.connect(_hit)
+
+func _hit(hit: Hit) -> void:
+	if hit.kind in [&"fall", &"acid"] or hit.damage <= 0.0:
+		return
+	var bone := model.near_bone(hit)
+	if bone < 0:
+		return
+	var sk := model.skeleton
+	var at := (sk.global_transform * sk.get_bone_global_pose(bone)).affine_inverse() * hit.position
+	var radius := 0.074
+	match hit.kind:
+		&"pellet": radius = 0.056
+		&"melee", &"blunt": radius = 0.124
+		&"blast": radius = clampf(model.body.body_radius * 0.86, 0.22, 0.64)
+		&"fire": radius = -clampf(model.body.body_radius * 0.82, 0.18, 0.56)
+		&"arc": radius = -0.10
+	# Repeated burn ticks share a single charred area.
+	if hit.kind == &"fire" and history and history.back()[2] == radius:
+		return
+	var mark := [sk.get_bone_name(bone), at, radius]
+	add_mark(mark)
+	model.did.emit(&"wound", mark)
+
+func add_mark(mark: Array) -> void:
+	var bone := model.skeleton.find_bone(mark[0])
+	if bone < 0:
+		return
+	if history.size() == LIMIT:
+		history.pop_front()
+		_indices.remove_at(0)
+		_born.remove_at(0)
+		_born.append(0.0)
+	_born[history.size()] = _clock / DRY
+	history.append(mark)
+	_indices.append(bone)
+	active = not surfaces.is_empty()
+	_cooldown = 0.0
+	for paint in surfaces:
+		paint.set_shader_parameter(&"born", _born)
+
+func _process_modification_with_delta(delta: float) -> void:
+	_clock += delta
+	_cooldown -= delta
+	var cam := get_viewport().get_camera_3d()
+	var dist := cam.global_position.distance_squared_to(model.global_position) if cam else INF
+	var near: bool = dist < 225.0 and Settings.values.quality > 0 and model.is_visible_in_tree()
+	if not near:
+		if _shown:
+			for paint in surfaces:
+				paint.set_shader_parameter(&"count", 0)
+			_shown = false
+		return
+	if _shown and _cooldown > 0.0:
+		return
+	_cooldown = 0.05 if dist > 81.0 else 0.0
+	var sk := get_skeleton()
+	for i in history.size():
+		var point: Vector3 = sk.get_bone_global_pose(_indices[i]) * (history[i][1] as Vector3)
+		_centres[i] = Vector4(point.x, point.y, point.z, history[i][2])
+	for paint in surfaces:
+		paint.set_shader_parameter(&"centres", _centres)
+		paint.set_shader_parameter(&"count", history.size())
+		paint.set_shader_parameter(&"clock", _clock / DRY)
+	_shown = true

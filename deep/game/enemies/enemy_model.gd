@@ -5,6 +5,8 @@ class_name EnemyModel extends Node3D
 ## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
 signal did(what: StringName, args: Array)
 
+const WoundMap := preload("res://enemies/wound_map.gd")
+const LivingMaterial := preload("res://enemies/living_material.gd")
 const TissueMotion := preload("res://enemies/tissue_motion.gd")
 const GroundPose := preload("res://enemies/ground_pose.gd")
 const Looks := preload("res://enemies/creature_looks.gd")
@@ -22,6 +24,7 @@ var player: AnimationPlayer
 var skeleton: Skeleton3D
 var hitboxes: Array[Hitbox] = []
 
+var wounds: WoundMap
 var watching: Player
 var _ground: GroundPose
 var _motion: TissueMotion
@@ -86,9 +89,11 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 	skeleton = skeletons[0]
 	if art:
 		Looks.dress(skeleton, art)
+	wounds = WoundMap.new()
 	if not _silent:
-		_own_light()
 		_fit()
+		_own_light()
+	wounds.bind(self)
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
 	if info.has("spin_bone"):
@@ -142,16 +147,24 @@ func near_bone(hit: Hit) -> int:
 
 ## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
 func _own_light() -> void:
+	var copies := {}
 	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
 			var paint := mesh.get_active_material(i) as BaseMaterial3D
-			if paint and paint.emission_enabled:
-				paint = paint.duplicate()
-				mesh.set_surface_override_material(i, paint)
-				if info.get("flow_uv2"):
-					paint.next_pass = _flow(paint)
-					paint.emission_energy_multiplier *= 0.5
-				_emitters.append([paint, paint.emission_energy_multiplier])
+			if not paint or paint.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			if not copies.has(paint):
+				var skin := LivingMaterial.from_paint(paint, body.blood == &"ichor")
+				copies[paint] = skin
+				wounds.surfaces.append(skin)
+				if paint.emission_enabled:
+					var energy := paint.emission_energy_multiplier
+					if info.get("flow_uv2"):
+						skin.next_pass = _flow(paint)
+						energy *= 0.5
+						skin.set_shader_parameter(&"energy", energy)
+					_emitters.append([skin, energy])
+			mesh.set_surface_override_material(i, copies[paint])
 
 ## Pulses that run outwards along the body, over the steady light.
 func _flow(paint: BaseMaterial3D) -> ShaderMaterial:
@@ -163,7 +176,7 @@ func _flow(paint: BaseMaterial3D) -> ShaderMaterial:
 
 func _shine(share: float) -> void:
 	for m: Array in _emitters:
-		m[0].emission_energy_multiplier = m[1] * share
+		m[0].set_shader_parameter(&"energy", m[1] * share)
 		if m[0].next_pass is ShaderMaterial:
 			m[0].next_pass.set_shader_parameter(&"power", m[1] * share * FLOW)
 
@@ -401,7 +414,12 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 			points[i] -= middle
 		arrays[Mesh.ARRAY_VERTEX] = points
 		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		centred.surface_set_material(s, cover.get_active_material(s))
+		var material := cover.get_active_material(s)
+		if material is ShaderMaterial and material.shader == LivingMaterial.SKIN:
+			# Scrap has a new origin and is no longer skinned.
+			material = material.duplicate()
+			material.set_shader_parameter(&"count", 0)
+		centred.surface_set_material(s, material)
 	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
 
 func detach(part: StringName, direction: Vector3) -> void:
@@ -441,6 +459,7 @@ func die(hit: Hit) -> void:
 		_doll = Ragdoll.start(self, hit)
 		if _doll:
 			# After the ragdoll, which would otherwise put lost limbs back.
+			skeleton.move_child(wounds, -1)
 			skeleton.move_child(_hider, -1)
 			player.pause()
 			return
