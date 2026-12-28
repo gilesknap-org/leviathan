@@ -21,7 +21,24 @@ static var _known := {}
 ## `keep` is a bone that has a box of its own however small.
 static func parts(id: StringName, skeleton: Skeleton3D, without: Array = [], keep := -1) -> Array[Part]:
 	if not _known.has(id):
-		_known[id] = _measure(skeleton, without, keep)
+		# Keep the original physical outline when a new skin redistributes vertices.
+		# Without this, the five percent trim moves hitboxes even on identical surfaces.
+		var path := "res://models/creatures/%s_bounds.json" % id
+		if FileAccess.file_exists(path):
+			var fixed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+			var result: Array[Part] = []
+			for bone in skeleton.get_bone_count():
+				var name := skeleton.get_bone_name(bone)
+				if fixed.has(name):
+					var row: Array = fixed[name]
+					var part := Part.new()
+					part.bone = bone
+					part.parent = skeleton.find_bone(row[0]) if row[0] else -1
+					part.box = AABB(Vector3(row[1], row[2], row[3]), Vector3(row[4], row[5], row[6]))
+					result.append(part)
+			_known[id] = result
+		else:
+			_known[id] = _measure(skeleton, without, keep)
 	return _known[id]
 
 ## One separate mesh, on the bone that carries most of it.
