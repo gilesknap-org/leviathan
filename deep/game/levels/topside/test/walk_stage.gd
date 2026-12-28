@@ -58,6 +58,9 @@ class Climber extends Walker:
 		if (_path.size() <= 1 or ends_short) and absf(left.y) < 1.0 and left.length() < 4.0:
 			return left * Vector3(1, 0, 1)
 		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		# No key is pressed for less than 0.3 m: it would stand just short of a corner, hop, and stand there again
+		if _path.size() > 1 and on.length() < 0.5:
+			on = on.normalized() * 0.5
 		return on.normalized().cross(Vector3.UP) * _side * 2.0 if _aside > 0.0 else on
 
 ## Puzzle rooms have no paths, so the hands walk straight.
@@ -249,6 +252,13 @@ func play(args: PackedStringArray) -> void:
 			i = await _back_to_the_save(steps, i, opt)
 			if i < 0:
 				return
+			# The paths are laid anew after a retry: without them it would set off blind, and in under the lighthouse stair
+			_hands(false)
+			for k in 3600:
+				if Walker.path(_player, Vector3(64, 14, 4)):
+					break
+				await _tick()
+			_hands(true)
 			continue
 		_say("%-15s %4.0f s, %s, Biscuit %.0f m" % [steps[i][0], clock - began, _state(), _level.biscuit.global_position.distance_to(_player.global_position)])
 		i += 1
@@ -312,12 +322,46 @@ func _lamp(s: Array) -> void:
 	var room: PuzzleRoom = _level.find_child("Puzzle_lens")
 	await _walk(s[2], "the lamp room's door", 0.4)
 	await _by_hand(room, [Vector3(-2.2, 0, -2.6)], [Vector3(1.7, 0, -3.0)])
-	for i in 360:
-		await _tick()
+	if dead:
+		return
+	await _watch(360)
 	_say("'%s'" % Game.objective)
-	for i in 1500:
-		await _tick()
+	await _watch(1500)
+	await _leave(room)
 	_say("the island has turned %.2f; '%s'" % [_level.light.turned, Game.objective])
+
+## Stands and looks, as a person does, while a fight that was left goes on far below: else it sidesteps back into the room, where no
+## path leads out again. Only somebody who comes up to it is fought.
+func _watch(ticks: int) -> void:
+	for i in ticks:
+		var near := get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e.alive and e.hostile_to_player() and e.global_position.distance_to(_player.global_position) < 12.0)
+		if near != _bot.is_physics_processing():
+			_hands(near)
+		await _tick()
+	_hands(true)
+
+## A fight may have driven it back into the lamp room: out by the door, round the things on the floor, first on the side where it stands.
+func _leave(room: PuzzleRoom) -> void:
+	# By where it stands: the room itself only notices a moment later that somebody has gone
+	var inside := func() -> bool: return AABB(Vector3(-4.4, -1, -7.7), Vector3(8.8, 4, 8.0)).has_point(room.to_local(_player.global_position))
+	if not inside.call():
+		return
+	var hands := RoomHands.new()
+	add_child(hands)
+	hands.setup(_player, room.get_child(0), false)
+	_hands(false)
+	var sides := [Vector3(1.7, 0, -3.0), Vector3(-2.2, 0, -2.6)]
+	if room.to_local(_player.global_position).x < 0.0:
+		sides.reverse()
+	for i in 4:
+		await hands.walk(room.to_global(sides[i % 2]), 0.35, 4.0)
+		if await hands.walk(room.to_global(Vector3(0, 0, -1.2)), 0.35, 4.0) and await hands.walk(room.to_global(Vector3(0, 0, 0.9)), 0.35, 4.0):
+			break
+	if inside.call() and not dead:
+		stuck += 1
+		_say("   trouble: cannot leave the lamp room, at %s" % _here())
+	hands.queue_free()
+	_hands(true)
 
 ## Solves the puzzle in a room with mouse and keys. In and out are places to pass on the way, in the room's own terms.
 func _by_hand(room: PuzzleRoom, ways_in: Array, ways_out: Array) -> void:
@@ -348,6 +392,9 @@ func _by_hand(room: PuzzleRoom, ways_in: Array, ways_out: Array) -> void:
 	for at: Vector3 in ways_out + [Vector3(0, 0, -1.2), Vector3(0, 0, 0.9)]:
 		if not await hands.walk(room.to_global(at)):
 			hands.trouble.append("cannot walk out by %s, at %s" % [at, _here()])
+	# Killed at the puzzle by somebody who came after it: a death, which the walk tells by itself, and no trouble with the room
+	if dead:
+		hands.trouble.clear()
 	for t: String in hands.trouble:
 		_say("   trouble: %s" % t)
 	stuck += hands.trouble.size()
