@@ -180,10 +180,18 @@ func _banks(m: Mold, rng: RandomNumberGenerator) -> void:
 			q.y = _bank_top(((q - heap) / Vector3(0.8, 1, 1.15)).length()) * big - 0.03
 			for b in 3:
 				m.tube("turf2" if k % 2 else "heather", [q, q + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(0.1, 0.26), rng.randf_range(-0.1, 0.1))], [0.008, 0.001], 3, false)
+		# As solid as it looks: knee high, and a slope on either side that anybody walks over
+		for s: float in [-1.0, 1.0]:
+			_slope(m, heap + Vector3.UP * 0.42, -a if s > 0.0 else PI - a, 0.75, 1.3)
+	# The ground outside is up to 0.8 m lower than the turf (the path from the west): a slope at the edge, and one step below it
 	for s: float in [-1.0, 1.0]:
-		m.solid_box(Vector3(0.3, 2.0, 16.6), Vector3(s * 8.15, 1.0, -8.0), &"stone")
-		m.solid_box(Vector3(7.2, 2.0, 0.3), Vector3(s * 4.6, 1.0, 0.15), &"stone")
-	m.solid_box(Vector3(16.6, 2.0, 0.3), Vector3(0, 1.0, -16.15), &"stone")
+		_slope(m, Vector3(s * 8.3, 0, -8.0), 0.0 if s > 0.0 else PI, 0.7, 16.6)
+	_slope(m, Vector3(0, 0, -16.3), PI * 0.5, 0.7, 16.6)
+
+## Something to walk on that falls away from `top` at 40 degrees, `long` metres; `yaw` 0 is towards +X.
+func _slope(m: Mold, top: Vector3, yaw: float, long: float, wide: float) -> void:
+	var tilt := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, deg_to_rad(-40.0))
+	m.solid_box(Vector3(long, 0.3, wide), Transform3D(tilt, top + tilt * Vector3(long * 0.5, -0.15, 0)), &"stone")
 
 ## How high a bank is so far from its middle. The same outline as the lathe above.
 func _bank_top(far: float) -> float:

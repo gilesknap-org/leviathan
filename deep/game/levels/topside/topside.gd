@@ -297,11 +297,14 @@ func _stone() -> void:
 		if stones.has(s.position.snapped(Vector3.ONE * 0.01)):
 			s.reparent(body)
 
-## The settlers' stones stand here themselves until the puzzle brings its own.
+## The settlers' stones stand here themselves until the puzzle brings its own. What is solid of them goes too: it lies in Geo's common body.
 func _ring() -> void:
 	var room := find_child("Puzzle_ring")
 	if ResourceLoader.exists("res://puzzles/ring/ring.tscn"):
 		for m: Node3D in get_tree().get_nodes_in_group(&"own_ring"):
+			for s: CollisionShape3D in get_node("Geo").find_children("*", "CollisionShape3D", true, false):
+				if s.global_position.is_equal_approx(m.global_position):
+					s.queue_free()
 			m.queue_free()
 	elif room:
 		for c in room.get_children():
