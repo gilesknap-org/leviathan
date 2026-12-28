@@ -1,6 +1,6 @@
 # Station Nine: player guide
 
-Play the story on your own, or play the first chapter, Station Nine, together. Expect dark places, sudden noises and some gore.
+Play the whole story on your own or with a second player. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
 Each new place can take a minute or two to load. It’s much quicker next time.
 
@@ -62,10 +62,20 @@ or while moving in another direction, to dash. Changing layout resets your contr
 - Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
 - Look around. Hidden places hold useful things, and benches turn red amber into better gear.
 
+## Finding your way
+
+After Station Nine you reach the Kettle, a warm canteen with people to talk to. Have a meal. It’ll help you in the next level.
+Stairs lead up to Halden Heights. The cable car goes down to the Workings. It costs three tokens, which you win in Halden Heights.
+
+You can walk back to places you’ve already visited. The Kettle’s lift goes up to Station Nine, and its stairs and cable car work both ways. Later places have ways back too, but a few drops only go one way.
+With two players, go through the door together. Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you
+used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title
+screen to pick up the story where you left off.
+
 ## Two players
 
-You’ll need a computer each. In Station Nine, some rooms take both of you to get through.
-Both computers need to be on the same home network, and both need the same version of the game. Choose **Two players** to see which version each has.
+You’ll need a computer each. You can play the whole story together. Some rooms take both of you to get through.
+Both computers need to be on the same home network, and both need the same version of the game. You’ll find the version number in the bottom right corner of the title screen.
 
 1. **On the first computer**, choose **Two players > Host a game**. This player is Marlow. Leave this screen open.
 2. **On the second computer**, choose **Two players > Join a game**, then pick the game in the list. This player is Moss.
@@ -107,15 +117,12 @@ To stop, wait for **Progress saved**, then choose **Pause > Return to title scre
 You lose anything since the last save. Choose **Continue** to pick up where you saved.
 There’s one saved game. **New game** replaces it.
 
+Saves from earlier versions still work. See WHAT IS NEW.txt for details.
+
 ## Playing a chapter again
 
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
-
-You can walk back to places you’ve already visited. With two players, go through the door together.
-Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you
-used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title
-screen to pick up the story where you left off.
 
 ## If it runs slowly
 

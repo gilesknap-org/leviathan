@@ -76,7 +76,7 @@ func _ready() -> void:
 func _stamp() -> void:
 	if not FileAccess.file_exists("res://build.txt"):
 		return
-	var l := Look.label(FileAccess.get_file_as_string("res://build.txt").strip_edges(), 15, Look.DIM)
+	var l := Look.label(FileAccess.get_file_as_string("res://build.txt").strip_edges(), 22, Look.DIM)
 	l.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 44)
 	l.grow_horizontal = GROW_DIRECTION_BEGIN
 	l.grow_vertical = GROW_DIRECTION_BEGIN

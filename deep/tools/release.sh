@@ -77,8 +77,10 @@ cp "$linux/StationNine.pck" "$windows/Station Nine.pck"
 cmp "$linux/StationNine.pck" "$windows/Station Nine.pck" || die "the two packs differ"
 cp "$here"/release/linux/* "$linux/"
 cp "$here/../docs/PLAYER_GUIDE.md" "$linux/PLAYER GUIDE.txt"
+cp "$here/../docs/WHATS_NEW.md" "$linux/WHAT IS NEW.txt"
 sed 's/$/\r/' "$here/release/windows/READ ME FIRST.txt" > "$windows/READ ME FIRST.txt"
 sed 's/$/\r/' "$here/../docs/PLAYER_GUIDE.md" > "$windows/PLAYER GUIDE.txt"
+sed 's/$/\r/' "$here/../docs/WHATS_NEW.md" > "$windows/WHAT IS NEW.txt"
 echo "$version" | tee "$linux/version.txt" > "$windows/version.txt"
 
 # ---- does the pack hold what the scenes say? ----
