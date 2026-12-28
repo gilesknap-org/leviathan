@@ -431,13 +431,14 @@ const ON_CHART := Vector3(-0.09, 2.38, -2.4)
 const TULLY_LOOK := [[0.0, 0.0, OUT], [3.0, 0.6, US], [5.5, 0.5, Vector3(-0.82, 2.7, -2.9)], [7.95, 0.6, US], [10.4, 0.8, OUT], [13.9, 0.5, ON_CHART], [14.9, 0.6, US],
 	[17.0, 0.8, OUT], [19.6, 0.7, ON_CHART], [24.2, 0.7, US], [26.6, 0.8, OUT], [28.8, 0.7, ON_CHART], [31.2, 0.6, US], [33.4, 0.8, OUT],
 	[42.1, 0.5, US], [44.4, 0.8, OUT], [48.2, 0.5, US], [50.0, 0.6, OUT]]
-const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.05, 0.2, -0.12)], [33.6, 1.0, Vector3(0.36, 0.2, -0.24)], [44.0, 0.9, Vector3(0.05, 0.2, -0.12)], [44.8, 0.5, Vector3.ZERO]]
+const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.05, 0.2, -0.12)], [33.6, 1.0, Vector3(0.36, 0.2, -0.36)], [41.1, 0.8, Vector3(0.36, 0.2, -0.24)], [44.0, 0.9, Vector3(0.05, 0.2, -0.12)], [44.8, 0.5, Vector3.ZERO]]
 ## How far the arms are held otherwise than the clips have them, in degrees, forward and up: right shoulder, right elbow, left shoulder,
-## left elbow. Clear of the chart board and the console, and over the taller crate; from the step down from it to the end the right one is drawn back.
-## At 21 it lets Marlow's arm go back over the chart, at 43 it stays over the hand on the wheel.
-const TULLY_ARMS := [[0.0, 0.0, Vector4(0, 16, -12, 4)], [20.7, 0.4, Vector4(-14, 12, -12, 4)], [21.4, 0.5, Vector4(0, 16, -12, 4)],
-	[34.6, 0.6, Vector4(0, 0, -12, 4)], [41.6, 0.8, Vector4(0, 20, -18, -8)],
-	[44.1, 0.6, Vector4(-22, -3, -18, -8)], [45.2, 0.8, Vector4(-23, -4, 0, 0)]]
+## left elbow. Clear of the chart board, the console and the taller crate; where a hand swings up past the edge of the board, or down, it is
+## drawn back for that moment. At 21 it lets Marlow's arm go back over the chart, at 43 it stays over the hand on the wheel.
+const TULLY_ARMS := [[0.0, 0.0, Vector4(0, 16, -12, 4)], [2.8, 0.4, Vector4(-22, 33, -12, 4)], [3.45, 0.4, Vector4(0, 16, -12, 4)],
+	[4.4, 0.35, Vector4(-20, 21, -12, 4)], [5.5, 0.4, Vector4(0, 16, -12, 4)], [20.7, 0.4, Vector4(-14, 12, -12, 4)], [21.4, 0.5, Vector4(0, 16, -12, 4)],
+	[27.2, 0.4, Vector4(0, 36, -12, 4)], [27.76, 0.15, Vector4(0, 16, -12, 4)], [34.6, 0.6, Vector4(0, 0, -17, 0)], [41.6, 0.8, Vector4(0, 20, -18, -8)],
+	[44.1, 0.6, Vector4(-38, -4, -18, -8)], [45.2, 0.8, Vector4(-38, -4, 0, 0)]]
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 ## The claw ends a little under the lamp it means; its tip lies to the right of the joint that is aimed. In radians.
