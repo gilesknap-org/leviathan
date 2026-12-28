@@ -150,7 +150,7 @@ def hub(P):
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
     L.node("UpgradeBench", (33.0, 0, 18.25), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
     L.pickup("shells", 33.0, 0.98, 19.65, 6, name="RelayShells"); L.pickup("rivets", 37.0, 0.05, 19.8, 30, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
-    L.log("LogWho", 35.42, 0.785, 23.02, "Telex, head office to Relay Four", TEXT["who"])
+    L.log("LogWho", 35.0, 0.787, 23.12, "Telex, head office to Relay Four", TEXT["who"])
     L.log("LogSurvey", 34.4, 0.995, 16.9, "Site survey, first page", TEXT["survey"], pitch=21.8)
 
 

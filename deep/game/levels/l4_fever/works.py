@@ -92,7 +92,7 @@ def relay(L, W):
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
     names.over(L, "RELAY FOUR", 32, 22, "e", up=3.27, h=0.4, aside=-0.45)
     for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump_spare_dismantled", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
-            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("papers", 34.9, 0.785, 23.2, 10), ("mug", 34.5, 0.785, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("papers", 34.55, 0.004, 22.2, 10), ("mug", 34.5, 0.785, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
             ("late_letter", 35.68, 0.785, 23.04, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
         L.piece(n, x, y, z, yaw)
     m = solids.Mesh()
