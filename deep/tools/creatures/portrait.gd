@@ -1,0 +1,219 @@
+extends SceneTree
+# SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync \
+#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|quick|bench|studio|field] [locations.json]
+# Each location is [name, floor x, y, z, camera yaw, facing offset]. Camera looks down -Z at yaw zero.
+
+const STATION := [["canteen", 4.8, 0, -37.5, 0, -25], ["shop", 31.8, 0, -27.6, 90, 40],
+		["pump", 34, -4, -73.0, 0, 150]]
+const RS := RenderingServer
+var cam := Camera3D.new()
+var actor: Node3D
+var player: AnimationPlayer
+var out: String
+var height: float
+var info: Dictionary
+var creature: String
+var mode: String
+var studio := Node3D.new()
+var scene: PackedScene
+var rid: RID
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	seed(5025)
+	creature = args[0]
+	out = args[1]
+	mode = args[2] if args.size() > 2 else "all"
+	DirAccess.make_dir_recursive_absolute(out)
+	var settings := root.get_node_or_null("Settings")
+	if settings:
+		settings.volatile = true
+		settings.put(&"resolution", 1.0)
+	Quality.set_tier(Quality.HIGH, self)
+	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
+		layer.hide()
+	root.add_child(cam)
+	cam.current = true
+	cam.far = 900
+	cam.fov = 74
+	rid = root.get_viewport_rid()
+	await process_frame
+	RS.viewport_set_measure_render_time(rid, true)
+	print("CAPTURE ", root.size, " scale ", root.scaling_3d_scale, " High ", RS.get_video_adapter_name())
+	var base := "res://models/creatures/" + creature
+	info = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+	height = info.height
+	scene = load(base + ".glb")
+	actor = scene.instantiate()
+	root.add_child(actor)
+	player = actor.find_children("*", "AnimationPlayer", true, false)[0]
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_pose("idle", .05)
+	var sk: Skeleton3D = actor.find_children("*", "Skeleton3D", true, false)[0]
+	for part in BodyMap.parts(creature, sk, [], sk.find_bone("head") if "head" in info.get("weak_bones", []) else -1):
+		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
+	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
+		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())
+	if mode != "field":
+		await _studio()
+	if mode in ["all", "bench", "field"]:
+		var layout: Dictionary = {"level": "l1_station", "sites": STATION}
+		if args.size() > 3:
+			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
+		await _location(layout.level, layout.sites)
+	print("DONE ", creature)
+	quit()
+
+func _pose(clip: String, fraction: float) -> void:
+	player.play(clip)
+	player.seek(player.current_animation_length * fraction, true)
+	player.advance(0.)
+
+func _save(label: String) -> void:
+	for i in 4:
+		RS.force_draw(false, 1./60)
+	await process_frame
+	await RS.frame_post_draw
+	var img := root.get_texture().get_image()
+	if img.save_jpg(out.path_join(label + ".jpg"), .97) != OK:
+		push_error("Could not save " + label)
+		quit(1)
+	print("SHOT ", label)
+
+func _studio() -> void:
+	root.add_child(studio)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("343a41")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("e0e7ef")
+	env.ambient_light_energy = .32
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_radius = .36
+	env.ssao_intensity = 2.1
+	cam.environment = env
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(150,150)
+	floor_mesh.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("505961")
+	mat.roughness = .84
+	floor_mesh.material_override = mat
+	studio.add_child(floor_mesh)
+	for spec in [[Vector3(-48, -38, 0), 1.45, "fff2df"], [Vector3(-21, 146, 0), 2.0, "c2ddff"]]:
+		var light := DirectionalLight3D.new()
+		light.rotation_degrees = spec[0]
+		light.light_energy = spec[1]
+		light.light_color = Color(spec[2])
+		light.shadow_enabled = true
+		light.light_angular_distance = 5
+		light.directional_shadow_max_distance = 35
+		studio.add_child(light)
+	await process_frame
+	for dist: float in [1., 2.5, 6., 10., 15., 25.]:
+		if mode == "quick" and dist > 2.5:
+			continue
+		var tag := str(int(dist)) if dist == floorf(dist) else str(dist)
+		var focus := Vector3.UP * height * (.76 if dist == 1. and height > 1.6 else .52)
+		cam.look_at_from_position(focus + Vector3(0, .28 if height < .85 else .105, 1).normalized() * dist, focus)
+		for yaw: int in [0, 40, 90, 180]:
+			actor.rotation_degrees.y = 180 + yaw
+			if yaw == 40:
+				await _measure("lod_" + tag, false)
+			if mode != "bench" and dist not in [10.,25.]:
+				await _save("studio_%s_%03d" % [tag, yaw])
+	if mode in ["all", "studio"]:
+		for clip: String in ["walk", "run", "attack_a", "hit", "death_a"]:
+			if not player.has_animation(clip):
+				push_warning("Missing " + clip)
+				continue
+			actor.rotation_degrees.y = 225
+			var centre := Vector3.UP * height * (.38 if clip == "death_a" else .53)
+			var distance := maxf(1.36, height * 1.05) * (1.38 if clip == "death_a" else 1.)
+			cam.look_at_from_position(centre + Vector3(0,.23,1).normalized() * distance, centre)
+			for frame in 8:
+				_pose(clip, frame / (8. if info[clip].get("loop", false) else 7.))
+				await _save("%s_%d" % [clip, frame])
+		_pose("idle", .05)
+	cam.environment = null
+	studio.queue_free()
+	await process_frame
+
+func _measure(label: String, field: bool) -> void:
+	await process_frame
+	for i in (85 if field else 12):
+		RS.force_draw(false, .011)
+	var times: Array[float] = []
+	for i in (55 if field else 9):
+		RS.force_draw(false, .011)
+		times.append(RS.viewport_get_measured_render_time_gpu(rid))
+	times.sort()
+	print("BENCH %s gpu %.3f ms | %d prim | %d draws | texture %.2f MiB | video %.2f MiB" %
+		[label, times[times.size()/2], RS.get_rendering_info(RS.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		RS.get_rendering_info(RS.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RS.get_rendering_info(RS.RENDERING_INFO_TEXTURE_MEM_USED)/1048576., RS.get_rendering_info(RS.RENDERING_INFO_VIDEO_MEM_USED)/1048576.])
+
+func _location(level_id: String, sites: Array) -> void:
+	var level := (load("res://levels/%s/%s.tscn" % [level_id, level_id]) as PackedScene).instantiate()
+	if "viewing" in level:
+		level.set("viewing", true)
+	level.set("intro_cutscene", &"")
+	root.add_child(level)
+	current_scene = level
+	await process_frame
+	Quality.set_tier(Quality.HIGH, self)
+	RS.viewport_set_measure_render_time(rid, true)
+	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
+		layer.hide()
+	var lamp := SpotLight3D.new()
+	lamp.position = Vector3(.16, -.14, -.05)
+	lamp.light_color = Color("ffe9c8")
+	lamp.light_energy = 5.5
+	lamp.spot_range = 26
+	lamp.spot_angle = 27
+	lamp.spot_angle_attenuation = 1.4
+	lamp.spot_attenuation = 1.1
+	lamp.shadow_enabled = true
+	lamp.shadow_bias = .04
+	lamp.light_volumetric_fog_energy = .35
+	lamp.light_cull_mask = 0xFFFFF & ~WeaponHands.LAYER
+	cam.add_child(lamp)
+	for site: Array in sites:
+		actor.position = Vector3(site[1],site[2],site[3])
+		actor.rotation_degrees.y = 180 + site[4] + site[5]
+		var facing := Basis(Vector3.UP, deg_to_rad(site[4]))
+		var focus := actor.position + Vector3.UP * .52 * height
+		cam.look_at_from_position(actor.position + facing * Vector3(0,1.55,maxf(2.5, height * 1.1)), focus)
+		cam.make_current()
+		if WorldFx.current:
+			WorldFx.current.time = 0.
+		for i in 75:
+			await process_frame
+		level.process_mode = Node.PROCESS_MODE_DISABLED
+		var wall := PhysicsRayQueryParameters3D.create(cam.position, cam.position - cam.basis.z * PlayerView.LAMP_NEAR, Layers.WORLD)
+		var hit := cam.get_world_3d().direct_space_state.intersect_ray(wall)
+		lamp.light_energy = 5.5 * (lerpf(.22, 1., cam.position.distance_to(hit.position)/PlayerView.LAMP_NEAR) if hit else 1.)
+		for on in [false, true]:
+			lamp.visible = on
+			if mode != "bench":
+				await _save(site[0] + ("_lit" if on else "_dark"))
+		var group := Node3D.new()
+		root.add_child(group)
+		var count := 5 if height < .85 else 3
+		for i in count - 1:
+			var copy := scene.instantiate() as Node3D
+			group.add_child(copy)
+			copy.transform = actor.transform
+			copy.position += facing * Vector3((1 if i%2 else -1) * (1.15 + .18*i), 0, -.42 - .53*i)
+			var anim: AnimationPlayer = copy.find_children("*", "AnimationPlayer", true, false)[0]
+			anim.play("run")
+			anim.seek(.11*i, true)
+			anim.pause()
+		await _measure("%s_%dx" % [site[0], count], true)
+		group.queue_free()
+		level.process_mode = Node.PROCESS_MODE_INHERIT
