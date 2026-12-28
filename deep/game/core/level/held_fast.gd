@@ -44,15 +44,12 @@ func _physics_process(delta: float) -> void:
 		_off = Vector3.INF
 		return
 	var at := player.global_position
-	if _trail.is_empty():
-		_trail.append(at)
 	if _off == Vector3.INF or _flat(at - _off) > WIDE or _on_path(player):
 		_off = at
 		_about = 0.0
 	elif player.motor.input_vector().length() >= 0.3:
 		_about += LOOK
 		if _about > LONGER:
-			_off = Vector3.INF
 			_put_back(player)
 			_begin(player.global_position)
 			return
@@ -109,11 +106,13 @@ func _by_somebody(player: Player) -> bool:
 			return true
 	return false
 
-## Each time further back along the trail, if they are held again before they have walked on.
+## Each time further back along the trail, if they are held again before they have walked on. Who came to be there without walking,
+## beside a partner who is held, has none: back to where the level puts whoever comes.
 func _put_back(player: Player) -> void:
-	while _trail.size() > 1 and _trail[-1].distance_to(player.global_position) < OFF:
+	_off = Vector3.INF
+	while _trail and _trail[-1].distance_to(player.global_position) < OFF:
 		_trail.pop_back()
-	var to: Vector3 = _trail.pop_back() if _trail.size() > 1 else _trail[0]
+	var to: Vector3 = _trail.pop_back() if _trail else (Game.level as Level)._start_transform().origin
 	player.velocity = Vector3.ZERO
 	player.global_position = to + Vector3.UP * 0.1
 	player.reset_physics_interpolation()
