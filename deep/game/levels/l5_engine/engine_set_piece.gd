@@ -1,7 +1,7 @@
 class_name EngineSetPiece extends Node3D
 # A model from models/setpieces that may not have arrived yet. Until it has, the named meshes of this level stand in for it.
 
-## Name of the .glb, without ending.
+## The .glb, by its whole path.
 @export var model := ""
 ## Meshes under Geo that it replaces.
 @export var stands_in: PackedStringArray = PackedStringArray()
@@ -9,10 +9,9 @@ class_name EngineSetPiece extends Node3D
 var real: Node3D
 
 func _ready() -> void:
-	var path := "res://models/setpieces/%s.glb" % model
-	if not ResourceLoader.exists(path):
+	if not ResourceLoader.exists(model):
 		return
-	real = (load(path) as PackedScene).instantiate()
+	real = (load(model) as PackedScene).instantiate()
 	add_child(real)
 	for id in stands_in:
 		var own := Game.level.find_child(id, true, false) as Node3D

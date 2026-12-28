@@ -51,7 +51,7 @@ func _ready() -> void:
 		add_child(lamp)
 		_lamps.append(lamp)
 	piece = EngineSetPiece.new()
-	piece.model = "heart"
+	piece.model = "res://models/setpieces/heart.glb"
 	piece.stands_in = ["Heart"]
 	add_child(piece)
 	if piece.real:
