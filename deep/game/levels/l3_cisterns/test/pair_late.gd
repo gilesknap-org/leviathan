@@ -1,6 +1,6 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # What goes wrong between two in the Cisterns when one of them comes late, stands elsewhere, or reaches for the same thing.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip   or rest, pump, her, stand, awake, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip   or grab, rest, pump, her, stand, awake, joined by +
 
 var _port := 0
 
@@ -64,6 +64,31 @@ func _strip() -> void:
 		_put(p.to_global(Vector3(0.5, 0.1, 6.0)))
 	await _secs(1.0)
 	_good(two.is_visible_in_tree() and two.value == 6, "left behind it hangs where it was")
+
+## Both reach for the same strip in the same moment, ten times. The host hangs it back before the news of the guest's hand is there,
+## and the guest, who still holds it, has to give it back: once all is quiet no strip is missing on either side.
+func _grab() -> void:
+	var room := _find("Puzzle_cards") as PuzzleRoom
+	await _come_to(room)
+	_good(await _until(func() -> bool: return room.built() and room.get_child(0) is CardsPuzzle, 20.0), "the room is there")
+	var p := room.get_child(0) as CardsPuzzle
+	_put(p.to_global(Vector3(1.2 if host else 0.0, 0.1, -1.6)))
+	_good(await _ticks_until(func() -> bool: return p._inside.size() == 2, 6.0), "both are in it")
+	var gone := 0
+	for turn in 10:
+		var it := p.strip(CardsPuzzle.CARDS[turn % CardsPuzzle.CARDS.size()])
+		var theirs: float = await _swap("grab%d" % turn, Coop.clock())
+		var when := maxf(theirs, Coop.clock()) + 0.6
+		await _ticks_until(func() -> bool: return Coop.clock() >= when, 4.0)
+		p.pegs.pick(it, _player)
+		await _secs(0.03 * (turn % 3) if host else 1.0)
+		if p.pegs.held:
+			p.pegs.put(it.value)
+		await _meet("grabbed%d" % turn)
+		if not await _ticks_until(func() -> bool: return p.pegs.theirs == null and it.is_visible_in_tree(), 12.0):
+			gone += 1
+			p.pegs.they_drop()
+	_good(gone == 0, "after ten grabs at once nothing is missing: %d were" % gone)
 
 # ---- a hunter in a place to think ---------------------------------------
 
