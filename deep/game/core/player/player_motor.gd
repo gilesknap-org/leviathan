@@ -6,6 +6,8 @@ signal jumped
 signal landed(speed: float)
 signal dashed
 signal slid
+## Was held between floor and roof, and ducks to get out.
+signal caught
 
 enum Mode { WALK, SLIDE, DASH, MANTLE, LADDER, HOOK }
 
@@ -39,6 +41,8 @@ const EYE_CROUCHED := 0.96
 const CLEARANCE := 0.12
 const PROBE := 0.14
 const RADIUS := 0.34
+const CAUGHT_TIME := 0.2
+const DUCK_TIME := 0.5
 const MANTLE_REACH := 0.75
 const MANTLE_MAX := 2.15
 
@@ -61,6 +65,10 @@ var stride := 0.0
 var eye := EYE
 var eye_was := EYE
 
+# Held between floor and roof: where, for how long, and below 0 how long one still stays down
+var _caught_at := Vector3.INF
+var _caught := 0.0
+var _ducked := false
 # Pushing on, and got nowhere last tick
 var _snagged := false
 var _step_debt := 0.0
@@ -214,6 +222,58 @@ func _walk(delta: float) -> void:
 		return
 	crouched = _crouch_held or (crouched and not _can_rise())
 	_move(v, delta, true)
+	_mind_the_gap(wish, delta)
+
+## Upright in a gap just as high as the body one is held fast, whichever way one pushes, and only ducking gets one out.
+## So whoever pushes on there without moving at all ducks by themselves, and stays down until there is room again.
+func _mind_the_gap(wish: Vector3, delta: float) -> void:
+	if _ducked:
+		_caught = minf(_caught + delta, 0.0)
+		_ducked = crouched
+		return
+	var here := body.global_position
+	if crouched or wish.length() < 0.3 or here.distance_to(_caught_at) > 0.06:
+		_caught_at = here
+		_caught = 0.0
+	elif on_ground and wading < 0.45 and _under_a_roof():
+		_caught += delta
+		if _caught < CAUGHT_TIME:
+			return
+		_caught = 0.0
+		if _held_fast():
+			_caught = -DUCK_TIME
+			_ducked = true
+			crouched = true
+			caught.emit()
+
+## No way on, nor back: tried with the real step, for no sum tells it as surely. Where one can still step back it is only a wall,
+## or a roof that comes down.
+func _held_fast() -> bool:
+	const TICKS := 4
+	var here := body.global_transform
+	var v := body.velocity
+	var far := 0.0
+	for k in 8:
+		for i in TICKS:
+			body.velocity = Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0) * 5.0
+			body.move_and_slide()
+		far = maxf(far, body.global_position.distance_to(here.origin))
+		body.global_transform = here
+		if far > 0.1:
+			break
+	# So that it knows again what it stands on
+	body.velocity = Vector3.ZERO
+	body.move_and_slide()
+	body.global_transform = here
+	body.velocity = v
+	return far < 0.1
+
+func _under_a_roof() -> bool:
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		if hit.get_normal().y < -0.5 and not hit.get_collider() is RigidBody3D and not hit.get_collider() is CharacterBody3D:
+			return true
+	return false
 
 func _jump(v: Vector3) -> void:
 	_buffer = 0.0
@@ -453,6 +513,8 @@ func _set_height(value: float) -> void:
 	_shape.position.y = value * 0.5
 
 func _can_rise() -> bool:
+	if _ducked:
+		return _caught >= 0.0 and _fits(body.global_position + Vector3.UP * 0.03, STAND_HEIGHT + 0.1)
 	return height > STAND_HEIGHT - 0.02 or _fits(body.global_position + Vector3.UP * 0.03, STAND_HEIGHT)
 
 func _fits(feet: Vector3, tall: float, mask := Layers.WORLD) -> bool:
