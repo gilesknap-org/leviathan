@@ -2320,7 +2320,7 @@ travel = Vector3(0, -9.75, -13)
 speed = 3.4
 
 [node name="Note122" type="Node3D" parent="Play" unique_id=1550251249 groups=["stage>=1"]]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 2.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.14, 2.5)
 script = ExtResource("21_vga8y")
 text = "THE THUMP
 
@@ -2332,7 +2332,7 @@ high = 0.34
 style = "sign"
 
 [node name="Note123" type="Node3D" parent="Play" unique_id=1019872169 groups=["stage>=2"]]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 3.02)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.14, 3.02)
 script = ExtResource("21_vga8y")
 text = "THE THUMP
 
@@ -2344,7 +2344,7 @@ high = 0.34
 style = "sign"
 
 [node name="Note124" type="Node3D" parent="Play" unique_id=725467205 groups=["stage>=3"]]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 3.54)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.14, 3.54)
 script = ExtResource("21_vga8y")
 text = "THE THUMP
 

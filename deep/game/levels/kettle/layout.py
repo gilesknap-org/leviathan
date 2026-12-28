@@ -549,12 +549,12 @@ def lived_in(L):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
     pic("photo_frame", 0.32, 1.405, 9.11, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
-    # Kit's three theories, one a visit. Each is crossed out by the next
+    # Kit's three theories, one a visit, under the bookshelf. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):
-        note(L, text, 13.955, 2.28, 2.5 + i * 0.52, 90, (0.44, 0.34), "sign", when=when)
+        note(L, text, 13.955, 2.14, 2.5 + i * 0.52, 90, (0.44, 0.34), "sign", when=when)
         if i < 2:
             m = Mesh(); z = 2.5 + i * 0.52
-            m.beam("paint_red", (13.94, 2.13, z - 0.19), (13.94, 2.43, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005); m.beam("paint_red", (13.94, 2.43, z - 0.19), (13.94, 2.13, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005)
+            m.beam("paint_red", (13.94, 1.99, z - 0.19), (13.94, 2.29, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005); m.beam("paint_red", (13.94, 2.29, z - 0.19), (13.94, 1.99, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005)
             L.mesh(m, solid=False, name="CrossedOut", group=f"stage>={i + 2}")
     L.piece("chair", 8.35, 0, 0.95, 35, group="saved_anselm")
     # Anselm knits. By the third visit he has been at the chairs
