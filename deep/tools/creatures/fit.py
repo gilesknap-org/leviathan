@@ -66,20 +66,24 @@ def nearest(a, b, tris):
     return np.fromiter((tree.find_nearest(p)[3] for p in a), np.float32, len(a))
 
 
-old, new = map(Path, sys.argv[sys.argv.index("--")+1:])
-assert tracks(old) == tracks(new), "rest rig or animation differs"
-print("Identical nodes, inverse binds, channels and samples")
-a, fa = poses(old)
-b, fb = poses(new)
-assert a.keys() == b.keys() and len(fa) == len(fb)
-worst = 0
-for label in sorted(set(key[0] for key in a)):
-    ds = []
-    for k in a:
-        if k[0] == label:
-            for left, right, ta, tb in zip(a[k], b[k], fa, fb):
-                ds.extend([nearest(left, right, tb), nearest(right, left, ta)])
-    q = np.quantile(np.concatenate(ds), [.5,.95,.999,1])
-    worst = max(worst, q[-1])
-    print(label, "median, p95, p99.9, max (mm)", np.round(q*1000, 2), flush=True)
-print("Overall max mm", round(worst*1000, 2))
+def check(old, new):
+    assert tracks(old) == tracks(new), "rest rig or animation differs"
+    print("Identical nodes, inverse binds, channels and samples")
+    a, fa = poses(old)
+    b, fb = poses(new)
+    assert a.keys() == b.keys() and len(fa) == len(fb)
+    worst = 0
+    for label in sorted(set(key[0] for key in a)):
+        ds = []
+        for k in a:
+            if k[0] == label:
+                for left, right, ta, tb in zip(a[k], b[k], fa, fb):
+                    ds.extend([nearest(left, right, tb), nearest(right, left, ta)])
+        q = np.quantile(np.concatenate(ds), [.5,.95,.999,1])
+        worst = max(worst, q[-1])
+        print(label, "median, p95, p99.9, max (mm)", np.round(q*1000, 2), flush=True)
+    print("Overall max mm", round(worst*1000, 2))
+
+
+if __name__ == "__main__":
+    check(*map(Path, sys.argv[sys.argv.index("--")+1:]))

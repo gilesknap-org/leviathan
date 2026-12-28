@@ -74,4 +74,12 @@ if __name__ == "__main__":
     build.load(name)
     fresh = build.CACHE / (name + "_skin.glb")
     build.export(fresh)
-    target.write_bytes(replace(fresh, Path(args[0]) if args else target))
+    fresh.write_bytes(replace(fresh, Path(args[0]) if args else target))
+    if args:
+        from fit import check
+        check(Path(args[0]), fresh)
+    target.write_bytes(fresh.read_bytes())
+    if "turn" in args[1:]:
+        import runpy
+        sys.argv = [str(HERE / "verify.py"), "--", name, "turn"]
+        runpy.run_path(sys.argv[0], run_name="__main__")

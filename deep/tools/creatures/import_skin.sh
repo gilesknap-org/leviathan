@@ -4,14 +4,13 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 run=$here/../run.sh
-file=$here/../../game/models/creatures/${1:?creature}.glb
+# Keep the export and the animated comparison in one Blender process.
 "$run" blender "$here/reskin.py" "$@"
-if [[ -n ${2:-} ]]; then
-    "$run" blender "$here/fit.py" "$2" "$file"
-fi
 # The embedded files inherit their existing settings on scene reimport.
 python3 "$here/compress.py" "$1"
 "$run" import
-python3 "$here/compress.py" "$1"
-"$run" import
+if grep -q '"vram_texture": false' "$here"/../../game/models/creatures/"$1"_*.jpg.import; then
+    python3 "$here/compress.py" "$1"
+    "$run" import
+fi
 python3 "$here/inventory.py" "$1"
