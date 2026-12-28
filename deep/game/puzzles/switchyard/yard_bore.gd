@@ -113,11 +113,44 @@ func _clear_of(hole: AABB, here: Transform3D, points: PackedVector3Array, corner
 			kept.append_array(corners.slice(t, t + 3))
 	return kept
 
+## The bore and the wall round its mouth hide what lies behind them, as the rock did that was cut: the engine leaves it undrawn.
+func _hide_behind() -> void:
+	const OUT := HALF + 0.42
+	const TOP := CROWN + 0.4
+	const UNDER := -0.25
+	var points := PackedVector3Array()
+	var corners := PackedInt32Array()
+	var sheet := func(four: Array) -> void:
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			corners.append(points.size() + k)
+		points.append_array(PackedVector3Array(four))
+	var ring := func(s: float) -> Array:
+		return [at(s, -OUT, UNDER), at(s, -OUT, TOP), at(s, OUT, TOP), at(s, OUT, UNDER)]
+	var parts := ceili((long - FROM) / 1.5)
+	for i in parts:
+		var near: Array = ring.call(lerpf(FROM, long, float(i) / parts))
+		var far: Array = ring.call(lerpf(FROM, long, float(i + 1) / parts))
+		for k in 4:
+			sheet.call([near[k], near[(k + 1) % 4], far[(k + 1) % 4], far[k]])
+	sheet.call(ring.call(long))
+	var wall := func(z: float, z_to: float, y: float) -> void:
+		var x := dir * (12.0 + FROM)
+		sheet.call([Vector3(x, y, z), Vector3(x, 7.0, z), Vector3(x, 7.0, z_to), Vector3(x, y, z_to)])
+	wall.call(-16.0, SwitchyardPuzzle.MIDDLE - OUT, 0.0)
+	wall.call(SwitchyardPuzzle.MIDDLE + OUT, 0.0, 0.0)
+	wall.call(SwitchyardPuzzle.MIDDLE - OUT, SwitchyardPuzzle.MIDDLE + OUT, TOP)
+	var hides := OccluderInstance3D.new()
+	hides.name = "Hides"
+	hides.occluder = ArrayOccluder3D.new()
+	(hides.occluder as ArrayOccluder3D).set_arrays(points, corners)
+	parent.add_child(hides)
+
 func _begin() -> void:
 	parent = Node3D.new()
 	parent.name = "Bore" + title.capitalize()
 	room.add_child(parent)
 	_open_rock()
+	_hide_behind()
 
 # ---- where it goes -----------------------------------------------------
 
