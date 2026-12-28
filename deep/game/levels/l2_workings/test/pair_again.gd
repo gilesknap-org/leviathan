@@ -69,6 +69,63 @@ func _fuses() -> void:
 	_good(board.locked_text == "Two fuses missing", "the board says so: %s" % board.locked_text)
 	_good(WorldFx.current.has_power("leg1") and not WorldFx.current.has_power("leg2"), "one leg of the gantry has light")
 
+## What both see over the health (ui/carried.gd), whoever picks up or fits: also after a reload, and for a guest who comes back.
+## Asked for by itself, as it loads the level again: rooms=carried
+func _carried() -> void:
+	const NONE := Carried.MISSING
+	const HELD := Carried.HELD
+	const FITTED := Carried.FITTED
+	await _shows([], "before the first fuse")
+	if not host:
+		# The host believes only somebody who stands there
+		_put(Vector3(85.0, 4.7, -21.0))
+		await _secs(1.5)
+		Coop.people.use(_level.get_node("Play/FuseEast") as Pickup)
+	await _shows([HELD, NONE, NONE], "the guest has taken a fuse")
+	if not host:
+		_put(_level.board.global_position + Vector3(0.8, 0.3, 1.24))
+		await _secs(1.5)
+		Coop.people.use(_level.board)
+	await _shows([FITTED, NONE, NONE], "the guest has fitted it")
+	if host:
+		(_level.get_node("Play/FuseTimber") as Pickup).use(_player)
+	await _shows([FITTED, HELD, NONE], "the host has taken another")
+	if host:
+		Game.checkpoint_id = "Play/CheckFitEast"
+		_good(Game.save(), "saved")
+		(_level.get_node("Play/FuseSump") as Pickup).use(_player)
+	await _shows([FITTED, HELD, HELD], "and the third")
+	# Back to the save, which has not got the third
+	var was := _level.get_instance_id()
+	if host:
+		Game.retry(false)
+	_good(await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level.get_instance_id() != was and _both(), 90.0), "both have loaded again")
+	_level = Game.level
+	_player = _level.player
+	await _shows([FITTED, HELD, NONE], "loaded again")
+	if host:
+		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+		(_level.get_node("Play/FuseSump") as Pickup).use(_player)
+		_good(await _until(_both, 90.0), "and is back")
+	else:
+		await _secs(1.0)
+		Coop.leave()
+		await get_tree().create_timer(3.0).timeout
+		_good(await _join(port), "the guest is let in again")
+		_good(await _until(_both, 90.0), "and is in the level")
+		_level = Game.level
+		_player = _level.player
+	await _shows([FITTED, HELD, HELD], "late")
+	if host:
+		_level.call(&"_fit")
+	await _shows([FITTED, FITTED, FITTED], "all fitted")
+
+func _shows(want: Array, what: String) -> void:
+	await _meet(what)
+	var seen := ((_level.hud as Hud).vitals as Vitals).carried
+	_good(await _until(func() -> bool: return seen._now == want, 6.0), "%s: it shows %s, wanted %s" % [what, seen._now, want])
+	await _meet(what + ", seen")
+
 # ---- a fuse carried home ------------------------------------------------
 
 ## The guest has been in the yard before, and comes back to it with a fuse while the host stays behind: it is saved, and ambushed.

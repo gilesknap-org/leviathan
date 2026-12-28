@@ -47,6 +47,8 @@ func begin(camera: Camera3D) -> void:
 		camera.make_current()
 	set_process(true)
 	started.emit()
+	# Once whoever stages it has built the rest
+	(func() -> void: RestPaint.hold(self)).call_deferred()
 
 ## Silence before a line, in seconds.
 func pause_before(entry: Dictionary) -> float:

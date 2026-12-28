@@ -21,6 +21,7 @@ func _ready() -> void:
 	hold_time = 0.4
 	takes_all = true
 	_build()
+	RestPaint.hold(_leaf)
 	if way == "down":
 		Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
 			if id == KettleSlot.PAID and value and is_the_way():
