@@ -242,6 +242,7 @@ headless --fixed-fps 60 --script res://levels/heights/test/strays.gd -- skitter 
 # ---- with real fights: the player can die. A death is told, with the place and the cause, and the walk goes on from the save.
 # Stuck, not finished, or more than six deaths after one save is a failure.
 LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/l1_station/test/playthrough.gd -- retry=1 seed=1
+LAST=1 WANT="WALK end .*finished true" headless --fixed-fps 60 --script res://levels/heights/test/walk.gd -- honest=1 retry=1 seed=1
 LAST=1 WANT="FOOT end .*, FINISHED" headless --fixed-fps 60 --script res://levels/l2_workings/test/foot.gd -- mortal=1 retry=1 seed=1
 LAST=1 WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=choir retry=1 seed=1
 LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/topside/test/playthrough.gd -- retry=1 seed=1
