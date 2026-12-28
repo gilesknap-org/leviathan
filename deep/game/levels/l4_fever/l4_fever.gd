@@ -558,9 +558,10 @@ func _call_the_last() -> void:
 					_stalled[id] = 0.0
 					break
 
-## Standing at some edge and looking down at the player is not taking part, unless it can spit from there.
+## Standing at some edge and looking down at the player is not taking part, unless it can spit from there and reach them.
 func _takes_part(e: Enemy, zone: EncounterZone) -> bool:
-	return zone._in_play(e) and (e.id == &"spitter" or e.state != Enemy.State.HUNT or e.velocity.length() > 0.5)
+	var spits := e is Spitter and e.flat_distance(_nearest(e.global_position)) < (e as Spitter)._spit.far
+	return zone._in_play(e) and (spits or e.state != Enemy.State.HUNT or e.velocity.length() > 0.5)
 
 func _nearest(at: Vector3) -> Vector3:
 	var near := player.global_position
