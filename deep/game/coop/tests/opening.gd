@@ -117,7 +117,7 @@ func _start(word: String) -> void:
 		(hard._last_focus as Button).pressed.emit()
 		await _wait(0.3)
 		if _good(hard._child is ConfirmScreen, "it asks before the save is replaced"):
-			_button(hard._child, "Start again").pressed.emit()
+			_button(hard._child, "Start new game").pressed.emit()
 	await _until(func() -> bool: return Game.is_busy())
 	lobby.queue_free()
 

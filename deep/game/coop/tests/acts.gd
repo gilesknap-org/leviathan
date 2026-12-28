@@ -635,8 +635,11 @@ func friend() -> void:
 					var gap := w.flat_distance(me.global_position)
 					check(gap > 1.4 and gap < 7.0, "it steps back from the one it stands in (%.1f m)" % gap)
 				await meet("stood%d" % turn)
+			# It walks with whoever is nearest: both stand in one place
+			me.place(Transform3D(Basis(), Vector3(-4 if host else -5.5, 0.05, 17)))
+			await wait(0.3 + Coop.link.round_trip)
+			await meet("both aside")
 			if host:
-				me.place(Transform3D(Basis(), Vector3(-4, 0.05, 17)))
 				w.global_position = Vector3(9, 0.05, 10)
 				w._to(Enemy.State.IDLE)
 				await until(func() -> bool: return w.flat_distance(me.global_position) < 6.5, 10.0)
@@ -1098,7 +1101,7 @@ func hostile() -> void:
 		check(level.get_node("Door").is_open == was.door, "the door is as it was")
 		check(not Game.flags.has("evil") and Game.objective != "Evil", "so is the story")
 		check(Game.loadout.to_dict() == was.loadout, "and what the host carries")
-		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
+		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS + maxi(1, Meals.pockets(1)) and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
 	check(Coop.together(), "and the two are still together")
 	await meet("over")
 
@@ -2013,6 +2016,9 @@ func each() -> void:
 		var first: String = turn[0]
 		print("-- %s" % (first + " first" if first else "both at once"))
 		await _new_visit(first)
+		if first == "guest" and not host:
+			# The one from the last toast is still in the other pocket
+			Game.loadout.injectors = Loadout.MAX_INJECTORS + 1
 		var had := Game.loadout.injectors
 		await meet("hungry " + first)
 		if first:

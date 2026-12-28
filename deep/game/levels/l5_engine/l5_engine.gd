@@ -25,6 +25,8 @@ var bags: EngineBags
 var fight: EncounterZone
 var _allies: Array[Enemy] = []
 var _leaving := false
+## What it came to, as the host counted it when they went aboard.
+var _figures: Array = []
 var _quiet := 0.0
 ## Host: how far it is at the wound, for somebody who comes in the middle.
 var _stage := &""
@@ -75,6 +77,8 @@ func _start() -> void:
 		pair_pull.position = pull.position
 		pull.get_parent().add_child(pair_pull)
 	Coop.tale.readied.connect(_tell_newcomer)
+	Coop.tale.readied.connect(_ask_again)
+	Coop.partner_left.connect(_ask_again)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
 		if Coop.guest and id == &"cs_ending" and (_leaving or Game.flag(&"l5_out")):
 			_last_picture())
@@ -310,11 +314,16 @@ func _call_allies(prefix: String, where: Node) -> void:
 	if Coop.guest:
 		return                                   # the host's come over by themselves
 	for mark: Node3D in where.find_children(prefix + "*", "Marker3D", true, false):
+		# Who has fallen does not stand there again
+		var lost := StringName("l5_lost_" + String(mark.name))
+		if Game.flag(lost):
+			continue
 		var e: Enemy = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
 		$Play.add_child(e)
 		e.global_transform = mark.global_transform
 		e.reset_physics_interpolation()
 		_allies.append(e)
+		e.died.connect(func(_e: Enemy) -> void: Game.set_flag(lost))
 
 func _living() -> int:
 	return _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size()
@@ -442,6 +451,9 @@ func _may_pull() -> void:
 		pair_pull.wanted = true
 	else:
 		pull.enabled = true
+	_ask_to_pull()
+
+func _ask_to_pull() -> void:
 	Game.set_objective("Take turns to pull the bore out" if Coop.together() else "Pull the bore")
 
 func _pulled() -> void:
@@ -465,7 +477,7 @@ func _pulled() -> void:
 
 func _collar() -> void:
 	_say(&"rhythm")
-	Game.set_objective("Strike the collar in turn, nine seconds apart" if rhythm.in_two() else "Strike the collar three times, nine seconds apart")
+	_ask_to_strike(0)
 
 # ---- both machines -------------------------------------------------------------
 
@@ -500,6 +512,8 @@ func coop_told(what: StringName, value: Variant) -> void:
 			_risen = _risen or value == Coop.number(player)
 		&"aboard":
 			if Coop.guest:
+				if value is Array and value.size() == 4 and value.all(func(v: Variant) -> bool: return v is int):
+					_figures = value
 				_leaving = true
 				player.set_control(false)
 				hud.visible = false
@@ -552,10 +566,14 @@ func _hush(on: bool) -> void:
 func _on_stroke(count: int) -> void:
 	heart.stir(0.10 * count)
 	if count < EngineRhythm.STROKES:
-		var how := "Strike again when all nine lamps are lit"
-		if rhythm.in_two():
-			how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else "If you did not strike first, strike when all nine lamps are lit"
-		Game.set_objective(how)
+		_ask_to_strike(count)
+
+func _ask_to_strike(count: int) -> void:
+	var how := "Strike again when all nine lamps are lit" if count else "Strike the collar three times, nine seconds apart"
+	if rhythm.in_two():
+		how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else \
+				"If you did not strike first, strike when all nine lamps are lit" if count else "Strike the collar in turn, nine seconds apart"
+	Game.set_objective(how)
 
 ## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
 func _kept() -> void:
@@ -566,7 +584,21 @@ func _kept() -> void:
 
 func _chimes() -> void:
 	_say(&"words")
+	_ask_to_play()
+
+func _ask_to_play() -> void:
 	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
+
+## Host: somebody has left or come in, and what is asked of two is not what is asked of one. How far they are stays as it is.
+func _ask_again() -> void:
+	if Coop.guest:
+		return
+	if pair_pull and pair_pull.wanted:
+		_ask_to_pull()
+	elif _stage == &"rhythm" and rhythm.active:
+		_ask_to_strike(rhythm.count)
+	elif _stage == &"words" and words.at >= 0 and not Game.flag(&"l5_last_word"):
+		_ask_to_play()
 
 ## After GO there is no way back: until then they may look about as long as they like, and it is saved.
 func _on_word(which: int) -> void:
@@ -694,7 +726,9 @@ func _aboard() -> void:
 		return
 	_leaving = true
 	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + int(Game.flags.get("l5_wardens", _living())))
-	_say(&"aboard")
+	# Now, before either of them reads it: a guest's machine does not count what is killed
+	_figures = EngineTally.count()
+	_say(&"aboard", _figures)
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false
@@ -712,6 +746,7 @@ func _last_picture() -> void:
 	cam.make_current()
 	ending.hide()
 	var tally := EngineTally.new()
+	tally.figures = _figures
 	add_child(tally)
 	await tally.finished
 	hud.visible = true

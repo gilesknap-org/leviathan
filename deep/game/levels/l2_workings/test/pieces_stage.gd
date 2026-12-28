@@ -25,6 +25,7 @@ func play() -> int:
 		await _kept_on_the_floor()
 		await _afresh()
 		await _stuck_one()
+		await _in_the_rock()
 	if not only or "back" in only:
 		await _back_up()
 		await _back_from_a_save()
@@ -450,6 +451,39 @@ func _stuck_one() -> void:
 			break
 	_say(skitter.global_position.distance_to(lift.global_position) > 2.5, "a skitter stuck on the lift is put back on firm ground, %s" % skitter.global_position.snapped(Vector3.ONE * 0.1))
 	skitter.queue_free()
+
+## A hollow in the wall of the Bore, above the depth that counts as fallen, which lets nobody out who walks or jumps.
+func _in_the_rock() -> void:
+	player.invulnerable = false
+	player.health = 100.0
+	player.global_position = Vector3(-4, -9.5, 19.5)
+	await _frames(60 * 6)
+	_say(player.global_position.y < -9.0 and is_equal_approx(player.health, 100.0), "whoever stands on the ledge in the Bore stays there: %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	player.global_position = Vector3(-9.2, -6.0, 16.7)
+	await _frames(60 * 7)
+	_say(player.global_position.y > -7.0 and is_equal_approx(player.health, 100.0), "and whoever looks round from the arch over it: %s, health %d" % [player.global_position.snapped(Vector3.ONE * 0.1), player.health])
+	player.global_position = Vector3(0, 0.1, 24)
+	await _frames(60)
+	player.place(Transform3D(Basis.IDENTITY, Vector3(-12.6, -6.4, 14.4)))
+	await _frames(50)
+	Input.action_press(&"move_forward")
+	var held := 0
+	for i in 60 * 16:
+		if i % 60 == 0:
+			player.view.set_facing(TAU * i / 960.0)
+			Input.action_press(&"jump")
+		elif i % 60 == 10:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		if player.global_position.y > -3.0:
+			break
+		held += 1
+	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	await _frames(20)
+	_say(held > 60 * 3 and player.global_position.y > -0.5 and player.health < 100.0, "whoever is caught in the rock of its wall is put back up after %.1f s: %s, health %d" % [held / 60.0, player.global_position.snapped(Vector3.ONE * 0.1), player.health])
+	player.invulnerable = true
+	player.health = 100.0
 
 ## He is three times as wide as the paths are made for. From where cs_foreman leaves him, and from the middle, to people standing about.
 func _foreman_gets_about() -> void:

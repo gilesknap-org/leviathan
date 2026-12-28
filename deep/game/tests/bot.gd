@@ -294,6 +294,9 @@ func _move(delta: float) -> void:
 			if off.length() < 2.8:
 				wish += (off.normalized() if off.length() > 0.2 else player.view.forward().cross(Vector3.UP)) * 3.0 * _p.dodge
 	for area: Node3D in get_tree().get_nodes_in_group(&"hazard"):
+		# A drill that nobody has switched on is only something to walk past
+		if area is HazardVolume and area.follows_flag and not area.is_live():
+			continue
 		var away := (player.global_position - area.global_position) * Vector3(1, 0, 1)
 		if away.length() < 2.6:
 			wish += away.normalized() * 2.0

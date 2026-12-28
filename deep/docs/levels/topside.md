@@ -25,7 +25,7 @@ houses, the stone ring (puzzle `ring`, optional), Kit's kite, and small things i
 |---|---|
 | Lighthouse axis | (60, –, -96). The gallery floor is y 41.6; the lamp y 43.5 |
 | Door of `lens` | (60, 41.6, -91.5), yaw 0: you go in northwards |
-| Door of `ring` | (3, about 28, -115), yaw 0; the ring's middle is (3, -123) |
+| Door of `ring` | (11, 30, -123), yaw 90: you go in westwards, over the sill; the ring's middle is (3, -123). The turf banks round it can be walked over from every side |
 | Sun as you wake | 20 degrees **south** of east, 11 degrees up |
 | Sun after the lens | 10 degrees **north** of east, 17 degrees up |
 | Mark 1, Cove | (79, 20): south-south-east of the lamp |

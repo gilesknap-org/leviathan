@@ -179,6 +179,10 @@ func _light() -> void:
 func _water() -> void:
 	var m := _level.get("mending") as GardenMending
 	var pad := func(i: int) -> Vector3: return m.pads[i].global_position + Vector3.UP * 0.4
+	# Biscuit comes along, and would hold a cushion down as well: that is another way to do it
+	var small := _level.get("biscuit") as Node3D
+	small.set_physics_process(false)
+	small.global_position = pad.call(0) + Vector3(-9, 0.4, 0)
 	_put(pad.call(0) if host else pad.call(0) + Vector3(-4, 0.4, 0))
 	await _meet("one is on it")
 	await _secs(3.0)
@@ -187,7 +191,7 @@ func _water() -> void:
 	if host:
 		_put(pad.call(1))
 	await _secs(2.2)
-	_good(m.pressed[0] < 0.25 and not Game.flag(&"garden_water"), "it is up again before one can be on the other: %.2f" % m.pressed[0])
+	_good(m.pressed[0] < 0.25 and not Game.flag(&"garden_water"), "it is up again before one can be on the other: %.2f, Biscuit %.1f m from it, the players %s" % [m.pressed[0], (_level.biscuit as Node3D).global_position.distance_to(m.pads[0].global_position) if is_instance_valid(_level.biscuit) else INF, Coop.players().map(func(who: Node3D) -> String: return "%.1f m" % who.global_position.distance_to(m.pads[0].global_position))])
 	await _meet("not alone")
 	if not host:
 		_put(pad.call(0))

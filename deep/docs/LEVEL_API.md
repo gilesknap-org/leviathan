@@ -44,7 +44,7 @@ A bare `TriggerVolume` is the general-purpose trigger.
 
 ## Things to use and take
 
-All are `Interactable`s: `verb`, `hold_time` (0 is a press), `enabled`, `once`, `extra_reach`, `needs_flag`, `locked_text`; signal `used(player)`. The prompt
+All are `Interactable`s: `verb`, `hold_time` (0 is a press), `enabled`, `once`, `extra_reach`, `needs_flag`, `in_peace` (not during a fight), `locked_text`; signal `used(player)`. The prompt
 appears when the player looks at the node, or at its child `UsePoint`. Use a bare `Interactable` for anything special.
 Each builds a decent stand-in model when it has no mesh of its own.
 

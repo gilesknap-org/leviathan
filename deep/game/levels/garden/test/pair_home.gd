@@ -249,14 +249,18 @@ func _by_the_end(to: StringName) -> bool:
 		_good(not gone.call(), "one alone at the end does not leave")
 	await _meet("one is there %s" % _turn())
 	if here == &"l4_fever":
-		await _one_lies_there(first, go, gone)
+		# Whoever gets up in the way out leaves with the other at that very moment, as they should: it is shut to them until both have
+		# said that they stand
+		await _one_lies_there(first, go, gone, goal as Area3D)
+		if is_instance_valid(goal):
+			(goal as Area3D).monitoring = true
 	if not first:
 		await go.call()
 	_good(await _until(gone, 20.0), "with both there it goes on")
 	return await _arrived(to, here)
 
 ## `first` falls there and is not dead. The other one does `tries`, which must not take the two of them away, and then helps.
-func _one_lies_there(first: bool, tries: Callable, gone: Callable) -> void:
+func _one_lies_there(first: bool, tries: Callable, gone: Callable, shut: Area3D = null) -> void:
 	var me := _player as CoopPlayer
 	helping = true
 	if first:
@@ -273,6 +277,8 @@ func _one_lies_there(first: bool, tries: Callable, gone: Callable) -> void:
 		await _ticks_until(gone, 3.0)
 		_hands(false)
 	_good(not gone.call(), "and nobody leaves with one lying there")
+	if shut and is_instance_valid(shut):
+		shut.monitoring = false
 	await _meet("tried with one down %s" % _turn())
 	if first:
 		_good(await _ticks_until(func() -> bool: return not me.down and me.controlled, 40.0), "helped up again")

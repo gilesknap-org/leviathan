@@ -3,6 +3,8 @@ class_name EngineTally extends CanvasLayer
 
 signal finished
 
+## Secrets found and of how many, creatures killed, seconds played: see count(). Of two, both show the host's.
+var figures: Array = []
 var _box := VBoxContainer.new()
 var _skip := false
 
@@ -14,26 +16,27 @@ func _ready() -> void:
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_box.add_theme_constant_override(&"separation", 14)
 	add_child(_box)
-	var found := 0
-	var all := 0
-	for id: String in Game.completed:
-		if id == String(Game.level_id):
-			continue
-		found += int(Game.completed[id].get("secrets", 0))
-		all += int(Game.completed[id].get("of", 0))
-	var here := (Game.level as Level).secrets()
-	_line("Secrets found", "%d of %d" % [found + here.x, all + here.y])
-	_line("Creatures killed", str(int(Game.stats.kills)))
+	if figures.is_empty():
+		figures = count()
+	_line("Secrets found", "%d of %d" % [figures[0], figures[1]])
+	_line("Creatures killed", str(figures[2]))
 	# Only the ones who came aboard are counted anywhere
 	if Game.flag(&"wardens_saved"):
 		_line("Wardens saved", str(int(Game.flag(&"wardens_saved"))))
-	_line("Heartbeats (approx.)", str(int(Game.seconds / 9.0)))
+	_line("Heartbeats (approx.)", str(int(figures[3] / 9.0)))
 	for i in _box.get_child_count():
 		var row := _box.get_child(i) as Control
 		row.modulate.a = 0.0
 		create_tween().tween_property(row, "modulate:a", 1.0, 1.4).set_delay(0.8 + i * 1.1)
 	await get_tree().create_timer(5.5 + _box.get_child_count() * 1.1, false).timeout
 	close()
+
+static func count() -> Array:
+	var here := (Game.level as Level).secrets()
+	for id: String in Game.completed:
+		if id != String(Game.level_id):
+			here += Vector2i(int(Game.completed[id].get("secrets", 0)), int(Game.completed[id].get("of", 0)))
+	return [here.x, here.y, int(Game.stats.kills), int(Game.seconds)]
 
 func _line(what: String, value: String) -> void:
 	var row := HBoxContainer.new()

@@ -49,7 +49,7 @@ in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, d
    score for the Kettle's board, and hole nine opens the sky panel to the backstage.
 3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
 
-A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over.
+A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over. The rivets it lends are never saved: meanwhile `Loadout.own` holds the player's, for saves and for the other's game, and what they find goes there.
 **A won token is pointed out** (`token_cue.gd`). Both players get the words "Pick up the brass token" for 8 s and a small coin over it, or on a ring round the middle of the view when it is out of sight, until one of
 them takes it; also after a load. The winner's own view turns to it once, in 0.7 to 1.5 s: only while they stand still with nothing pressed, no fight and no enemy in sight, with the token behind them and nothing between.
 Any touch of mouse, stick or button ends the turn. The winner is whoever made the last hit in the arcade, held GO last at the railway, or stood on the lake's island first; the lake's token is not pointed out before that.
@@ -94,6 +94,7 @@ so that board has to stay at (-38.45, 1.02, 4.9), facing south.
 | `play.py` | what happens; `heights.gd` runs it, `gate.gd` lets nobody out |
 | `test/walk.gd`, `test/proof.gd` | a bot from start to exit; golf and wheel by number |
 | `test/strays.gd` | whoever gets lost in the arcade's fight comes back |
+| `test/pair_loan.gd` | the gallery's rivets are not saved when the other comes to a checkpoint meanwhile |
 
 The sky is a mesh with its own shader (`sky.gd`): colour, sun position, sun light and fog per stage, and separate moods for the arcade, the tunnel, backstage and the passage.
 The light, the shaders and the palette are being tuned on a real graphics card on branch `look/heights`. SDFGI is on in `sky.gd`; on a machine without a card it cannot see the painted sky and
@@ -133,6 +134,8 @@ By a bot that cannot be hurt, in one go from the turnstile to the end of the lev
   turnstile; nothing else moved them, the put-back rule included.
 - After the floating things were mended (branch `float/heights`) seeds 1, 2 and 3 finish again, in 363 to 462 s, never stuck. Seed 1 had been stopping at (14.7, 0.6, 32.6) in the arcade: only the walker did, which stood
   aiming at enemies it could hear under the floor. A player held against the same spot gets away in all 16 directions. The walker now forgets enemies while no fight is on.
+- With real fights (`honest=1 retry=1 seed=`, without `calm=1`) it dies as anyone does and goes on from the last save, up to six times from one save. On Standard sixteen walks out of sixteen finish, with none to three
+  deaths each, all at the parade. The same seed does not give the same walk twice.
 - The attractions are done in one fixed order only.
 - `tour=1` goes to every mark on foot: 48 of 54. The other six are the flare on the tunnel's staff ledge, three things in the float shed (shut until the parade has left it) and two on top of the helter-skelter (the bot
   cannot use a ladder). Each is reached with held keys.

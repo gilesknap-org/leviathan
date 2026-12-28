@@ -29,7 +29,7 @@ func _run() -> void:
 					continue
 				var path := String(current_scene.get_path_to(node))
 				# A door has its two handles from the start and keeps them
-				if "@" in path and not node.get_parent() is Door and not seen.has(path):
+				if "@" in path and not _is_door(node.get_parent()) and not seen.has(path):
 					seen[path] = true
 					var script := node.get_script() as Script
 					print("BAD  %s: %s, a %s %s" % [id, path, script.get_global_name() if script else node.get_class(), "verb '%s'" % node.verb if "verb" in node else ""])
@@ -37,3 +37,12 @@ func _run() -> void:
 		print("%s %s: %d without a name" % ["ok  " if seen.is_empty() else "    ", id, seen.size()])
 	print("NAMES %d bad" % bad)
 	quit(1 if bad else 0)
+
+## Not `is Door`: this script is read before the game's own singletons are there, and would drag the door's in too early.
+func _is_door(node: Node) -> bool:
+	var script := node.get_script() as Script
+	while script:
+		if script.get_global_name() == &"Door":
+			return true
+		script = script.get_base_script()
+	return false

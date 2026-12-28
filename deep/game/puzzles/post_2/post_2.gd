@@ -354,6 +354,7 @@ func _far_wall() -> void:
 func _furnish() -> void:
 	# Right of the door: her instrument, with a slate over it, facing the way in.
 	instrument = VanceInstrument.new()
+	instrument.name = "Instrument"
 	instrument.position = Vector3(2.55, 0, -0.85)
 	instrument.rotation_degrees.y = 180
 	add_child(instrument)
