@@ -406,7 +406,7 @@ func third_visit() -> void:
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
-		await walk(k, "from the hoist to the snug and back", [Vector2(5.6, -1.9), Vector2(6.3, -0.9), Vector2(6.4, 0.9), Vector2(6.9, 2.0), Vector2(7.7, 3.6), Vector2(7.7, 5.0), Vector2(10.6, 5.0), Vector2(11.2, 2.2), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.7, 3.6), Vector2(6.9, 2.0), Vector2(6.4, 0.9), Vector2(6.3, -0.9), Vector2(5.6, -1.9), Vector2(2.5, -2.5)])
+		await walk(k, "from the hoist to the snug and back", [Vector2(5.6, -1.9), Vector2(6.3, -0.9), Vector2(6.4, 0.9), Vector2(6.9, 2.0), Vector2(7.88, 2.4), Vector2(7.88, 3.4), Vector2(7.7, 5.0), Vector2(10.6, 5.0), Vector2(11.2, 2.2), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.88, 3.4), Vector2(7.88, 2.4), Vector2(6.9, 2.0), Vector2(6.4, 0.9), Vector2(6.3, -0.9), Vector2(5.6, -1.9), Vector2(2.5, -2.5)])
 		await faces(k, 90.0, "Hoist")
 		for exit: KettleExit in k.find_children("*", "KettleExit", true, false):
 			check(exit.prompt(k.player) == KettleExit.HOIST, "a shut door does not say where the way out is")

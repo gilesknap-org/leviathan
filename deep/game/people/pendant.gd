@@ -4,6 +4,8 @@ class_name Pendant extends LightFixture
 
 @export var flex := 1.2
 @export var scale_by := 1.0
+## How far the light above the shade goes, against the usual.
+@export var spill := 1.0
 @export var enamel := Color("35564a")
 
 var _bulb: StandardMaterial3D
@@ -23,7 +25,7 @@ func _ready() -> void:
 		fog = 0.5
 	_bulb = Build.paint("ffd9a0", 0.0, 0.4, 5.0).duplicate()
 	_spill.light_color = color
-	_spill.omni_range = reach * 0.8
+	_spill.omni_range = reach * 0.8 * spill
 	_spill.omni_attenuation = 1.6
 	_spill.light_specular = 0.1
 	_spill.position.y = 0.32 * scale_by

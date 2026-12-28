@@ -29,6 +29,8 @@ const SAG_EVERY := 30.0
 @export var reach := 0.0
 @export var angle := 0.0
 @export var fog := -1.0
+## How much of it shines back from polished things, 0 to 1. Below 0 follows the kind.
+@export var shine := -1.0
 @export var style := ""
 ## "auto" follows the kind, else "on" or "off".
 @export var shadow := "auto"
@@ -83,7 +85,7 @@ func _ready() -> void:
 	if cone > 0.0:
 		light.basis = Basis.looking_at(aim, Vector3.UP if absf(aim.normalized().y) < 0.95 else Vector3.FORWARD)
 	light.light_color = tone
-	light.light_specular = 0.25 if k.get("soft", false) else 0.8
+	light.light_specular = shine if shine >= 0.0 else (0.25 if k.get("soft", false) else 0.8)
 	light.light_volumetric_fog_energy = fog if fog >= 0.0 else k.get("fog", 0.6)
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 48.0 if cone <= 0.0 else 90.0

@@ -18,6 +18,10 @@ const TILT := 24.0
 ## The mainland light on every sheet, from the sheet's middle.
 const MARK := Vector3(-0.5, 0.32, 0)
 
+## How much of the light that falls on them the sheets throw back. Kit's lamp hangs over them and whoever works here brings
+## another: white paper would burn out. tools/kettle/charts.sh shows what it does.
+const PAPER := 0.6
+
 var _board := Node3D.new()
 var _sheets := {}
 var _lamp_under: StandardMaterial3D
@@ -98,7 +102,7 @@ func _build() -> void:
 	m.block("steel_dark", Vector3(1.72, 1.14, 0.05), Vector3(0, 0, -0.065), 0.005)
 	m.build(_board, "Frame")
 	_lamp_under = PuzzleLook.glow(Color("ffe9c4"), 0.3, true)
-	_lamp_under.albedo_color = Color("d8cfb8")
+	_lamp_under.albedo_color = Color("d8cfb8") * Color(PAPER, PAPER, PAPER)
 	var pane := Mold.new()
 	pane.card("", Vector2(1.72, 1.14), Vector3(0, 0, -0.012))
 	pane.build(_board, "Pane", {"": _lamp_under})
@@ -127,6 +131,7 @@ func _film(sheet: int) -> StandardMaterial3D:
 	var path := "res://puzzles/pictures/chart_%d.webp" % sheet
 	if ResourceLoader.exists(path):
 		m.albedo_texture = load(path)
+	m.albedo_color = Color(PAPER, PAPER, PAPER)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.35
