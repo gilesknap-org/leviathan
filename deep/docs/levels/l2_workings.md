@@ -172,6 +172,7 @@ Made by `texts.py`; edit the sources, not this list.
 - `n_skyline`: HALDEN HEIGHTS SKYLINE / We hope you enjoyed the ride. / Please take your hats, bags / and children with you.
 - `n_nobody`: NOBODY IN HERE / Just wood. / Please try somewhere else.
 - `w_switch`: SWITCHYARD / WHAT GOES IN MUST BE SORTED OUT.
+- `w_fuse`: FUSE BOARD / FIT ALL THREE HERE
 - `n_incline`: THIS IS AN INCLINE / It is not a siding. / Whoever left these here, / the Switchyard is that way. / Dunmore
 - `t_24`: 24.1 / Cosy, isn't it? / Normal for the depth.
 - `t_29`: 29.6 / Normal for the depth. / Shirts stay on.

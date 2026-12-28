@@ -23,17 +23,25 @@ const NEAR := 0.2
 ## After so many seconds with no partner in the game the skip minds itself: it lets the cage down when nobody is on it, and
 ## takes on ore when somebody is. 0 is never.
 @export var alone_after := 0.0
+## How high the ore lies when it is full: at the sides, and in the middle. Nothing at the sides is a heap on an open deck.
+@export var ore_edge := 0.0
+@export var ore_crown := 0.8
+## What the hopper lets go is seen to come down for so long before the level rises.
+@export var ore_falls := 0.0
 
 ## 1 is cage up, skip down.
 var p := 1.0
 var speed := 0.0
 var ore := FULL
+## As it looks: the weight comes at once, the ore pours in.
+var ore_seen := FULL
 var cage: AnimatableBody3D
 var skip: AnimatableBody3D
 var ring: LineRing
 var _heap: Node3D
 var _chain: Array[MeshInstance3D] = []
 var _shown := 1.0
+var _pours := 0.0
 var _alone := 0.0
 var _stood := 0.0
 ## The hopper was opened as a platform came in: it fills the skip when that is there.
@@ -47,8 +55,8 @@ func _ready() -> void:
 	ring.needs_flag = needs_flag
 	Build.part(cage, Build.block(Vector3(0.12, 0.12, ring_at.z)), Build.paint("4a5055", 0.7, 0.5), Vector3(ring_at.x, 0.45, ring_at.z * 0.5))
 	Build.part(skip, Build.block(Vector3(deck.x, 0.7, 0.1)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0.4, deck.z * 0.5))
-	_heap = Build.joint(skip, "Heap", Vector3(0, 0.1, 0))
-	Build.part(_heap, Build.ball(Vector3(deck.x * 0.85, 1.3, deck.z * 0.85), 9), Build.paint("574a3a", 0.1, 0.95))
+	_heap = Build.joint(skip, "Heap", Vector3(0, 0.08, 0))
+	Build.part(_heap, Ore.heap(Vector2(deck.x, deck.z) * 0.5 - Vector2.ONE * 0.06, ore_edge, ore_crown), Ore.look())
 	for i in 2:
 		_chain.append(Build.part(self, Build.tube(0.03, 0.03, 1.0, 6), Build.paint("8f9599", 0.9, 0.4)))
 		_chain[i].name = "Cable%d" % i
@@ -78,6 +86,7 @@ func take(value: Variant, now: bool) -> void:
 	ore = value[1]
 	if now:
 		_shown = p
+		ore_seen = ore
 		speed = 0.0
 		_place()
 
@@ -160,13 +169,24 @@ func run(delta: float) -> void:
 
 func follow(delta: float) -> void:
 	_shown = p if Coop.host else lerpf(_shown, p, 1.0 - exp(-14.0 * delta))
+	_pours = _pours + delta if pouring() else 0.0
+	if not pouring() or _pours > ore_falls:
+		ore_seen = move_toward(ore_seen, ore, 0.55 * delta)
 	_place()
+
+## The hopper is still filling it.
+func pouring() -> bool:
+	return ore > ore_seen + 0.02
+
+## How high the ore lies, of what it does when full. It stands on the floor and sinks, so nothing of it comes out below.
+func level() -> float:
+	return remap(ore_seen, LOW, FULL, 0.36, 1.0)
 
 func _place() -> void:
 	if Coop.host:
 		cage.position = Vector3(0, _shown * rise - deck.y * 0.5, 0)
 		skip.position = other + Vector3(0, (1.0 - _shown) * rise - deck.y * 0.5, 0)
-	_heap.position.y = -0.55 + 0.75 * inverse_lerp(0.4, FULL, ore)
+	_heap.scale.y = level()
 	var top := rise + over
 	for i in 2:
 		var body := cage if i == 0 else skip
