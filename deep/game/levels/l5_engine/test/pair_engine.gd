@@ -105,8 +105,14 @@ func _first() -> void:
 	Story.cutscene_started.connect(func(id: StringName) -> void: seen.append(id))
 	_put(_land(Vector3(0, 25, 80)) if host else _land(Vector3(0, 25, 50)))
 	await _secs(4.0)
-	var asked := told.any(func(t: String) -> bool: return t.begins_with("Wait for"))
-	_good(asked != host, "only whoever is there is told to wait: %s" % [told])
+	var asked := func() -> bool: return told.any(func(t: String) -> bool: return t.begins_with("Wait for"))
+	if host:
+		await _until(func() -> bool: return _pal().global_position.z < 52.0, 20.0)
+	await _meet("the host sees who is there")
+	if not host:
+		await _until(asked, 6.0)                 # by way of the host
+	await _meet("whoever is there has been told")
+	_good(asked.call() != host, "only whoever is there is told to wait: %s, the other one at %s, seen %s" % [told, _pal().global_position, seen])
 	await _meet("one is there")
 	if host:
 		for z in range(79, 54, -1):
