@@ -57,6 +57,8 @@ func _ready() -> void:
 	if Game.loadout.weapons.is_empty() and get_tree().current_scene == self and Game.reached.is_empty():
 		Game.loadout = Loadout.from_dict(test_loadout)
 	_check_navigation()
+	# Some bodies are given their models at the end of this frame
+	get_tree().process_frame.connect(_hold_paint, CONNECT_ONE_SHOT)
 	Music.set_theme(theme)
 	Music.set_state(&"calm")
 	var state: Dictionary = Game.level_states.get(String(level_id), {})
@@ -147,6 +149,9 @@ func blend_environment(to: Environment, time := 3.0) -> void:
 	for key: String in ["fog_light_color", "fog_density", "ambient_light_color", "ambient_light_energy", "tonemap_exposure",
 			"volumetric_fog_density", "volumetric_fog_albedo", "background_color"]:
 		tween.tween_property(env, key, to.get(key), time)
+
+func _hold_paint() -> void:
+	RestPaint.hold_bodies(self)
 
 # ---- navigation --------------------------------------------------------
 

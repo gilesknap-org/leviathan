@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "biplanar.gdshaderinc"
 #include "shore.gdshaderinc"
+#include "rest.gdshaderinc"
 // What the eye makes out in the dark, set by the level's look. Global illumination replaces ambient light, so shaders add it.
 global uniform vec3 gloom;
 
@@ -52,8 +53,8 @@ varying vec3 wnormal;
 
 void vertex() {
 	float f = clamp(COLOR.g + flesh_bias, 0.0, 1.0);
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	wpos = rest_place(VERTEX, MODEL_MATRIX);
+	wnormal = rest_normal(NORMAL, MODEL_NORMAL_MATRIX);
 	if (f > 0.05) {
 		float phase = sin(dot(wpos, vec3(0.21, 0.13, 0.17)));
 		VERTEX += NORMAL * f * breathe * (breath * (0.75 + 0.25 * phase) + pulse * 0.35);
@@ -65,7 +66,7 @@ void fragment() {
 	vec3 dx = dFdx(wpos), dy = dFdy(wpos);
 	Planes pl = planes(wpos, n, dx, dy);
 	vec4 mask = COLOR;
-	float away = length(wpos - CAMERA_POSITION_WORLD);
+	float away = moves() ? length(VERTEX) : length(wpos - CAMERA_POSITION_WORLD);
 	vec4 macro = sample_noise(noise, pl, 0.021);
 	vec4 mid = sample_noise(noise, pl, 0.17);
 	float flesh = clamp(mask.g + flesh_bias, 0.0, 1.0);
@@ -192,7 +193,7 @@ void fragment() {
 		emit += vein_glow * vein_energy * t * frh.y * frh.y * (0.25 + 0.75 * pulse);
 	}
 
-	vec3 eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	vec3 eye = moves() ? now_to_rest((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, MODEL_NORMAL_MATRIX) : normalize(CAMERA_POSITION_WORLD - wpos);
 	float facing = clamp(dot(wn, eye), 0.0, 1.0);
 	float seam = mask.b * (1.0 - flesh) * (1.0 - 0.8 * smoothstep(0.5, 0.9, n.y));
 	if (seam > 0.02) {
@@ -221,6 +222,7 @@ void fragment() {
 		emit += albedo * seam_color * halo * halo * seam_glow * 0.55 * beat;
 	}
 
+	if (moves()) wn = rest_to_now(wn, MODEL_NORMAL_MATRIX);
 	ALBEDO = albedo;
 	ROUGHNESS = rough;
 	METALLIC = metal;

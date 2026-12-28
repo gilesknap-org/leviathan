@@ -92,6 +92,7 @@ func _take(id: String, to: Node3D) -> void:
 	var own := Game.level.find_child(id, true, false) as Node3D
 	if own:
 		own.reparent.call_deferred(to, true)
+		RestPaint.hold.call_deferred(own)
 
 func _seat(id: String, who: Node) -> void:
 	var mark := find_child("Mark_" + id, true, false) as Node3D
