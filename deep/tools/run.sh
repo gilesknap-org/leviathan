@@ -73,7 +73,7 @@ cmd=${1:?command}; shift
 # Two-player runs side by side must not find each other's games. A finished build keeps the port it ships with.
 case $cmd in exported|shown) ;; *) export COOP_FIND_PORT=${COOP_FIND_PORT:-$((10000 + $$ % 2900 * 2))} ;; esac
 case $cmd in
-	import) exclusive; slot; timeout "$limit" "$godot" --headless --path "$game" --import "$@" ;;
+	import) exclusive; slot; timeout "${LIMIT:-3000}" "$godot" --headless --path "$game" --import "$@" ;;
 	headless) shared; slot; timeout "$limit" "$godot" --headless --path "$game" "$@" ;;
 	render) shared; slot; hidden "$@" ;;
 	shot) shared; slot; hidden --script res://tests/shot.gd -- "$@" ;;
