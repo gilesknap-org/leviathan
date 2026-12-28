@@ -374,7 +374,7 @@ def join(obs, name):
 
 # Baking -----------------------------------------------------------------------
 
-def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, only=None):
+def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, only=None, samples=6, retry=True):
     """Bake normal, albedo, ORM and emission. Returns {channel: numpy image}."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -405,7 +405,7 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
         im.generated_color = (0.5, 0.5, 1, 1) if ch == "normal" else (0, 0, 0, 1)
         tex.image = im
         look.use(hi_mat, "preview" if ch == "normal" else ch)
-        sc.cycles.samples = 6
+        sc.cycles.samples = samples
         def shot(ext):
             sc.render.bake.cage_extrusion, sc.render.bake.max_ray_distance = ext, ext * 4
             bpy.ops.object.bake(type="NORMAL" if ch == "normal" else "EMIT", use_clear=False)
@@ -415,7 +415,7 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
         px = shot(extrude)
         # Rays that started under the surface see nothing: fill those from a wider cage.
         gone = px.sum(-1) < (.05 if ch == "normal" else 1e-5)
-        if ch != "emit" and gone.any():
+        if retry and ch != "emit" and gone.any():
             wide = shot(extrude * 4)
             px[gone] = wide[gone]
             ch == "normal" and print(f"  {gone.mean():.1%} of texels needed the wide cage")
