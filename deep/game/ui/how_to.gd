@@ -22,8 +22,10 @@ const TEXT := {
 	help = "Hold {interact} to help your partner up.",
 	clip = "Look at your partner and tap {grapple} to clip on.",
 	ring = "Aim at a ring and tap {grapple} to clip on.",
-	brace = "Stand on solid ground and press {crouch} to brace.",
-	reel = "Pull back to haul in the Line. Push forward to let it out.",
+	brace = "On solid ground, press {crouch} to brace. Press again to stand.",
+	brace_held = "On solid ground, hold {crouch} to brace. Keep holding while you work the winch.",
+	reel = "Pull the left stick back to haul in the Line. Push forwards to let it out.",
+	reel_keys = "Hold {move_back} to haul in the Line or {move_forward} to let it out.",
 	hang = "Lean to swing. Hold {grapple} to climb or {crouch} to slide down.",
 	leap = "Press {jump} while hanging to leap off.",
 	unclip = "Look away from rings and your partner. Tap {grapple} to unclip.",
@@ -50,6 +52,12 @@ static func text(id: String) -> String:
 			return "{%s} Journal" % journal_button()
 		"again":
 			return again()
+		"brace":
+			# As PlayerMotor reads the button
+			var latched := Settings.on(&"toggle_crouch") or Controls.pad_active and Controls.pad_layout == Controls.HALO
+			return TEXT.brace if latched else TEXT.brace_held
+		"reel":
+			return TEXT.reel if Controls.pad_active else TEXT.reel_keys
 	return TEXT[id]
 
 static func _sprint() -> String:
