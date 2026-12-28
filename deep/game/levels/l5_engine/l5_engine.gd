@@ -310,11 +310,16 @@ func _call_allies(prefix: String, where: Node) -> void:
 	if Coop.guest:
 		return                                   # the host's come over by themselves
 	for mark: Node3D in where.find_children(prefix + "*", "Marker3D", true, false):
+		# Who has fallen does not stand there again
+		var lost := StringName("l5_lost_" + String(mark.name))
+		if Game.flag(lost):
+			continue
 		var e: Enemy = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
 		$Play.add_child(e)
 		e.global_transform = mark.global_transform
 		e.reset_physics_interpolation()
 		_allies.append(e)
+		e.died.connect(func(_e: Enemy) -> void: Game.set_flag(lost))
 
 func _living() -> int:
 	return _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size()

@@ -45,6 +45,9 @@ func run() -> Array[String]:
 	SaveFile.path = old
 	return bad
 
+func allies() -> Array:
+	return place.find_children("*", "Warden", true, false).filter(func(w: Warden) -> bool: return w.alive and not w.is_queued_for_deletion())
+
 func _engine() -> void:
 	const ENGINE := "res://levels/l5_engine/l5_engine.tscn"
 	var feeds := {l5_seen = true, l5_feed_1 = true, l5_feed_2 = true, l5_feed_3 = true}
@@ -60,6 +63,17 @@ func _engine() -> void:
 	check(not is_instance_valid(place.get(&"brood")), "the Brood Mother is back after a reload")
 	check(place.get(&"fight").done, "her fight is open again after a reload")
 	check(Game.objective == "Go to the wound", "objective after a reload on the deck: " + Game.objective)
+	await close()
+	# One of the two on the shelf has fallen
+	await open(ENGINE, feeds.merged({warden_truce = true}), "Play/NorthLedge")
+	check(allies().size() == 2, "on the shelf stand %d of 2" % allies().size())
+	allies()[0].take_hit(Hit.make(99999.0, &"blast", null, Vector3.ZERO, Vector3.UP))
+	await ticks(2)
+	var after := Game.flags.duplicate(true)
+	await close()
+	await open(ENGINE, after, "Play/NorthLedge")
+	check(allies().size() == 1, "one of two fell on the shelf, and after a reload %d stand there" % allies().size())
+	check(place.call(&"_living") == 1, "and %d of them are counted for the ending" % place.call(&"_living"))
 	await close()
 	# Out in the sun
 	await open(ENGINE, feeds.merged({l5_brood_dead = true, l5_pulled = true, l5_answered = true, l5_out = true}), "Play/SunOut")
