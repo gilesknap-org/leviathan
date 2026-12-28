@@ -65,9 +65,8 @@ func _again_from(check: String) -> void:
 
 func _wait_for_both() -> void:
 	_good(await _until(_both, 90.0), "both are there again")
-	for i in 3:
-		await get_tree().process_frame
-	_good(not get_tree().paused and _level.hud.process_mode == Node.PROCESS_MODE_INHERIT, "and it goes on")
+	# Each knows of the other a moment before the host's word lets both go
+	_good(await _until(func() -> bool: return not get_tree().paused and _level.hud.process_mode == Node.PROCESS_MODE_INHERIT, 2.0), "and it goes on")
 	await _secs(1.5)
 
 ## The host stands at the last breaker long before the guest is there.
