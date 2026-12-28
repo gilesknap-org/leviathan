@@ -376,8 +376,11 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 			e.model.watching = players[args[0]] if args[0] >= 0 and args[0] < players.size() else null
 		&"flinch", &"jolt", &"die":
 			var hit := Hit.make(args[0], args[1], null, args[2], args[3], args[4])
+			hit.part = args[5]
+			hit.weak = args[6]
 			if what == &"die":
 				_end(e)
+				e.model.remote_limp = args.size() > 7 and args[7]
 			e.model.call(what, hit)
 		&"play", &"play_attack", &"hold", &"release", &"freeze", &"tell", &"detach", &"restore", &"sink", &"spin":
 			if what == &"detach":

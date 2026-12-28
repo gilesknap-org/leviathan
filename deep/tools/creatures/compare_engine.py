@@ -40,3 +40,11 @@ for dist in ("1.0", "2.5", "6.0", "15.0"):
     files = [f"view_{dist}_{a}" for a in angles]
     if (new / (files[0] + ".jpg")).exists():
         strips(f"view_{dist}", [f"{dist} m   {a}°" for a in angles], files, 700, dist != "1.0")
+for fight in ("CommonFight", "ShopFight", "PumpFight"):
+    for kind in ("host", "skitter"):
+        for dist in ("1.0", "2.5", "6.0", "15.0"):
+            prefix = f"{fight}_{kind}_{dist}"
+            files = [f"{prefix}_{a}_{lamp}" for a in (0, 45, 90, 180) for lamp in (0, 1)]
+            if (new / (files[0] + ".jpg")).exists():
+                titles = [f"{dist} m   {a}°   lamp {lamp}" for a in (0, 45, 90, 180) for lamp in ("off", "on")]
+                strips(prefix, titles, files, 450, dist != "1.0")

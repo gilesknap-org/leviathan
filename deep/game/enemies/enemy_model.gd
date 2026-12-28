@@ -45,6 +45,7 @@ var _hider: BoneHider
 var _spin: BoneSpin
 var _silent := false
 var _doll: Ragdoll
+var remote_limp := false
 var _followers: Array[Array] = []
 var _emitters: Array[Array] = []
 var _lit := 0.0
@@ -93,6 +94,7 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 	if not _silent:
 		_fit()
 		_own_light()
+		Settings.changed.connect(_detail)
 	wounds.bind(self)
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
@@ -166,6 +168,11 @@ func _own_light() -> void:
 					_emitters.append([skin, energy])
 			mesh.set_surface_override_material(i, copies[paint])
 
+func _detail(key: StringName) -> void:
+	if key == &"quality":
+		for skin in wounds.surfaces:
+			skin.set_shader_parameter(&"detail", float(Settings.values.quality > 0))
+
 ## Pulses that run outwards along the body, over the steady light.
 func _flow(paint: BaseMaterial3D) -> ShaderMaterial:
 	var flow := ShaderMaterial.new()
@@ -181,6 +188,8 @@ func _shine(share: float) -> void:
 			m[0].next_pass.set_shader_parameter(&"power", m[1] * share * FLOW)
 
 func _cool() -> void:
+	for skin in wounds.surfaces:
+		skin.set_shader_parameter(&"pulse_amount", 0.0)
 	create_tween().tween_method(_shine, 1.0, 0.1, 1.4)
 
 ## size: (radius, height, _) makes a capsule; (radius, 0, 0) a sphere.
@@ -343,7 +352,7 @@ func flinch(hit: Hit) -> void:
 		_start(&"hit", 1.4)
 
 func _facts(hit: Hit) -> Array:
-	return [hit.damage, hit.kind, hit.position, hit.direction, hit.force]
+	return [hit.damage, hit.kind, hit.position, hit.direction, hit.force, hit.part, hit.weak]
 
 ## Glow brighter up to the blow, so attacks read in the dark.
 func tell(windup: float) -> void:
@@ -449,13 +458,14 @@ func restore(part: StringName) -> void:
 # ---- death -------------------------------------------------------------
 
 func die(hit: Hit) -> void:
-	did.emit(&"die", _facts(hit))
+	var limp := remote_limp if Coop.guest else body.goes_limp(hit)
+	did.emit(&"die", _facts(hit) + [limp])
 	_glow.visible = false
 	_tell = 0.0
 	if _silent:
 		return
 	_cool()
-	if player and skeleton and body.goes_limp(hit):
+	if player and skeleton and limp:
 		_doll = Ragdoll.start(self, hit)
 		if _doll:
 			# After the ragdoll, which would otherwise put lost limbs back.

@@ -39,6 +39,10 @@ func run() -> void:
 	get_tree().root.add_child(stage)
 	stage.add_child(camera)
 	camera.fov = 51
+	if kind == "station":
+		await _station()
+		stage.queue_free()
+		return
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("27343a")
@@ -193,3 +197,67 @@ func _bench() -> void:
 		print("POSE ", crowd[i].id, " mean us ", float(total) / us.size(), " median ", us[us.size() / 2], " p95 ", us[int(us.size() * 0.95)])
 	print("TEN mean us per skeleton ", all / probes.size())
 	await _shot("ten")
+
+# The light in three fights from the first chapter. Keep the camera and its actual
+# lamp fixed, rotate the subject through four angles. Seek a clear floor and sight line
+# within each fight, without asking the level to change anything.
+func _station() -> void:
+	var level: Level = load("res://levels/l1_station/l1_station.tscn").instantiate()
+	level.intro_cutscene = &""
+	get_tree().root.add_child(level)
+	level.player.invulnerable = true
+	level.hud.visible = false
+	level.player.view.lamp_on = false
+	var lamp := level.player.view.lamp.duplicate() as SpotLight3D
+	camera.add_child(lamp)
+	camera.make_current()
+	for i in 10:
+		await get_tree().physics_frame
+	var space := level.get_world_3d().direct_space_state
+	for fight: String in ["CommonFight", "ShopFight", "PumpFight"]:
+		var zone := level.get_node("Play/" + fight) as EncounterZone
+		var best := -1.0
+		var place := Vector3.ZERO
+		var angle := 0.0
+		for dx in range(-3, 4, 2):
+			for dz in range(-3, 4, 2):
+				var at := zone.global_position + Vector3(dx, 0, dz)
+				at.y = 1.5
+				var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.0, Layers.WORLD))
+				if not floor_hit or floor_hit.normal.y < 0.95 or absf(floor_hit.position.y) > 0.25:
+					continue
+				for i in 16:
+					var direction := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 8.0)
+					var room := 16.0
+					for h: float in [0.34, 1.28, 1.7]:
+						var p: Vector3 = floor_hit.position + Vector3.UP * h
+						var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + direction * room, Layers.WORLD))
+						if wall:
+							room = p.distance_to(wall.position)
+					if room > best:
+						best = room
+						place = floor_hit.position
+						angle = i * PI / 8.0
+		print("STATION ", fight, " ", place, " yaw ", angle, " clear ", best)
+		for id: String in ["host", "skitter"]:
+			var e := _make(id)
+			e.position = place
+			height = e.model.info.height
+			e.model.move(0.0, 1.0 / 60.0)
+			for d: float in [1.0, 2.5, 6.0, 15.0]:
+				var at := place + Vector3.UP * minf(1.32, height * 0.62)
+				var direction := Vector3.FORWARD.rotated(Vector3.UP, angle)
+				camera.look_at_from_position(at + direction * d + Vector3.UP * 0.24, at)
+				for i in 18:
+					RenderingServer.force_draw(false, 1.0 / 60.0)
+				for yaw: int in [0, 45, 90, 180]:
+					e.rotation.y = angle + deg_to_rad(yaw)
+					for i in 4:
+						await get_tree().process_frame
+					for on: bool in [false, true]:
+						lamp.visible = on
+						RenderingServer.force_draw(false, 1.0 / 60.0)
+						await _shot("%s_%s_%s_%d_%d" % [fight, id, d, yaw, int(on)])
+			e.free()
+	level.queue_free()
+	await get_tree().process_frame

@@ -7,6 +7,12 @@ static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SKIN
 	mat.resource_name = paint.resource_name
+	var mask := "%s%s_living.png" % [EnemyModel.DIR, paint.resource_name]
+	if ResourceLoader.exists(mask):
+		mat.set_shader_parameter(&"living", load(mask))
+		mat.set_shader_parameter(&"mapped", true)
+	mat.set_shader_parameter(&"workwear", paint.resource_name == "host_body")
+	mat.set_shader_parameter(&"detail", float(Settings.values.quality > 0))
 	mat.set_shader_parameter(&"base_map", paint.albedo_texture)
 	mat.set_shader_parameter(&"tint", paint.albedo_color)
 	mat.set_shader_parameter(&"orm", paint.roughness_texture)
