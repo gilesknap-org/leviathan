@@ -87,6 +87,8 @@ var _shared := false
 var _shared_run := false
 var _crouch_held := false
 var _hook_time := 0.0
+# The stick chooses on the weapon wheel, or has not been let go since
+var _choosing := false
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
 
@@ -105,8 +107,9 @@ func setup(owner_body: Player) -> void:
 	_set_height(STAND_HEIGHT)
 
 func input_vector() -> Vector2:
-	if not body.controlled:
-		return Vector2.ZERO
+	return _stick() if body.controlled and not _choosing else Vector2.ZERO
+
+func _stick() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back", 0.18)
 
 func pressed(action: StringName) -> bool:
@@ -116,6 +119,7 @@ func held(action: StringName) -> bool:
 	return body.controlled and Input.is_action_pressed(action)
 
 func tick(delta: float) -> void:
+	_choosing = Controls.pad_active and (body.arsenal.wheel_open or _choosing and _stick() != Vector2.ZERO)
 	_mode_time += delta
 	dash_ready = maxf(dash_ready - delta, 0.0)
 	climbing.rest(delta)

@@ -31,7 +31,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Heal with an injector   | X                      | D-pad up                         |
 | Lamp on or off          | F                      | D-pad down                       |
 | Show objective          | Tab                    | D-pad right                      |
-| Weapon wheel            | Hold Z and move mouse  | Hold Y and move right stick      |
+| Weapon wheel            | Hold Z and move mouse  | Hold Y and move left stick       |
 | Switch weapons          | Tap Z                  | Tap Y                            |
 | Next weapon             | Wheel down             | Weapon wheel                     |
 | Previous weapon         | Wheel up               | Weapon wheel                     |

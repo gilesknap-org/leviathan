@@ -180,11 +180,15 @@ func take_counts() -> Vector2:
 	_mouse = Vector2.ZERO
 	return out
 
-## While the weapon wheel is open the look input steers it instead.
+## While the weapon wheel is open the look input steers it instead, and on a controller the walking stick as well:
+## the thumb of the other one holds the button.
 func take_wheel_input() -> Vector2:
 	var out := _mouse * 0.012
 	_mouse = Vector2.ZERO
 	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down", 0.3)
+	if Controls.pad_active:
+		var walk := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back", 0.3)
+		stick = walk if walk.length() > stick.length() else stick
 	return stick * 2.0 if stick.length() > 0.4 else out
 
 ## Radial dead zones and a response curve. Keeps direction, returns length 0..1.

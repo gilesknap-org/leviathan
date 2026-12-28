@@ -26,6 +26,9 @@ func run() -> Array[String]:
 	Settings.put(&"pad_style", Controls.HALO)
 	await _follow()
 	await _ladder()
+	await _wheel()
+	await _wheel_on_ladder()
+	await _wheel_by_keys()
 	await _swap()
 	await _unplugged()
 	await _death()
@@ -282,6 +285,132 @@ func _ladder() -> void:
 	await _tap(JOY_BUTTON_A)
 	_check(motor.mode != PlayerMotor.Mode.LADDER, "A did not let go of the ladder")
 	await _ticks(60)
+
+const WAYS: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+
+func _push(way: Vector2, right := false) -> void:
+	_axis(JOY_AXIS_RIGHT_X if right else JOY_AXIS_LEFT_X, way.x)
+	_axis(JOY_AXIS_RIGHT_Y if right else JOY_AXIS_LEFT_Y, way.y)
+
+## Y held, and either stick chooses while they stand still: slowed as when alone, and at full speed as for two.
+func _wheel() -> void:
+	var arsenal := _player.arsenal
+	Game.loadout.weapons.assign(Arsenal.SLOTS)
+	Game.loadout.loaded.arc_lance = 50
+	await _stand(Vector3(-2, 0.05, 17), 0.0)
+	for slowed: bool in [true, false]:
+		for right: bool in [false, true]:
+			for i in WAYS.size():
+				var what := "%s stick to %s%s" % ["right" if right else "left", WAYS[i], "" if slowed else " at full speed"]
+				arsenal.select(Arsenal.SLOTS[(i + 2) % 4])
+				await _ticks(60)
+				var from := _player.global_position
+				var facing := Vector2(_player.view.yaw, _player.view.pitch)
+				_button(JOY_BUTTON_Y, true)
+				await _ticks(20)
+				_check(arsenal.wheel_open, "holding Y did not open the wheel")
+				if not slowed:
+					Fx.slow_motion(1.0)
+				_push(WAYS[i], right)
+				await _ticks(30)
+				_check(arsenal.wheel_index == i, "%s chose %s" % [what, Arsenal.SLOTS[arsenal.wheel_index]])
+				# It springs back, a little too far
+				_push(WAYS[i] * -0.15, right)
+				await _ticks(5)
+				_push(Vector2.ZERO, right)
+				await _ticks(5)
+				_button(JOY_BUTTON_Y, false)
+				await _ticks(60)
+				_check(arsenal.current == Arsenal.SLOTS[i], "%s took %s" % [what, arsenal.current])
+				_check(_player.global_position.distance_to(from) < 0.02, "%s moved them %.2f m" % [what, _player.global_position.distance_to(from)])
+				_check(Vector2(_player.view.yaw, _player.view.pitch).is_equal_approx(facing), "%s turned them" % what)
+	# On the run: they stop, and stay so until the stick has been let go
+	await _stand(Vector3(-2, 0.05, 17), 0.0)
+	_push(Vector2.UP)
+	await _ticks(20)
+	_check(_player.velocity.length() > 2.0, "the stick does not walk")
+	_button(JOY_BUTTON_Y, true)
+	await _ticks(20)
+	Fx.slow_motion(1.0)
+	await _ticks(20)
+	var at := _player.global_position
+	_button(JOY_BUTTON_Y, false)
+	await _ticks(40)
+	_check(_player.global_position.distance_to(at) < 0.02, "a stick still held over walked off with them %.2f m" % _player.global_position.distance_to(at))
+	_push(Vector2.ZERO)
+	await _ticks(3)
+	_push(Vector2.UP)
+	await _ticks(20)
+	_check(_player.velocity.length() > 2.0, "they do not walk again after the wheel")
+	# A tap swaps and does not stop anybody
+	var had := arsenal.current
+	await _tap(JOY_BUTTON_Y)
+	_check(_player.velocity.length() > 2.0, "a tap of Y stopped the walk")
+	_push(Vector2.ZERO)
+	await _ticks(60)
+	_check(arsenal.current != had, "a tap of Y did not swap")
+
+## On the rungs the stick chooses as well, and takes them nowhere.
+func _wheel_on_ladder() -> void:
+	var ladder: Ladder = get_tree().get_first_node_in_group(&"ladder")
+	await _stand(ladder.line(0.0) + ladder.global_basis.z * 0.9, ladder.facing())
+	await _tap(JOY_BUTTON_X)
+	await _ticks(20)
+	_push(Vector2.UP)
+	await _ticks(15)
+	_push(Vector2.ZERO)
+	await _ticks(30)
+	_check(_player.motor.mode == PlayerMotor.Mode.LADDER, "they are not on the ladder")
+	var at := _player.global_position
+	_button(JOY_BUTTON_Y, true)
+	await _ticks(20)
+	Fx.slow_motion(1.0)
+	_push(Vector2.UP)
+	await _ticks(30)
+	_button(JOY_BUTTON_Y, false)
+	await _ticks(30)
+	_check(_player.motor.mode == PlayerMotor.Mode.LADDER and _player.global_position.distance_to(at) < 0.02, "the wheel on a ladder moved them %.2f m" % _player.global_position.distance_to(at))
+	_push(Vector2.ZERO)
+	await _ticks(3)
+	_push(Vector2.UP)
+	await _ticks(15)
+	_check(_player.global_position.y > at.y + 0.05, "they do not climb on after the wheel")
+	_push(Vector2.ZERO)
+	await _tap(JOY_BUTTON_A)
+	await _ticks(60)
+
+## With keyboard and mouse the mouse chooses, and W still walks.
+func _wheel_by_keys() -> void:
+	var arsenal := _player.arsenal
+	for i in WAYS.size():
+		await _stand(Vector3(-2, 0.05, 17), 0.0)
+		arsenal.select(Arsenal.SLOTS[(i + 2) % 4])
+		await _ticks(60)
+		_key(KEY_Z, true)
+		_key(KEY_W, true)
+		await _ticks(20)
+		Fx.slow_motion(1.0)
+		var from := _player.global_position
+		var move := InputEventMouseMotion.new()
+		move.relative = WAYS[i] * 120.0
+		move.screen_relative = move.relative
+		Input.parse_input_event(move)
+		await _ticks(20)
+		_check(arsenal.wheel_open and not Controls.pad_active, "holding Z did not open the wheel")
+		_check(from.distance_to(_player.global_position) > 0.8, "W does not walk while the wheel is open")
+		_key(KEY_Z, false)
+		await _ticks(10)
+		_check(_player.velocity.length() > 2.0, "W does not walk on after the wheel")
+		_key(KEY_W, false)
+		await _ticks(60)
+		_check(arsenal.current == Arsenal.SLOTS[i], "the mouse to %s took %s" % [WAYS[i], arsenal.current])
+
+func _key(code: Key, on: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = on
+	Input.parse_input_event(e)
 
 func _stand(at: Vector3, yaw: float, pitch := 0.0) -> void:
 	_player.place(Transform3D(Basis.IDENTITY, at))
