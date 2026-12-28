@@ -218,10 +218,17 @@ func _yard_puzzle() -> void:
 	await _to("switchyard", Vector3(37.4, 0, 47), 1.2)
 	legs.goal = Vector3.INF
 	var time := 0.0
+	var alone := 0.0
 	while not door.is_open and not blocked:
 		_doors()
-		if not is_instance_valid(legs._target):
-			legs.goal = Vector3(37.8, 0, 47)
+		if is_instance_valid(legs._target):
+			alone = 0.0
+		else:
+			# Spat at from behind a person turns round; the walker, whom nothing hurts, goes and looks after a while
+			alone += 1.0 / Engine.physics_ticks_per_second
+			var foes := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting())
+			foes.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.flat_distance(me.global_position) < b.flat_distance(me.global_position))
+			legs.goal = (foes[0] as Enemy).global_position if door.sealed and alone > 6.0 and foes else Vector3(37.8, 0, 47)
 		await _frame()
 		time += 1.0 / Engine.physics_ticks_per_second
 		if time > 180.0:
