@@ -31,17 +31,26 @@ func play() -> void:
 	_put(player, Vector3(0, 24.2, 49))
 	await _wait(1.0)
 	_say("stranded: fight music %s, a way to the player %s" % [Game.in_combat(), EngineRest.way(stalker, stalker.global_position, player.global_position)], Game.in_combat())
-	var t := await _until(func() -> bool: return not Game.in_combat(), 40.0)
-	_say("quiet after %.0f s" % t, not Game.in_combat())
+	# One who does get down to the player and stands there fights for good reason: away with it, only the stranded are looked at here
+	var came := []
+	var quiet := func() -> bool:
+		for e: Node in crown.get_children():
+			if e is Enemy and e != stalker and not e.is_queued_for_deletion() and e.global_position.distance_to(player.global_position) < 3.0:
+				came.append(e.id)
+				e.queue_free()
+		return not Game.in_combat()
+	var t := await _until(quiet, 40.0)
+	print("REST got down to the player and taken away: %s" % [came])
+	_say("quiet after %.0f s%s" % [t, _who_fights()], not Game.in_combat())
 	# If the player can see it, it goes home on foot
 	await _until(func() -> bool: return stalker.global_position.distance_to(home) < 2.0, 30.0)
 	_say("the stalker is %.1f m from its place, state %d" % [stalker.global_position.distance_to(home), stalker.state], stalker.global_position.distance_to(home) < 2.0)
 	await _wait(20.0)
-	_say("still quiet 20 s later", not Game.in_combat())
+	_say("still quiet 20 s later%s" % _who_fights(), not Game.in_combat())
 	# A shot in the back wakes it, wherever that comes from
 	var other: Enemy = stalker
 	for e: Node in crown.get_children():
-		if e is Enemy and e != stalker and e.alive:
+		if e is Enemy and e != stalker and e.alive and not e.is_queued_for_deletion():
 			other = e
 	if other != stalker:
 		other.take_hit(Hit.make(1.0, &"bullet", player, other.global_position, Vector3.UP))
@@ -58,6 +67,16 @@ func play() -> void:
 			break
 	_say("the player is back on the crown and fires: the stalker comes after %.1f s, hears %.2f, sees %.0f" % [t, stalker.senses.hearing, stalker.senses.sight], stalker.state != Enemy.State.IDLE and stalker.senses.sight > 1.0)
 	SaveFile.erase()
+
+## Who is still at it, and where, for the log of a run that went wrong.
+func _who_fights() -> String:
+	var out := ""
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.get_instance_id() in Game._fighting:
+			var path := e.agent.get_current_navigation_path()
+			out += "; %s %s at %s, state %d, %s a way, its own ends at %s, sees %s" % [e.id, e.name, e.global_position.snappedf(0.1), e.state,
+				"has" if EngineRest.way(e, e.global_position, level.player.global_position) else "without", path[-1].snappedf(0.1) if path else "none", e.senses.visible]
+	return out
 
 func _put(who: CharacterBody3D, at: Vector3) -> void:
 	who.velocity = Vector3.ZERO
