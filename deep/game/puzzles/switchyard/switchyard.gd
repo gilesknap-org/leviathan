@@ -728,10 +728,10 @@ func _closed_road(g: Vector3) -> void:
 	# A chain round the two middle bars, and its padlock
 	for k in 14:
 		var a := TAU * k / 14.0
-		var link := Vector3(0.035 * cos(a), 1.12 + 0.07 * sin(a), 0.15 * cos(a))
-		m.hoop("steel_dark", 0.026, 0.008, Transform3D(Basis(Vector3.RIGHT, -atan2(0.07 * cos(a), -0.15 * sin(a))) * Basis(Vector3.BACK, PI * 0.5 * (1 + k % 2)) * Basis.from_scale(Vector3(0.75, 1.0, 1.5)), g + Vector3(-0.045, 0, 0) + link), 10, 5)
-	m.block("brass", Vector3(0.04, 0.1, 0.085), g + Vector3(-0.045, 0.955, 0), 0.01)
-	m.tube("steel", [g + Vector3(-0.045, 0.99, -0.025), g + Vector3(-0.045, 1.06, -0.02), g + Vector3(-0.045, 1.06, 0.02), g + Vector3(-0.045, 0.99, 0.025)], 0.008, 6, true, 3)
+		var link := Vector3(0.05 * sin(a), 1.12 - 0.05 * sin(a), 0.125 * cos(a))
+		m.hoop("steel_dark", 0.026, 0.008, Transform3D(Basis.looking_at(Vector3(0.05 * cos(a), -0.05 * cos(a), -0.125 * sin(a))) * Basis(Vector3.BACK, PI * 0.5 * (k % 2)) * Basis.from_scale(Vector3(0.75, 1.0, 1.5)), g + Vector3(0.04, 0, 0) + link), 10, 5)
+	m.block("brass", Vector3(0.04, 0.1, 0.085), g + Vector3(-0.012, 1.03, 0), 0.01)
+	m.tube("steel", [g + Vector3(-0.012, 1.07, -0.025), g + Vector3(-0.012, 1.18, -0.02), g + Vector3(-0.012, 1.18, 0.02), g + Vector3(-0.012, 1.07, 0.025)], 0.008, 6, true, 3)
 	_both(m.build(self, "ClosedRoad"))
 	var red := LightFixture.new()
 	red.name = "StopLamp"

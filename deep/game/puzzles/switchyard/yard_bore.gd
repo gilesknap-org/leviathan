@@ -228,7 +228,7 @@ func _lamp(s: float, energy: float, reach := 5.5) -> LightFixture:
 	lamp.energy = energy
 	lamp.reach = reach
 	lamp.shadow = "off"
-	lamp.position = at(s, -0.25, 2.78)
+	lamp.position = at(s, -0.25, 2.83)
 	parent.add_child(lamp)
 	return lamp
 
@@ -238,7 +238,7 @@ func _services(m: Mold, to: float, hung: Array) -> void:
 	m.tube("rust", _line(FROM + 0.02, to, -1.33, 2.05), 0.075, 10)
 	m.tube("steel_dark", _line(FROM + 0.02, to, -1.36, 1.8), 0.045, 8)
 	for s: float in hung:
-		m.block("steel_dark", Vector3(0.22, 0.05, 0.06), on_line(s, -1.4, 1.94), 0.008)
+		m.block("steel_dark", Vector3(0.22, 0.05, 0.06), on_line(s, -1.4, 1.957), 0.008)
 		m.lathe("rust", [Vector2(0.075, -0.05), Vector2(0.12, -0.05), Vector2(0.12, 0.05), Vector2(0.075, 0.05)], Mold.along(at(s + 0.7, -1.33, 2.05), at(s + 0.8) - at(s + 0.7)), 12)
 	for i in hung.size() - 1:
 		var wire := []
@@ -251,6 +251,8 @@ func _finish(m: Mold) -> void:
 	m.build(parent, "Bore", {bore = load(ROCK), tail = PuzzleLook.glow(Color("ff3a20"), 3.0)})
 	for g: GeometryInstance3D in parent.find_children("*", "GeometryInstance3D", true, false):
 		g.layers = LAYER
+		# None of its lamps throws shadows, and the yard's do not reach it
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for lamp: LightFixture in parent.find_children("*", "LightFixture", true, false):
 		lamp.light.light_cull_mask = LAYER
 
@@ -265,12 +267,12 @@ func _west() -> void:
 		_stand("mine_set_timber", sets[i])
 	for i in 5:
 		_lamp(sets[i], [4.6, 3.8, 3.0, 2.0, 1.0][i])
-	_services(m, long - 0.3, sets)
+	_services(m, long - 0.1, sets)
 	const TRAIN := 11.0
 	for i in 4:
 		_stand("minecart_ore", TRAIN + 2.12 * i, 0.0, PI * (i % 2))
 	# The lamp that says where a train ends
-	m.block("steel_dark", Vector3(0.1, 0.16, 0.08), on_line(TRAIN - 1.08, 0.36, 1.12), 0.01)
+	m.block("steel_dark", Vector3(0.1, 0.16, 0.34), on_line(TRAIN - 0.95, 0.36, 1.12), 0.01)
 	m.drum("tail", 0.045, 0.012, Mold.along(at(TRAIN - 1.12, 0.36, 1.13), at(TRAIN - 1.6) - at(TRAIN - 1.1)), 14)
 	# Past the last lamp nothing is to be made out any more
 	m.block("window_dark", Vector3(5.0, 4.4, 0.1), on_line(long - 0.1, 0.0, 1.8), 0.0)
