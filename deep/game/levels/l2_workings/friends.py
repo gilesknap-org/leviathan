@@ -12,6 +12,7 @@ from solids import Mesh, euler
 at = P.at
 CAR = at(-135, 31, 11.8)                    # its floor; the mouth looks at the Bore
 HIDE = (-65.6, 0.0, 54.6)
+FEET = -0.18                                # the ground under Anselm's boots; the crate he sits on is let into it, up to 0.46
 HOIST = (2.1, 0.0, 39.7)
 
 
@@ -104,9 +105,9 @@ def build(L):
     bunting(L, (-0.2, 3.9, 39.6), (HOIST[0] - 0.9, 3.5, HOIST[2] - 0.65)); bunting(L, (HOIST[0] + 0.9, 3.5, HOIST[2] - 0.65), (6.4, 3.4, 40.2))
     L.node("Interactable", (HOIST[0] + 1.0, 1.34, HOIST[2] - 0.72), 0, name="KettleHoist", verb="Ride up to the Kettle", needs_flag="kettle_hoist", locked_text="Out of order", extra_reach=0.5)
     # Anselm: see anselm.gd. A thread of red wool goes in under the boards.
-    put(anselm(), (HIDE[0], 0.02, HIDE[2] + 0.9), 0, "AnselmStandIn"); L.piece("crate_wood", HIDE[0], -0.42, HIDE[2] + 1.0, 0); L.piece("lamp_desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, 150); L.piece("mug", HIDE[0] + 1.1, 0, HIDE[2] + 0.4, 40)
+    put(anselm(), (HIDE[0], 0.02, HIDE[2] + 0.9), 0, "AnselmStandIn"); L.piece("crate_wood", HIDE[0], FEET - 0.44, HIDE[2] + 1.09, 0); L.piece("lamp_desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, 150); L.piece("mug", HIDE[0] + 1.1, 0, HIDE[2] + 0.4, 40)
     L.light("desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, yaw=150, energy=3.0, reach=6, color="ffb060")
-    L.node("Anselm", (HIDE[0], 0, HIDE[2] + 0.9), 0, name="Anselm", boards=(0.1, 0, -4.35))
+    L.node("Anselm", (HIDE[0], 0, HIDE[2] + 0.9), 0, name="Anselm", boards=(0.1, 0, -4.35), feet=FEET)
     y = Mesh(); y.tube("cable_red", [np.array(p, float) + (0, 0.012, 0) for p in holds.grounded(L, ((-61.2, 0.05, 36.8), (-62.6, 0.05, 38.4), (-62.0, 0.05, 41.0), (-63.4, 0.05, 43.2), (-65.6, 0.05, 45.4), (-64.8, 0.05, 48.0), (-65.7, 0.05, 50.4), (HIDE[0], 0.06, HIDE[2])), 0.4)], 0.016, 6); L.mesh(y, solid=False, name="WoolThread")
     # Keepsakes
     put(wool(), (41.2, -0.98, -2.9), 20, "KeepWool"); L.node("Keepsake", (41.2, -0.72, -2.9), 0, name="KeepWoolUse", verb="Take the basket of wool", flag="keep_wool", shown="KeepWool")

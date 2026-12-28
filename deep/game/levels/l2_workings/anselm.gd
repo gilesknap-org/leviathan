@@ -1,8 +1,7 @@
 class_name Anselm extends Node3D
 # A driller who shut himself in behind the props when the skitters came. Clear the store, knock, and he opens; tell him where
-# the soup is and he goes, once nobody is watching.
+# the soup is and he gets up, and goes once nobody is watching: of two, neither.
 
-const MODEL := "res://models/people/anselm.glb"
 const QUIET := &"l2_store_quiet"
 const SAVED := &"saved_anselm"
 ## For two only: he has opened. The host opens, and the guest learns it from this, even one who comes in later.
@@ -10,25 +9,29 @@ const OPENED := &"l2_anselm_open"
 
 ## The boarded mouth, from here.
 @export var boards := Vector3(0, 0, -4)
+## The ground under his boots, from here. His seat is 0.46 above that.
+@export var feet := 0.0
 
-var _figure: Node3D
+var _figure: Survivor
 var _planks: Array[MeshInstance3D] = []
 var _wall := StaticBody3D.new()
 var _knock := Interactable.new()
 var _ask := Interactable.new()
 var _leaving := false
 var _look := 0.0
-var _clock := 0.0
 
 func _ready() -> void:
-	_figure = owner.find_child("AnselmStandIn", true, false) as Node3D if owner else null
-	if ResourceLoader.exists(MODEL):
-		if _figure:
-			_figure.hide()
-		_figure = (load(MODEL) as PackedScene).instantiate()
-		add_child(_figure)
-		_figure.rotation.y = PI
-		Lips.give(_figure, &"anselm")
+	var stand_in := owner.find_child("AnselmStandIn", true, false) as Node3D if owner else null
+	if stand_in:
+		stand_in.hide()
+	_figure = (load("res://people/anselm.tscn") as PackedScene).instantiate()
+	_figure.name = "Himself"
+	_figure.position.y = feet
+	_figure.seated = true              # and knits
+	_figure.can_talk = false
+	_figure.solid = false
+	_figure.stage = &"leaving"         # what he has to say is for the Kettle: here he nods
+	add_child(_figure)
 	if Game.flag(SAVED):
 		_go()
 		return
@@ -99,8 +102,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		_fall()
 	elif id == SAVED:
 		_ask.enabled = false
-		(Game.level.hud as Hud).notice("Anselm is on his way to the Kettle")
-		_leaving = true
+		_get_up()
 
 func _fall() -> void:
 	_knock.enabled = false
@@ -120,26 +122,37 @@ func _thank(player: Player) -> void:
 		var side := Vector3(randf_range(-0.9, 0.9), 0.8, -1.4 - randf() * 0.5)
 		Pickup.drop(owner, to_global(side), gift[0], gift[1])
 	Sfx.play(&"pickup_amber", player.global_position)
+	_get_up()
+
+## Up from the crate to where his boots are. Until he goes he is somebody to talk to, whoever of two told him.
+func _get_up() -> void:
 	(Game.level.hud as Hud).notice("Anselm is on his way to the Kettle")
 	_leaving = true
+	_figure.seated = false
+	_figure.pastime = "idle"
+	_figure.talk_point.enabled = true
+	await _figure.stroll(PackedVector3Array([Vector3(0, feet, -0.55)]))
+	if _leaving:
+		_figure.act(&"wave")
 
 func _process(delta: float) -> void:
-	_clock += delta
-	if _figure and _figure.visible:
-		_figure.scale.y = 1.0 + 0.006 * sin(_clock * 1.5)
-	if not _leaving:
+	if not _leaving or Coop.guest:
 		return
 	_look -= delta
 	if _look > 0.0:
 		return
 	_look = 0.3
-	var view := (Game.level.player as Player).view
-	var to := _figure.global_position + Vector3.UP - view.global_position
-	if to.length() > 7.0 and view.forward().dot(to.normalized()) < 0.4:
-		_go()
+	for eyes in Coop.watchers(get_viewport().get_camera_3d()):
+		var to := _figure.global_position + Vector3.UP - eyes.global_position
+		if to.length() < 7.0 or (-eyes.global_basis.z).dot(to.normalized()) > 0.4:
+			return
+	Coop.tell(self, &"gone")
+
+func coop_told(_what: StringName, _value: Variant) -> void:
+	_go()
 
 func _go() -> void:
 	_leaving = false
-	if _figure:
-		_figure.hide()
+	_figure.hide()
+	_figure.process_mode = Node.PROCESS_MODE_DISABLED
 	set_process(false)

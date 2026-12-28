@@ -157,6 +157,8 @@ func _friends() -> void:
 		await get_tree().physics_frame
 	await _frames(30)         # the last of them is still falling when he can be spoken to
 	_say(anselm._ask.enabled and anselm._planks.all(func(p: Node3D) -> bool: return p.position.y < 0.6), "he takes the boards down: " + anselm._ask.prompt(player))
+	_say(anselm._figure.body.playing() == &"work", "he sits and knits: " + anselm._figure.body.playing())
+	_say((anselm.to_global(anselm.boards) - anselm._figure.global_position).normalized().dot(-anselm._figure.global_basis.z) > 0.9, "and faces the way in")
 	var before := level.find_children("*", "Pickup", true, false).size()
 	anselm._ask.use(player)
 	await _frames(5)

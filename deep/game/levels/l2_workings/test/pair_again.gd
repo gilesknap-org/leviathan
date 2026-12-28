@@ -207,11 +207,30 @@ func _ask() -> void:
 	if not host:
 		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the guest tells him")
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(Anselm.SAVED)), 10.0), "he has heard")
-	_good(man._figure.visible, "he does not go while he is looked at")
-	_put(Vector3(to.x, 0.3, to.z - 9.0))
+	await _secs(1.0)
+	_good(man._figure.visible and man._figure.talk_point.can_use(_player), "he is up, and still somebody to talk to")
+	await _meet("he has heard")
+	if host:
+		_good(await _press(man._figure.talk_point.use_point(), func() -> bool: return man._figure.body.playing() == &"listen", 0.0), "he nods to the one who did not tell him")
+	else:
+		_good(await _ticks_until(func() -> bool: return man._figure.body.playing() == &"listen", 20.0), "and the other sees it")
+	await _meet("nodded")
+	# One goes: the other still looks at him
+	var away := Vector3(to.x, 0.3, to.z - 9.0)
+	if host:
+		_put(away)
+	var looked := func() -> void: _look(away + Vector3.FORWARD * 5.0 if host else to)
+	for i in 180:
+		looked.call()
+		await get_tree().physics_frame
+	_good(man._figure.visible, "he does not go while one of them looks")
+	await _meet("one is away")
+	if not host:
+		_put(away + Vector3(0.7, 0, 0))
 	_good(await _ticks_until(func() -> bool:
-		_look(_player.view.aim_origin() + Vector3.FORWARD * 5.0)
-		return not man._figure.visible, 5.0), "and then he is gone")
+		_look(away + Vector3.FORWARD * 5.0)
+		return not man._figure.visible, 8.0), "and then he is gone, for both")
+	await _meet("gone")
 	man._wall.free()
 
 # ---- a fall ------------------------------------------------------------
@@ -355,6 +374,8 @@ func _rejoin() -> void:
 	var ways: LiftWays = Game.level.get("_ways")
 	var mine := [ways.up.enabled, ways.calls[0].enabled, ways.calls[1].enabled]
 	_good(await _swap("controls", mine) == mine and mine[0], "the lift's controls answer both alike: %s" % [mine])
+	var man := Game.level.find_child("Anselm", true, false) as Anselm
+	_good(not man._figure.visible and bool(Game.flag(Anselm.SAVED)), "Anselm has gone to the Kettle, for both")
 
 ## Let in while the other rides the lift: onto the landing, not into the shaft. Up from far below, then down.
 func _midride() -> void:
