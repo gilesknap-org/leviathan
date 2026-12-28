@@ -27,6 +27,9 @@ func run() -> Array[String]:
 	await _follow()
 	await _ladder()
 	await _wheel()
+	for style: int in [Controls.CLASSIC, Controls.HALO]:
+		Settings.put(&"pad_style", style)
+		await _wheel_flicked(style)
 	await _wheel_on_ladder()
 	await _wheel_by_keys()
 	await _swap()
@@ -389,6 +392,30 @@ func _wheel_on_the_run() -> void:
 	_push(Vector2.ZERO)
 	await _ticks(60)
 	_check(arsenal.current == &"arc_lance", "on the run the right stick took %s" % arsenal.current)
+
+## Y and the stick almost together, from a stand: it chooses, and they do not walk off.
+func _wheel_flicked(style: int) -> void:
+	var arsenal := _player.arsenal
+	for after: int in [0, 3, 6, 9]:
+		await _stand(Vector3(-2, 0.05, 17), 0.0)
+		arsenal.select(&"rivet_gun")
+		await _ticks(60)
+		var from := _player.global_position
+		_button(JOY_BUTTON_Y, true)
+		await _ticks(after)
+		_push(Vector2.LEFT)
+		await _ticks(20)
+		Fx.slow_motion(1.0)
+		await _ticks(10)
+		_button(JOY_BUTTON_Y, false)
+		await _ticks(20)
+		var gone := _player.global_position.distance_to(from)
+		_push(Vector2.ZERO)
+		await _ticks(60)
+		print("     layout %d, the stick %d ticks after Y: %s, %.2f m" % [style, after, arsenal.current, gone])
+		_check(arsenal.current == &"arc_lance", "layout %d, the stick %d ticks after Y took %s" % [style, after, arsenal.current])
+		# Until the wheel opens it could still be a tap, and that stops nobody: 0.17 s of walking, and the stop
+		_check(gone < 1.0, "layout %d, the stick %d ticks after Y walked them %.2f m" % [style, after, gone])
 
 ## On the rungs the stick chooses as well, and takes them nowhere.
 func _wheel_on_ladder() -> void:

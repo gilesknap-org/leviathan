@@ -87,10 +87,10 @@ var _shared := false
 var _shared_run := false
 var _crouch_held := false
 var _hook_time := 0.0
-## The walking stick chooses on the weapon wheel, or has not been let go since. One that was over already when the wheel
-## opened walks on, until it has been in the middle or has turned.
+## The walking stick chooses on the weapon wheel, or has not been let go since. One that was over already when the
+## button went down walks on, until it has been in the middle or has turned.
 var choosing := false
-# Where it was when the wheel opened
+# Where it was when the button for the wheel went down
 var _walked := Vector2.ZERO
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -147,7 +147,8 @@ func _read_choosing() -> void:
 		choosing = choosing or stick == Vector2.ZERO or _walked == Vector2.ZERO or absf(stick.angle_to(_walked)) > PI * 0.25
 	else:
 		choosing = choosing and stick != Vector2.ZERO
-		_walked = stick
+		if not Input.is_action_pressed(&"weapon_wheel"):
+			_walked = stick
 
 # ---- stance ------------------------------------------------------------
 
