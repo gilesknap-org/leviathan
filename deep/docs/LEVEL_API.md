@@ -42,6 +42,8 @@ A bare `TriggerVolume` is the general-purpose trigger.
 | `Ladder` | `size` (y is the height), `rungs`, `holds` | Node at the foot, -Z into the wall. Got on with the button at either end or between, never by walking in; `Climbing` moves the body, so nothing on the way can catch it. It climbs out on to the nearest floor across the edge, or beside the hole. For a rope or a ladder of your own set `rungs = false` and `holds` to where the hands go (x and z from the node). |
 | `HazardVolume` | `size`, `damage` (per second), `kind`, `active`, `follows_flag`, `hurts_player` | Drills, presses, steam. Hurts enemies too: a weapon for the player to use. |
 
+Rough rock has clefts between steep walls that nobody gets out of. A level where players come to such rock adds `core/level/held_fast.gd` in its `_ready()`, with `where` for the places it is about: whoever pushes all four ways there for four seconds and gets nowhere is put back where they last walked.
+
 ## Things to use and take
 
 All are `Interactable`s: `verb`, `hold_time` (0 is a press), `enabled`, `once`, `extra_reach`, `needs_flag`, `in_peace` (not during a fight), `locked_text`; signal `used(player)`. The prompt

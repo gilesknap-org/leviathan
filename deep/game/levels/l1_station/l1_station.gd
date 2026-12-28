@@ -1,6 +1,7 @@
 extends Level
 # Station Nine: three breakers in any order, the main switch, steam for the shaft door, then the way down.
 
+const HELD_FAST := preload("res://core/level/held_fast.gd")
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
 const PLACES := {&"l1_dorms": "dormitories", &"l1_shop": "workshop", &"l1_tunnel": "service tunnel"}
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
@@ -18,6 +19,10 @@ var _held := {}
 var _lull := {}
 
 func _ready() -> void:
+	var held := HELD_FAST.new()
+	# The headlands on both sides of the jetty. No fight and nothing to work at is out there
+	held.where = func(at: Vector3) -> bool: return at.z > 3.0 and absf(at.x) > 20.0
+	add_child(held)
 	# Whoever takes the dormitories first has only the spanner: no host then
 	var common := find_child("CommonFight") as EncounterZone
 	common.started.connect(func() -> void:

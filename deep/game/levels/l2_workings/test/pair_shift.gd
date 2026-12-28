@@ -138,6 +138,16 @@ func _take_over() -> void:
 	add_child(_bot)
 	_bot.set_physics_process(false)
 
+## By the fuse board and not on top of the things beside it, from where nobody reaches it: down on the yard's side, and there once more.
+func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	await super(goal, title, within)
+	for i in 3:
+		if dead or not title.begins_with("fit ") or _player.global_position.y - goal.y < 1.0:
+			return
+		_say("   stands on something at %s; down again" % _here())
+		await super(goal + Vector3(0, 0, 3.5), title, 1.5)
+		await super(goal, title, within)
+
 ## Out of two places a person gets out of in other ways than on foot. On the rock wall of the Bore: a person goes on over the edge, and the level puts them back up.
 func _climb_out(goal: Vector3, title: String) -> bool:
 	var at := _player.global_position
