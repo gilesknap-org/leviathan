@@ -153,6 +153,7 @@ func _hang_lamp() -> void:
 	cage.mesh = load("res://world/kit/lamp_caged.res")
 	_lift.add_child(cage)
 	cage.position = Vector3(0.6, 3.06, 0)
+	RestPaint.hold(cage)
 	var work := lamp(Vector3(0.6, 2.74, 0), Color("ffd2a0"), 3.2, 15.0, _lift, true)
 	work.omni_attenuation = 0.8
 	_bulb = MeshInstance3D.new()

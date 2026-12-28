@@ -36,6 +36,7 @@ class Before extends Node:
 
 var player: Player
 var slot := 0
+## Feet planted, and forward and back work the winch: whoever is crouched on solid ground, see _match_stance().
 var braced := false
 var hanging := false
 ## Something is holding the player in place: a socket, a crane's lever.
@@ -48,6 +49,10 @@ var target: Node3D
 var refused: Node3D
 var off_line := false
 
+## This crouch has braced them. Pulled off their feet, they must crouch anew.
+var _low := false
+## Braced at the lip by the pull itself, without crouching.
+var _dug_in := false
 var _press := -1.0
 var _mine := false
 var _vel := Vector3.ZERO
@@ -103,6 +108,7 @@ func pin(who: Object, on: bool) -> void:
 func set_plug(socket: String) -> void:
 	plug = socket
 	braced = false
+	_low = false
 
 # ---- controls ----------------------------------------------------------
 
@@ -138,14 +144,13 @@ func _before(delta: float) -> void:
 				_tapped()
 		_press = -1.0
 	if on_line():
-		if m.pressed(&"crouch") and player.is_on_floor():
-			brace(not braced)
-		elif braced and m.pressed(&"jump"):
+		if braced and m.pressed(&"jump"):
 			brace(false)
 		if hanging and m.pressed(&"jump") and _hung > 0.2:
 			_leap()
 	else:
 		braced = false
+		_low = false
 	if hanging:
 		_pos = player.global_position
 		# Hauled up to a lip and pushing at it, you climb over by hand; jump is for leaping off.
@@ -154,6 +159,22 @@ func _before(delta: float) -> void:
 
 func _hook_wants() -> bool:
 	return Game.loadout.has_weapon(&"grapple") and player.arsenal.grapple.candidate() != null
+
+## Braced goes with crouched, whether crouch is held or toggled. By what the player asks for: under a low roof, where they cannot
+## stand up, they may still crawl on.
+func _match_stance() -> void:
+	if not on_line():
+		return
+	if not player.motor._crouch_held:
+		_low = false
+		if not _dug_in:
+			brace(false)
+	elif not player.is_on_floor():
+		_low = braced
+	elif not _low and not hanging and not plug:
+		_low = true
+		_dug_in = false
+		brace(true)
 
 func brace(on: bool) -> void:
 	if braced == on:
@@ -195,6 +216,9 @@ func _leap() -> void:
 	Sfx.play(&"player_jump", null, -4.0)
 
 func _leave() -> void:
+	if hanging:
+		# Crouch was for sliding down. Where it is toggled, they would land crouched.
+		player.motor._crouch_held = false
 	hanging = false
 	_hung = 0.0
 	_give = 0.0
@@ -249,6 +273,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player) or not player.is_inside_tree() or not is_instance_valid(line()):
 		return
 	Coop.echo.mine += 1
+	_match_stance()
 	if still() and player.alive:
 		_stand(delta)
 	off_line = not on_line()
@@ -373,6 +398,7 @@ func _leash(delta: float, pivot: Vector3, reach: float, gap: float, grounded: bo
 		if flat.length() < 0.95 and to.y < 0.6:
 			# Heels at the lip.
 			brace(true)
+			_dug_in = true
 		else:
 			_shift(flat.normalized() * TOW * delta)
 	elif gap > reach + 0.01:

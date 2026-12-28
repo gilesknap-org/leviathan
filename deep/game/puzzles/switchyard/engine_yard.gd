@@ -220,7 +220,6 @@ func _roll(delta: float, pull: int) -> void:
 	var dir := way
 	way = 0
 	_mind_points()
-	puzzle._weigh(false)
 	puzzle.changed.emit()
 	if puzzle.cells[1] == "W0":
 		on = false
@@ -273,7 +272,6 @@ func _to_one() -> void:
 		return
 	for i in 2:
 		puzzle.piece(SIDES[i]).place(maxi(kept[i], 0), false)
-	puzzle._weigh(false)
 	puzzle.changed.emit()
 
 func _to_two() -> void:

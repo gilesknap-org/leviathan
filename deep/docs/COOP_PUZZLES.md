@@ -42,7 +42,7 @@ A steel line on each suit's winch, sharing one drum. The same button as the grap
 | --- | --- | --- | --- |
 | **Clip** | tap C or middle mouse | tap RB | Fires at the ring or the partner in the bracket, up to 14 m. |
 | **Unclip** | tap again, nothing in the bracket | same | Lets go, from either end. While anybody hangs on it, it takes two taps within 0.4 s, so that nobody is dropped by accident. It is back on the drum in a moment, however it was strung. |
-| **Brace** | crouch, on the ground | left stick click | Feet planted. You cannot be pulled over. Press again, or jump, to stand. |
+| **Brace** | crouch, on the ground | left stick click | Feet planted. You cannot be pulled over. Whoever is crouched is braced: stand up, or jump, to walk again. |
 | **Haul, pay out** | braced: S and W | braced: stick back, forward | Lean back to bring them up, forward to let them down. |
 | **Climb, slip** | hanging: hold C, hold crouch | hanging: hold RB, hold left stick | Move yourself up or down the line. |
 | **Swing** | move | left stick | You lean; the line does the rest. |

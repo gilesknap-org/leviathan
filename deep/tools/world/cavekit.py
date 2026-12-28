@@ -16,6 +16,7 @@ from scipy.spatial import cKDTree
 from skimage import measure
 
 import field
+import kit
 import sets
 import solids
 from field import BOX, CARVE, CYLINDER, ELLIPSOID, FILL, NONE, SEGMENT, TERRAIN, WIDTH, P
@@ -75,7 +76,7 @@ class Level:
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
-        self.windows, self.doorways = [], []
+        self.windows, self.doorways, self.rooting = [], [], []
         self.rng = np.random.default_rng(seed)
 
     # ---- Rock ------------------------------------------------------------------------------
@@ -153,6 +154,12 @@ class Level:
         self.late.append(len(self.prims))
         self._prim(SEGMENT, FILL, [x, y0, z, x + 0.01, y1, z, radius, radius, 1.0, NONE, 1.0], (x - radius, y0 - radius, z - radius),
             (x + radius, y1 + radius, z + radius), **{"blend": 0.5, "rough": 0.3, **look})
+
+    def bank(self, a, b, radius=5.0, **look):
+        """A low back of rock across a floor, its top along a to b. The greater the radius, the gentler it is to walk over. Put in late, as a core is."""
+        a, b = np.array(a, float) - (0, radius, 0), np.array(b, float) - (0, radius, 0)
+        self.late.append(len(self.prims))
+        self._prim(SEGMENT, FILL, [*a, *b, radius, radius, 1.0, NONE, 0.0], np.minimum(a, b) - radius, np.maximum(a, b) + radius, **{"blend": 1.0, "rough": 0.3, **look})
 
     def arch(self, a, b, rise, radius=0.8, **look):
         """Natural arch of rock springing from a to b."""
@@ -500,6 +507,11 @@ class Level:
         self.scatters.append(dict(name=name, density=density, lo=lo, hi=hi, up=up, scale=scale, align=align, sink=sink, mask=mask,
             collide=collide, clear=clear, cluster=cluster, far=far, edge=edge))
 
+    def rooted(self, lo, hi):
+        """In this box every mushroom of a cluster has its foot in the rock. On a slope some would stand on nothing: there the
+        whole cluster goes deeper, or is left out if it would drown."""
+        self.rooting.append((np.array(lo, float), np.array(hi, float)))
+
     def litter(self, lo, hi, amount=1.0, plants=1.0, rocks=1.0):
         """The usual cover of a cave floor in a box: rubble and stones banked against the walls, pebbles, growth in the damp. Tune with the factors."""
         box = dict(lo=lo, hi=hi)
@@ -552,6 +564,11 @@ class Level:
                     i = min(hit, key=lambda k: abs(k * h - 1.2)); t = col[i] / (col[i] - col[i + 1])
                     p["pos"] = (x, float(y - 1.2 + (i + t) * h) - 0.02, z)
                 p["moved"] = p["pos"][1] - y
+        if self.rooting:
+            pieces, self.pieces[:] = self.pieces[:], []
+            for p in pieces:
+                for pos, _ in self._root(p["name"], [(np.array(p["pos"]), solids.yaw_matrix(p["yaw"]) * p["scale"])]):
+                    self.pieces.append(p | {"pos": tuple(pos)})
         for points, height, step in self.rope_rails:
             self._rope_rail(points, height, step)
         self.rope_rails = []
@@ -691,6 +708,7 @@ class Level:
                         cells.append(self._chunk((ix, iy, iz), org, grid, prop, pad, h, stones=not late))
         cells = [x for x in cells if x]
         self._drop_loose(cells)
+        self.samples = [self._root(s["name"], bag) for s, bag in zip(self.scatters, self.samples)]
         for x in cells:
             total += len(x["idx"]); out.chunk(**x)
         out.info["rock_triangles"] = total
@@ -731,6 +749,30 @@ class Level:
         before = sum(map(len, self.samples))
         self.samples = [[s for s in bag if stays(s[0])] for bag in self.samples]
         print(f"loose rock: {int((loose & (volume < self.loose)).sum())} pieces left out, and {before - sum(map(len, self.samples))} stones and plants with them")
+
+    def _down(self, name, pos, basis):
+        """How far down its own axis a cluster has to go for every foot to be in the rock, as that is meshed: between the corners of its voxel. None: it would drown."""
+        def gap(q):
+            o = np.floor(q / self.voxel); g, _ = self.sample(o * self.voxel, (2, 2, 2), self.voxel)
+            return 9.0 if g is None else -float(ndimage.map_coordinates(g, (q / self.voxel - o)[:, None], order=1)[0])
+        feet, k, down = list(kit.feet(name)), np.linalg.norm(basis[:, 1]), 0.0
+        high = 0.4 * max(cap[0][:, 1].max() for cap in kit.PIECES[name][0]().parts["fungus_cap"])
+        while down <= high:
+            if all(gap(pos + basis @ (f - (0, down, 0))) <= room * k for f, room in feet):
+                return down
+            down += 0.02
+
+    def _root(self, name, bag):
+        """A bag of (place, basis): the mushrooms of it that stand in a rooted() box go down or out."""
+        kept = []
+        for pos, basis in bag:
+            inside = name.startswith("fungus") and any(np.all(pos > a) and np.all(pos < b) for a, b in self.rooting)
+            down = self._down(name, np.asarray(pos), basis) if inside else 0.0
+            if inside and down != 0.0:
+                print(f"mushrooms: {name} at {np.round(pos, 2).tolist()} " + ("left out" if down is None else "%.2f m deeper" % down))
+            if down is not None:
+                kept.append((pos - basis @ (0, down, 0) if down else pos, basis))
+        return kept
 
     def _chunk(self, key, org, grid, prop, pad, h, stones=True):
         core = grid[pad:-pad, pad:-pad, pad:-pad]
