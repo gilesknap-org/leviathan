@@ -314,12 +314,7 @@ func two_ways() -> void:
 ## Drawn well clear of the eye, whether one crouches with it, hangs from it or turns about on it.
 func seen() -> void:
 	await _over(5.0)
-	s.pa.hold(&"crouch")
-	await s.secs(0.5)
-	# That was a second press, so they stand loose by now: brace again, and stay down.
-	if not LineTool.of(s.a).braced:
-		s.pa.tap(&"crouch")
-		await s.secs(0.5)
+	_check(LineTool.of(s.a).braced and s.a.motor.crouched, "whoever braces should be low")
 	var view: LineView = s.line.find_children("*", "LineView", true, false)[0]
 	for who: Player in [s.a, s.b]:
 		who.view.camera.make_current()

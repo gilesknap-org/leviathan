@@ -10,6 +10,9 @@ func take(args: PackedStringArray, views: Dictionary) -> void:
 	SaveFile.erase()
 	Game.level_id = &"kettle"
 	Game.flags["kettle_scratch"] = true		# nothing along the pipes meanwhile
+	if "marks" in opt.only:
+		Game.flags["measured_marlow"] = true
+		Game.flags["measured_moss"] = true
 	if opt.visit == "3":
 		Game.flags["saved_dobbs"] = true
 		Game.flags["saved_anselm"] = true
@@ -25,7 +28,13 @@ func take(args: PackedStringArray, views: Dictionary) -> void:
 	var player := level.player
 	player.set_control(false)
 	player.view.hands.hide()
-	player.view.lamp_on = opt.lamp == "1"
+	player.view.lamp_on = opt.lamp != "0"
+	var other: CoopSuit = null
+	if opt.lamp == "2":
+		other = CoopSuit.body(1)
+		level.add_child(other.model())
+		other.model().hide()
+		other.lamp.reparent(level)
 	for layer: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		layer.hide()
 	var screen := get_tree().root.get_viewport_rid()
@@ -43,6 +52,10 @@ func take(args: PackedStringArray, views: Dictionary) -> void:
 		player.global_position = feet + Vector3.UP * 0.02
 		player.reset_physics_interpolation()
 		player.view.set_facing(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
+		if other:
+			# Moss stands to the left and looks at the same place
+			var eyes := feet + Vector3(0, 1.69, 0) + way.cross(Vector3.UP).normalized() * -0.55
+			other.lamp.look_at_from_position(eyes, views[id][1])
 		# Lamps share out their shadows, and bounced light needs a while to settle
 		for i in 150:
 			await get_tree().process_frame
@@ -72,7 +85,7 @@ func take(args: PackedStringArray, views: Dictionary) -> void:
 			await _charts(level, player, opt.out, id)
 			continue
 		await RenderingServer.frame_post_draw
-		var path := "%s/visit%s_%s%s.png" % [opt.out, opt.visit, id, "" if opt.lamp == "1" else "_no_lamp"]
+		var path := "%s/visit%s_%s%s.png" % [opt.out, opt.visit, id, {"0": "_no_lamp", "2": "_two_lamps"}.get(opt.lamp, "")]
 		get_tree().root.get_texture().get_image().save_png(path)
 		print("VIEW ", path)
 
