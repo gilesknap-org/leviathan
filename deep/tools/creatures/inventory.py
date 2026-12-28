@@ -20,11 +20,11 @@ for cid in sys.argv[1:]:
     for image in model["images"]:
         f = path.parent / (cid + "_" + image["name"] + ".jpg")
         settings = Path(str(f) + ".import").read_text()
-        dest = re.search(r'^path(?:\.s3tc)?="res://(.+)"', settings, re.M)[1]
+        dest = re.search(r'^path(?:\.(?:s3tc|bptc))?="res://(.+)"', settings, re.M)[1]
         ctex = game/dest
         with ctex.open("rb") as stream:
             magic, version, w, h = struct.unpack("<4sIII", stream.read(16))
             assert magic == b"GST2"
         total += ctex.stat().st_size
-        print("  ", image["name"], w, h, "source", f.stat().st_size, "ctex", ctex.stat().st_size)
+        print("  ", image["name"], w, h, "BC7" if ".bptc." in dest else "other", "source", f.stat().st_size, "ctex", ctex.stat().st_size)
     print("Imported textures %.3f MiB" % (total/2**20))

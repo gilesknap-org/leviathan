@@ -38,11 +38,11 @@ def poses(path):
     for track in ad.nla_tracks:
         track.mute = True
     scene = bpy.context.scene
-    objects = sorted((ob for ob in bpy.data.objects if ob.type == "MESH"), key=lambda ob: ob.name)
+    objects = sorted((ob for ob in bpy.data.objects if ob.type == "MESH" and ob.name != "Icosphere"), key=lambda ob: ob.name)
     tris = [mesh.triangles(ob.data) for ob in objects]
     for ob in objects:
         for v in ob.data.vertices:
-            assert 1 <= len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups)-1.) < .001
+            assert 1 <= len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups)-1.) < .001, (ob.name, v.index, [g.weight for g in v.groups])
     print(path.name, "tris", sum(map(len, tris)), flush=True)
     frames = {}
     for act in bpy.data.actions:

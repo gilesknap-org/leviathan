@@ -1,6 +1,9 @@
 extends SceneTree
 # Save the game's actual measurements BEFORE changing a skin. Bone names survive reimport.
 func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var id := args[0]
 	var base := "res://models/creatures/" + id
@@ -17,4 +20,5 @@ func _init() -> void:
 	file.store_string(JSON.stringify(parts, "\t", false, true) + "\n")
 	file.close()
 	model.free()
+	await load("res://tests/tidy.gd").up(self)
 	quit()

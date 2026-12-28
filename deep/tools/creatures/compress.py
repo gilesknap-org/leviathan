@@ -12,5 +12,9 @@ for name in sys.argv[1:]:
         for key, val in {"compress/mode": 2, "compress/high_quality": "true",
                          "compress/normal_map": 2, "detect_3d/compress_to": 0}.items():
             s = re.sub(rf"^{key}=.*$", f"{key}={val}", s, flags=re.M)
-        f.write_text(s)
+        if f.read_text() != s:
+            f.write_text(s)
+        if '"vram_texture": false' in s:
+            # The editor caches a generated file by its source mtime.
+            f.with_suffix("").touch()
         print(f.name)

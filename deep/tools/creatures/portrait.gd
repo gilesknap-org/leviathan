@@ -63,6 +63,9 @@ func _run() -> void:
 		if args.size() > 3:
 			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
 		await _location(layout.level, layout.sites)
+	actor.queue_free()
+	cam.queue_free()
+	await load("res://tests/tidy.gd").up(self)
 	print("DONE ", creature)
 	quit()
 

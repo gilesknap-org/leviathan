@@ -9,6 +9,8 @@ file=$here/../../game/models/creatures/${1:?creature}.glb
 if [[ -n ${2:-} ]]; then
     "$run" blender "$here/fit.py" "$2" "$file"
 fi
+# The embedded files inherit their existing settings on scene reimport.
+python3 "$here/compress.py" "$1"
 "$run" import
 python3 "$here/compress.py" "$1"
 "$run" import
