@@ -20,6 +20,8 @@ var _using: Node3D
 var _use_time := 0.0
 var _gripping: Handle
 var _keys := {}
+## Ticks spent low with nothing to be low for.
+var _idle_low := 0
 ## KEYS=1 in the environment: a keyboard's four keys, all or nothing, in place of a stick.
 static var keyboard := OS.has_environment("KEYS")
 ## Everything any Pilot has set out to use: path -> how often.
@@ -29,10 +31,13 @@ func setup(who: Player) -> void:
 	player = who
 	m = who.motor as ScriptedPlayer.Motor
 	process_physics_priority = -20
+	# A tap goes low, another up again.
+	Settings.put(&"toggle_crouch", true)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	_stand_up()
 	var fresh := _tap
 	_tap = {}
 	var down := _hold.duplicate()
@@ -68,6 +73,15 @@ func _physics_process(delta: float) -> void:
 			_gripping.grab(player)
 	else:
 		_press(down, fresh, push)
+
+## Nobody stays crouched once there is no bracing to do, whoever let go of the Line.
+func _stand_up() -> void:
+	var tool := LineTool.of(player)
+	var idle := tool != null and player.motor._crouch_held and not tool.braced and not tool.hanging and player.is_on_floor()
+	_idle_low = _idle_low + 1 if idle else 0
+	if _idle_low > 5:
+		_idle_low = 0
+		tap(&"crouch")
 
 ## Whether the game shows this player the prompt for `thing` and would give it to them now.
 func offered(thing: Node3D) -> bool:
