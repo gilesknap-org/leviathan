@@ -211,7 +211,10 @@ func loop(sound: StringName, parent: Node3D, volume_db := 0.0, bus := &"Sfx") ->
 	p.play(randf() * stream.get_length())
 	return p
 
+## The same recording without an end. A copy of its own: elsewhere the recording is played once and has to stop.
 static func looped(stream: AudioStream) -> AudioStream:
+	if stream:
+		stream = stream.duplicate()
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
 	elif stream is AudioStreamWAV:
