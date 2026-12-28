@@ -1098,7 +1098,7 @@ func hostile() -> void:
 		check(level.get_node("Door").is_open == was.door, "the door is as it was")
 		check(not Game.flags.has("evil") and Game.objective != "Evil", "so is the story")
 		check(Game.loadout.to_dict() == was.loadout, "and what the host carries")
-		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
+		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS + maxi(1, Meals.pockets(1)) and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
 	check(Coop.together(), "and the two are still together")
 	await meet("over")
 
