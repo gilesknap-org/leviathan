@@ -87,6 +87,9 @@ func _direct() -> void:
 	act(on(&"lab_08", -0.5), marlow_.look.bind(WALL))
 	# Marlow gets up.
 	var stands := Transform3D(Basis(Vector3.UP, PI), _floor(30.75, 31.6))
+	if not i_am_moss():
+		# From here on it is this figure's eyes: as they rise, its own helmet must not come into view below them
+		act(after(&"lab_08", 0.7), marlow_.hide)
 	into_eyes(after(&"lab_08", 0.7), stands.origin + Vector3(0.05, 1.32, 0.25), Vector3(29.3, 34.5, 34.6), stands, {fov = 56.0})
 
 ## The threads round her hand brighten with the words.

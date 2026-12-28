@@ -347,7 +347,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 				continue
 			var left := _left(_bot.goal)
 			still += 1.0 / 60.0
-			if left < best - 0.3:
+			if left < best - 0.3 or left > best + 10.0:      # nearer, or fallen from somewhere: then all of the way is before it again
 				best = left
 				still = 0.0
 			if still > 3.0 and await _climb_out(_bot.goal, title):

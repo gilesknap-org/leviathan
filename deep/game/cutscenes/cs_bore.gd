@@ -222,7 +222,8 @@ func _stopped() -> void:
 		_one.hide()
 		_spanner.hide()
 		_take())
-	into_eyes(eyes, rig(15.95, -0.2, 18.4), WOUND + UP * 0.6, _stand(15.7), {fov = 62.0})
+	# Moss has one too, and stands to the side
+	into_eyes(eyes, rig(15.95, 1.1 if i_am_moss() else -0.2, 18.4), WOUND + UP * 0.6, _stand(15.7), {fov = 62.0})
 
 func _stand(r: float) -> Transform3D:
 	var feet := rig(r, 0.0)
