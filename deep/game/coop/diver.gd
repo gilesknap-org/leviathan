@@ -206,6 +206,9 @@ func _place(side: int) -> Array:
 		return [shoulder + to, Basis.from_euler(Vector3(0.0 if pose == &"point" else 1.2, 0, 0))]
 	if who.down or _helping():
 		return []
+	if _ladder and not _ladder.rungs:
+		# A fist round a rope: upright, as round a handle, and the rope runs through it
+		return [_rung(side, Climbing.HANDS, 0.0) + Vector3(x * 0.03, 0, 0), Basis.IDENTITY]
 	if _ladder:
 		return [_rung(side, Climbing.HANDS, ClimbingHands.APART) + Vector3(0, -0.06, 0.05), Basis.from_euler(Vector3(1.1, 0, 0))]
 	if who.flags & CoopPartner.HOOK and side == 0:
