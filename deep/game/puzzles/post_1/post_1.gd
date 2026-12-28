@@ -38,6 +38,7 @@ func _build() -> void:
 	cords.build(self, "Cords")
 	_strip()
 	instrument = VanceInstrument.new()
+	instrument.name = "Instrument"
 	instrument.position = Vector3(0, 0, -3.35)
 	add_child(instrument)
 	instrument.setup(self)
