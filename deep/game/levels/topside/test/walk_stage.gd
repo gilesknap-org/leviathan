@@ -321,7 +321,8 @@ func _grant(s: Array, last: bool) -> void:
 func _lamp(s: Array) -> void:
 	var room: PuzzleRoom = _level.find_child("Puzzle_lens")
 	await _walk(s[2], "the lamp room's door", 0.4)
-	await _by_hand(room, [Vector3(-2.2, 0, -2.6)], [Vector3(1.7, 0, -3.0)])
+	# In and out past the end of what stands in the middle: straight at the prisms it runs into it, and Slat_5 is out of reach from there
+	await _by_hand(room, [Vector3(-2.2, 0, -2.6), Vector3(-2.6, 0, -5.4)], [Vector3(-2.6, 0, -5.4), Vector3(-2.2, 0, -2.6)])
 	if dead:
 		return
 	await _watch(360)
