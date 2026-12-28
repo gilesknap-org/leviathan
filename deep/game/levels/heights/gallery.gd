@@ -23,7 +23,6 @@ var stopped := false
 var _won := false
 var _ducks: Array[Node3D] = []
 var _card := HeightsCard.new()
-var _kept := {}
 var _shoot: Array = []
 var _bell := false
 ## This machine's player has the house's rivets.
@@ -108,7 +107,7 @@ func _lend() -> void:
 		return
 	_lent = true
 	var l := Game.loadout
-	_kept = {loaded = l.loaded.get(&"rivet_gun", l.loaded.get("rivet_gun", 0)), reserve = l.reserve.rivets}
+	l.own = {loaded = {&"rivet_gun": l.loaded.get(&"rivet_gun", 0)}, reserve = {&"rivets": l.reserve.rivets}}
 	HeightsParts.player(self).arsenal.select(&"rivet_gun")
 	_card.show()
 
@@ -117,8 +116,12 @@ func _take_back() -> void:
 		return
 	_lent = false
 	var l := Game.loadout
-	l.loaded[&"rivet_gun"] = _kept.loaded
-	l.reserve.rivets = _kept.reserve
+	l.loaded = l.own_loaded()
+	l.reserve = l.own_reserve()
+	l.own = {}
+
+func _exit_tree() -> void:
+	_take_back()
 
 func _physics_process(delta: float) -> void:
 	if not stopped:

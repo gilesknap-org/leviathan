@@ -17,6 +17,8 @@ var amber := 0
 var keys: Array[StringName] = []
 var upgrades := {}
 var health := 100.0
+## While a shooting gallery lends ammunition: how much of that kind is their own, {loaded, reserve}. Saves and the other's game are told of this.
+var own := {}
 
 func has_weapon(id: StringName) -> bool:
 	return id in weapons
@@ -29,10 +31,12 @@ func give_weapon(id: StringName) -> bool:
 	return true
 
 func give_ammo(kind: StringName, amount: int) -> int:
-	var room: int = MAX_RESERVE.get(kind, 0) - reserve.get(kind, 0)
+	# What is found while some is lent goes to their own
+	var to: Dictionary = own.reserve if own and own.reserve.has(kind) else reserve
+	var room: int = MAX_RESERVE.get(kind, 0) - to.get(kind, 0)
 	var taken := clampi(amount, 0, maxi(room, 0))
 	if taken > 0:
-		reserve[kind] = reserve.get(kind, 0) + taken
+		to[kind] = to.get(kind, 0) + taken
 		changed.emit()
 	return taken
 
@@ -71,10 +75,16 @@ func buy(weapon: StringName, id: StringName, cost: int) -> bool:
 	changed.emit()
 	return true
 
+func own_loaded() -> Dictionary:
+	return loaded.merged(own.get("loaded", {}), true)
+
+func own_reserve() -> Dictionary:
+	return reserve.merged(own.get("reserve", {}), true)
+
 func to_dict() -> Dictionary:
 	return {
 		weapons = weapons.map(func(w: StringName) -> String: return w), current = String(current),
-		loaded = loaded.duplicate(), reserve = reserve.duplicate(), injectors = injectors, flares = flares,
+		loaded = own_loaded(), reserve = own_reserve(), injectors = injectors, flares = flares,
 		amber = amber, keys = keys.map(func(k: StringName) -> String: return k),
 		upgrades = upgrades.duplicate(true), health = health,
 	}

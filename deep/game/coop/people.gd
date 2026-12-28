@@ -482,7 +482,7 @@ func _found(at: int, weapons: Array, upgrades: Dictionary, amber: int, keys: Arr
 	mine.changed.emit()
 
 func _pockets(of: Loadout) -> Dictionary:
-	return {loaded = of.loaded.duplicate(), reserve = of.reserve.duplicate(), injectors = of.injectors, flares = of.flares, current = of.current}
+	return {loaded = of.own_loaded(), reserve = of.own_reserve(), injectors = of.injectors, flares = of.flares, current = of.current}
 
 ## Guest: how much is left, so that the host knows what there is room for and can save it.
 func _report() -> void:
