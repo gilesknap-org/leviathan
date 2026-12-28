@@ -842,6 +842,19 @@ func _sees(eye: Vector3, at: Vector3, f: FeverFeeder) -> bool:
 	var ray := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD))
 	return not ray or ray.collider == f
 
+## `_go` stops within two metres of a place, where a bend of the wall may hide the feeder again: on to the very spot, and stand still there.
+func _stand_to_see(from: Vector3, at: Vector3, f: FeverFeeder) -> bool:
+	bot.active = true
+	bot.goal = from
+	for k in 600:
+		if not p.alive or not is_instance_valid(f) or ((p.global_position - from) * Vector3(1, 0, 1)).length() < 0.4:
+			break
+		await _tick()
+	_hands_off()
+	for k in 20:
+		await _tick()
+	return is_instance_valid(f) and _sees(p.view.aim_origin(), at, f)
+
 func _burn(node: FeverNode, stand: Vector3) -> void:
 	if options.has("empty"):                     # empty=1: no rivets left for the feeders
 		await _go("the room won", stand, 60.0)
@@ -871,9 +884,8 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				break
 			tried.append(from)
 			await _go(f.name, from, 40.0)
-			if _sees(p.view.aim_origin(), at, f):
+			if await _stand_to_see(from, at, f):
 				break
-			await _go(f.name, from, 40.0)
 		if not _sees(p.view.aim_origin(), at, f):
 			await _help("no place to shoot %s from" % f.name)
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
@@ -898,6 +910,9 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				for k in 120:
 					await _tick()
 				await _go(f.name, spot, 30.0)
+			if not _sees(p.view.aim_origin(), at, f) and not await _stand_to_see(spot, at, f):
+				shots += 1                             # a fight has moved it, and it does not get back
+				continue
 			_hands_off()
 			for k in 120:
 				if _turn_to(at, 0.008):
