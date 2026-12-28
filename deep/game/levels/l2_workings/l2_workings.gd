@@ -17,6 +17,7 @@ const SLEEPERS := {
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
 const LIFT := "Take the lift down"
+const TANK_GRATE := preload("res://levels/l2_workings/tank_grate.gd")
 ## The cable car they came in, and where its button is.
 const CAR := Transform3D(Basis(Vector3(-0.70710678, 0, 0.70710678), Vector3.UP, Vector3(-0.70710678, 0, -0.70710678)), Vector3(-21.9203, 11.8, -21.9203))
 const CAR_STOP := "CheckCar"
@@ -95,6 +96,7 @@ func _ready() -> void:
 	_ways.setup(lift, foreman_fight, _all_aboard)
 	add_child(_ways)
 	_ways.set_physics_process(false)
+	add_child(TANK_GRATE.new())
 	super()
 
 func _start() -> void:

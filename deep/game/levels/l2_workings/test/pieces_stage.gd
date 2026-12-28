@@ -26,6 +26,7 @@ func play() -> int:
 		await _afresh()
 		await _stuck_one()
 		await _in_the_rock()
+		await _tank_shut()
 	if not only or "back" in only:
 		await _back_up()
 		await _back_from_a_save()
@@ -484,6 +485,32 @@ func _in_the_rock() -> void:
 	_say(held > 60 * 3 and player.global_position.y > -0.5 and player.health < 100.0, "whoever is caught in the rock of its wall is put back up after %.1f s: %s, health %d" % [held / 60.0, player.global_position.snapped(Vector3.ONE * 0.1), player.health])
 	player.invulnerable = true
 	player.health = 100.0
+
+## Nobody gets past the end of the tank's grating, and whoever is behind it all the same is put out.
+func _tank_shut() -> void:
+	player.invulnerable = true
+	var ins := 0
+	for z: float in [84.6, 85.2, 85.8, 86.4, 87.0, 87.6, 88.2, 88.8]:
+		for turn: int in [-2, -1, 0, 1, 2]:
+			for key: StringName in [&"jump", &"crouch"]:
+				player.place(Transform3D(Basis.IDENTITY, Vector3(-2.2, -10.35, z)))
+				await _frames(3)
+				player.view.set_facing(PI * 0.5 + turn * PI / 12.0)
+				Input.action_press(&"move_forward")
+				var far := player.global_position.x
+				for i in 90:
+					if i == 8 or key == &"crouch":
+						Input.action_press(key)
+					await get_tree().physics_frame
+					far = minf(far, player.global_position.x)
+				Input.action_release(&"move_forward")
+				Input.action_release(key)
+				ins += int(far < -4.4)
+	_say(ins == 0, "nobody jumps or creeps past the grating into the tank: %d of 80" % ins)
+	for at: Vector3 in [Vector3(-7, -10.2, 85), Vector3(-4.2, -10.4, 82), Vector3(-15, -10.0, 84)]:
+		player.place(Transform3D(Basis.IDENTITY, at))
+		await _frames(60)
+		_say(player.global_position.x > -3.0 and player.global_position.y > -11.5, "from %s behind it one is put out: %s" % [at, player.global_position.snapped(Vector3.ONE * 0.1)])
 
 ## He is three times as wide as the paths are made for. From where cs_foreman leaves him, and from the middle, to people standing about.
 func _foreman_gets_about() -> void:
