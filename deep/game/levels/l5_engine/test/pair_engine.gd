@@ -212,7 +212,9 @@ func _come() -> void:
 		await _secs(0.5)
 		r.strike(r.global_position + r.global_basis.y * 0.6, _player)
 	_good(await _ticks_until(func() -> bool: return r.count == 1, 20.0), "one stroke")
-	await _go_and_come(func() -> void: pass)
+	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two at the collar")
+	await _go_and_come(func() -> void: await _asks("Strike again when all nine lamps are lit", "alone at the collar"))
+	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two again at the collar")
 	r = _level.get("rhythm")
 	var bore: EngineBore = _level.get("bore")
 	_good(await _ticks_until(func() -> bool: return r.active and (not bore._body.is_visible_in_tree() or bore._body.position.y > 5.0), 6.0), "the bore is out and the collar waits, here too")
@@ -223,7 +225,7 @@ func _come() -> void:
 		words.chime.strike(EngineVoice.NOTES.find(note), false, _player if who == 0 else _pal())
 	if host:
 		r.active = false
-		_level.call("_say", &"words")
+		_level.call("_chimes")
 		await _secs(1.0)
 		var hello := Phrases.notes(EngineWords.ORDER[0])
 		for k in hello.size():
@@ -231,8 +233,10 @@ func _come() -> void:
 			await _secs(0.4)
 		_good(await _ticks_until(func() -> bool: return words.busy, 3.0), "HELLO is said")
 	await _go_and_come(func() -> void:
+		await _asks("Play the words on the chimes", "alone at the chimes")
 		await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 20.0)
 		words.chime.strike(EngineVoice.NOTES.find(Phrases.notes(EngineWords.ORDER[1])[0]), false, _player))
+	await _asks("Play the words on the chimes, taking turns after each note", "for two again at the chimes")
 	words = _level.get("words")
 	# The host rings the next one when it can, which may be after the other is back
 	await _ticks_until(func() -> bool: return words.at == 1 and words.now()[1].size() == 1, 20.0)
@@ -240,6 +244,9 @@ func _come() -> void:
 	var theirs: Array = await _swap("words", words.now())
 	_good(theirs == words.now() and words.at == 1 and words.now()[1].size() == 1, "both are at the same word, after the same note, by the same hand: %s and %s" % [words.now(), theirs])
 	_good(words.is_visible_in_tree() and words.chime.enabled, "with the cards and the irons here")
+
+func _asks(goal: String, when: String) -> void:
+	_good(await _ticks_until(func() -> bool: return Game.objective == goal, 4.0), "%s it says: %s" % [when, Game.objective])
 
 ## The guest turns from one iron to the next and presses at once: it is that one that rings, every time.
 func _iron() -> void:

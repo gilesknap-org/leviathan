@@ -75,6 +75,8 @@ func _start() -> void:
 		pair_pull.position = pull.position
 		pull.get_parent().add_child(pair_pull)
 	Coop.tale.readied.connect(_tell_newcomer)
+	Coop.tale.readied.connect(_ask_again)
+	Coop.partner_left.connect(_ask_again)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
 		if Coop.guest and id == &"cs_ending" and (_leaving or Game.flag(&"l5_out")):
 			_last_picture())
@@ -447,6 +449,9 @@ func _may_pull() -> void:
 		pair_pull.wanted = true
 	else:
 		pull.enabled = true
+	_ask_to_pull()
+
+func _ask_to_pull() -> void:
 	Game.set_objective("Take turns to pull the bore out" if Coop.together() else "Pull the bore")
 
 func _pulled() -> void:
@@ -470,7 +475,7 @@ func _pulled() -> void:
 
 func _collar() -> void:
 	_say(&"rhythm")
-	Game.set_objective("Strike the collar in turn, nine seconds apart" if rhythm.in_two() else "Strike the collar three times, nine seconds apart")
+	_ask_to_strike(0)
 
 # ---- both machines -------------------------------------------------------------
 
@@ -557,10 +562,14 @@ func _hush(on: bool) -> void:
 func _on_stroke(count: int) -> void:
 	heart.stir(0.10 * count)
 	if count < EngineRhythm.STROKES:
-		var how := "Strike again when all nine lamps are lit"
-		if rhythm.in_two():
-			how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else "If you did not strike first, strike when all nine lamps are lit"
-		Game.set_objective(how)
+		_ask_to_strike(count)
+
+func _ask_to_strike(count: int) -> void:
+	var how := "Strike again when all nine lamps are lit" if count else "Strike the collar three times, nine seconds apart"
+	if rhythm.in_two():
+		how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else \
+				"If you did not strike first, strike when all nine lamps are lit" if count else "Strike the collar in turn, nine seconds apart"
+	Game.set_objective(how)
 
 ## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
 func _kept() -> void:
@@ -571,7 +580,21 @@ func _kept() -> void:
 
 func _chimes() -> void:
 	_say(&"words")
+	_ask_to_play()
+
+func _ask_to_play() -> void:
 	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
+
+## Host: somebody has left or come in, and what is asked of two is not what is asked of one. How far they are stays as it is.
+func _ask_again() -> void:
+	if Coop.guest:
+		return
+	if pair_pull and pair_pull.wanted:
+		_ask_to_pull()
+	elif _stage == &"rhythm" and rhythm.active:
+		_ask_to_strike(rhythm.count)
+	elif _stage == &"words" and words.at >= 0 and not Game.flag(&"l5_last_word"):
+		_ask_to_play()
 
 ## After GO there is no way back: until then they may look about as long as they like, and it is saved.
 func _on_word(which: int) -> void:
