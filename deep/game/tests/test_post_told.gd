@@ -94,8 +94,9 @@ func _clear_of_the_objective() -> void:
 	Game.objective = "Use the boiler below the main switch to thaw the shaft door"
 	for size: float in [0.9, 1.25, 1.7]:
 		Settings.put(&"hud_size", size)
-		for heading: bool in [true, false]:
-			if heading:
+		for way: String in ["the heading", "the heading over a strip with its word", "the strip"]:
+			Game.flags[&"puzzle_cards"] = "word" in way
+			if "heading" in way:
 				PhraseStrip.show_learned(post, &"hello", true)
 			else:
 				PhraseStrip.show_known(post)
@@ -104,11 +105,12 @@ func _clear_of_the_objective() -> void:
 			var strip: Node = get_tree().get_nodes_in_group(&"phrase_strip").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())[0]
 			var box := (strip.get_child(0) as Control).get_global_rect()
 			var line := hud._objective.get_global_rect()
-			var what := "%s at text size %s" % ["the heading" if heading else "the strip", size]
+			var what := "%s at text size %s" % [way, size]
 			print("      %s: %s, the objective %s, the screen %s" % [what, box, line, screen.size])
 			check(hud._objective.modulate.a > 0.9 and not box.intersects(line), "%s lies over the objective: %s, %s" % [what, box, line])
 			check(screen.grow(-20.0).encloses(box), "%s runs off the screen: %s" % [what, box])
 			check(box.end.y < 540.0, "%s covers the crosshair: it ends at %.0f" % [what, box.end.y])
+	Game.flags.erase(&"puzzle_cards")
 	Settings.put(&"hud_size", was)
 	Game.objective = ""
 

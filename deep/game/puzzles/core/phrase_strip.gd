@@ -72,7 +72,8 @@ func _told(row: Control) -> Control:
 	panel.add_theme_stylebox_override(&"panel", Look.box(Look.PANEL, Vector4(30, 18, 30, 20), Look.AMBER, Vector4(0, 3, 0, 0)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 14)
+	# With its word on it the strip is taller, and at the largest size the crosshair is just below
+	column.add_theme_constant_override(&"separation", 6 if _named() else 14)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(column)
 	var title := Look.label(QuietPuzzle.words().shared.phrase_learned, Look.play_size(28), Look.AMBER, &"SemiBold")
