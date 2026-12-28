@@ -886,6 +886,46 @@ func rest() -> void:
 	check(str(has.reserve) == str(had.reserve) and str(has.weapons) == str(had.weapons), "with what they carried: %s and %s; before, %s and %s" % [has.reserve, has.weapons, had.reserve, had.weapons])
 	await compare("on")
 
+## A scene that a level's script begins on a flag, as most are: once for both, on a good line and when the host's certain words hang and
+## only the quick ones come. Then it ends for the guest before those are back, and what waited for its end goes on then, not before.
+func hang() -> void:
+	var out: String = side.folder.path_join("words_out")
+	var seen := {begun = 0, over = 0, went_on = 0, early = false}
+	Story.cutscene_started.connect(func(_id: StringName) -> void: seen.begun += 1)
+	Story.cutscene_finished.connect(func(_id: StringName) -> void: seen.over += 1)
+	Story.script_data.get_or_add("cutscenes", {})["cs_hang"] = [{wait = 40.0, text = "."}]
+	Game.flag_changed.connect(func(flag: StringName, _value: Variant) -> void:
+		if not flag.begins_with("hang_"):
+			return
+		await Story.cutscene(&"cs_hang")
+		seen.early = seen.early or Story.in_cutscene
+		seen.went_on += 1)
+	# The third is a second showing long after the first, and nothing hangs: its script may not take the first one's end for its own
+	for way: String in ["well", "stuck", "again"]:
+		var from := {begun = seen.begun, over = seen.over, went_on = seen.went_on}
+		await meet(way)
+		if host and way == "stuck":
+			FileAccess.open(out, FileAccess.WRITE).store_string("x")
+			await wait(0.3)
+		if host:
+			Game.set_flag(StringName("hang_" + way))
+		check(await until(func() -> bool: return Story.in_cutscene, 2.5), "%s: the scene begins for both" % way)
+		await meet(way + "_seen")
+		await wait(2.0)
+		check(Story.in_cutscene and seen.begun == from.begun + 1 and seen.over == from.over, "%s: once, and runs on" % way)
+		await meet(way + "_on")
+		if host:
+			Story.end_cutscene()
+		check(await until(func() -> bool: return not Story.in_cutscene and me.controlled, 2.5), "%s: it ends for both, line or no line" % way)
+		await meet(way + "_over")
+		if host and way == "stuck":
+			DirAccess.remove_absolute(out)
+		check(await until(func() -> bool: return bool(Game.flag(StringName("hang_" + way))), 25.0), "%s: the flag comes in the end" % way)
+		await wait(4.0)
+		check(seen.begun == from.begun + 1 and seen.over == from.over + 1 and not Story.in_cutscene, "%s: and no scene begins again: %s" % [way, seen])
+		check(seen.went_on == from.went_on + 1 and not seen.early, "%s: what waited for its end went on once, and not before: %s" % [way, seen])
+	await compare("hang")
+
 ## The cable comes out. Not for long: nobody is counted out. For longer: each side finds the other gone, and Moss joins again.
 func cable() -> void:
 	var out: String = side.folder.path_join("cable_out")
@@ -1480,6 +1520,66 @@ func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene
 
 # ---- the ending --------------------------------------------------------
+
+## What the guest says for certain hangs just as the level begins. Nobody may have their hands free before both levels run: a breaker thrown
+## then would be up and never count.
+func early() -> void:
+	impatient()
+	var out: String = side.folder.path_join("answers_out")
+	if not host:
+		Coop.tale.readied.connect(func() -> void: FileAccess.open(out, FileAccess.WRITE).store_string("x"), CONNECT_ONE_SHOT)
+	await _host_and_guest(func() -> void: Game.new_game(Tuning.STANDARD))
+	check(await until(func() -> bool: return FileAccess.file_exists(out), 90.0), "the guest has been told, and its answers hang")
+	var from := Time.get_ticks_msec()
+	var free := false
+	while Time.get_ticks_msec() - from < 4000:
+		free = free or is_instance_valid(me) and me.controlled and not get_tree().paused and not Game.is_busy()
+		await get_tree().process_frame
+	check(not free and not Coop.tale.begun(), "nobody is let go yet")
+	await meet("held")
+	if host:
+		DirAccess.remove_absolute(out)
+	check(await until(func() -> bool: return settled_now() and Coop.tale.begun() and me.controlled and not get_tree().paused, 40.0), "then both are")
+	await meet("free")
+	var was := Game.objective
+	if not host:
+		var breaker: Switch
+		for node: Switch in level.find_children("*", "Switch", true, false):
+			if node.flag == &"l1_dorms":
+				breaker = node
+		me.invulnerable = true
+		me.place(Transform3D(Basis(), breaker.global_position + breaker.global_basis.z * 0.9 - Vector3.UP * 1.2))
+		await wait(1.0)
+		Coop.people.use(breaker)
+	check(await until(func() -> bool: return bool(Game.flag(&"l1_dorms"))), "the guest throws a breaker")
+	check(await until(func() -> bool: return Game.objective != was and Game.objective.contains("1 of 3")), "and it counts: %s" % Game.objective)
+	await compare("early")
+
+## The main switch of Station Nine by the host's hand: its scene once for both.
+func power() -> void:
+	if not await _in_there():
+		return
+	_impatient = false
+	me.invulnerable = true
+	await wait(1.0)
+	var seen := [0, 0]
+	Story.cutscene_started.connect(func(_id: StringName) -> void: seen[0] += 1)
+	Story.cutscene_finished.connect(func(_id: StringName) -> void: seen[1] += 1)
+	await meet("switch")
+	if host:
+		Game.set_flag(&"l1_breakers")
+		(level.get_node("Play/MainSwitch") as Switch).use(me)
+	check(await until(func() -> bool: return Story.in_cutscene), "the scene plays for both")
+	await wait(3.0)
+	check(Story.in_cutscene and seen == [1, 0], "and goes on, begun once: %s" % [seen])
+	await meet("on")
+	if host:
+		Story.end_cutscene()
+	check(await until(func() -> bool: return not Story.in_cutscene and me.controlled), "it ends for both")
+	check(await until(func() -> bool: return bool(Game.flag(&"l1_awake"))), "and the station is awake")
+	await wait(3.0)
+	check(seen == [1, 1], "it was one scene: %s" % [seen])
+	await compare("power")
 
 ## Skipped by the two at the start, among friends, while she rises, at the rail, as she dives and by the radio; then as the
 ## level itself plays it.
