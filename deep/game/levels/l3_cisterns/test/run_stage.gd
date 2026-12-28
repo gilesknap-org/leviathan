@@ -25,6 +25,7 @@ const ROUTE := [
 	["the wall", "ring", Vector3(27.2, 33.4, 33.4), "Strike"],
 	["the passage", "go", Vector3(20.5, 27.6, 58), ""],
 	["the lake", "go", Vector3(5, 23.2, 88), ""],
+	["the water", "look", Vector3(3, 23.2, 92), ""],
 	["the stand", "clear", Vector3(3, 23.2, 90), "Stand"],
 ]
 
@@ -33,7 +34,6 @@ const PATIENCE := 60.0
 
 var route := ROUTE
 var stalled := false
-var deaths := 0
 var _swimmer: Swimmer
 var _opt := {}
 var _saved := 0
@@ -133,8 +133,9 @@ func play(args: PackedStringArray) -> void:
 		if stalled or not opt.has("retry"):
 			return
 		deaths += 1
-		if deaths > 25:
-			print("RUN GIVEN UP after %d deaths" % deaths)
+		_deaths_at[Game.checkpoint_id] = _deaths_at.get(Game.checkpoint_id, 0) + 1
+		if _deaths_at[Game.checkpoint_id] > LIVES:
+			print("RUN GIVEN UP after %d deaths, %d of them after the save %s" % [deaths, _deaths_at[Game.checkpoint_id], Game.checkpoint_id])
 			return
 		i = _saved
 		await get_tree().create_timer(2.0).timeout
@@ -143,14 +144,16 @@ func play(args: PackedStringArray) -> void:
 		await _enter()
 		_say("back at step %d, %s" % [i, _state()])
 	if deaths:
-		print("RUN DEATHS %d" % deaths)
+		print("RUN DEATHS %d %s" % [deaths, _deaths_at])
 	if int(opt.to) < route.size() - 1:
 		print("RUN PART %s to %s passed in %.0f s, hurt %d, stuck %d" % [opt.from, opt.to, clock, hurt, stuck])
+		fell_short = stuck > 0
 		return
 	var wait := 0.0
 	while int(opt.to) >= route.size() and not _level.finished and wait < 200.0 and not dead:
 		await _tick()
 		wait += 1.0 / 60.0
+	fell_short = stuck > 0 or not _level.finished
 	print("RUN %s in %.0f s, hurt %d, stuck %d, revealed %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, Game.flag(&"revealed")])
 
 ## A scene has just been loaded: watch it, and put the bot in charge.
@@ -165,7 +168,7 @@ func _enter() -> void:
 	_player.health_changed.connect(_note_health)
 	_player.died.connect(func(hit: Hit) -> void:
 		dead = true
-		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
+		_say("DIED at %s to %s" % [_here(), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else str(hit.kind)]))
 	if not Story.cutscene_started.is_connected(_note_scene):
 		Story.cutscene_started.connect(_note_scene)
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
@@ -190,6 +193,8 @@ func _do(s: Array) -> bool:
 		for k in 360:
 			await _tick()
 		await _walk(s[2], s[0])
+	elif s[1] == "look":
+		await _look_out(s[2], s[0])
 	else:
 		await _step(s)
 		if s[1] == "clear" and not (_find(s[3]) as EncounterZone).done:
@@ -203,6 +208,18 @@ func _do(s: Array) -> bool:
 		return false
 	_say("%-20s %4.0f s, %s" % [s[0], clock - began, _state()])
 	return true
+
+## To the edge of the water, and look out over it, as whoever comes there does. Until then the end does not begin.
+func _look_out(at: Vector3, title: String) -> void:
+	await _walk(at, title, 1.2)
+	_bot.goal = Vector3.INF
+	_hands(false)
+	var time := 0.0
+	while time < 6.0 and not dead and not Game.flag(&"l3_lake"):
+		_look(_player.view.aim_origin() + Vector3(0, 0, 30))
+		await _tick()
+		time += 1.0 / 60.0
+	_hands(true)
 
 func _grant(at: int) -> void:
 	for i in at:

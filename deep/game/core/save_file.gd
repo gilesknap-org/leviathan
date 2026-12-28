@@ -72,7 +72,6 @@ static func _came_through(data: Dictionary) -> void:
 		at["behind"] = {}
 		for id: String in data.completed:
 			if Game.place_of(id, 0) in range(step):
-				data.completed[id]["mark"] = 0
 				at.behind[id] = 0
 
 static func erase() -> void:

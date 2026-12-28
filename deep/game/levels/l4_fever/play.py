@@ -127,7 +127,7 @@ def hub(P):
     high = [(*ring(26.5, a, 9.5), 180 - a, "spitter") for a in (350, 28, 75, 280, 300)]
     P.fight("Welcome", (-26, -1, -26), (26, 6, 17), ["skitter*4", "spitter*2, skitter*3"], floor=floor + high, walls=walls, min_distance=12)
     P.fight("Hold", (-32, -1, -32), (32, 14, 32), ["skitter*6, host*2", "spitter*2, host*2, skitter*4", "stalker, host*3, skitter*5"], floor=floor + high, walls=walls, trigger=1, start_flag="l4_lamps", next_when_left=2,
-        flag_on_complete="l4_gate", objective_on_complete="Go through the gate", nightmare_waves=["foreman, skitter*4"], min_distance=12)
+        flag_on_complete="l4_gate", objective_on_complete="Go through the gate", min_distance=12)
     L.node("FeverValve", (0, 1.9, -31.5), name="Gate", radius=3.3, flag="l4_gate", sick=True, speed=0.16)
     L.node("ObjectiveMarker", (0, 2, -30), name="GateMarker", active=False, when_flag="l4_healed", until_flag="l4_bore")
     # Way home from the canal and from the nursery: healed valves
@@ -233,7 +233,7 @@ def bore(P):
     mouth = [(13.9, -0.1, -76.3), (-5.5, -0.5, -97), (14, -1.6, -116.5), (-11.5, -2.8, -138.5), (5.5, -3.8, -164.5), (-18, -4.6, -183), (7.5, -5.8, -198)]
     P.fight("Bore1", (-6, -4, -84), (14, 7, -64), ["skitter*4", "host*2, skitter*3"], floor=[(*mouth[0], -70), (*mouth[1], 70), (*side(66, 0), 0)], walls=[((6, 3, -76), (1, .6, 0)), ((6, 3, -90), (-1, .8, 0)), ((5, 3, -96), (1, .8, 0))], min_distance=10, next_when_left=2)
     P.fight("Bore2", (-8, -7, -150), (10, 5, -118), ["host, spitter, skitter*3", "host*2, skitter*4"], floor=[(*mouth[2], -70), (*mouth[3], 80), (*mouth[4], -70), (*side(122, 0), 0, "spitter, host")], walls=[((0, 0, -132), (1, .7, 0)), ((-2, 0, -140), (-1, .7, 0)), ((-4, -1, -150), (.4, 1, 0))], min_distance=10, next_when_left=2)
-    P.fight("Bore3", (-16, -10, -200), (6, 3, -172), ["stalker, skitter*4", "host*3, spitter, skitter*4"], floor=[(*mouth[4], -70), (*mouth[5], 80), (*mouth[6], -80), (*side(176, 0), 0, "spitter, host")], walls=[((-8, -2, -182), (1, .7, 0)), ((-6, -3, -194), (-1, .7, 0)), ((-5, -3, -200), (.3, 1, 0))], min_distance=10, next_when_left=2, nightmare_waves=["foreman"])
+    P.fight("Bore3", (-16, -10, -200), (6, 3, -172), ["stalker, skitter*4", "host*3, spitter, skitter*4"], floor=[(*mouth[4], -70), (*mouth[5], 80), (*mouth[6], -80), (*side(176, 0), 0, "spitter, host")], walls=[((-8, -2, -182), (1, .7, 0)), ((-6, -3, -194), (-1, .7, 0)), ((-5, -3, -200), (.3, 1, 0))], min_distance=10, next_when_left=2)
     for i, (q, off, yaw) in enumerate(((84.8, 2.6, 90), (104.8, 2.6, 78), (150.6, 2.4, 95))):
         x, y, z = at(q); L.node("FeverSteam", (x + off - 2.2, y + 1.2, z), yaw, name=f"BoreJet{i}", size=[1.7, 2.4, 5.4], offset=i * 1.9, blow=2.4, rest=2.8)
     for i, q in enumerate((58, 112, 160)):

@@ -18,20 +18,11 @@ var _held := {}
 var _lull := {}
 
 func _ready() -> void:
-	# The kinder first level is for Story and Standard
-	if Game.difficulty == Tuning.NIGHTMARE:
-		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
-		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
-		find_child("InjectorHub").free()
-		for check: Checkpoint in find_children("*", "Checkpoint", true, false):
-			if check.name != &"CheckSafe":
-				check.restore_health = 0.0
-	else:
-		# Whoever takes the dormitories first has only the spanner: no host then
-		var common := find_child("CommonFight") as EncounterZone
-		common.started.connect(func() -> void:
-			if not Game.loadout.has_weapon(&"rivet_gun"):
-				common.waves = PackedStringArray(["skitter*2"]))
+	# Whoever takes the dormitories first has only the spanner: no host then
+	var common := find_child("CommonFight") as EncounterZone
+	common.started.connect(func() -> void:
+		if not Game.loadout.has_weapon(&"rivet_gun"):
+			common.waves = PackedStringArray(["skitter*2"]))
 	super()
 
 func _start() -> void:
@@ -134,7 +125,7 @@ func _spanner() -> void:
 ## its back turned, and in no hurry.
 func _first_bite() -> void:
 	var zone := find_child("WashroomBite", true, false) as EncounterZone
-	if zone.done or Game.difficulty == Tuning.NIGHTMARE:
+	if zone.done:
 		return
 	for e: Enemy in zone._alive:
 		e.shy = 1.4

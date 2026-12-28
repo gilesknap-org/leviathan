@@ -78,6 +78,7 @@ func _ready() -> void:
 	_show_healing()
 	if Coop.active and not Game.flag(&"warden_truce") and not Game.flag(&"l4_hub"):
 		_close_the_throat()
+	LateWays.join(self)
 	super()
 	_lay_out()
 
@@ -516,7 +517,7 @@ func _call_the_last() -> void:
 		if not zone or not zone.running or zone._waiting or zone._pending > 0:
 			continue
 		var left := zone._alive.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
-		var last := zone.remaining() <= FEW and zone.wave + 1 >= zone._all_waves().size()
+		var last := zone.remaining() <= FEW and zone.wave + 1 >= zone.waves.size()
 		_stalled[id] = 0.0 if left.any(_takes_part.bind(zone)) else _stalled.get(id, 0.0) + 0.25
 		if not last and _stalled[id] < PATIENCE:
 			continue

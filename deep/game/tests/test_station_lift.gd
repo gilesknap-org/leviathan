@@ -58,10 +58,13 @@ func _there_and_back() -> void:
 ## As a player does it: look at it, and hold the button for what is offered.
 func _use(level: Level, what: Interactable) -> void:
 	var player := level.player
-	var way := what.use_point() - player.view.camera.global_position
-	player.view.yaw = atan2(-way.x, -way.z)
-	player.view.pitch = atan2(way.y, Vector2(way.x, way.z).length())
-	await wait(0.3)
+	for i in 20:
+		var way := what.use_point() - player.view.camera.global_position
+		player.view.yaw = atan2(-way.x, -way.z)
+		player.view.pitch = atan2(way.y, Vector2(way.x, way.z).length())
+		await wait(0.1)
+		if player.interact.target == what:
+			break
 	check(player.interact.target == what, "%s is not offered from %s, but %s" % [what.name, player.global_position, player.interact.target])
 	hold(&"interact", true)
 	for i in 100:

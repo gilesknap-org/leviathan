@@ -24,6 +24,8 @@ signal taken
 @export var objective_on_take := ""
 ## A weapon that lies where it was put, instead of turning a little to catch the light.
 @export var still := false
+## Out of sight and not to be had on Nightmare. The difficulty may change while it lies there.
+@export var not_on_nightmare := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
 ## Where it will lie, for one that is still on its way down.
@@ -57,6 +59,10 @@ static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> 
 
 func _ready() -> void:
 	super()
+	# Not with every step: a guest's pickups take none
+	if not_on_nightmare:
+		Game.difficulty_changed.connect(_show_or_not)
+		_show_or_not()
 	if not dropped:
 		add_to_group(&"persistent")
 	if kind in ["weapon"] and Game.loadout.has_weapon(item) or kind == "key" and item in Game.loadout.keys:
@@ -73,6 +79,9 @@ func _ready() -> void:
 	if StringName(kind) in AUTO:
 		remove_from_group(&"interactable")
 
+func _show_or_not() -> void:
+	visible = Game.difficulty != Tuning.NIGHTMARE
+
 func save_key() -> String:
 	return Persistent.key(self)
 
@@ -86,6 +95,8 @@ func load_state(value: Variant) -> void:
 		queue_free()
 
 func _physics_process(delta: float) -> void:
+	if not_on_nightmare and not visible:
+		return
 	_refused -= delta
 	if StringName(kind) not in AUTO or _refused > 0.0:
 		return

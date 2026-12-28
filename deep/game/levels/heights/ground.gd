@@ -17,7 +17,7 @@ const ARM := 4.0
 ## So long without having seen a player or been next to one they are lost as well, whatever way they are on: some go round and round.
 const UNMET := 25.0
 const BESIDE := 5.0
-## Brought back so often, they are gone the next time.
+## Brought back so often, they are gone the next time, once nobody sees them. Until then they can be shot.
 const TIMES := 3
 
 # By instance id: a new enemy may get the address of a dead one
@@ -119,7 +119,7 @@ func _same_floor(e: Enemy, player: Player) -> bool:
 func _penned(at: Vector3) -> bool:
 	return AABB(-pen * 0.5, pen).has_point(to_local(at))
 
-## late: in front of somebody's eyes, if need be. Never so with a boss, who is never simply gone either.
+## late: in front of somebody's eyes, if need be, but nobody is gone for good there. Never so with a boss, who is never simply gone either.
 func _bring_back(e: Enemy, player: Player, late := false) -> void:
 	if not late and _in_view(e.global_position):
 		return
@@ -146,12 +146,14 @@ func _bring_back(e: Enemy, player: Player, late := false) -> void:
 	if not best and not (late and _inside(player)):
 		return
 	var id := e.get_instance_id()
+	var gone := not best or int(_back.get(id, 0)) >= TIMES and not e is Boss
+	if gone:
+		if not _in_view(e.global_position):
+			e.queue_free()
+		return
 	_stray[e] = 0.0
 	_unmet[id] = 0.0
 	_back[id] = int(_back.get(id, 0)) + 1
-	if not best or _back[id] > TIMES and not e is Boss:
-		e.queue_free()
-		return
 	e.global_position = best.global_position + Vector3.UP * 0.05
 	e.velocity = Vector3.ZERO
 	e._over = Vector3.INF

@@ -181,7 +181,8 @@ func _again() -> bool:
 	for sig: Dictionary in _stepped.get_connections():
 		_stepped.disconnect(sig.callable)
 	retries += 1
-	retries_in[steps[at_step][0]] = retries_in.get(steps[at_step][0], 0) + 1
+	var place: String = steps[at_step][0]
+	retries_in[place] = retries_in.get(place, 0) + 1
 	_bot.release_all()
 	_bot.set_physics_process(false)
 	_say("both down in '%s'" % steps[at_step][0])
@@ -197,7 +198,8 @@ func _again() -> bool:
 	var back: Variant = await _swap("again", reached.get(Game.checkpoint_id, 0))
 	at_step = int(back) if not host else int(reached.get(Game.checkpoint_id, 0))
 	_say("back at '%s', %s" % [steps[at_step][0], _state()])
-	return _good(retries <= most_retries, "back to a checkpoint for the %d. time" % retries)
+	# However many are allowed in all: more than six at one place is a place nobody gets past
+	return _good(retries <= most_retries and retries_in[place] <= 6, "back to a checkpoint for the %d. time, the %d. for '%s'" % [retries, retries_in[place], place])
 
 func _finished() -> bool:
 	return is_instance_valid(_level) and _level.finished

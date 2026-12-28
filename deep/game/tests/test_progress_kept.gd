@@ -123,7 +123,7 @@ func _heights() -> void:
 	Game.set_flag(&"heights_token_arcade")
 	(place.get_node("Play/Parade") as HeightsParade)._finish()
 	await ticks(60)
-	saved("heights_parade_done", "", "Take the cable car")
+	saved("heights_parade_done", "", "Go back down the stairs to the Kettle")
 	await close()
 
 func _fever() -> void:

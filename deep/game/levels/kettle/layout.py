@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent)); sys.path.append(str(Path(__file__).parent.parent / "heights"))
 
 from cavekit import Level
 import lived
@@ -28,9 +28,9 @@ CREW = ("OLWEN KIT LAMB DOBBS ANSELM IDRIS MAGS TOVE BRAM PILAR SOREN ESTHER HAM
 
 def make():
     L = Level("kettle", "The Kettle", seed=41)
-    L.settings["environment"] = "kettle"
+    L.settings["environment"] = "kettle"; L.settings["drops"] = False
     L.settings["level"] = {"intro_cutscene": "cs_kettle", "theme": "kettle"}
-    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); lived_in(L)
+    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); car_shaft(L); lived_in(L)
     people(L); routes(L); views(L)
     shell.repaint(L, {"wood_dark": "timber"})
     return L
@@ -448,6 +448,8 @@ def bunks(L):
     m = Mesh(); m.span("wood_dark", (-3.9, 1.525, 8.1), (-2.85, 1.55, 8.5), bevel=0.005); L.mesh(m, solid=False, name="BunkShelf")
     L.piece("boots", -4.1, 0, 7.2, 10, collide=False); L.piece("poster_red_amber", -2.2, 1.6, 6.02, 180, collide=False)
     note(L, "TO THE CABLE CAR", -6.96, 2.32, 6.7, -90, (0.8, 0.18), "sign")
+    note(L, "CABLE CAR\nDown to the Workings.\nThree tokens. No stairs.", -6.6, 1.72, 6.02, 180, (0.44, 0.24), "sign")
+    L.node("KettleSlot", (-6.6, 1.2, 6.0), 180, name="TokenSlot")
     L.node("KettleExit", (-7.0, 0, 6.7), -90, name="ToCableCar", way="down")
 
 
@@ -577,6 +579,7 @@ def staff(L):
     note(L, "TO THE HEIGHTS\nHats on. Hold everything.", 10.8, y + 2.24, -7.965, 180, (0.9, 0.16), "sign")
     note(L, "STAFF ONLY\n(we are all staff now)", 10.8, UP + 2.23, 0.035, 180, (0.6, 0.18), "sign")
     note(L, "Umbrella: do not.\nWe have lost two umbrellas\nand Umbrella Dave.", 11.965, y + 1.4, -7.0, 90, (0.24, 0.16))
+    note(L, "HALDEN HEIGHTS\nUpstairs for games\nand prizes", 11.68, y + 1.62, -7.965, 180, (0.5, 0.27), "sign")
     L.node("KettleExit", (10.8, y, -8.0), 180, name="ToHeights", way="up")
 
 
@@ -601,6 +604,39 @@ def window_shaft(L):
     L.node("PalePasser", (20.8, 2.0, 6.4), name="Pale")
 
 
+def car_shaft(L):
+    """Behind the west door: a few boards, the cable car of the Heights, and the way it goes, down through the rock to the Workings."""
+    import rides
+    m = Mesh(); x0, z0, z1 = -9.05, 5.0, 8.4
+    floor(L, x0, z0, -7.12, z1, 0.0, mats=("wood_dark",))
+    kw = dict(lower="paint_red", upper="paint_cream", dado=1.0, battens=0)
+    wall(m, "x", z0, x0, -7.12, 0, 2.9, 1, **kw); wall(m, "x", z1, x0, -7.12, 0, 2.9, -1, **kw)
+    wall(m, "z", -7.12, z0, z1, 0, 2.9, -1, holes=[(6.15, 7.25, 0, 2.12)], **kw)
+    ceiling(m, x0, z0, -7.12, z1, 2.9, beams=())
+    m.span("wood_dark", (x0 - 0.06, -0.3, z0), (x0, 0.0, z1), bevel=0.01)
+    L.mesh(m, name="CarHall")
+    L.light("fill", -8.0, 2.2, 6.7, color="ffb068", energy=1.6, reach=4.0); pendant(L, -8.05, 2.5, 7.75, energy=2.6, reach=3.4, scale_by=0.75)
+    # The rock: room for the car, then down at the slope of its rope
+    # and under it, since the back of the car hangs level over ground that rises. The boards stand in the open as far as the door.
+    L.carve_box((-14.0, -4.4, 4.3), (-9.15, 5.6, 9.1)); L.carve_box((-9.5, -0.4, 4.8), (-7.06, 3.1, 8.6)); L.doorway((-7.6, -0.6, 5.7), (-6.4, 2.5, 7.7)); L.window((-8.0, -1.2, 4.0), (-6.2, 3.9, 9.4))
+    L.tunnel([(-13.0, -3.4, 6.7), (-16.0, -5.7, 6.7), (-25.0, -12.4, 6.7), (-34.0, -19.0, 6.7)], radius=3.8, floor=3.2, rough=0.4, wet=0.5)
+    m = Mesh()
+    slope = lambda x: -0.75 * (-11.1 - x)
+    for z in (6.1, 7.3):
+        m.tube("steel", [(-8.7, 5.2, z), (-11.1, 4.62, z)] + [(x, slope(x) + 4.62, z) for x in (-20.0, -30.0, -42.0)], 0.03, 6)
+    L.mesh(m, solid=False, name="Rope"); m = Mesh()
+    for x in (-14.6, -19.0, -23.4):   # frames, with a lamp on each
+        y = slope(x)
+        for z in (4.35, 9.05):
+            m.beam("steel_dark", (x, y - 3.4, z), (x, y + 5.1, z), (0.2, 0.2))
+        m.beam("steel_dark", (x, y + 5.0, 2.4), (x, y + 5.0, 11.0), (0.2, 0.24))
+        L.light("caged", x + 0.1, y + 3.2, 4.35, energy=3.0, reach=8, color="ffb860")
+    L.mesh(m, solid=False, name="CarFrames")
+    L.light("fill", -26.0, -8.0, 6.7, color="a9c8e8", energy=2.4, reach=9); L.effect("fog", -28.0, -12.0, 6.7, (8, 7, 7), amount=0.3)
+    rides.car(L)
+    L.node("HeightsCableCar", (-11.1, 0, 6.7), 90, name="CableCar", travel=(0, -9.75, -13.0), speed=3.4)
+
+
 def people(L):
     def who(name, x, y, z, yaw, when="", **kw):
         L.node("Survivor", (x, y, z), yaw, name=name.capitalize(), who=name, **({"groups": [when]} if when else {}), **kw)
@@ -615,7 +651,7 @@ def people(L):
 def routes(L):
     L.start(3.0, 0, 13.3, 0)
     # Where each visit arrives. Saved as soon as the player stands there.
-    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
+    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopCar", -8.4, 0, 6.7, -90, (0.9, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
     L.zone("Kettle", (-7, -0.2, -8), (14, 3.4, 10), "", music="calm", ambience="amb_kettle"); L.zone("Outside", (0.8, -0.2, 10.4), (5.2, 3.4, 14.8), "", music="silence", ambience="amb_station")
     for label, x, y, z in (("hatch", 3.6, 0, 0.8), ("boiler", 8.0, 0, -0.5), ("snug", 11, UP, 5), ("jukebox", 12.5, UP, 1.4), ("oche", 11.4, UP, 7.5), ("Lamb", 7.4, 0, 7.2), ("bunks", -4, 0, 6.7), ("cable car", -6.4, 0, 6.7),
                            ("heights", 10.8, UP, -7.4), ("hoist", 2.5, 0, -2.5), ("window", 13.2, UP, 4.6)):

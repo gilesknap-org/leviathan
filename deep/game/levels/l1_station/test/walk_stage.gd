@@ -137,6 +137,15 @@ var hurt := 0.0
 var stuck := 0
 var dead := false
 var saved := 0.0
+## What the program that runs a stage ends with: true until the stage has seen what it is there to see.
+var fell_short := true
+## retry=1: a death is told, and the walk goes on from the last save, as a player would. More than so many at one save is a failure.
+const LIVES := 6
+var deaths := 0
+## Step that was on its way when a save was made, by its name; and how often somebody died who had come from there.
+var _step_at := {"": 0}
+var _deaths_at := {}
+var _doing := 0
 
 var _bot: Bot
 var _player: Player
@@ -167,44 +176,83 @@ func play(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_file("res://levels/l1_station/l1_station.tscn")
 	for i in 20:
 		await get_tree().physics_frame
-	_level = Game.level
-	_player = _level.player
-	_player.invulnerable = opt.has("calm")
-	_player.health_changed.connect(_note_health)
-	_player.died.connect(func(hit: Hit) -> void:
-		dead = true
-		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
-		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
 	Game.checkpoint_reached.connect(func() -> void:
 		saved = clock
+		_step_at[Game.checkpoint_id] = _doing
 		_say("saved %s, %s" % [Game.checkpoint_id, _state()]))
 	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
-	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
-		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
-	_bot = Walker.new()
-	_bot.crawls = true
-	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
-	add_child(_bot)
+	_into_the_level(opt)
 	if opt.has("film"):
 		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
 		add_child(watch)
 		watch.begin(opt)
-	for i in steps.size():
-		if i < int(opt.from) or i > int(opt.to):
-			continue
-		if i == int(opt.from) and i > 0:
-			await _jump_in(i)
+	var i := int(opt.from)
+	_step_at[""] = i
+	if i > 0:
+		await _jump_in(i)
+	while i < steps.size() and i <= int(opt.to):
+		_doing = i
 		var began := clock
 		await _step(steps[i])
 		await _gather()
 		if dead:
-			print("WALK FAILED: died on the way to '%s'" % steps[i][0])
-			return
+			i = await _back_to_the_save(steps, i, opt)
+			if i < 0:
+				return
+			continue
 		_say("%-15s %4.0f s, %s" % [steps[i][0], clock - began, _state()])
-	for i in 120:
+		i += 1
+	for k in 120:
 		await _tick()
-	print("WALK %s in %.0f s, hurt %d, stuck %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck])
+	fell_short = stuck > 0 or int(opt.to) >= steps.size() - 1 and not _level.finished
+	print("WALK %s in %.0f s, hurt %d, stuck %d, deaths %d %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, deaths, _deaths_at])
+
+## This level's player, and a new bot for them: at the start, and after each death.
+func _into_the_level(opt: Dictionary) -> void:
+	_level = Game.level
+	_player = _level.player
+	_player.invulnerable = opt.has("calm")
+	_last = _player.health
+	dead = false
+	_player.health_changed.connect(_note_health)
+	_player.died.connect(func(hit: Hit) -> void:
+		dead = true
+		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
+		_say("DIED at %s to %s" % [_here(), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else str(hit.kind)]))
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
+		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
+	_bot = _new_bot()
+	_bot.setup(_player, StringName(opt.skill), int(opt.seed) + deaths)
+	add_child(_bot)
+
+func _new_bot() -> Bot:
+	var walker := Walker.new()
+	walker.crawls = true
+	return walker
+
+## After a death: the step to go on with, or -1 if this was the end of the walk.
+func _back_to_the_save(plan: Array, at: int, opt: Dictionary) -> int:
+	var title: String = plan[at][0]
+	if _player.alive or not opt.has("retry"):
+		print("WALK FAILED: %s on the way to '%s'" % ["gave up" if _player.alive else "died", title])
+		return -1
+	deaths += 1
+	var save := Game.checkpoint_id
+	_deaths_at[save] = _deaths_at.get(save, 0) + 1
+	if _deaths_at[save] > LIVES:
+		print("WALK FAILED: died %d times after the save %s, the last time on the way to '%s'" % [_deaths_at[save], save, title])
+		return -1
+	_bot.release_all()
+	_bot.queue_free()
+	await get_tree().create_timer(2.0).timeout
+	await Game.retry()
+	for i in 20:
+		await get_tree().physics_frame
+	_into_the_level(opt)
+	var next: int = _step_at.get(Game.checkpoint_id, _step_at[""])
+	_say("BACK at the save '%s' after death %d, on to '%s', %s" % [Game.checkpoint_id, deaths, plan[next][0], _state()])
+	return next
 
 ## For working on a late part: grants what the earlier steps would have.
 func _jump_in(at: int) -> void:

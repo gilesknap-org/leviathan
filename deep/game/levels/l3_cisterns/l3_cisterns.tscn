@@ -3531,7 +3531,7 @@ when_flag = &"l3_found"
 until_flag = &"l3_wall_open"
 
 [node name="ToLake" type="Marker3D" parent="Play" unique_id=1074269114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 24, 86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 24, 92)
 script = ExtResource("27_tyf4m")
 when_flag = &"l3_wall_open"
 
@@ -3659,7 +3659,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray("skitter*2", "host, skitter", "host, skitter")
 wave_delay = 5.0
-nightmare_waves = PackedStringArray()
 size = Vector3(48, 8.6, 33.5)
 
 [node name="Spawn0" type="Marker3D" parent="Play/ShoreFight" unique_id=78048059]
@@ -3685,7 +3684,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray()
-nightmare_waves = PackedStringArray()
 size = Vector3(27.4, 12.4, 20.2)
 
 [node name="Spitter0" type="CharacterBody3D" parent="Play/Threads" unique_id=54544182 instance=ExtResource("32_n1gxy")]
@@ -3711,7 +3709,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray("skitter*2")
 trigger = 2
-nightmare_waves = PackedStringArray()
 size = Vector3(13.6, 8.5, 11.8)
 
 [node name="Spawn0" type="Marker3D" parent="Play/Drowned" unique_id=30204870]
@@ -3760,7 +3757,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray()
 trigger = 2
-nightmare_waves = PackedStringArray()
 size = Vector3(21.4, 14, 19)
 
 [node name="Stalker0" type="CharacterBody3D" parent="Play/Nave" unique_id=1967888633 node_paths=PackedStringArray("patrol") instance=ExtResource("36_lbm87")]
@@ -3779,7 +3775,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray()
 trigger = 2
-nightmare_waves = PackedStringArray()
 size = Vector3(19, 10, 15.4)
 
 [node name="Stalker0" type="CharacterBody3D" parent="Play/LoftFight" unique_id=2142078789 node_paths=PackedStringArray("patrol") instance=ExtResource("36_lbm87")]
@@ -3832,7 +3827,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray()
 trigger = 2
-nightmare_waves = PackedStringArray()
 size = Vector3(38, 8, 23)
 
 [node name="Warden0" type="CharacterBody3D" parent="Play/Keeper" unique_id=440198470 node_paths=PackedStringArray("patrol") instance=ExtResource("38_el5og")]
@@ -3868,7 +3862,6 @@ waves = PackedStringArray("skitter*3, host", "host*2, spitter")
 trigger = 1
 start_flag = &"l3_terrace_wake"
 wave_delay = 3.0
-nightmare_waves = PackedStringArray()
 size = Vector3(9.6, 7.2, 13)
 
 [node name="Spawn0" type="Marker3D" parent="Play/TerraceFight" unique_id=766902440]
@@ -3907,7 +3900,6 @@ collision_mask = 2
 script = ExtResource("30_j6lof")
 waves = PackedStringArray()
 trigger = 2
-nightmare_waves = PackedStringArray()
 size = Vector3(18, 15, 44)
 
 [node name="Warden0" type="CharacterBody3D" parent="Play/Ribs" unique_id=542738961 node_paths=PackedStringArray("patrol") instance=ExtResource("38_el5og")]
@@ -4623,13 +4615,16 @@ fov = 46.0
 look_target = NodePath("../../LabMarks/LookWall")
 
 [node name="AtLake" type="Area3D" parent="Play" unique_id=381401535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 25, 89)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 24, 95.25)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("25_4m6he")
 flag = &"l3_lake"
-together = 18.0
-size = Vector3(26, 6, 9)
+together = 26.0
+gaze = 1.2
+stay = 10.0
+brink = 3.75
+size = Vector3(45, 10, 13.5)
 
 [node name="Finale" type="Node3D" parent="Play" unique_id=509227515 node_paths=PackedStringArray("eye", "stand")]
 script = ExtResource("48_t4fq3")
@@ -4665,7 +4660,6 @@ waves = PackedStringArray("skitter*2", "skitter*2, host", "host*2, skitter", "sk
 trigger = 2
 wave_delay = 3.5
 min_distance = 9.0
-nightmare_waves = PackedStringArray()
 size = Vector3(70, 10, 18)
 
 [node name="Spawn0" type="Marker3D" parent="Play/Stand" unique_id=801365355]

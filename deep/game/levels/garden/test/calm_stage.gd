@@ -7,6 +7,8 @@ var level: Level
 var p: Player
 var clock := 0.0
 var blocked := false
+## What calm.gd ends with: true until the walk has been seen to reach the end.
+var fell_short := true
 var opt := {more = "0", skill = "competent", seed = "1"}
 var keys := {}
 var pressed := {}
@@ -47,6 +49,7 @@ func play(args: PackedStringArray) -> void:
 	tell("the level is open, standing at %s" % at())
 	await _all()
 	release()
+	fell_short = blocked or not is_instance_valid(level) or not level.finished
 	tell("%s; keys pressed: %s; hops over something: %d; climbs: %d; finished: %s" % ["BLOCKED" if blocked else "THROUGH", pressed, hops, climbs, level.finished if is_instance_valid(level) else "level gone"])
 
 func _all() -> void:

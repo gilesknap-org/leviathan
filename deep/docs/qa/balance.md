@@ -1,5 +1,7 @@
 # Combat balance, December 2026
 
+**Since 27 December 2026 Nightmare is what is called Standard here,** the Nightmare measured here is gone, and Standard has easier numbers of its own (`game/core/tuning.gd`).
+
 Bot fights on the `qa/balance` branch, run headless on a small server. This page says what was measured, what was
 changed, what the numbers are now, and how far to trust them.
 

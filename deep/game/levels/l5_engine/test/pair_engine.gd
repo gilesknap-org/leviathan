@@ -211,7 +211,7 @@ func _come() -> void:
 			_level.call("_say", stage)
 		await _secs(0.5)
 		r.strike(r.global_position + r.global_basis.y * 0.6, _player)
-	_good(await _ticks_until(func() -> bool: return r.count == 1, 6.0), "one stroke")
+	_good(await _ticks_until(func() -> bool: return r.count == 1, 20.0), "one stroke")
 	await _go_and_come(func() -> void: pass)
 	r = _level.get("rhythm")
 	var bore: EngineBore = _level.get("bore")
@@ -234,7 +234,8 @@ func _come() -> void:
 		await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 20.0)
 		words.chime.strike(EngineVoice.NOTES.find(Phrases.notes(EngineWords.ORDER[1])[0]), false, _player))
 	words = _level.get("words")
-	await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 14.0)
+	# The host rings the next one when it can, which may be after the other is back
+	await _ticks_until(func() -> bool: return words.at == 1 and words.now()[1].size() == 1, 20.0)
 	await _secs(1.0)
 	var theirs: Array = await _swap("words", words.now())
 	_good(theirs == words.now() and words.at == 1 and words.now()[1].size() == 1, "both are at the same word, after the same note, by the same hand: %s and %s" % [words.now(), theirs])

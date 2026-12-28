@@ -15,6 +15,47 @@ func settle() -> void:
 			break
 	await get_tree().create_timer(1.0, true, false, true).timeout
 
+## The third fuse is in: the hoist's bell, the objective and the bearing say so, until somebody has been up or takes the lift.
+func supper(level: Level) -> void:
+	level.player.invulnerable = true
+	var mark := level.get_node_or_null("BearingHoist") as ObjectiveMarker
+	check(mark != null and not mark.active, "the bearing leads to the hoist too early")
+	level.second_bell = 5.0
+	# Quietly: taking them starts fights
+	Game.flags.merge({&"l2_fuse_timber": true, &"l2_fuse_sump": true}, true)
+	(level.find_child("FuseBoardUse", true, false) as Interactable).use(level.player)
+	check(Game.objective == level.LIFT, "with the third fuse in, one is told to: %s" % Game.objective)
+	check(not Game.flag(&"l2_supper"), "the bell rings into a fight")
+	# Whoever is about in the yard goes away
+	for i in 40:
+		if Game.flag(&"l2_supper"):
+			break
+		get_tree().call_group(&"enemy", &"queue_free")
+		await get_tree().create_timer(0.25).timeout
+	check(bool(Game.flag(&"l2_supper")) and Game.objective == level.SUPPER, "nobody rings for supper: %s, fighting: %s" % [Game.objective, Game.in_combat()])
+	check(mark != null and mark.active, "the bearing does not lead to the hoist")
+	check(not Game.flag(&"l2_supper_twice"), "the second bell comes straight after the first")
+	for i in 40:
+		if Game.flag(&"l2_supper_twice"):
+			break
+		get_tree().call_group(&"enemy", &"queue_free")
+		await get_tree().create_timer(0.25).timeout
+	check(bool(Game.flag(&"l2_supper_twice")) and Game.objective == level.SUPPER, "no second bell, or it changes the objective: %s" % Game.objective)
+	(level.find_child("KettleHoist", true, false) as Interactable).use(level.player)
+	await settle()
+	(Game.level.find_child("Hoist", true, false) as FoodHoist).use((Game.level as Level).player)
+	await settle()
+	var now := Game.level as Level
+	check(now.level_id == &"l2_workings" and Game.objective == now.LIFT, "after supper one is told to: %s" % Game.objective)
+	mark = now.get_node_or_null("BearingHoist") as ObjectiveMarker
+	check(mark != null and not mark.active, "the bearing still leads to the hoist after supper")
+	# The other way: nobody goes up
+	Game.set_flag(&"l2_supped", false)
+	Game.set_objective(now.SUPPER)
+	now.lever.enabled = true
+	now._on_lever(now.player)
+	check(bool(Game.flag(&"l2_supped")) and Game.objective == now.LIFT, "in the lift one is still told to: %s" % Game.objective)
+
 func run() -> Array[String]:
 	if not Game.has_level(&"l2_workings") or not Game.has_level(&"kettle"):
 		return bad
@@ -47,6 +88,7 @@ func run() -> Array[String]:
 			check(gap < 14.0, "put down %.0f m from the hoist" % gap)
 			check(Game.objective == "Something half done" and bool(Game.flag(&"l2_fuse_east")), "the Workings forgot what had been done")
 			check(JSON.stringify(Game.loadout.reserve) == ammo, "ammunition changed on the way")
+			await supper(back)
 	Game.looking = {}
 	Game.step = 0
 	if get_tree().current_scene:

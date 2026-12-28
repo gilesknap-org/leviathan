@@ -210,39 +210,33 @@ func play(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_file("res://levels/topside/topside.tscn")
 	for i in 20:
 		await get_tree().physics_frame
-	_level = Game.level
-	_player = _level.player
-	_player.invulnerable = opt.has("calm")
-	_player.health = float(opt.get("hp", "100"))
-	Game.loadout.injectors = int(opt.get("injectors", str(Game.loadout.injectors)))
-	_player.health_changed.connect(_note_health)
-	_player.died.connect(func(hit: Hit) -> void:
-		dead = true
-		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
+	Game.checkpoint_reached.connect(func() -> void:
+		saved = clock
+		_step_at[Game.checkpoint_id] = _doing
+		_say("saved %s, %s" % [Game.checkpoint_id, _state()]))
 	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
 	Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void: _say("flag %s" % id))
-	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
-		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
-	_bot = Climber.new()
-	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
-	add_child(_bot)
+	_into_the_level(opt)
+	_player.health = float(opt.get("hp", "100"))
+	Game.loadout.injectors = int(opt.get("injectors", str(Game.loadout.injectors)))
 	if opt.has("at"):
+		fell_short = false
 		var p: PackedFloat64Array = (opt.at as String).split_floats(",")
 		await _replay(Vector3(p[0], p[1], p[2]))
 		return
 	if opt.has("tour"):
 		await _tour(opt.get("only", ""))
+		fell_short = stuck > 0
 		return
 	var steps: Array = ROUTE.duplicate()
 	if opt.has("side"):
 		steps = ROUTE.slice(0, 2) + SIDE + ROUTE.slice(2)
-	for i in steps.size():
-		if i < int(opt.from):
-			_grant(steps[i], i == int(opt.from) - 1)
-			continue
-		if i > int(opt.to):
-			break
+	for k in mini(int(opt.from), steps.size()):
+		_grant(steps[k], k == int(opt.from) - 1)
+	var i := int(opt.from)
+	_step_at[""] = i
+	while i < steps.size() and i <= int(opt.to):
+		_doing = i
 		var began := clock
 		if steps[i][1] == "breath":
 			await _breath(steps[i])
@@ -252,14 +246,21 @@ func play(args: PackedStringArray) -> void:
 			await _step(steps[i])
 		await _gather()
 		if dead:
-			print("WALK FAILED: died on the way to '%s'" % steps[i][0])
-			return
+			i = await _back_to_the_save(steps, i, opt)
+			if i < 0:
+				return
+			continue
 		_say("%-15s %4.0f s, %s, Biscuit %.0f m" % [steps[i][0], clock - began, _state(), _level.biscuit.global_position.distance_to(_player.global_position)])
-	for i in 900:
+		i += 1
+	for k in 900:
 		if _level.finished:
 			break
 		await _tick()
-	print("WALK %s in %.0f s, hurt %d, stuck %d, climbs %d, secrets %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, climbs, _secrets()])
+	fell_short = stuck > 0 or int(opt.to) >= steps.size() - 1 and not _level.finished
+	print("WALK %s in %.0f s, hurt %d, stuck %d, climbs %d, secrets %d, deaths %d %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, climbs, _secrets(), deaths, _deaths_at])
+
+func _new_bot() -> Bot:
+	return Climber.new()
 
 ## at=x,y,z: put down where a walk stuck, hold forward in twelve directions, without and with jumps, and say how far each gets.
 func _replay(at: Vector3) -> void:

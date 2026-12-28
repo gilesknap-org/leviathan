@@ -45,6 +45,7 @@ func run() -> Array[String]:
 	await _found_again()
 	await _while_loading()
 	await _again()
+	await _half_way()
 	_old_save()
 	for entry: Dictionary in Game.LEVELS:
 		DirAccess.remove_absolute("user://%s_%s.tscn" % [copies, entry.id])
@@ -176,7 +177,7 @@ func _end_and_death() -> void:
 	await settle()
 	level = now_in(&"l1_station")
 	check(level != null and not Game.looking.is_empty(), "a death ends the visit")
-	check(int(Game.stats.deaths) == deaths + 1 and Game.loadout.health >= Game.RETRY_HEALTH, "a death on a visit costs something")
+	check(int(Game.stats.deaths) == deaths + 1 and Game.loadout.health >= Game.retry_floor().health, "a death on a visit costs something")
 	if level:
 		check(level.player.global_position.distance_to(Vector3(0, 0, 6)) < 1.6, "a death does not lead to the visit's checkpoint")
 		check(opened and (level.get_node("PowerSwitch") as Switch).is_on, "a death undid what was done")
@@ -271,7 +272,36 @@ func _again() -> void:
 	Game.save()
 	Game.replay_level(&"heights")
 	await settle()
-	check(SaveFile.read().level == "heights" and not Game.leads_back(&"l1_station", ""), "the first level, played again, goes with what was carried out of it the first time")
+	check(SaveFile.read().level == "heights" and Game.leads_back(&"l1_station", ""), "the first level, played again to its end, is shut to a later chapter")
+
+## Started again and left half-way, a level is open to the chapters after it, and stands as it was when it was cleared.
+func _half_way() -> void:
+	Game.level_states.l1_station["mine"] = true
+	for id: StringName in [&"l1_station", &"kettle"]:
+		Game.replay_level(id)
+		await settle()
+		check(not Game.level_states.get(String(id), {}).has("mine"), "%s does not begin afresh" % id)
+		Game.save()
+		check(Game.read_save(), "the save does not load")
+		Game.replay_level(&"heights")
+		await settle()
+		for to: StringName in [&"l1_station", &"kettle"]:
+			check(Game.leads_back(to, ""), "%s left half-way: the way to %s is shut" % [id, to])
+		check(Game.level_states.l1_station.has("mine"), "%s left half-way: the first level is not as it was left" % id)
+	var level := await look(&"l1_station")
+	check(level != null, "the way back into the first level does not work")
+	Game.back_to_story()
+	await settle()
+	check(Game.level_id == &"heights" and Game.looking.is_empty(), "no way back out of the first level")
+	# A save that has not kept the cleared level: what stands there is quiet
+	Game.level_starts.heights.get("rooms", {}).erase("l1_station")
+	Game.behind.erase("l1_station")
+	Game.replay_level(&"heights")
+	await settle()
+	level = await look(&"l1_station")
+	check(level != null and level.peace, "a level of which only half is kept is not at peace")
+	Game.back_to_story()
+	await settle()
 
 func _old_save() -> void:
 	var data := Game.snapshot()
