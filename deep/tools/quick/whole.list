@@ -146,6 +146,7 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cister
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=choir
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=alone
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=grab
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=rest
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=pump
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=her

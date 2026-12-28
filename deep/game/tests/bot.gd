@@ -50,6 +50,11 @@ func setup(who: Player, skill_: StringName, seed_ := 0) -> void:
 	skill = skill_
 	_p = SKILLS[skill]
 	_rng.seed = seed_
+	who.motor.caught.connect(_tell_caught)
+
+## Each of these is a gap in the level just as high as the body: worth a look.
+func _tell_caught() -> void:
+	print("CAUGHT between floor and roof at %s in %s" % [player.global_position.snappedf(0.01), Game.level_id])
 
 func _exit_tree() -> void:
 	release_all()

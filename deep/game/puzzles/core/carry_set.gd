@@ -97,6 +97,8 @@ func they_pick(item: CarryPiece) -> bool:
 		if Coop.host:
 			return false
 		give_back()
+		# The host may hear only now, or later still, that it was taken here. This comes after it, or it would be gone there for good
+		_puzzle.say_hand(&"drop", item)
 	theirs = item
 	_show_theirs()
 	return true

@@ -253,6 +253,20 @@ func _listen(piece: PairChoir, post: int, until: String) -> void:
 		time += 1.0 / 60.0
 	_good(_noted(until), "until %s" % until)
 
+## Straight there, and a jump wherever that leads no further: on the right the rock before the threads is a high step.
+func _hop_to(to: Vector3) -> void:
+	var still := 0
+	for i in 480:
+		var off := (to - _player.global_position) * Vector3(1, 0, 1)
+		if off.length() < 0.35:
+			break
+		still = still + 1 if _player.velocity.slide(Vector3.UP).length() < 0.5 else 0
+		_look(_player.global_position + off.normalized() * 3.0 + Vector3.UP * 1.5)
+		_bot._key("forward", true)
+		_bot._key("jump", still > 12 and still % 30 < 10)
+		await _tick()
+	_bot.release_all()
+
 func _through(piece: PairChoir) -> void:
 	var c := piece._curtains[1]
 	for i in 6:
@@ -260,7 +274,7 @@ func _through(piece: PairChoir) -> void:
 		await _legs._settle()
 		_hands(false)
 		if await _ticks_until(func() -> bool: return c._shape.disabled, 20.0):
-			await _straight_to(c.to_global(Vector3(0, 0.6, -2.6)))
+			await _hop_to(c.to_global(Vector3(0, 0.6, -2.6)))
 			if c.to_local(_player.global_position).z < -1.0:
 				break
 	_good(c.to_local(_player.global_position).z < -1.0, "through the threads: %s" % _here())
