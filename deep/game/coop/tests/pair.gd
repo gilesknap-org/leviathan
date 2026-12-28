@@ -26,7 +26,7 @@ extends SceneTree
 const ONLY := {end = "way_out", car = "cable_down", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", stairs = "stairs", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
-const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
+const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "hang", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
 ## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
 const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
@@ -63,6 +63,7 @@ func _run() -> void:
 	var again := -1
 	while Time.get_ticks_msec() - started < options.longest * 1000.0:
 		line.pulled = FileAccess.file_exists(folder.path_join("cable_out"))
+		line.mute = FileAccess.file_exists(folder.path_join("words_out"))
 		line.pump()
 		OS.delay_usec(500)
 		if again < 0 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(guest):

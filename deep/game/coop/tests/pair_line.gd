@@ -4,6 +4,8 @@ extends RefCounted
 
 ## The cable is out: nothing arrives, and nobody is told so.
 var pulled := false
+## What the host sends for certain is lost, and only that, as if it hung behind a packet that got lost.
+var mute := false
 var carried := 0
 var dropped := 0
 
@@ -37,7 +39,7 @@ func pump() -> void:
 			var from: PacketPeerUDP = link[way]
 			while from.get_available_packet_count() > 0:
 				var packet := from.get_packet()
-				if pulled or _dice.randf() < _loss:
+				if pulled or mute and way == 1 and _has_words(packet) or _dice.randf() < _loss:
 					dropped += 1
 					continue
 				_going.append([now + _delay + _dice.randf() * _jitter, link[1 - way], packet])
@@ -50,3 +52,14 @@ func pump() -> void:
 		else:
 			left.append(g)
 	_going = left
+
+## Whether something is in a packet of ENet's that it sends again until it is answered, other than its own questions.
+static func _has_words(packet: PackedByteArray) -> bool:
+	var at := 4 if packet[0] & 0x80 else 2
+	while at + 4 <= packet.size():
+		match packet[at] & 0x0F:
+			1: at += 8					# an answer
+			5: at += 4					# a question
+			6, 8: return true			# whole, and in pieces
+			_: return false
+	return false

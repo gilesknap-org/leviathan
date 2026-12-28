@@ -886,6 +886,31 @@ func rest() -> void:
 	check(str(has.reserve) == str(had.reserve) and str(has.weapons) == str(had.weapons), "with what they carried: %s and %s; before, %s and %s" % [has.reserve, has.weapons, had.reserve, had.weapons])
 	await compare("on")
 
+## The host's certain words do not get through for a while, only the quick ones: a scene begins and ends for the guest even so, and once.
+func hang() -> void:
+	var out: String = side.folder.path_join("words_out")
+	var begun := [0]
+	Story.cutscene_started.connect(func(_id: StringName) -> void: begun[0] += 1)
+	Story.script_data.get_or_add("cutscenes", {})["cs_hang"] = [{wait = 3.0, text = "."}]
+	await meet("go")
+	if host:
+		FileAccess.open(out, FileAccess.WRITE).store_string("x")
+		await wait(0.3)
+	var from := Time.get_ticks_msec()
+	if host:
+		Story.cutscene(&"cs_hang")
+	check(await until(func() -> bool: return Story.in_cutscene, 2.5), "a scene begins for both, whatever hangs: after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	check(await until(func() -> bool: return not Story.in_cutscene and begun[0], 7.0), "and ends for both: after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	if host:
+		await wait(0.5)
+		Game.set_flag(&"hung")
+		DirAccess.remove_absolute(out)
+	check(await until(func() -> bool: return bool(Game.flag(&"hung")), 20.0), "what hung comes in the end")
+	await wait(0.5)
+	check(begun[0] == 1 and not Story.in_cutscene, "and begins no scene again: %d" % begun[0])
+	check(me.controlled, "with their hands free")
+	await compare("hang")
+
 ## The cable comes out. Not for long: nobody is counted out. For longer: each side finds the other gone, and Moss joins again.
 func cable() -> void:
 	var out: String = side.folder.path_join("cable_out")
