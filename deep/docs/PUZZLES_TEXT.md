@@ -13,6 +13,7 @@ The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_
 - `ask_do`: to let Tully do it
 - `offer`: I could do this one. I would not tell anyone.
 - `phrase_learned`: Phrase learned
+- `phrase_kept`: This tune is yours to keep. It will be useful further on.
 
 ## `charts`: The Kettle
 

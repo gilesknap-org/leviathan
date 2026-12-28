@@ -4,6 +4,8 @@ class_name Post1Puzzle extends QuietPuzzle
 # When there is nothing left to add, the player has learned a phrase, and has been taught it by a wall.
 
 const WORD := &"hello"
+## Beats after the wall's last note until it is over. The note rings on for two more, and in that silence they would wonder.
+const OVER := 0.65
 
 var board: EchoBoard
 var voice: PhraseVoice
@@ -105,6 +107,8 @@ func _judge(run: Array[StringName]) -> void:
 	var lengths: Array[float] = []
 	if n:
 		lengths = Phrases.lengths(WORD)
+		if n == lengths.size():
+			lengths[-1] = OVER
 	await voice.play_notes(reply(run), lengths)
 	if mine != _turn:
 		return
@@ -145,9 +149,9 @@ func _celebrate(now: bool) -> void:
 		board.write(Phrases.notes(WORD))
 	PuzzleSound.play(&"paper", kept.global_position)
 	create_tween().tween_property(kept, "scale", Vector3.ONE, 0.45).from(Vector3(1.0, 0.02, 1.0)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	PhraseStrip.show_learned(self, WORD, true)
 	await get_tree().create_timer(0.45, false).timeout
 	PuzzleSound.play(&"peg", kept.global_position)
-	PhraseStrip.show_learned(self, WORD, true)
 
 func _hint_branch() -> String:
 	return "_b" if reached > 0 else ""
