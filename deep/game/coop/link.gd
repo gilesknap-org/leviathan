@@ -19,6 +19,8 @@ const SILENCE := 18.0
 const PROBE := 0.05
 ## A lost packet that is sent again within so many seconds is hardly noticed.
 const QUICK := 0.3
+## Questions that fit into one packet. Their answers are enough to forget most of a long wait.
+const MANY := 30
 
 enum { OFF, HOSTING, JOINING, JOINED }
 
@@ -47,6 +49,9 @@ var _stamp := 0.0
 var _goal := 0.0
 var _ping := 0.0
 var _probe := 0.0
+## When it was last asked many times at once, and what the network made of the line then.
+var _asked := -1000
+var _took := 0.0
 var _silent := 0.0
 var _they_load := true
 var _spent := {}
@@ -210,7 +215,10 @@ func _process(delta: float) -> void:
 		# Not while either loads: the answers would come late, and tell only of that
 		if _probe <= 0.0 and not _they_load and not Game.is_busy():
 			_probe = PROBE
-			_ask_line()
+			if _is_slow():
+				_teach()
+			else:
+				_ask_line()
 		_ping -= delta
 		if _ping <= 0.0 and state == JOINED:
 			_ping = 0.25 if _rounds.size() < 8 else 1.0
@@ -230,23 +238,33 @@ func resends_after() -> float:
 		return 0.0
 	return (_line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * _line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE)) / 1000.0
 
-## Standing still to load a level looks to the network like a slow line, and what got lost just after it would be missed only
-## many seconds later, with everything behind it. It learns an eighth from each answer, so that it takes some forty to forget:
-## ask that many times at once, until it knows better, but not for long. Whoever still draws its first pictures stands still again
-## and again: the asking begins, and its time counts, only when that is over. That ends by itself and waits for nobody. Not until
-## the black is gone as well: an opening begins under it.
+## Longer than the line itself accounts for: `round_trip` is the best of the last answers, and standing still does not spoil it.
+func _is_slow() -> bool:
+	return resends_after() > QUICK + 2.0 * round_trip
+
+## Whenever one of the two stands still, the network takes the line for a slow one. It learns an eighth from each answer, so that it
+## takes some forty to forget: ask many times at once. But whatever is sent while it still believes that is missed only after that long
+## wait, should it get lost, and until then nothing else that gets lost is missed either: the network only looks at the oldest packet
+## that has no answer. So all go in one packet, and no more until something has come back.
+func _teach() -> void:
+	var now := Time.get_ticks_msec()
+	var again := resends_after()
+	if now - _asked > (1000 if is_equal_approx(again, _took) else 150):
+		_asked = now
+		_took = again
+		for i in MANY:
+			_ask_line()
+
+## Wait until the network knows the line again after the loading of a level, but not for long. Whoever still draws its first pictures
+## stands still again and again: the asking begins, and its time counts, only when that is over. That ends by itself and waits for
+## nobody. Not until the black is gone as well: an opening begins under it.
 func steady() -> void:
 	var from := Time.get_ticks_msec()
 	while other and Game.drawing and Time.get_ticks_msec() - from < CoopTale.LOAD_TIME * 1000.0:
 		await get_tree().process_frame
 	from = Time.get_ticks_msec()
-	var asked := -1000
-	# A long line is no fault of the loading: `round_trip` is the best of the last answers, and standing still does not spoil it
-	while other and Time.get_ticks_msec() - from < 3000 and resends_after() > QUICK + 2.0 * round_trip:
-		if Time.get_ticks_msec() - asked > 150:
-			asked = Time.get_ticks_msec()
-			for i in 60:
-				_ask_line()
+	while other and Time.get_ticks_msec() - from < 3000 and _is_slow():
+		_teach()
 		await get_tree().process_frame
 
 func _count_out() -> void:
