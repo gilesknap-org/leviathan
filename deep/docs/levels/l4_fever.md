@@ -114,6 +114,7 @@ under Line 4, the product being bottled, a tea break on a lung, a cart that some
 
 **Rebuild it only if you must:** the stored build data is older than the growth in the game, so even `build.sh l4_fever dress` puts every small growth (cilia, villi, eggs, cups) in a new place.
 On 28 December the `Scatter_*` nodes of the old `geo.scn` were therefore put back after the build; whoever builds again has to do the same, or look at the whole level anew.
+Do not delete its `rests.json` to mend again: some of the sideways moves in it were made by hand.
 
 ## What holds everything up (docs/FLOATING.md)
 
