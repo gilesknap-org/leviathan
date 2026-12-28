@@ -46,10 +46,11 @@ slot() {
 # Holds the slot until this many GB are free, so that jobs wait instead of running the computer out of memory: six, or
 # the number in ~/.config/deep-room.
 room() { until awk -v g="$1" '/MemAvailable/ {exit $2 < g * 1048576}' /proc/meminfo; do sleep 3; done; }
-# An export takes some 15 GB of memory, so it runs with no other job beside it.
+# An export takes some 15 GB of memory, so it runs with no other job beside it. It waits in the kernel's queue, which wakes it
+# before those who only look once a second. Always from the lowest up: two that went different ways would wait for each other.
 all_slots() {
 	local i fd
-	for i in $(seq 1 "$slots"); do exec {fd}>"$locks/slot$i"; until flock -n "$fd"; do sleep 1; done; done
+	for i in $(seq 1 "$slots"); do exec {fd}>"$locks/slot$i"; flock "$fd"; done
 	room 16
 }
 # Imports write this checkout's .godot, so nothing else may read it meanwhile.
