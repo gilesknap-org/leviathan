@@ -201,6 +201,12 @@ func first_visit() -> void:
 	await settle()
 	check(Game.level is Level and not Game.level is Kettle, "leaving leads nowhere")
 	check((Game.level as Level).player.health > 105.0, "the soup did nothing, health %s" % (Game.level as Level).player.health)
+	# Something else after it, at the next visit: the soup is over with its level. Twice soup is not twice as much
+	for meal: Array in [[&"tea", 100.0], [&"soup", 110.0], [&"soup", 110.0]]:
+		Meals.eat(meal[0], (Game.level as Level).player)
+		Game.enter_level(&"heights")
+		await settle()
+		check(is_equal_approx((Game.level as Level).player.health, meal[1]), "after %s one has %s health" % [meal[0], (Game.level as Level).player.health])
 	Game.level_paths = {}
 
 ## What two people noticed when they played it.
