@@ -50,8 +50,10 @@ static func join(level: Node) -> void:
 	if hoist.needs_flag:
 		Game.set_flag(hoist.needs_flag)
 	hoist.takes_all = true
+	hoist.in_peace = true
+	hoist.locked_text = "Clear the yard first"
 	hoist.used.connect(func(player: Player) -> void:
-		if Game.in_combat() or not Game.leads_back(&"kettle", UP):
+		if not Game.leads_back(&"kettle", UP):
 			return
 		var near: Checkpoint
 		for c: Checkpoint in level.get_tree().get_nodes_in_group(&"checkpoint"):

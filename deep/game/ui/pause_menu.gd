@@ -68,7 +68,7 @@ func _say_difficulty() -> void:
 
 func _reload() -> void:
 	close()
-	Game.retry()
+	Game.retry(false)
 
 func _leave() -> void:
 	close()

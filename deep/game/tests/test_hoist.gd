@@ -56,6 +56,21 @@ func supper(level: Level) -> void:
 	now._on_lever(now.player)
 	check(bool(Game.flag(&"l2_supped")) and Game.objective == now.LIFT, "in the lift one is still told to: %s" % Game.objective)
 
+## With somebody after the player it does not go, and says why.
+func _in_a_fight(level: Level, hoist: Interactable) -> void:
+	var ride := hoist.prompt(level.player)
+	var foe := Node.new()
+	level.add_child(foe)
+	Game.enter_combat(foe)
+	var says := hoist.prompt(level.player)
+	check(says == "Clear the yard first" and hoist.can_use(level.player), "in a fight the hoist says: %s" % says)
+	hoist.use(level.player)
+	await get_tree().create_timer(0.3).timeout
+	check(Game.level == level and level.player.controlled, "the hoist goes in a fight")
+	Game.leave_combat(foe)
+	foe.free()
+	check(hoist.prompt(level.player) == ride and hoist.ready_to_use(), "after the fight the hoist says: %s" % hoist.prompt(level.player))
+
 func run() -> Array[String]:
 	if not Game.has_level(&"l2_workings") or not Game.has_level(&"kettle"):
 		return bad
@@ -71,6 +86,7 @@ func run() -> Array[String]:
 	check(hoist != null and hoist.ready_to_use(), "the hoist in the Workings is still out of order")
 	if hoist and hoist.ready_to_use():
 		level.player.invulnerable = true
+		await _in_a_fight(level, hoist)
 		Game.set_flag(&"l2_fuse_east", true)
 		Game.set_objective("Something half done")
 		var ammo := JSON.stringify(Game.loadout.reserve)
