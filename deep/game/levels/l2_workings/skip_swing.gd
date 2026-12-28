@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(_area)
 	_shape(_area, Vector3(3.3, 2.4, 2.9))
 	rotation.z = angle * side
+	RestPaint.hold(self)
 
 func _shape(owner_: CollisionObject3D, size: Vector3) -> void:
 	var shape := CollisionShape3D.new()

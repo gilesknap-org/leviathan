@@ -174,6 +174,7 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_winch.gd rooms=0-0+calm delay=40 loss=2
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_hints.gd rooms=0-0+calm delay=40 loss=2
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_large.gd rooms=all delay=40 loss=2
 headless --script res://coop/tests/names.gd --
 headless --script res://coop/tests/stands.gd --
 
@@ -184,6 +185,7 @@ SAVE=$SAVES headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop
 
 # ---- two games, the rooms of the later chapters, the ways back and the levers
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_loan.gd delay=40 loss=2 rooms=guest+host
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_hatch.gd delay=40 loss=2 most=400 rooms=all
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=up+pieces+climb+copy+death+rejoin+alone+kill+down+again
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=car
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=half+down

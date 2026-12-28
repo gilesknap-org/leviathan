@@ -127,6 +127,8 @@ func _announce(id: int) -> void:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
 		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		if e.model._spin:
+			_on_did(&"spin", [e.model._spin.rate], id)
 
 func greet() -> void:
 	for id: int in _foes:
@@ -325,6 +327,8 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 			e.dazed = float(flags & OPEN != 0)
 		if e is Boss:
 			e.open = float(flags & OPEN != 0)
+			# Each begins with his health held at its mark, which comes a hair rounded.
+			e.phase = 1 + e.phase_marks.filter(func(m: float) -> bool: return e.health < (m + 0.001) * e.max_health).size()
 
 func _follow(delta: float) -> void:
 	var now := _pace.time(delta)
@@ -357,7 +361,7 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 			if what == &"die":
 				_end(e)
 			e.model.call(what, hit)
-		&"play", &"play_attack", &"hold", &"release", &"freeze", &"tell", &"detach", &"restore", &"sink":
+		&"play", &"play_attack", &"hold", &"release", &"freeze", &"tell", &"detach", &"restore", &"sink", &"spin":
 			if what == &"detach":
 				e.lost[args[0]] = true
 			e.model.callv(what, args)

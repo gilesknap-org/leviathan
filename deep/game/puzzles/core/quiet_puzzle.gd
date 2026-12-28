@@ -62,6 +62,7 @@ func _ready() -> void:
 	area.player_left.connect(_leave)
 	_loading = true
 	_build()
+	RestPaint.hold(self)
 	add_child(area)
 	_refresh(true)
 	_loading = false
