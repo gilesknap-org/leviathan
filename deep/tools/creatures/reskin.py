@@ -4,6 +4,7 @@ The clip scripts re-seat feet and dying bodies against each new mesh. For a
 purely visual replacement copy the shipped tracks, including root corrections,
 verbatim instead. The current game file can be used as its own reference.
 """
+import numpy as np
 import json
 import struct
 import sys
@@ -27,9 +28,20 @@ def replace(path, reference):
     assert [n["name"] for n in original["nodes"]] == [n["name"] for n in model["nodes"]]
     assert original["skins"][0]["joints"] == model["skins"][0]["joints"]
     for old, new in zip(original["nodes"], model["nodes"]):
-        for key in ("translation", "rotation", "scale", "children", "skin", "mesh"):
-            assert old.get(key) == new.get(key), (old["name"], key, old.get(key), new.get(key))
+        for key in ("children", "skin", "mesh"):
+            assert old.get(key) == new.get(key), (old["name"], key)
+        for key, default in (("translation", [0]*3), ("rotation", [0,0,0,1]), ("scale", [1]*3)):
+            assert np.allclose(old.get(key, default), new.get(key, default), atol=1e-6), (old["name"], key)
+    model["nodes"] = original["nodes"]
     payload = bytearray(data)
+    def binds(doc):
+        accessor = doc["accessors"][doc["skins"][0]["inverseBindMatrices"]]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return slice(start, start + accessor["count"] * 64)
+    old_bind = source[binds(original)]
+    assert np.allclose(np.frombuffer(old_bind, "<f4"), np.frombuffer(data[binds(model)], "<f4"), atol=1e-6)
+    payload[binds(model)] = old_bind
     # Each Blender animation accessor has its own tightly packed view.
     remap = {}
     for clip in original["animations"]:
