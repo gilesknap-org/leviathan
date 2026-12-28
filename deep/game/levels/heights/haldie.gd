@@ -69,7 +69,6 @@ func _physics_process(delta: float) -> void:
 		if puppet()._action == &"":
 			model.play(&"dance")
 		return
-	puppet().hatch_open = move_toward(puppet().hatch_open, 1.0 if open > 0.0 or not alive else 0.0, delta * 4.0)
 	super(delta)
 	_treat -= delta
 	if alive and _treat <= 0.0 and _crowd().any(func(p: Player) -> bool: return p.alive and _rivets(p) < 12):
@@ -239,7 +238,6 @@ func _begin_phase() -> void:
 	super()
 
 func _phase_started() -> void:
-	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
 	treat(16)
 	if phase == 3 and _crowd().any(func(p: Player) -> bool: return Coop.supplies(p).injectors < 2):
