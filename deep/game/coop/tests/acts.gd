@@ -2008,6 +2008,9 @@ func each() -> void:
 		var first: String = turn[0]
 		print("-- %s" % (first + " first" if first else "both at once"))
 		await _new_visit(first)
+		if first == "guest" and not host:
+			# The one from the last toast is still in the other pocket
+			Game.loadout.injectors = Loadout.MAX_INJECTORS + 1
 		var had := Game.loadout.injectors
 		await meet("hungry " + first)
 		if first:
