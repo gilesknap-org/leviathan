@@ -64,3 +64,7 @@ List the current chapter identifiers with `godot --headless --path game -- --lis
 Astra 6.3 builds. Opus independently reviews evidence and tries to find failures at milestone boundaries. Keep story details, solutions, screenshots and test walkthroughs out of player-facing progress reports. Track asset licences. Use original or appropriately licensed material with no paid services assumed.
 
 Aim for one weekly allocation on each subscription, with a second week as the outer limit. Check available usage after setup and after the first section. Reserve a quarter of the budget for the ending, full runs and polish. Estimate how many sections fit using measured production cost. If the full length looks out of reach, propose a shorter complete arc before committing the remaining budget.
+
+## Licence
+
+Leviathan is licensed under the [Apache License 2.0](LICENSE). Third-party assets, fonts and tools and the AI-generated voices keep their own terms: see [CREDITS.md](deep/docs/CREDITS.md) for `deep/` and [STORY_VOICE.md](STORY_VOICE.md) for the voices in `game/`.
