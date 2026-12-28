@@ -5,7 +5,7 @@ extends SceneTree
 # do=0.5:fire,1.2:reload,2:!fire   press (or with ! release) actions at times
 # open=pause_menu, bench, reader... opens a screen   save=mid or save=after pretends there is a save
 # pad=1 shows the controller's buttons and gives its aim assist
-# flags=l2_fuse_east,l2_fuse_sump   what has happened already; do=1:+l2_fuse_timber happens then   size=1.7 the size of what is read in play
+# flags=l2_fuse_east,l2_fuse_sump   what has happened already; do=1:+l2_fuse_timber happens then, do=1:fight/FightYard2 starts that fight   size=1.7 the size of what is read in play
 # stop=x with enter=<level> leaves out the level's opening scene and its name
 # wait=0 stops enemies being told where the player is   calm=1 makes the player invulnerable
 

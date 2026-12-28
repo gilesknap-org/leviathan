@@ -162,6 +162,9 @@ func _act(what: String) -> void:
 	if what.begins_with("+"):
 		Game.set_flag(StringName(what.trim_prefix("+")))
 		return
+	if what.begins_with("fight/"):
+		(Game.level.find_child(what.get_slice("/", 1)) as EncounterZone).start()
+		return
 	if what.begins_with("kill/"):
 		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]), StringName(what.get_slice("/", 3)) if what.count("/") > 2 else &"")
 		return
