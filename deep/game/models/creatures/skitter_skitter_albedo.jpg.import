@@ -3,28 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqc5sw4dcl4xy"
-path="res://.godot/imported/skitter_skitter_albedo.jpg-d558c2fe0b512da2982835c23cae311e.ctex"
+path.bptc="res://.godot/imported/skitter_skitter_albedo.jpg-d558c2fe0b512da2982835c23cae311e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "dec166670c14b16b3f2925ae1d53a80a"
+"md5": "29374b10795c362af0850b47f25816a3"
 }
 
 [deps]
 
 source_file="res://models/creatures/skitter_skitter_albedo.jpg"
-dest_files=["res://.godot/imported/skitter_skitter_albedo.jpg-d558c2fe0b512da2982835c23cae311e.ctex"]
+dest_files=["res://.godot/imported/skitter_skitter_albedo.jpg-d558c2fe0b512da2982835c23cae311e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
