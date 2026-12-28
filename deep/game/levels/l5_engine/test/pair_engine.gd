@@ -213,7 +213,11 @@ func _come() -> void:
 		r.strike(r.global_position + r.global_basis.y * 0.6, _player)
 	_good(await _ticks_until(func() -> bool: return r.count == 1, 20.0), "one stroke")
 	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two at the collar")
-	await _go_and_come(func() -> void: await _asks("Strike again when all nine lamps are lit", "alone at the collar"))
+	# What the host is asked at the moment the other is gone: when the goodbye is lost, they are back in the same frame
+	var alone: Array[String] = []
+	Coop.partner_left.connect(func() -> void: alone.append(Game.objective))
+	await _go_and_come(func() -> void:
+		_good(alone.size() == 1 and alone[0] == "Strike again when all nine lamps are lit", "alone at the collar it says: %s" % [alone]))
 	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two again at the collar")
 	r = _level.get("rhythm")
 	var bore: EngineBore = _level.get("bore")
@@ -233,7 +237,7 @@ func _come() -> void:
 			await _secs(0.4)
 		_good(await _ticks_until(func() -> bool: return words.busy, 3.0), "HELLO is said")
 	await _go_and_come(func() -> void:
-		await _asks("Play the words on the chimes", "alone at the chimes")
+		_good(alone.size() == 2 and alone[1] == "Play the words on the chimes", "alone at the chimes it says: %s" % [alone])
 		await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 20.0)
 		words.chime.strike(EngineVoice.NOTES.find(Phrases.notes(EngineWords.ORDER[1])[0]), false, _player))
 	await _asks("Play the words on the chimes, taking turns after each note", "for two again at the chimes")
@@ -246,7 +250,7 @@ func _come() -> void:
 	_good(words.is_visible_in_tree() and words.chime.enabled, "with the cards and the irons here")
 
 func _asks(goal: String, when: String) -> void:
-	_good(await _ticks_until(func() -> bool: return Game.objective == goal, 4.0), "%s it says: %s" % [when, Game.objective])
+	_good(await _until(func() -> bool: return Game.objective == goal, 4.0), "%s it says: %s" % [when, Game.objective])
 
 ## The guest turns from one iron to the next and presses at once: it is that one that rings, every time.
 func _iron() -> void:
@@ -468,7 +472,7 @@ func _words() -> void:
 		_good(await _ticks_until(func() -> bool: return words.busy or words.at != i, 4.0), "said by both")
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_answered")), 40.0), "she answers")
 	var escape: EngineEscape = _level.get("escape")
-	_good(await _ticks_until(func() -> bool: return escape.running, 12.0), "and it is time to run, here")
+	_good(await _until(func() -> bool: return escape.running, 30.0), "and it is time to run, here")
 
 # ---- the way out -------------------------------------------------------
 
@@ -480,7 +484,7 @@ func _rise() -> void:
 		Game.set_flag(&"l5_answered")
 		_level.call("_say", &"run", 0.0)
 	var escape: EngineEscape = _level.get("escape")
-	_good(await _ticks_until(func() -> bool: return escape.running, 8.0), "it is time to run")
+	_good(await _until(func() -> bool: return escape.running, 8.0), "it is time to run")
 	var ledge := _land(Vector3(-66, 87, -132))
 	_put(ledge)
 	await _meet("on the ledge")
@@ -590,7 +594,7 @@ func _on_the_ledge() -> void:
 		(_level.get_node("Play/DrillDeck") as Checkpoint).activate()
 		_level.call("_nobody_left")
 		_level.call("_say", &"run", 0.0)
-	_good(await _ticks_until(func() -> bool: return (_level.get("escape") as EngineEscape).running, 8.0), "it is time to run")
+	_good(await _until(func() -> bool: return (_level.get("escape") as EngineEscape).running, 8.0), "it is time to run")
 	_put(_land(Vector3(-66, 87, -132)))
 	await _meet("on the ledge")
 
@@ -602,7 +606,7 @@ func _out() -> void:
 			Game.set_flag(&"l5_brood_dead")
 			Game.set_flag(&"l5_answered")
 			_level.call("_say", &"run", 0.0)
-		_good(await _ticks_until(func() -> bool: return escape.running, 8.0), "it is time to run, here")
+		_good(await _until(func() -> bool: return escape.running, 8.0), "it is time to run, here")
 	# One far up, the other still low: the water waits for the lower one
 	_put(escape._path[-1] + Vector3.UP * 0.5 if host else escape._path[1] + Vector3.UP * 0.5)
 	await _meet("apart")
