@@ -163,15 +163,16 @@ func detach(_part: StringName, _direction: Vector3) -> void:
 func restore(_part: StringName) -> void:
 	pass
 
-func part_node(part: StringName) -> Node3D:
-	return core if part == &"weak" else super(part)
-
 static func _ease(t: float, a: float, b: float) -> float:
 	return smoothstep(a, b, t)
 
 ## Everything below is the puppet show.
 func _advance(delta: float) -> void:
 	_clock += delta
+	# Read off him here, and not set by what he thinks: a guest's copy of him does not think.
+	var him := body as Boss
+	hatch_open = move_toward(hatch_open, 1.0 if him.open > 0.0 or not him.alive else 0.0, delta * 4.0)
+	broken = [0.0, 0.45, 1.0][him.phase - 1]
 	_t = _t + delta * _rate
 	var t := fposmod(_t, 1.0) if _held or _clip == &"idle" or _clip == &"dance" else minf(_t, 1.0)
 	var breath := sin(_clock * 2.1)

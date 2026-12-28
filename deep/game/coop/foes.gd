@@ -325,6 +325,8 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 			e.dazed = float(flags & OPEN != 0)
 		if e is Boss:
 			e.open = float(flags & OPEN != 0)
+			# Each begins with his health held at its mark, which comes a hair rounded.
+			e.phase = 1 + e.phase_marks.filter(func(m: float) -> bool: return e.health < (m + 0.001) * e.max_health).size()
 
 func _follow(delta: float) -> void:
 	var now := _pace.time(delta)
