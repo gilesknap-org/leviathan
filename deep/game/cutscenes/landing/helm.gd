@@ -22,8 +22,8 @@ const TICK := 1.0 / 30.0
 ## The flap that holds the chart, between the wheel and Tully.
 const FLAP := Vector3(-0.09, 2.37, -2.44)
 const FLAP_SIZE := Vector3(0.34, 0.022, 0.4)
-## Where Tully stands, on a crate to see out.
-const TULLY_AT := Vector3(-0.6, 1.9, -2.2)
+## Where Tully stands, on a crate to see out: far enough from the board for the arms to hang and wave in front of it.
+const TULLY_AT := Vector3(-0.64, 1.9, -2.0)
 const RECORDER := Vector3(0.015, 2.355, -2.735)
 const KEY := RECORDER + Vector3(0.0, 0.072, 0.045)
 
@@ -166,7 +166,7 @@ func _furnish() -> void:
 		_box(FLAP + Vector3(x, -0.105, -0.115), Vector3(0.02, 0.02, 0.27), WorldMaterials.find("steel"), Vector3(-45, 0, 0))
 	_kit("crate_wood_small", Vector3(TULLY_AT.x, 1.543, TULLY_AT.z), Vector3.ZERO, 0.79)
 	# A taller one beside it, to point from.
-	_kit("crate_wood_small", Vector3(TULLY_AT.x + 0.35, 1.543, TULLY_AT.z - 0.16)).scale = Vector3(0.79, 1.232, 0.79)
+	_kit("crate_wood_small", Vector3(-0.25, 1.543, -2.36)).scale = Vector3(0.79, 1.232, 0.79)
 	var player := _kit("tape_recorder", RECORDER, Vector3(0, 14, 0), 0.5)
 	player.name = "recorder"
 	mug.mesh = load(KIT % "mug")
@@ -409,9 +409,9 @@ static func track(keys: Array, t: float) -> Variant:
 
 ## Where Marlow looks: yaw to port and pitch up, in degrees, from the seat.
 const GAZE := [
-	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(47, -13)], [4.4, 0.8, Vector2(31, -27)], [6.1, 1.4, Vector2(52, -9)], [10.9, 1.4, Vector2(15, -6)],
-	[13.9, 1.0, Vector2(44, -33)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
-	[18.7, 0.9, Vector2(45, -36)], [21.9, 1.3, Vector2(13, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
+	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(56, -13)], [4.4, 0.8, Vector2(42, -27)], [6.1, 1.4, Vector2(61, -9)], [10.9, 1.4, Vector2(15, -6)],
+	[13.9, 1.0, Vector2(50, -33)], [15.6, 1.3, Vector2(59, -10)], [17.2, 1.2, Vector2(6, -9)],
+	[18.7, 0.9, Vector2(52, -36)], [21.9, 1.3, Vector2(13, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(60, -9)], [33.4, 1.6, Vector2(11, -6)],
 	[35.9, 1.2, Vector2(4, -2.5)], [40.9, 1.2, Vector2(3, -6)], [45.7, 0.8, Vector2(-3, -13)], [47.4, 1.0, Vector2(-2, -4)],
 	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.4, 1.4, Vector2(15, 0)],
 	# The water falls, something stands up to starboard, and it has us
@@ -431,7 +431,13 @@ const ON_CHART := Vector3(-0.09, 2.38, -2.4)
 const TULLY_LOOK := [[0.0, 0.0, OUT], [3.0, 0.6, US], [5.5, 0.5, Vector3(-0.82, 2.7, -2.9)], [7.95, 0.6, US], [10.4, 0.8, OUT], [13.9, 0.5, ON_CHART], [14.9, 0.6, US],
 	[17.0, 0.8, OUT], [19.6, 0.7, ON_CHART], [24.2, 0.7, US], [26.6, 0.8, OUT], [28.8, 0.7, ON_CHART], [31.2, 0.6, US], [33.4, 0.8, OUT],
 	[42.1, 0.5, US], [44.4, 0.8, OUT], [48.2, 0.5, US], [50.0, 0.6, OUT]]
-const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.04, 0.2, -0.03)], [33.6, 1.0, Vector3(0.32, 0.2, -0.16)], [44.0, 0.9, Vector3(0.04, 0.2, -0.03)], [44.8, 0.5, Vector3.ZERO]]
+const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.05, 0.2, -0.12)], [33.6, 1.0, Vector3(0.36, 0.2, -0.24)], [44.0, 0.9, Vector3(0.05, 0.2, -0.12)], [44.8, 0.5, Vector3.ZERO]]
+## How far the arms are held otherwise than the clips have them, in degrees, forward and up: right shoulder, right elbow, left shoulder,
+## left elbow. Clear of the chart board and the console, and over the taller crate; from the step down from it to the end the right one is drawn back.
+## At 21 it lets Marlow's arm go back over the chart, at 43 it stays over the hand on the wheel.
+const TULLY_ARMS := [[0.0, 0.0, Vector4(0, 16, -12, 4)], [20.7, 0.4, Vector4(-14, 12, -12, 4)], [21.4, 0.5, Vector4(0, 16, -12, 4)],
+	[34.6, 0.6, Vector4(0, 0, -12, 4)], [41.6, 0.8, Vector4(0, 20, -18, -8)],
+	[44.1, 0.6, Vector4(-22, -3, -18, -8)], [45.2, 0.8, Vector4(-23, -4, 0, 0)]]
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 ## The claw ends a little under the lamp it means; its tip lies to the right of the joint that is aimed. In radians.
@@ -463,6 +469,7 @@ func _set_tully(t: float) -> void:
 	var head := tully.transform.affine_inverse() * (track(TULLY_LOOK, t) as Vector3) - Vector3(0, 1.0, 0)
 	var way := head.normalized()
 	_head.look = Vector2(clampf(atan2(-way.x, -way.z), -1.2, 1.2), clampf(asin(way.y), -0.6, 0.6))
+	_aim.held = track(TULLY_ARMS, t)
 	_aim.weight = lean if _jetty_lamp else 0.0
 	if _aim.weight > 0.0:
 		var seat := boat.global_transform * eye
@@ -476,6 +483,9 @@ func _set_tully(t: float) -> void:
 			tully.player.speed_scale = 0.0 if tully.player.current_animation_position >= POINT_OUT and t < POINT.y else 1.0
 	else:
 		tully.player.speed_scale = 1.0
+		# What was drawn once in the black beforehand has begun it, and it would go on by itself until the first line.
+		if t < POINT.x and tully.player.current_animation == "point":
+			tully.play(tully.rest, 0.0)
 
 # ---- every frame ---------------------------------------------------------
 
@@ -490,8 +500,8 @@ func at(t: float) -> void:
 	_set_tully(t)
 	var lit := 1.0 if t > 19.75 else 0.0
 	_chart_lamp.light_energy = 0.5 * lit
-	# The mug goes to leeward and stops at the lip.
-	var slid := smoothstep(13.6, 14.5, t) - 0.35 * smoothstep(16.0, 17.6, t) + 0.35 * smoothstep(20.0, 20.9, t)
+	# The mug goes to leeward and stops at the lip. While she is seen from outside it goes back, out of the way of Tully on the taller crate.
+	var slid := smoothstep(13.6, 14.5, t) - 0.35 * smoothstep(16.0, 17.6, t) + 0.35 * smoothstep(20.0, 20.9, t) - 0.93 * smoothstep(24.2, 25.4, t)
 	mug.position = FLAP + Vector3(lerpf(0.09, -0.115, slid), 0.012, 0.12)
 	mug.rotation.y = 0.6 + slid * 1.1
 	if not _dark:
