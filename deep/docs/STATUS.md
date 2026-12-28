@@ -1,12 +1,11 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-28 12:49.
+`main` on the `gilesknap-org` fork holds the game since 28 December: Build 12, plus tests and documents.
 
 ## If work stopped, resume here
-1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
-2. `deep/tools/run.sh check` and `test`, and `test campaign` (every chapter in order, every save, to the credits). NUC1 has `~/.cache/lev_test_p.sh`, which does all of it for `staging` in parallel, and `~/.cache/lev_walks.sh`, which walks every level with key presses only.
-3. When that passes, push the commit to `revamp`.
-4. A build: `deep/tools/release.sh <ref>`, from a commit that passed. The release builder's branch is `release/builds`.
+1. Branch from `main`, and bring the change back by a pull request into `main`, read first by a fresh reviewer.
+2. `deep/tools/run.sh check` and the tests the change touches. Before a build, the whole list, `deep/tools/quick/whole.list`: `quick` runs it on several machines at once.
+3. A build: `deep/tools/release.sh <ref> "Build N"`, from a commit that passed.
 
 **`af0d4498` is the eighth build**: every level in the modern look, one player. All tests and all walks passed on it. `64c0227d` is the seventh, kept to go back to.
 

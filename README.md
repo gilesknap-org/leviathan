@@ -6,9 +6,9 @@ Forty-one people work at Station Nine. The last supply boat went there five mont
 
 You’re Marlow, a salvage engineer aboard the cutter *Nellie*. Your crew is Tully, a dented and very literal robot. You reckon it’s half an hour’s work. Tully has heard that before.
 
-[![The opening scene: Marlow and Tully approach the island in the rain](deep/docs/art/opening.webp)](deep/docs/art/opening.mp4)
+[![The opening scene: Marlow and Tully approach the island in the rain](deep/docs/art/opening.webp)](deep/docs/art/opening.mp4?raw=true)
 
-*Part of the opening scene, drawn by the game itself. Click the picture for a longer cut with sound.*
+*Part of the opening scene, drawn by the game itself. Click the picture to download a longer cut with sound (8 MB).*
 
 - **Play alone or together.** Every chapter works for one player, or for two on separate computers on the same home network. When you play together, some puzzles need both of you.
 - **Tense fights, quiet puzzles.** Enemies hunt you, and some try to get round behind you. A yellow lamp marks a quiet room, where nothing hurries you.
@@ -20,7 +20,7 @@ Expect dark places, sudden noises and some gore.
 
 ## Play
 
-There’s no public download. If you’ve been given a copy, unzip it, open its folder and start **Station Nine**. For two players, both computers need the same version. It’s shown in the bottom right corner of the title screen.
+There’s no public download. If you’ve been given a copy, unzip it and open its folder. On Windows, start **Station Nine**. On Linux, start `play.sh`. For two players, both computers need the same version. It’s shown in the bottom right corner of the title screen.
 
 - [Player guide](deep/docs/PLAYER_GUIDE.md): controls, playing together, saving, and what to do if it runs slowly
 - [What’s new](deep/docs/WHATS_NEW.md) in Build 12
@@ -28,18 +28,21 @@ There’s no public download. If you’ve been given a copy, unzip it, open its 
 ## Work on it
 
 > [!WARNING]
-> **Spoilers.** Everything under `deep/` apart from the two pages above may give the story away, starting with the design document. Play it first.
+> **Spoilers.** Everything under `deep/` apart from the two pages above may give the story away, starting with the design document. So may the pages about the first game, further down. Play it first.
 
 The game is made with [Godot](https://godotengine.org) 4.7.2 and typed GDScript. The project is in `deep/game`. Python and Blender scripts in `deep/tools` build the levels and models.
 
 Start Godot through `deep/tools/run.sh`, which keeps heavy jobs from crowding each other out. It looks for Godot at `~/.local/bin/godot`, or wherever `GODOT` points.
 
 ```sh
-deep/tools/run.sh import                          # once, and after assets change
+LIMIT=3000 deep/tools/run.sh import               # once, and after assets change
 deep/tools/run.sh check                           # compile every script
-deep/tools/run.sh test                            # the headless checks
+deep/tools/run.sh test shipped story              # some of the headless checks, by name
+LIMIT=10800 deep/tools/run.sh test                # all of them, an hour or more
 deep/tools/release.sh origin/main "Build 13"      # Linux and Windows builds, in deep/build
 ```
+
+Making a build also needs the export templates for the same Godot version.
 
 | Read this | For |
 | --- | --- |
@@ -51,7 +54,7 @@ deep/tools/release.sh origin/main "Build 13"      # Linux and Windows builds, in
 
 Changes go to `main` by pull request.
 
-## The first Leviathan
+## The first game
 
 This repository began as a different game: a co-op adventure for a human and a robot. It is still here in `game/`, with its [quick start](QUICKSTART.md), [solo demo](SOLO.md), [beta notes](beta/README.md) and a [look back](RETROSPECTIVE.md) at why we started again. It isn’t being developed any more.
 
