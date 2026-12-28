@@ -43,6 +43,10 @@ static func pocket(of: Loadout) -> void:
 	of.injectors += 1
 	of.changed.emit()
 
+## How many injectors over the usual limit somebody may have by now: one from each table they have eaten at.
+static func pockets(who: int) -> int:
+	return Game.flags.keys().filter(func(id: String) -> bool: return id.begins_with("ate_k") and id.ends_with("_moss") == bool(who)).size()
+
 ## Host: until the end of 2026 the two had one order between them. A game saved then goes on with that: it was Moss's as well.
 static func share_out() -> void:
 	if Game.flag(&"own_meals"):

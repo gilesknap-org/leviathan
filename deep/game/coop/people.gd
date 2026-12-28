@@ -501,8 +501,8 @@ func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, fla
 			theirs.loaded[id] = clampi(_whole(loaded.get(id)), 0, 99)
 	for kind: StringName in Loadout.MAX_RESERVE:
 		theirs.reserve[kind] = clampi(_whole(reserve.get(kind)), 0, Loadout.MAX_RESERVE[kind])
-	# One over, for what may be wrapped in a napkin
-	theirs.injectors = clampi(injectors, 0, Loadout.MAX_INJECTORS + 1)
+	# Over the limit, for what may be wrapped in napkins: no less than is known of already
+	theirs.injectors = clampi(injectors, 0, maxi(theirs.injectors, Loadout.MAX_INJECTORS + maxi(1, Meals.pockets(1))))
 	theirs.flares = clampi(flares, 0, Loadout.MAX_FLARES)
 	theirs.current = current if theirs.has_weapon(current) else &""
 	_keep()
