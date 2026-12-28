@@ -61,6 +61,8 @@ func run() -> Array[String]:
 	await _workings()
 	await _heights()
 	await _fever()
+	await _bore("BoreMouth", "Bore1", "BoreSave")
+	await _bore("BoreSave", "Bore2", "BoreSave2")
 	SaveFile.erase()
 	SaveFile.path = old
 	return bad
@@ -149,4 +151,31 @@ func _fever() -> void:
 	check(bool(Game.flag(&"l4_lamps")), "the Fever: the hall is not attacked")
 	saved("l4_nursery", "HallFloor")
 	check(not SaveFile.read().flags.get("l4_lamps", false), "the Fever: the save before the siege has it begun")
+	await close()
+
+## The save after a fight in the bore, crossed between two waves of that fight.
+func _bore(from: String, id: String, stop: String) -> void:
+	var done := {warden_truce = true}
+	for flag: String in ["l4_hub", "l4_garden", "l4_canal", "l4_nursery", "l4_lamps", "l4_gate", "l4_bore"]:
+		done[flag] = true
+	await open("l4_fever", done, from)
+	var fight: EncounterZone = place.get_node("Play/" + id)
+	var point: Checkpoint = place.get_node("Play/" + stop)
+	var won := func() -> bool: return SaveFile.read().level_states.get("l4_fever", {}).get("items", {}).has("Play/" + id)
+	fight.start()
+	place.player.global_position = point.spawn_transform().origin + Vector3.UP * 0.1
+	await ticks(10)
+	check(fight.running and not Game.in_combat(), "the Fever: %s is not between two waves" % id)
+	saved("l4_bore", "/" + stop)
+	check(not won.call(), "the Fever: %s is won in the save before its end" % id)
+	# On past it, and only then is the fight over
+	place.player.global_position += Vector3(0, 0.5, -7)
+	fight._complete()
+	await ticks(60)
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.hostile_to_player():
+			e.queue_free()
+	await ticks(60)
+	saved("l4_bore", "/" + stop)
+	check(won.call(), "the Fever: whoever crosses %s between two waves has %s to win again" % [stop, id])
 	await close()
