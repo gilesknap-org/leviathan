@@ -98,7 +98,7 @@ headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only
 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=cue
 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=tokens_host
 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=tokens_guest
-headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=first ways=new+saved+again
+QUICK=0 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=first ways=new+saved+again
 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=power
 headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=early
 

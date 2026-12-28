@@ -48,6 +48,13 @@ func _level(id: StringName) -> void:
 		await get_tree().physics_frame
 		if i > 8 and NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point(map, level.player.global_position).distance_to(level.player.global_position) < 5.0:
 			break
+	# On a busy machine that is over before the map is there, and nothing would have a way. Whatever comes first was then called out of reach
+	var late := 0
+	while not _mapped(level, map) and late < 6000:
+		await get_tree().physics_frame
+		late += 1
+	if late == 6000:
+		bad.append("%s: its map of ways never came" % id)
 	var things: Array[Node3D] = []
 	# A puzzle's pieces are looked for by their boxes, not by a point (PuzzlePiece.miss); test_garden_hands and the puzzles' own tests work them
 	things.assign(get_tree().get_nodes_in_group(&"interactable").filter(func(n: Node) -> bool: return level.is_ancestor_of(n) and not n is PuzzlePiece))
@@ -72,6 +79,20 @@ func _level(id: StringName) -> void:
 	Game.level = null
 	for i in 4:
 		await get_tree().process_frame
+
+## Every part of the level that has ways is on the map.
+func _mapped(level: Level, map: RID) -> bool:
+	for region: NavigationRegion3D in level.find_children("*", "NavigationRegion3D", true, false):
+		var mesh := region.navigation_mesh
+		if not region.enabled or not mesh or not mesh.get_polygon_count():
+			continue
+		if NavigationServer3D.map_get_iteration_id(map) == 0:
+			return false
+		for i: int in [0, mesh.get_polygon_count() / 2, mesh.get_polygon_count() - 1]:
+			var at := region.global_transform * mesh.get_vertices()[mesh.get_polygon(i)[0]]
+			if NavigationServer3D.map_get_closest_point(map, at).distance_to(at) > 0.5:
+				return false
+	return true
 
 func _later(id: StringName, path: String) -> bool:
 	return LATER.keys().any(func(k: String) -> bool: return k.get_slice("/", 0) == id and k.trim_prefix(String(id) + "/") in path)

@@ -29,7 +29,7 @@ func _say(good: bool, text: String) -> bool:
 	return good
 
 func _here() -> bool:
-	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene and Game.level and Game.level.level_id == &"l2_workings" and is_instance_valid(CoopLine.current)
+	return Coop.together() and Coop.tale.settled() and not Coop.tale._awaits() and not Game.is_busy() and not Story.in_cutscene and Game.level and Game.level.level_id == &"l2_workings" and is_instance_valid(CoopLine.current)
 
 func play(args: PackedStringArray) -> void:
 	var hosting := args[0] == "host"
@@ -204,7 +204,8 @@ func _one_up() -> bool:
 		return false
 	await p.brace(p.a)
 	p.a.stick = Vector2(0, 1)
-	if not p.check(await p.until(func() -> bool: return lift.p < 0.03, 16.0), "the cage could not be weighed down: %.2f, weights %s, line %.1f of %.1f" % [lift.p, lift.weights(), p.line.used, p.line.length]):
+	# The skip leaks for up to 12 s before it is the lighter one, and the way down takes 6
+	if not p.check(await p.until(func() -> bool: return lift.p < 0.03, 24.0), "the cage could not be weighed down: %.2f, weights %s, line %.1f of %.1f" % [lift.p, lift.weights(), p.line.used, p.line.length]):
 		return false
 	await p.go(p.b, [Vector3(-65.6, 0, 36.2), Vector3(-67.7, 0, 36.0)])
 	p.check(lift.weights().x > 1.5, "nobody is in the cage: %s at %s" % [lift.weights(), p.at(p.b)])
