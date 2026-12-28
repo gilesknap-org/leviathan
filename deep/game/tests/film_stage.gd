@@ -26,6 +26,10 @@ func film(args: PackedStringArray) -> void:
 		kit.flares = 5
 		kit.amber = 14
 		kit.current = StringName(opt.get("weapon", "rivet_gun"))
+		if opt.has("have"):
+			kit.injectors = int(opt.have.get_slice("/", 0))
+			kit.flares = int(opt.have.get_slice("/", 1))
+			kit.learn([&"had_injector", &"had_flare"])
 		Game.loadout = kit
 	if opt.has("seed"):
 		seed(int(opt.seed))
