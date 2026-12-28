@@ -342,7 +342,8 @@ func _between(i: int, a: String, b: String, t: float) -> void:
 func _build() -> void:
 	_measure()
 	var m := Mold.new()
-	Shell.station(m, size, {lower = "paint_teal", upper = "paint_cream", trim = "steel_dark", floor = "concrete", dado = 2.2, rib = 3.0})
+	Shell.station(m, size, {lower = "paint_teal", upper = "paint_cream", trim = "steel_dark", floor = "concrete", dado = 2.2, rib = 3.0, open = ["left", "right"]})
+	_ends(m)
 	_roof(m)
 	_track(m)
 	m.build(self, "Shell")
@@ -357,13 +358,32 @@ func _build() -> void:
 	_signs()
 	_things()
 	_lights()
+	# The yard's lamps end at its walls
+	for lamp: LightFixture in find_children("*", "LightFixture", true, false):
+		if lamp != _glow and not lamp.get_parent() in _vehicles:
+			lamp.light.light_cull_mask &= ~YardBore.LAYER
+	YardBore.ballast(self)
+	YardBore.build(self)
 	if yard:
 		yard.fit()
+
+## The end walls, each with a mouth for the rails. They stay solid all along: what stands in the mouth is flush with them.
+func _ends(m: Mold) -> void:
+	for s: float in [-1.0, 1.0]:
+		var face := Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * size.x * 0.5, 0, -size.z * 0.5))
+		var mouth := s * (MIDDLE + size.z * 0.5)
+		var half := size.z * 0.5
+		for part: Vector2 in [Vector2(-half, mouth - YardBore.WIDE * 0.5), Vector2(mouth + YardBore.WIDE * 0.5, half)]:
+			Shell.wall(m, face * Transform3D(Basis.IDENTITY, Vector3((part.x + part.y) * 0.5, 0, 0)), part.y - part.x, size.y, "~paint_teal", "~paint_cream", "steel_dark", 2.2, 3.0)
+		m.grime = 0.1
+		m.block("~paint_cream", Vector3(YardBore.WIDE, size.y - YardBore.HIGH, Shell.THICK), face * Transform3D(Basis.IDENTITY, Vector3(mouth, (size.y + YardBore.HIGH) * 0.5, -Shell.THICK * 0.5)), 0.0)
+		m.block("steel_dark", Vector3(YardBore.WIDE, 0.09, 0.06), face * Transform3D(Basis.IDENTITY, Vector3(mouth, size.y - 0.045, 0)), 0.012)
+		m.solid_box(Vector3(size.z + Shell.THICK * 2.0, size.y, Shell.THICK), face * Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5, -Shell.THICK * 0.5)))
 
 func _roof(m: Mold) -> void:
 	# Timber frames across, big enough to have been a ship.
 	m.grime = 0.3
-	for z: float in [-2.4, -6.4, -10.4, -14.4]:
+	for z: float in [-2.4, -7.2, -12.0, -15.7]:
 		for s: float in [-1.0, 1.0]:
 			m.block("wood_dark", Vector3(0.34, 6.4, 0.34), Vector3(s * 11.75, 3.2, z), 0.03, true, &"wood")
 			m.tube("wood_dark", [Vector3(s * 11.7, 4.2, z), Vector3(s * 8.6, 6.6, z)], 0.13, 6)
@@ -371,11 +391,12 @@ func _roof(m: Mold) -> void:
 
 func _track(m: Mold) -> void:
 	m.grime = 0.35
-	# Ballast bed, a hand high, and the sleepers.
-	m.block("rock_prop", Vector3(21.5, 0.06, 5.6), Vector3(0, 0.0, MIDDLE), 0.02)
+	# The rails run on under both end walls
+	var first := (-12.0 - on_rails(0.0, "M").x) / ROLL
+	var last := 3.0 + (12.0 - on_rails(3.0, "M").x) / ROLL
 	for branch: String in ["M", "L"]:
-		var from := -1.75 if branch == "M" else 0.35
-		var to := 5.75 if branch == "M" else 2.65
+		var from := -1.75 - 0.235 * floorf((-1.75 - first) / 0.235) if branch == "M" else 0.35
+		var to := last if branch == "M" else 2.65
 		var u := from
 		while u <= to:
 			var a := on_rails(u - 0.05, branch)
@@ -385,21 +406,15 @@ func _track(m: Mold) -> void:
 	for branch: String in ["M", "L"]:
 		for s: float in [-0.42, 0.42]:
 			var line := []
-			var u := -1.75 if branch == "M" else 0.0
-			while u <= (5.76 if branch == "M" else 3.01):
+			var u := first if branch == "M" else 0.0
+			while u <= (last if branch == "M" else 3.01):
 				var a := on_rails(u - 0.02, branch)
 				var b := on_rails(u + 0.02, branch)
 				var across := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
 				line.append((a + b) * 0.5 + across * s + Vector3(0, 0.135, 0))
 				u += 0.06
 			m.tube("steel", line, 0.032, 6)
-	# Buffer stops at both ends.
-	for u: float in [-1.78, 5.78]:
-		var p := on_rails(u, "M")
-		m.block("wood_dark", Vector3(0.24, 0.3, 1.6), p + Vector3(0, 0.75, 0), 0.03, true)
-		for s: float in [-0.5, 0.5]:
-			m.block("steel_dark", Vector3(0.12, 0.8, 0.12), p + Vector3(0, 0.42, s), 0.015)
-			m.tube("steel_dark", [p + Vector3(0, 0.75, s), p + Vector3(signf(u - 2) * 0.55, 0.05, s)], 0.04, 8)
+	_stops(m)
 	for id: String in ["PointsWest", "PointsEast"]:
 		var u := 0.0 if id == "PointsWest" else 3.0
 		var side := 1.0 if id == "PointsWest" else -1.0
@@ -428,6 +443,25 @@ func _track(m: Mold) -> void:
 		a.plate("paint_yellow", shape, 0.04, Transform3D(Basis(Vector3.RIGHT, -PI * 0.32), Vector3(0, 0.12, 0)), 0.006)
 		a.drum("brass", 0.07, 0.1, Vector3(0, -0.02, 0), 14)
 		a.build(arrow, "Mesh")
+
+## Why the engine goes no further: at the gate two wheel stops clamped over the rails, and on the closed road a baulk chained across them.
+func _stops(m: Mold) -> void:
+	var p := on_rails(-1.78, "M")
+	for s: float in [-0.42, 0.42]:
+		m.plate("cable_red", PackedVector2Array([Vector2(-0.3, 0.0), Vector2(0.16, 0.0), Vector2(0.1, 0.24), Vector2(0.02, 0.27)]), 0.11, Transform3D(Basis(Vector3.UP, PI), p + Vector3(0, 0.13, s + 0.055)), 0.01)
+		for z: float in [-0.09, 0.09]:
+			m.block("steel_dark", Vector3(0.4, 0.13, 0.04), p + Vector3(0.05, 0.12, s + z), 0.006)
+	m.tube("steel_dark", [p + Vector3(-0.02, 0.2, -0.78), p + Vector3(-0.02, 0.2, 0.78)], 0.03, 10)
+	m.solid_box(Vector3(0.5, 0.36, 1.2), p + Vector3(0, 0.2, 0))
+	p = on_rails(5.78, "M")
+	m.block("wood_dark", Vector3(0.28, 0.28, 1.9), Mold.turned(p + Vector3(0, 0.3, 0), 4), 0.035)
+	m.solid_box(Vector3(0.3, 0.4, 1.9), p + Vector3(0, 0.22, 0))
+	for s: float in [-0.42, 0.42]:
+		for k in 9:
+			# A chain round it and the rail
+			var a := TAU * k / 9.0
+			var link := Transform3D(Basis(Vector3.BACK, a) * Basis(Vector3.UP, PI * 0.5 * (k % 2)), p + Vector3(cos(a) * 0.2, 0.27 + sin(a) * 0.2, s))
+			m.hoop("steel", 0.045, 0.011, link * Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3(0.7, 1.0, 1.5)), Vector3.ZERO), 10, 5)
 
 ## Five handles on a raised frame with the whole yard in front of them.
 func _frame() -> void:
@@ -625,7 +659,6 @@ func _weighbridge() -> void:
 	m.lathe("steel_dark", [Vector2(0.09, 0), Vector2(0.22, 0), Vector2(0.22, 0.05), Vector2(0.09, 0.1)], p + Vector3(-0.2, 0, -2.1), 18)
 	# The gate, in the left wall, with something warm behind it.
 	var g := Vector3(-11.96, 0, MIDDLE)
-	m.block("window_dark", Vector3(0.05, 2.7, 2.6), g + Vector3(-0.0, 1.35, 0), 0.0)
 	for s: float in [-1.0, 1.0]:
 		m.block("steel_dark", Vector3(0.26, 5.6, 0.18), g + Vector3(0.12, 2.8, s * 1.4), 0.02)
 	m.block("steel_dark", Vector3(0.3, 0.22, 3.0), g + Vector3(0.12, 5.6, 0), 0.02)
@@ -650,8 +683,70 @@ func _weighbridge() -> void:
 	for y: float in [0.25, 1.35, 2.45]:
 		b.block("steel_dark", Vector3(0.09, 0.12, 2.6), Vector3(0.12, y, 0), 0.012)
 	b.build(_gate, "Bars")
+	_bore_doors(g)
+	_closed_road(Vector3(11.96, 0, MIDDLE))
 	_glow = Shell.light(self, g + Vector3(0.6, 1.4, 0), Color("ffb45e"), 0.01, 7.0)
 	_glow.base_energy = 0.0
+
+## Behind the gate, flush with the wall, for when it is up: two barred leaves that a train pushes open and nobody else does. Their bars
+## stand behind those of the gate, so that together they hide little of the bore.
+func _bore_doors(g: Vector3) -> void:
+	var m := Mold.new()
+	m.grime = 0.35
+	for s: float in [-1.0, 1.0]:
+		var c := g + Vector3(-0.1, 0, s * 0.645)
+		for z: float in [-0.61, 0.61]:
+			m.tube("steel_dark", [c + Vector3(0, 0.06, z), c + Vector3(0, 2.64, z)], 0.024, 8)
+		for y: float in [0.25, 1.35, 2.45]:
+			m.tube("steel_dark", [c + Vector3(0, y, -0.61), c + Vector3(0, y, 0.61)], 0.02, 8)
+		for k in 5:
+			m.tube("steel_dark", [c + Vector3(0, 0.25, -0.61 + (k + 1) * 0.2033), c + Vector3(0, 2.45, -0.61 + (k + 1) * 0.2033)], 0.011, 6, false)
+		# Where the buffers meet them
+		m.block("paint_stripe", Vector3(0.05, 0.12, 1.16), c + Vector3(0.03, 0.25, 0), 0.01)
+		for y: float in [0.5, 2.1]:
+			m.drum("steel_dark", 0.04, 0.16, c + Vector3(0, y, s * 0.64), 12)
+	m.block("cable_red", Vector3(0.035, 0.07, 0.9), g + Vector3(-0.05, 1.35, 0), 0.008)
+	_both(m.build(self, "BoreDoors"))
+
+## East: timber round the mouth, a barred gate on a chain, and a red lamp over it.
+func _closed_road(g: Vector3) -> void:
+	var m := Mold.new()
+	m.grime = 0.4
+	for s: float in [-1.0, 1.0]:
+		m.block("wood_dark", Vector3(0.3, 2.72, 0.28), g + Vector3(-0.1, 1.36, s * 1.42), 0.03)
+		m.block("wood_dark", Vector3(0.12, 0.7, 0.2), Mold.turned(g + Vector3(-0.12, 2.42, s * 1.12), 0, s * 45.0), 0.015)
+	m.block("wood_dark", Vector3(0.34, 0.32, 3.5), g + Vector3(-0.11, 2.86, 0), 0.03)
+	for i in 3:
+		m.block("wood", Vector3(0.05, 0.2, 3.1), Mold.turned(g + Vector3(-0.0, 3.13 + i * 0.215, 0.04 * (i - 1)), 0, 0.8 * (i - 1)), 0.008)
+	for s: float in [-1.0, 1.0]:
+		var c := g + Vector3(0.06, 0, s * 0.63)
+		for y: float in [0.16, 1.3, 2.5]:
+			m.block("steel_dark", Vector3(0.05, 0.09, 1.2), c + Vector3(0, y, 0), 0.008)
+		for k in 8:
+			m.block("rust", Vector3(0.03, 2.5, 0.045), c + Vector3(-0.02, 1.33, -0.56 + k * 0.16), 0.006)
+		m.tube("steel_dark", [c + Vector3(0, 0.2, s * 0.55), c + Vector3(0, 2.46, -s * 0.55)], 0.018, 6)
+	# A chain round the two middle bars, and its padlock
+	for k in 14:
+		var a := TAU * k / 14.0
+		var link := Vector3(0.035 * cos(a), 1.12 + 0.07 * sin(a), 0.15 * cos(a))
+		m.hoop("steel_dark", 0.026, 0.008, Transform3D(Basis(Vector3.RIGHT, -atan2(0.07 * cos(a), -0.15 * sin(a))) * Basis(Vector3.BACK, PI * 0.5 * (1 + k % 2)) * Basis.from_scale(Vector3(0.75, 1.0, 1.5)), g + Vector3(-0.045, 0, 0) + link), 10, 5)
+	m.block("brass", Vector3(0.04, 0.1, 0.085), g + Vector3(-0.045, 0.955, 0), 0.01)
+	m.tube("steel", [g + Vector3(-0.045, 0.99, -0.025), g + Vector3(-0.045, 1.06, -0.02), g + Vector3(-0.045, 1.06, 0.02), g + Vector3(-0.045, 0.99, 0.025)], 0.008, 6, true, 3)
+	_both(m.build(self, "ClosedRoad"))
+	var red := LightFixture.new()
+	red.name = "StopLamp"
+	red.kind = "emergency"
+	red.style = "steady"
+	red.energy = 0.7
+	red.reach = 3.2
+	red.position = g + Vector3(-0.0, 4.05, 0)
+	red.rotation.y = PI * 0.5
+	add_child(red)
+
+## In the light of the yard and of the bore.
+func _both(built: Node3D) -> void:
+	for part: GeometryInstance3D in built.find_children("*", "GeometryInstance3D", true, false):
+		part.layers |= YardBore.LAYER
 
 func _signs() -> void:
 	var m := Mold.new()
