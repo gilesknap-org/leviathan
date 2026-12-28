@@ -646,7 +646,7 @@ def staff(L):
     L.mesh(m, name="Staff")
     pendant(L, 10.8, 2.72, -1.6, energy=3.4, reach=3.6, scale_by=0.75); pendant(L, 10.8, 2.72, -5.8, "kettle_b", energy=3.2, reach=3.6, scale_by=0.75)
     L.light("fill", 10.8, 1.7, -7.2, color="8fb0c8", energy=0.6, reach=3.4)
-    L.piece("locker", 10.29, y, -3.4, -90); L.piece("locker_open", 10.29, y, -4.7, -90); L.piece("helmet", 10.3, y + 1.83, -3.2, 60, collide=False); L.piece("poster_tidy_shaft", 11.98, y + 1.55, -2.9, 90, collide=False)
+    L.piece("locker", 10.29, y, -3.4, -90); L.piece("locker", 10.29, y, -4.7, -90); L.piece("helmet", 10.3, y + 1.83, -3.2, 60, collide=False); L.piece("poster_tidy_shaft", 11.98, y + 1.55, -2.9, 90, collide=False)
     L.piece("sign_days", 11.98, y + 1.6, -4.6, 90, collide=False); L.piece("crate_wood_small", 11.68, y, -7.62, 90)
     note(L, "TO THE HEIGHTS\nHats on. Hold everything.", 10.8, y + 2.24, -7.965, 180, (0.9, 0.16), "sign")
     note(L, "STAFF ONLY\n(we are all staff now)", 10.8, UP + 2.23, 0.035, 180, (0.6, 0.18), "sign")
