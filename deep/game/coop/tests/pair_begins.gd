@@ -29,7 +29,8 @@ func play(args: PackedStringArray) -> void:
 	await _meet("end")
 
 func _in(id: StringName) -> bool:
-	if not _good(await _until(func() -> bool: return _both() and Game.level_id == id and not Story.in_cutscene, 120.0), "both are in %s: %s" % [id, Game.level_id]):
+	# Not only there: the host is held until the guest has all it was told
+	if not _good(await _until(func() -> bool: return _both() and Coop.tale.begun() and Game.level_id == id and not Story.in_cutscene, 120.0), "both are in %s: %s" % [id, Game.level_id]):
 		return false
 	_take_over()
 	_hands(false)
