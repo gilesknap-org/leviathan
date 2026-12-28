@@ -37,6 +37,8 @@ func play(args: PackedStringArray) -> int:
 	for kind: String in ["EncounterZone", "Enemy"]:
 		for node in Game.level.find_children("*", kind, true, false):
 			node.queue_free()
+	for ways in Game.level.find_children("*", "LiftWays", true, false):
+		ways.set_physics_process(false)
 	await _ticks(20)
 	for a in args:
 		if a == "prove":

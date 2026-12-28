@@ -35,6 +35,9 @@ var _leaving := false
 var _show: WardenShow
 var _footing := Vector3.ZERO
 var _footing_wait := 0.0
+## Where somebody stays on the rock of the Bore's wall, and for how long.
+var _hollow := Vector3.ZERO
+var _caught_for := 0.0
 var _switchyard: Door
 var _lull := 0.0
 ## The Switchyard door has shut itself on this visit already; after that it is the player's to open and close.
@@ -283,7 +286,7 @@ func _mind_the_edge(delta: float) -> void:
 	if lift.moving:
 		return
 	var tool := LineTool.of(player)
-	if _fallen(depth):
+	if _fallen(depth) or _caught():
 		# Whoever hangs on the Line has not fallen
 		if player.alive and not (tool and tool.hanging):
 			_climb_back()
@@ -345,6 +348,16 @@ func _fallen(depth: float) -> bool:
 		return y < depth
 	var floor_y := WorkingsLift.STOPS[1]
 	return y < floor_y - 3.0 or y < DEEP and y > floor_y + 6.0 and _footing.y > DEEP - 10.0 and not lift.carries(player)
+
+## The rough wall of the Bore has hollows that nobody walks or jumps out of. Whoever stays in one, off every path, has fallen as well.
+func _caught() -> bool:
+	var at := player.global_position
+	var ground := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
+	if at.y > -3.0 or at.y < DEEP or Vector2(at.x, at.z).length() > 22.0 or ground.distance_to(at) < 1.5 or Vector2(at.x - _hollow.x, at.z - _hollow.z).length() > 0.8:
+		_hollow = at
+		_caught_for = 0.0
+	_caught_for += 0.25
+	return _caught_for > 4.0
 
 func _all_below() -> bool:
 	return Coop.players().all(func(p: Player) -> bool: return p.global_position.y < WorkingsLift.STOPS[1] + 10.0)
