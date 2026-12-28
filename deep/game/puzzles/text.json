@@ -5,7 +5,8 @@
   "ask_again": "Ask Tully for more",
   "ask_do": "to let Tully do it",
   "offer": "I could do this one. I would not tell anyone.",
-  "phrase_learned": "Phrase learned"
+  "phrase_learned": "Phrase learned",
+  "phrase_kept": "This phrase is yours to keep. It'll come in handy later."
  },
  "boiler": {
   "hint_1": "Turn the pipes. Eight goes in. Each fork gives half to each side. I have been counting. I like counting.",

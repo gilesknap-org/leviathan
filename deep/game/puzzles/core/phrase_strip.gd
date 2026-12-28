@@ -11,7 +11,7 @@ const TOLD := 12.0
 
 var words: Array[StringName] = []
 var fresh := &""
-## Says that a phrase is learned, and which button shows it again.
+## Says that a phrase is learned, that it is theirs to keep, and which button shows it again.
 var tells := false
 
 static func show_known(from: Node) -> void:
@@ -66,18 +66,22 @@ func _ready() -> void:
 static func _under_the_objective() -> float:
 	return 68.0 + (Look.play_size(15) + Look.play_size(26)) * 1.45
 
-## The strip between what it is and how to see it again, on dark glass.
+## What it is and what it is for, the strip, and how to see it again, on dark glass.
 func _told(row: Control) -> Control:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override(&"panel", Look.box(Look.PANEL, Vector4(30, 18, 30, 20), Look.AMBER, Vector4(0, 3, 0, 0)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 14)
+	# With its word on it the strip is taller, and at the largest size the crosshair is just below
+	column.add_theme_constant_override(&"separation", 6 if _named() else 14)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(column)
 	var title := Look.label(QuietPuzzle.words().shared.phrase_learned, Look.play_size(28), Look.AMBER, &"SemiBold")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	var use := Look.label(QuietPuzzle.words().shared.phrase_kept, Look.play_size(21))
+	use.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(use)
 	column.add_child(row)
 	var again := PromptLabel.new()
 	again.alignment = BoxContainer.ALIGNMENT_CENTER

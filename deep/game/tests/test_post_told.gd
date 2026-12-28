@@ -63,6 +63,17 @@ static func shown(tree: SceneTree) -> Array:
 				buttons.append(n.action)
 	return [words, buttons]
 
+static func _use() -> String:
+	return QuietPuzzle.words().shared.phrase_kept
+
+## Seconds of the game's own time until the heading stands on the screen.
+func _until_told() -> float:
+	var seconds := 0.0
+	while seconds < 10.0 and not "Phrase learned" in shown(get_tree())[0]:
+		await get_tree().process_frame
+		seconds += get_process_delta_time()
+	return seconds
+
 static func kept(p: QuietPuzzle) -> bool:
 	var paper := p.find_child("Kept", true, false) as Node3D
 	return paper != null and paper.is_visible_in_tree() and paper.get_children().filter(func(n: Node) -> bool:
@@ -83,8 +94,9 @@ func _clear_of_the_objective() -> void:
 	Game.objective = "Use the boiler below the main switch to thaw the shaft door"
 	for size: float in [0.9, 1.25, 1.7]:
 		Settings.put(&"hud_size", size)
-		for heading: bool in [true, false]:
-			if heading:
+		for way: String in ["the heading", "the heading over a strip with its word", "the strip"]:
+			Game.flags[&"puzzle_cards"] = "word" in way
+			if "heading" in way:
 				PhraseStrip.show_learned(post, &"hello", true)
 			else:
 				PhraseStrip.show_known(post)
@@ -93,11 +105,12 @@ func _clear_of_the_objective() -> void:
 			var strip: Node = get_tree().get_nodes_in_group(&"phrase_strip").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())[0]
 			var box := (strip.get_child(0) as Control).get_global_rect()
 			var line := hud._objective.get_global_rect()
-			var what := "%s at text size %s" % ["the heading" if heading else "the strip", size]
+			var what := "%s at text size %s" % [way, size]
 			print("      %s: %s, the objective %s, the screen %s" % [what, box, line, screen.size])
 			check(hud._objective.modulate.a > 0.9 and not box.intersects(line), "%s lies over the objective: %s, %s" % [what, box, line])
 			check(screen.grow(-20.0).encloses(box), "%s runs off the screen: %s" % [what, box])
 			check(box.end.y < 540.0, "%s covers the crosshair: it ends at %.0f" % [what, box.end.y])
+	Game.flags.erase(&"puzzle_cards")
 	Settings.put(&"hud_size", was)
 	Game.objective = ""
 
@@ -111,10 +124,16 @@ func run() -> Array[String]:
 	for part: Array in [["a plain echo", [&"G"]], ["a part of the phrase", notes.slice(0, 1)], ["all but the last note", notes.slice(0, 2)]]:
 		await play(Array(part[1], TYPE_STRING_NAME, &"", null))
 		check(not post.is_solved and shown(get_tree())[0] == "" and not kept(post), "%s looks like the end of it: %s" % [part[0], shown(get_tree())])
+	var late := [INF]
+	post.voice.note_sung.connect(func(_n: StringName, i: int) -> void:
+		if i == notes.size() - 1:
+			late[0] = await _until_told())
 	await play(notes)
+	check(late[0] < 1.0, "the words come %.1f s after the wall's last note, and until then nothing says that it is over" % late[0])
 	check(post.is_solved and Phrases.knows(&"hello"), "the whole phrase does not solve it")
 	var said := shown(get_tree())
 	check("Phrase learned" in said[0], "nothing on the screen says that the phrase is learned: '%s'" % said[0])
+	check(_use() in said[0], "nothing on the screen says what a phrase is good for")
 	check(&"sense" in said[1], "nothing on the screen says how to see it again")
 	check(kept(post), "nothing in the room shows that it is over")
 	await _clear_of_the_objective()
@@ -143,7 +162,7 @@ func run() -> Array[String]:
 		while shown(get_tree())[0] == "" and Time.get_ticks_msec() < until:
 			await wait(0.2)
 		said = shown(get_tree())
-		check("Phrase learned" in said[0] and &"sense" in said[1], "%s does not say that a phrase is learned and how to see it again: %s" % [id, said])
+		check("Phrase learned" in said[0] and _use() in said[0] and &"sense" in said[1], "%s does not say that a phrase is learned, what it is good for and how to see it again: %s" % [id, said])
 		await close()
 	Game.reached = []
 	Game.level_states = {}
