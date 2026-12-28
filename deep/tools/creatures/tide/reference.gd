@@ -6,7 +6,7 @@ func _init() -> void:
 		var scene := (load("res://models/creatures/%s.glb" % id) as PackedScene).instantiate()
 		var sk: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
 		var head := RigHitboxes.find_bone(sk, ["head"]) if id == "host" else -1
-		var parts := BodyMap.parts(id, sk, [""], head)
+		var parts := BodyMap._measure(sk, [""], head)
 		table[id] = []
 		for p in parts:
 			var a := p.box.position
