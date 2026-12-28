@@ -291,6 +291,8 @@ func _compare(what: String, looks := 4) -> void:
 		mine.erase("checkpoint")
 		theirs.erase("checkpoint")
 		if mine.hash() == theirs.hash():
+			if turn >= 4:
+				_say("%s: the same for both only at look %d" % [what, turn + 1])
 			break
 	var odd: Array[String] = []
 	for k: String in mine:

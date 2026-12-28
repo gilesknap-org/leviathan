@@ -142,7 +142,7 @@ Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*
 **Tests:** `test/walk.gd` plays the level from arrival to exit with a bot (`calm=1` cannot be hurt; without it the bot tries again from its checkpoint, as a player would). `test/pieces.gd` uses the puzzle doors,
 tubs, bolt, fuse board, drills, hoist, Anselm, keepsakes and the four secrets that need the hook, and says which failed.
 
-The spitter, the stalker, the terrace and the Warden are asleep and switched off until the player is near (`SLEEPERS`). A fall into the Bore costs 25 health and returns the player to the last firm footing, a body's width in from the edge. So does four seconds in one place on the rock of its wall, off every path: there are hollows in it that nobody walks or jumps out of.
+The spitter, the stalker, the terrace and the Warden are asleep and switched off until the player is near (`SLEEPERS`). A fall into the Bore costs 25 health and returns the player to the last firm footing, a body's width in from the edge. So does trying for four seconds to get on in one place on the rock of its wall, off every path (standing still does not count, the arches are for looking round from): there are hollows in it that nobody walks or jumps out of.
 
 ## Texts
 

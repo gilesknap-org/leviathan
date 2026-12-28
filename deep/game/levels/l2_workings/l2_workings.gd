@@ -349,14 +349,16 @@ func _fallen(depth: float) -> bool:
 	var floor_y := WorkingsLift.STOPS[1]
 	return y < floor_y - 3.0 or y < DEEP and y > floor_y + 6.0 and _footing.y > DEEP - 10.0 and not lift.carries(player)
 
-## The rough wall of the Bore has hollows that nobody walks or jumps out of. Whoever stays in one, off every path, has fallen as well.
+## The rough wall of the Bore has hollows that nobody walks or jumps out of. Whoever tries to get out of one for some seconds, off every
+## path, has fallen as well. Not who only stands there: the arches are off the paths too, and a place to look round from.
 func _caught() -> bool:
 	var at := player.global_position
-	var ground := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
-	if at.y > -3.0 or at.y < DEEP or Vector2(at.x, at.z).length() > 22.0 or ground.distance_to(at) < 1.5 or Vector2(at.x - _hollow.x, at.z - _hollow.z).length() > 0.8:
+	if at.y > -3.0 or at.y < DEEP or Vector2(at.x, at.z).length() > 22.0 or Vector2(at.x - _hollow.x, at.z - _hollow.z).length() > 0.8 \
+			or NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at).distance_to(at) < 1.5:
 		_hollow = at
 		_caught_for = 0.0
-	_caught_for += 0.25
+	if player.motor.input_vector().length() > 0.3:
+		_caught_for += 0.25
 	return _caught_for > 4.0
 
 func _all_below() -> bool:
