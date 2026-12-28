@@ -91,7 +91,28 @@ def preview(pieces, path, views, res=(560, 460), samples=8, cols=2, scale=1.0, l
         bpy.data.objects.remove(bpy.data.objects[n])
 
 
-def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=2.0, quality=90, ao_strength=.6, chart_margin=.0022):
+def _unwrap(ps, at, offs, chart_margin):
+    lows = []
+    for i, p in enumerate(ps):
+        lo = mesh.lowpoly(p.hi, p.tris, presmooth=p.presmooth, keep=p.keep)
+        off = offs[i]
+        for o in (lo, p.hi):
+            o.matrix_world = Matrix.Translation(off.tolist())
+        me = lo.data
+        v = mesh.coords(me) + off
+        dn = np.full(len(v), p.density, np.float32) if np.isscalar(p.density) else p.density(v - off).astype(np.float32)
+        me.vertices.foreach_set("co", v.ravel())
+        lo.matrix_world = Matrix.Identity(4)
+        mesh.put(me, "piece", np.full(len(v), i, np.float32))
+        mesh.put(me, "dens", dn)
+        print(f"  {p.name}: {len(me.polygons)} tris x{len(p.at)}", flush=True)
+        lows.append(lo)
+    low = mesh.join(lows, "low_" + at)
+    mesh.unwrap(low, ps[0].chart, mesh.take(low.data, "dens"), chart_margin)
+    return low
+
+
+def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=2.0, quality=90, ao_strength=.6, chart_margin=.0022, stages=None):
     """Low-poly objects with baked materials.
 
     mat_of: {object name: atlas tag} when objects use different atlases. Returns {object name: object}."""
@@ -103,25 +124,35 @@ def assemble(pieces, hi_mat, size, outdir, tag, mat_of=None, extrude=.006, emit=
     outdir.mkdir(parents=True, exist_ok=True)
     built = []
     for at, ps in atlases.items():
-        offs, lows, dens, count = [], [], [], []
-        for i, p in enumerate(ps):
-            lo = mesh.lowpoly(p.hi, p.tris, presmooth=p.presmooth, keep=p.keep)
-            off = np.array([i * 5.0, 0, 0], np.float32)
-            for o in (lo, p.hi):
-                o.matrix_world = Matrix.Translation(off.tolist())
-            me = lo.data
-            v = mesh.coords(me) + off
-            dn = np.full(len(v), p.density, np.float32) if np.isscalar(p.density) else p.density(v - off).astype(np.float32)
-            me.vertices.foreach_set("co", v.ravel())
-            lo.matrix_world = Matrix.Identity(4)
-            mesh.put(me, "piece", np.full(len(v), i, np.float32))
-            mesh.put(me, "dens", dn)
-            print(f"  {p.name}: {len(me.polygons)} tris x{len(p.at)}", flush=True)
-            lows.append(lo)
-            offs.append(off)
-        low = mesh.join(lows, "low_" + at)
-        mesh.unwrap(low, ps[0].chart, mesh.take(low.data, "dens"), chart_margin)
-        img = mesh.bake(low, [p.hi for p in ps], hi_mat, size.get(at, 1024) if isinstance(size, dict) else size, outdir, at, extrude)
+        offs = [np.array([i * 5.0, 0, 0], np.float32) for i in range(len(ps))]
+        uv_path = CACHE / f"{at}_uv.blend"
+        if stages and uv_path.exists():
+            low, = read_objects(uv_path)
+            for p, off in zip(ps, offs):
+                p.hi.matrix_world = Matrix.Translation(off.tolist())
+        else:
+            low = _unwrap(ps, at, offs, chart_margin)
+            if stages:
+                write_objects(uv_path, [low])
+        side = size.get(at, 1024) if isinstance(size, dict) else size
+        if stages:
+            # Each pass can be run separately. The last pass reads the others
+            # from disk so only one large atlas needs to be resident at a time.
+            channels = ["normal", "albedo", "orm"]
+            if any("amber" in p.hi["mats"] or "eye" in p.hi["mats"].split(",") for p in ps):
+                channels.append("emit")
+            todo = [ch for ch in channels if ch in stages]
+            if todo:
+                baked = mesh.bake(low, [p.hi for p in ps], hi_mat, side, outdir, at, extrude, only=todo)
+                for ch, px in baked.items():
+                    np.save(CACHE / f"{at}_{ch}.npy", px)
+            if "finish" not in stages:
+                continue
+            bpy.context.scene.render.engine = "CYCLES"
+            img = {ch: np.load(CACHE / f"{at}_{ch}.npy", mmap_mode="c") for ch in channels}
+            assert all(px.shape[:2] == (side, side) for px in img.values())
+        else:
+            img = mesh.bake(low, [p.hi for p in ps], hi_mat, side, outdir, at, extrude)
         built.append((at, ps, low, img, offs))
     # Put every copy in its place.
     final, split = {}, []

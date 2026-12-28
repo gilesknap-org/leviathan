@@ -112,8 +112,8 @@ def body():
     # Eyes: uneven beads under the hood.
     sp = []
     for s in (-1, 1):
-        for x, y, z, r in ((.052, .356, .302, .0155), (.077, .342, .299, .0105), (.033, .364, .306, .0078), (.064, .347, .281, .0075),
-                           (.084, .314, .290, .0062), (.045, .362, .287, .0055)):
+        for x, y, z, r in ((.052, .356, .302, .0155), (.081, .339, .297, .0098), (.026, .367, .308, .0073), (.064, .347, .281, .0075),
+                           (.084, .314, .290, .0062), (.041, .366, .281, .0052)):
             j = s * .0015
             sp.append(((s * x + j, y + j, z + j * 2), r * (1.1 if s > 0 else .95), (s * (.35 + x * 5), 1, .35)))
     eyes(p, sp)
@@ -125,8 +125,12 @@ def body():
 
 def body_masks(o, n, w, cav):
     y, z = o[:, 1], o[:, 2]
-    deep = nz.smooth(-.02, -.16, y) * nz.smooth(.34, .20, z)
-    glow = w["amber"] * (.25 + .75 * nz.smooth(.33, .20, z)) + w["eye"] * .9
+    # A dark limbus protects each light organ. Leave a brighter ring around
+    # the slit facing forwards beneath the brow.
+    facing = n[:, 1] * .87 + .42 * n[:, 0] * np.sign(o[:, 0]) + n[:, 2] * .25
+    pupil = np.exp(-((np.abs(n[:, 0])-.42)/.145)**2 - ((n[:, 2]-.25)/.47)**2)
+    eye = nz.smooth(.18, .63, facing) * (1. - .94 * pupil)
+    glow = w["amber"] * (.25 + .75 * nz.smooth(.33, .20, z)) + w["eye"] * (.055 + eye)
     blood = w["bone"] * .25 + w["gum"] * .15 + .75 * nz.smooth(.27, .36, y) * nz.smooth(.30, .22, z) * (1 - w["eye"])
     a = np.abs(o[:, 0])
     growth = y - .055 * np.cos(16 * a) + .09 * (z - .32)
@@ -152,6 +156,12 @@ def mandible():
             l = l0 * f * (1.25 if (i + row) % 3 == 1 else .85)
             b = q + vec(-.007, 0, dz * f)
             hook(p, b, b + vec(-l * .92, l * .22, -dz * .30), vec(-l * .05, -l * .20, 0), l * .17, root=None, k=.003, n=9)
+    # Two enamel ribs grow through the shell. Flute the cheek between them.
+    for side in (-1, 1):
+        pts = [(x+.014, y, z + side*h) for (x,y,z),h in zip(c[1:], (.026,.024,.014,.002))]
+        p.tube(pts, [.003,.006,.004,.001], k=.003, n=14, mat="bone")
+    p.cut("tube", [(x+.027,y,z+.006) for x,y,z in c[1:4]], [.002,.004,.0015],
+          mat="chitin", k=.002, n=12)
     # Fang.
     hook(p, (-.002, .180, -.022), (-.046, .222, -.034), (.012, .012, -.002), .0095, k=.004)
     for t, l in ((.3, .026), (.52, .03), (.72, .02)):
@@ -162,7 +172,7 @@ def mandible():
 
 
 def jaw_masks(o, n, w, cav):
-    return dict(blood=.15 * w["bone"] + .38 * w["gum"] + .16 * nz.smooth(.15, .03, o[:, 1]))
+    return dict(blood=.05 * w["bone"] + .44 * w["gum"] + .13 * nz.smooth(.13, .03, o[:, 1]))
 
 
 def coxa():

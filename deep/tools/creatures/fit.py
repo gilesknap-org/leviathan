@@ -1,0 +1,85 @@
+"""Check both animated surfaces against each other. Run in Blender with old.glb new.glb.
+Distances are from every posed vertex to the other triangulated surface,
+including the inside of the jaws and folds. This complements the separate
+check for identical hitbox data. It does not approximate a projectile test.
+"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from lib import mesh
+from reskin import read
+
+
+def payload(doc, raw, i):
+    a = doc["accessors"][i]
+    view = doc["bufferViews"][a["bufferView"]]
+    start = view.get("byteOffset", 0)
+    return raw[start:start + view["byteLength"]]
+
+
+def tracks(path):
+    doc, raw = read(path)
+    skin, = doc["skins"]
+    for clip in doc["animations"]:
+        for s in clip["samplers"]:
+            for k in ("input", "output"):
+                s[k] = payload(doc, raw, s[k])
+    return doc["nodes"], skin["joints"], payload(doc, raw, skin["inverseBindMatrices"]), doc["animations"]
+
+
+def poses(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    arm, = (ob for ob in bpy.data.objects if ob.type == "ARMATURE")
+    ad = arm.animation_data
+    for track in ad.nla_tracks:
+        track.mute = True
+    scene = bpy.context.scene
+    objects = sorted((ob for ob in bpy.data.objects if ob.type == "MESH"), key=lambda ob: ob.name)
+    tris = [mesh.triangles(ob.data) for ob in objects]
+    for ob in objects:
+        for v in ob.data.vertices:
+            assert 1 <= len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups)-1.) < .001
+    print(path.name, "tris", sum(map(len, tris)), flush=True)
+    frames = {}
+    for act in bpy.data.actions:
+        ad.action = act
+        ad.action_slot = act.slots[0]
+        start, end = act.frame_range
+        for frame in np.linspace(start, end, 8):
+            scene.frame_set(int(frame), subframe=frame % 1.)
+            dg = bpy.context.evaluated_depsgraph_get()
+            pts = []
+            for ob in objects:
+                deformed = ob.evaluated_get(dg)
+                m = np.asarray(deformed.matrix_world, np.float32)
+                pts.append(mesh.coords(deformed.data) @ m[:3, :3].T + m[:3, 3])
+            frames[act.name, round(frame, 3)] = pts
+    return frames, tris
+
+
+def nearest(a, b, tris):
+    tree = BVHTree.FromPolygons(b, tris, all_triangles=True)
+    return np.fromiter((tree.find_nearest(p)[3] for p in a), np.float32, len(a))
+
+
+old, new = map(Path, sys.argv[sys.argv.index("--")+1:])
+assert tracks(old) == tracks(new), "rest rig or animation differs"
+print("Identical nodes, inverse binds, channels and samples")
+a, fa = poses(old)
+b, fb = poses(new)
+assert a.keys() == b.keys() and len(fa) == len(fb)
+worst = 0
+for label in sorted(set(key[0] for key in a)):
+    ds = []
+    for k in a:
+        if k[0] == label:
+            for left, right, ta, tb in zip(a[k], b[k], fa, fb):
+                ds.extend([nearest(left, right, tb), nearest(right, left, ta)])
+    q = np.quantile(np.concatenate(ds), [.5,.95,.999,1])
+    worst = max(worst, q[-1])
+    print(label, "median, p95, p99.9, max (mm)", np.round(q*1000, 2), flush=True)
+print("Overall max mm", round(worst*1000, 2))

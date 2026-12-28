@@ -223,20 +223,26 @@ def charts(me, size):
             else:
                 edge[k] = f
 
-    def grow(seeds, axes):
-        lab = np.full(len(t), -1)
-        best = np.full(len(t), 1e9)
+    def grow(seeds, axes, update=None):
+        # While finding seeds on a large atlas, flood only the region a new
+        # seed wins. The relaxation passes below still rebuild every chart.
+        if update is None:
+            lab = np.full(len(t), -1)
+            best = np.full(len(t), 1e9)
+            start = 0
+        else:
+            lab, best, start = update
         heap = []
-        for i, s in enumerate(seeds):
+        for i, s in enumerate(seeds[start:], start):
             best[s] = 0
             heapq.heappush(heap, (0.0, int(s), i))
         while heap:
             d, f, i = heapq.heappop(heap)
-            if lab[f] >= 0:
+            if lab[f] >= start or d > best[f]:
                 continue
             lab[f] = i
             for g in nb[f]:
-                if lab[g] < 0:
+                if lab[g] < start:
                     k = float(n[g] @ axes[i])
                     if k < 0.25:
                         continue
@@ -255,12 +261,13 @@ def charts(me, size):
         f = int(np.argmax(bad))
         if bad[f] < limit or len(seeds) > 400:
             break
+        update = (lab, best, len(seeds)) if len(t) > 13000 else None
         # Add several far-apart seeds each time.
         for f in np.argsort(-bad)[:: max(1, len(bad) // 12)][:4]:
             if bad[f] >= limit:
                 seeds.append(int(f))
                 axes.append(n[f])
-        lab, best = grow(seeds, axes)
+        lab, best = grow(seeds, axes, update)
     for _ in range(3):
         ns, na = [], []
         for i in range(len(seeds)):

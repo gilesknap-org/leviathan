@@ -56,17 +56,25 @@ def pieces(rig):
 
 if __name__ == "__main__":
     stages = sys.argv[sys.argv.index("--") + 1:]
-    if {"preview", "sculpt", "model"} & set(stages):
+    passes = set(stages) & {"uv", "normal", "albedo", "orm", "emit", "finish"}
+    if {"preview", "sculpt", "model", "inspect"} & set(stages) or passes:
         build.reset()
         rig = K.make()
         ps = pieces(rig)
         shell.install()
         hm = build.sculpt(ps, MATS, 1.6, shell.thickness, "skitter" if "cache" in stages else None)
+        if "inspect" in stages:
+            build.preview(ps, build.CACHE / "skitter_detail.jpg",
+                          [(30, 12, .94, (0,.358,.274)), (54, 31, 1.25, (.23,.21,.35)),
+                           (154, 27, 1.4, (0,-.20,.29)), (0, 42, 1.28, (0,.12,.34))],
+                          res=(704,512), samples=6)
         if "preview" in stages:
             c = (0, .04, .27)
             build.preview(ps, build.CACHE / "skitter_hi.jpg", [(28, 14, 2.5, c), (90, 6, 2.5, c), (0, 5, 2.3, c), (205, 32, 2.5, c)])
-        if "model" in stages:
-            objs = build.assemble(ps, hm, 2048, build.CACHE / "tex", "skitter", quality=96, extrude=.004, chart_margin=.0018)
+        if "model" in stages or passes:
+            objs = build.assemble(ps, hm, 2048, build.CACHE / "tex", "skitter", quality=96, extrude=.004, chart_margin=.0018, stages=passes)
+            if not objs:
+                sys.exit(0)
             arm = rig.build()
             build.attach(objs, arm)
             print(build.tri_count(objs))
