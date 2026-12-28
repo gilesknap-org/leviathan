@@ -112,6 +112,9 @@ floor, new skin and cut vessels in the bore. The sick kinds are black-violet wit
 a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
 under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
 
+**Rebuild it only if you must:** the stored build data is older than the growth in the game, so even `build.sh l4_fever dress` puts every small growth (cilia, villi, eggs, cups) in a new place.
+On 28 December the `Scatter_*` nodes of the old `geo.scn` were therefore put back after the build; whoever builds again has to do the same, or look at the whole level anew.
+
 ## What holds everything up (docs/FLOATING.md)
 
 The scan finds nothing; `mended` is set. What to know before adding things:
