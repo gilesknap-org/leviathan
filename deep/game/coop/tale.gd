@@ -133,10 +133,21 @@ func _swapped(save: Dictionary) -> Dictionary:
 	# Asked for only if need be: it puts back what the partner had before both went down
 	save.loadout = save.level_states.coop if save.level_states.has("coop") else Coop.people.theirs_saved()
 	save.level_states["coop"] = mine
-	# In a save from before each had their own meal, the one there is was for both
-	if save.flags.get("own_meals", false):
-		Meals.change_over(save.flags)
+	_meals_over(save)
+	# And in each chapter as it began, for going back to it. What only one had there was for both
+	for start: Dictionary in save.level_starts.values():
+		if start.get("other"):
+			mine = start.get("loadout", {})
+			start.loadout = start.other
+			start.other = mine
+		_meals_over(start)
 	return save
+
+## In a save from before each had their own meal, the one there is was for both.
+static func _meals_over(of: Dictionary) -> void:
+	var flags: Dictionary = of.get("flags", {})
+	if flags.get("own_meals", false):
+		Meals.change_over(flags)
 
 ## Every save, not only those at a checkpoint: a level that has just begun has none yet.
 func _on_saved() -> void:
