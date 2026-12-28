@@ -9,8 +9,8 @@ func _init() -> void:
 		var parts := BodyMap._measure(sk, [""], head)
 		table[id] = []
 		for p in parts:
-			var a := p.box.position
-			var b := p.box.size
+			var a: Vector3 = p.box.position
+			var b: Vector3 = p.box.size
 			table[id].append([sk.get_bone_name(p.bone), a.x, a.y, a.z, b.x, b.y, b.z])
 		print(id, " reference boxes ", parts.size())
 		scene.free()

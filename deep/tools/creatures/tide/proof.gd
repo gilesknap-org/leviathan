@@ -91,8 +91,9 @@ func _studio() -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	stage.add_child(env)
 	var floor_plane := MeshInstance3D.new()
-	floor_plane.mesh = PlaneMesh.new()
-	floor_plane.mesh.size = Vector2(60,60)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(60,60)
+	floor_plane.mesh = plane
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("414750")
 	floor_plane.material_override = paint
@@ -155,6 +156,8 @@ func _field() -> void:
 	await process_frame
 	cam.make_current()
 	cam.fov = 74
+	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
+		layer.hide()
 	var lamp := SpotLight3D.new()
 	cam.add_child(lamp)
 	lamp.position = Vector3(.16,-.14,-.05)
@@ -185,6 +188,8 @@ func _field() -> void:
 		model.look_at(here)
 		model.rotate_y(.4)
 		cam.look_at_from_position(here+Vector3.UP*1.65,centre+Vector3.UP*(1.0 if human else .3))
+		if WorldFx.current:
+			WorldFx.current.time = 0.0
 		for j in pack.size():
 			var m := pack[j]
 			m.visible = false
