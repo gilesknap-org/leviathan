@@ -50,6 +50,10 @@ func shoot(opt: Dictionary) -> void:
 	Story._say(&"d1_line", Story.find_line(&"d1_line"))
 	await get_tree().create_timer(0.8).timeout
 	await _save("coach")
+	for id: String in ["brace", "reel"]:
+		coach._now = id
+		coach._left = 15.0
+		await _save(id)
 	Story.hush()
 	for id: String in ["d1_hub", "d1_tunnel_two", "pz_boiler_hint_1", "pz_boiler_hint_2", "d1_valves_two"]:
 		Clues.hear(id)

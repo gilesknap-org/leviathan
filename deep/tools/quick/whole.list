@@ -138,6 +138,7 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_statio
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_mends.gd delay=40 loss=2 most=300 rooms=27-27+calm
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_mends.gd delay=40 loss=2 most=300 rooms=33-33+calm
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=yard+store+culvert+floor
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=400 rooms=carried
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=900 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_words.gd delay=40 loss=2 most=400 rooms=hints+cage+ride
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=pools+wall+lake
@@ -170,7 +171,9 @@ headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/openi
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=late
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=whole
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_begins.gd delay=40 loss=2 most=500 rooms=line+copy+again+hoist
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_winch.gd rooms=0-0+calm delay=40 loss=2
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_hints.gd rooms=0-0+calm delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
 headless --script res://coop/tests/names.gd --
 headless --script res://coop/tests/stands.gd --
 

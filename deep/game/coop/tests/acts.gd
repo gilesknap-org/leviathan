@@ -1479,6 +1479,10 @@ func _bosses() -> void:
 			await wait(1.0)
 	check(await until(func() -> bool: return not is_instance_valid(boss) or not boss.alive, 40.0), "%s is dead for both" % boss.title)
 	check(await until(func() -> bool: return Game.boss == null), "and its bar is gone")
+	if side.real == "heights":
+		# The puppet has no bones for coop/tests/pair_bodies.gd to look at. Its last clip takes some seconds.
+		await wait(6.0)
+		check(not is_instance_valid(boss) or (boss.model as HeightsHaldieModel)._clip == &"death_a", "and he lies as he fell")
 	await sit_through()
 
 ## In the middle of a fight: every enemy is there for both, in one place, as badly hurt. The guest sees all a moment later, so
@@ -2772,6 +2776,7 @@ func _tokens(by_host: bool) -> void:
 		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
 		await wait(0.5 + Coop.link.round_trip)
 		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		check((level.hud as Hud).vitals.carried._now.count(Carried.HELD) == before + 1, "%s: both see how many there are: %s" % [title, (level.hud as Hud).vitals.carried._now])
 		await meet("taken")
 	await compare("tokens")
 

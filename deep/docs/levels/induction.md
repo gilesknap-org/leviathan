@@ -69,8 +69,8 @@ Shown low on the screen, once each, to the player it matters to. Buttons in brac
 | --- | --- | --- |
 | `door` | first at a two-handled door | Take a handle each. Both hold {interact}. |
 | `clip` | has a Line | Look at your partner and tap {grapple} to clip on. |
-| `brace` | the Line is on | Stand on solid ground and press {crouch} to brace. |
-| `reel` | feet planted | Pull back to haul in the Line. Push forward to let it out. |
+| `brace` | the Line is on | On solid ground, hold {crouch} to brace. Keep holding while you work the winch. *(or, where crouch is a toggle:)* On solid ground, press {crouch} to brace. Press again to stand. |
+| `reel` | feet planted | Hold {move_back} to haul in the Line or {move_forward} to let it out. *(or, on a controller:)* Pull the left stick back to haul in the Line. Push forwards to let it out. |
 | `hang` | first hanging | Lean to swing. Hold {grapple} to climb or {crouch} to slide down. |
 | `ring` | first looking at a ring | Aim at a ring and tap {grapple} to clip on. |
 | `unclip` | on the Line a long while, doing nothing with it | Look away from rings and your partner. Tap {grapple} to unclip. *(and, only while someone is hanging:)* Tap twice if either of you is hanging. |
