@@ -1,0 +1,54 @@
+# Water line
+
+Run from deep/ using Blender 4.5, Godot 4.7.2, Python 3 with Pillow and NumPy, and DejaVu Sans.
+The files in game are ready to play. The costly intermediate meshes live only in the cache.
+Use a clean cache per checkout. A rebuild needs the previous GLB as a rig and animation donor.
+
+```sh
+export CREATURE_CACHE="$HOME/.cache/lev-scratch/new_skin/B"
+S="$CREATURE_CACHE"
+T=tools/creatures/tide
+M=game/models/creatures
+export XDG_DATA_HOME="$S/data" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
+export SHEETS="$S/evidence"
+mkdir -p "$S" "$SHEETS"
+cp "$M/host.glb" "$M/skitter.glb" "$S/"
+tools/run.sh import
+```
+
+When starting a **new** conversion, record the actual game measurements on the original imports before altering the meshes. Use the exclusions and protected head bone in RigHitboxes. In this trial the original GLBs are in commit 6e9fbf4b. Keep the resulting rest_boxes.gd in version control. Skip this step when rebuilding these two replacement skins.
+
+```sh
+tools/run.sh headless --script "$PWD/$T/reference.gd" -- "$S/reference.json"
+python3 "$T/boxes.py" "$S/reference.json"
+"$T/photos.sh" host "$SHEETS" old
+"$T/photos.sh" skitter "$SHEETS" old
+```
+
+Only the host needs the CC0 bundle and cloth simulation. Reuse the base and suit grid for subsequent sculpts.
+
+```sh
+url=$(sed -n '3s/Download \(.*zip\),/\1/p' tools/creatures/base_extract.py)
+curl -fsSL "$url" -o "$S/base.zip"
+unzip -jo "$S/base.zip" '*.blend' -d "$S"
+tools/run.sh blender tools/creatures/base_extract.py "$S/human_base_meshes_bundle.blend"
+tools/run.sh blender "$T/drape.py"
+```
+
+Build one creature at a time. The wrapper runs separate jobs for each stage. Supply a second argument to resume at a specific stage, for example `host_parasite-first`, `host_parasite`, `host_body-colour`, `skitter-relief` or `finish`. To bake a single channel, use `tools/run.sh blender "$T/forge.py" host bake host_parasite 4096 normal`. A change to the cage requires baking every channel again. A change to neighbouring geometry also invalidates the shared occlusion field. Delete the cached *_light_*.npy files then.
+
+```sh
+for id in host skitter; do
+    "$T/build.sh" "$id"
+    python3 "$T/validate.py" "$S/$id.glb" "$M/$id.glb"
+    tools/run.sh blender "$T/fit.py" "$S/$id.glb" "$M/$id.glb"
+    tools/run.sh blender tools/creatures/verify.py "$id" turn
+    python3 "$T/compress.py" "$id"
+    tools/run.sh import
+    "$T/photos.sh" "$id" "$SHEETS" new
+done
+```
+
+For a third creature, implement a recipe with its existing rig and a list of lib.build.Piece entries in atlas order. Keep each removable mesh in its own object. Give each piece a local SDF, relief, material masks, density and an attachment transform with weights. Put instances sharing UVs in the same piece. Budget the triangles **after** instancing. Register the atlas in forge.recipe, channels and build.sh. Use a few centimetres of overlap under moving joints. Check against the original with fit.py. This measures vertex to nearest triangle in both directions on each mesh in bind pose. It does not measure the whole animated envelope. Inspect the moving silhouette in verify.py and proof.gd, especially the contact frame and floor clearance.
+
+The mesh recipe smooths and reduces the base before the last fine carving pass. Sculpt attributes supply signed curvature and material blends. The cage and sources move apart for projection, then the restored assembly supplies 40 occlusion rays and one inward thickness ray per unique vertex. The auxiliary channels modulate ambient occlusion, colour and emission. These are texture bakes, with no extra runtime shader, surface or sampler.

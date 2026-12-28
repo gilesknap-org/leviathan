@@ -12,7 +12,8 @@ lines = ["extends RefCounted",
 for name in sys.argv[2:] or source:
     lines.append(f'\t&"{name}": {{')
     for bone,*box in source[name]:
-        coords = ", ".join(format(x,".9g") for x in box)
+        coords = ", ".join("Vector3(" + ", ".join(format(x,".9g") for x in triplet) + ")"
+                           for triplet in (box[:3],box[3:]))
         lines.append(f'\t\t&"{bone}": AABB({coords}),')
     lines.append("\t},")
 lines.append("}")
