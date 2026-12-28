@@ -87,6 +87,9 @@ Each healed cut saves the game at the last checkpoint, and how the two flowers s
 - Biscuit follows from the start (the level brings it, whatever happened before), points at the cuts and sniffs at what sings.
 - `lift.gdshader` lies over every baked animal here: without it they stand black among plants that glow.
 
+**Rebuild it only if you must:** the stored build data is older than the planting in the game, so a full build puts every small plant in a new place.
+On 28 December a loose blade of rock was therefore taken out of the built files, with the 15 plants on it; `layout.py` (`L.loose`) leaves it out at the next build too.
+
 ## Tests
 
 All with `run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- <words>`, one at a time.

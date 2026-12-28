@@ -708,6 +708,7 @@ func _escape() -> void:
 			next = k
 	t0 = clock
 	var since := clock
+	var tries := 0
 	while next < way.size() and not _dead and not Game.flag(&"l5_out") and clock < t0 + 420.0:
 		if BY_HAND.has(next):
 			# Up her breath and on the slab a bot that walks towards a point overhead only walks out from under it
@@ -720,7 +721,18 @@ func _escape() -> void:
 			if made == points.size():
 				next = BY_HAND[next][0]
 				since = clock
+				tries = 0
 				continue
+			# Fallen off it: back to where it begins, as anyone would, and up once more
+			tries += 1
+			since = clock
+			bot.goal = points[0]
+			while tries < 4 and not _dead and clock < since + 15.0 and player.global_position.distance_to(points[0]) > 2.0:
+				await _tick()
+			if tries < 4:
+				since = clock
+				continue
+			since = 0.0
 		bot.goal = way[next]
 		await _tick()
 		var gap := player.global_position - way[next]

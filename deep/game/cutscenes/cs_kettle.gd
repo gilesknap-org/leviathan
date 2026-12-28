@@ -4,6 +4,7 @@ extends Staging
 # The landing is cold and lies at +Z of the door (z = 10.1); the warm room is at -Z. Everyone here is the level's own
 # Survivor, so whatever model they have is the one that plays.
 
+const WARM_ONLY := 1 << 16		# of the layers a picture is made of
 const ReachingArm := preload("res://people/reaching_arm.gd")
 const ARMS := "res://models/gear/fp_arms.glb"
 const DOOR := Vector3(3.0, 0, 10.1)
@@ -49,6 +50,11 @@ func _direct() -> void:
 	lamp(Vector3(11.2, 1.85, 5.7), Color("ffc890"), 0.5, 2.6)
 	lamp(Vector3(6.3, 1.75, 7.2), Color("ffc890"), 0.6, 2.6)
 	Game.level._power()	# the lights the room will have when it is yours
+	# But the cold from the landing not before one looks in, or it stands on the shut door as a disc; and never on Olwen, whom it bleaches
+	WorldFx.current.set_power("kettle_cold", false)
+	for lamp_: LightFixture in get_tree().get_nodes_in_group(&"circuit_kettle_cold"):
+		lamp_.light.light_cull_mask &= ~WARM_ONLY
+	_put_on(_olwen, WARM_ONLY)
 	_form = LongForm.new()
 	add_child(_form)
 	_form.position = Vector3(7.86, 0, 8.02)
@@ -91,6 +97,7 @@ func _direct() -> void:
 	act(after(&"ket_02", 2.35), _door.open)
 	act(after(&"ket_03", 0.75), func() -> void: _olwen.stroll(PackedVector3Array([Vector3(1.7, 0, 7.5), Vector3(1.35, 0, 6.6), Vector3(1.35, 0, 2.0)]), false, 1.02))
 	# The best place in the world.
+	act(after(&"ket_03", 0.65), func() -> void: WorldFx.current.set_power("kettle_cold", true))
 	shot(after(&"ket_03", 1.0), Vector3(2.8, 1.7, 9.75), Vector3(4.9, 1.3, 1.5), {to = Vector3(2.95, 1.66, 8.6), look_to = Vector3(5.3, 1.3, 1.2), fov = 68.0, fov_to = 62.0})
 	# Somebody is very pleased to see you, and too tall to show it safely.
 	var kit := after(&"ket_03", 3.7)
@@ -125,12 +132,18 @@ func _direct() -> void:
 			pal.look(_olwen))
 	act(after(&"ket_06", tail - 0.7), func() -> void: _arms.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_arms, "position:y", _arms.position.y - 0.45, 0.6))
 
+func _put_on(who: Survivor, layer: int) -> void:
+	for part: GeometryInstance3D in who.find_children("*", "GeometryInstance3D", true, false):
+		part.layers = layer
+
 ## Everyone where the level keeps them, the door open, and the form where it fell.
 func _settle() -> void:
 	_door.load_state(true)
 	_door._hatch.position.x = 0.0
 	_door._glow.light_energy = 0.0
 	_door._glow.show()
+	WorldFx.current.set_power("kettle_cold", true)
+	_put_on(_olwen, 1)
 	_olwen.pastime = "work"
 	_lamb.pastime = _lamb_does
 	for who: Survivor in [_olwen, _kit, _lamb]:
@@ -185,7 +198,7 @@ func _facing(way: Vector3) -> float:
 ## The lamp from over the desk, for as long as nobody can see the desk.
 func _hang_low() -> void:
 	for p: Node in Game.level.find_children("*", "Pendant", true, false):
-		if (p as Node3D).global_position.distance_to(Vector3(12.5, 2.35, 3.1)) < 0.4:
+		if (p as Node3D).global_position.distance_to(Vector3(12.5, 2.78, 3.1)) < 0.4:
 			_shade = p
 	if not _shade:
 		return

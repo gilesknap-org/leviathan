@@ -117,7 +117,7 @@ def gang(L, W, x, y, z, yaw, seed=1):
     """People were mending the line, and stopped."""
     L.set(sets.half_done, x, y, z, yaw, seed=seed, ground=True)
     s = Set(L, W, x, y, z, yaw, seed)
-    for n, a, b, r in (("helmet", 0.35, -1.5, 140), ("cable_reel", 2.8, -0.9, 15), ("crate_steel", -2.4, 0.3, 4), ("boots", 1.9, -1.4, -30)):
+    for n, a, b, r in (("helmet", 0.35, -1.5, 140), ("cable_reel", -5.48, -4.06, 15), ("crate_steel", -2.4, 0.3, 4), ("boots", 1.05, -1.95, -30)):
         s.put(n, a, b, r)
     s.lamp("flood", -2.9, -1.2, 60, energy=5.0, reach=14.0)
 
