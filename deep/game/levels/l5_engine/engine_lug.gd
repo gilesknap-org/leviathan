@@ -6,7 +6,7 @@ var chime: EngineChime
 var touch: Interactable
 
 func _ready() -> void:
-	collision_layer = Layers.WORLD
+	collision_layer = Layers.WORLD | Layers.FRAGILE
 	collision_mask = 0
 	set_meta(&"surface", &"metal")
 	var shape := CollisionShape3D.new()

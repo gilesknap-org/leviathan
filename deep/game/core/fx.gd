@@ -372,7 +372,8 @@ func explosion(at: Vector3, radius: float, damage: float, source: Node = null, k
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = Transform3D(Basis.IDENTITY, at)
-	query.collision_mask = Layers.WORLD | Layers.BODIES
+	# Not WORLD: there may be hundreds of pieces of it within reach, and only so many are found.
+	query.collision_mask = Layers.FRAGILE | Layers.BODIES
 	for found in space.intersect_shape(query, 48):
 		var body: Node3D = found.collider
 		if not body.has_method("take_hit") or body == source:
