@@ -352,6 +352,18 @@ def waterfall_loop(r, i):
     return seam(verb(x, "cave", .20, tail=False), 9.0, 1.2)
 
 
+@sfx("ore_run", 1, loop=True, dist=26, vol=-6, note="6 s loop: loose ore running out of a chute on to a heap. Steady; the pouring itself sets how loud. Made without recordings.")
+def ore_run(r, i):
+    n = n_(7.5)
+    # a hiss of small stuff, then stones by the hundred, then the few that are big enough to knock
+    fines = bp(r.normal(0, .3, n), 1300, 6500) * (1 + .22 * drift(n, 9, r)) * (1 + .12 * drift(n, 1.3, r))
+    stones = crackle(r, 7.5, [(0, 420), (1, 420)], 700, 4200, 2.2, .0030, 1.6)
+    lumps = crackle(r, 7.5, [(0, 26), (1, 26)], 170, 620, 1.6, .012, 2.4)
+    heap = lp(colour(7.5, r, -1.0), 300) * (1 + .3 * drift(n, 3, r))
+    x = .30 * norm(fines) + .75 * norm(stones) + .50 * norm(lumps) + .22 * norm(heap)
+    return seam(verb(lp(x, 7000), "cave", .10, tail=False), 6.0, 1.0)
+
+
 @sfx("boat_engine", 1, loop=True, dist=60, vol=-8, note="8 s loop: the Nellie's diesel at a slow turn, two cylinders of which one is not well. Heard through the deck; made without recordings.")
 def boat_engine(r, i):
     # 48 firings in 8 s: six a second, the second a little late, a little weaker, and every fourth of those weaker still

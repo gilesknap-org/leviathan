@@ -653,7 +653,7 @@ moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example 
 | `Latch` | `verb`, `hold_time` | `thrown` |
 | `Mover` | `size`, `travel`, `seconds`: gate, hatch, drawbridge | `open()`; `arrived`. Never shuts on anyone |
 | `TwoHander` | `width`, `height`; handles are on its +Z side | `opened` |
-| `CounterLift` | `other` (the skip), `rise`, `deck`, `ring_at` | `ask("dump")`, `ask("fill")`; `arrived` |
+| `CounterLift` | `other` (the skip), `rise`, `deck`, `ring_at`; how the ore lies: `ore_edge`, `ore_crown`, `ore_falls` | `ask("dump")`, `ask("fill")`; `arrived` |
 | `Crane` | `half_width`, `length`, `top`, then `add_cab(id, place, turn)` | the hook's anchor ring is `ring` |
 | `ValveSet` | `length`, `half`; set `sealed` while both halves are occupied | `routed`, `solved` |
 | `Sluice` | `lock_a`, `lock_b`, `bore`, `tide`, `period`, `most`, `hull`, then `add_paddle(lock, id, place)` | `level(lock)` |

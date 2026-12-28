@@ -12,6 +12,14 @@ const SKIP := Vector3(-73.5, 0, 36)
 ## Where the hopper's chain hangs: too far from the cage for one to be in both places.
 const CHAIN := Vector3(-77.2, 1.35, 36.6)
 const OVER := 3.35
+## The hatch in the skip's side, low in the wall, and its lip, seen from the skip. The ore runs out until it lies no higher than the sill.
+const HATCH := Rect2(-0.8, 0.32, 0.5, 0.24)
+const LIP := Vector3(-0.55, 0.3, 1.44)
+const RUNS_OUT := Vector3(0, 0, 0.5)
+## What has run out lies here, beside the skip and not under it.
+const SPILT := Vector3(-74.05, 0.0, 37.92)
+const SPOUT := Vector3(-73.5, 5.98, 36.5)
+const COMES_DOWN := Vector3(0, -0.8, -0.45)
 ## Both have been up, or one who plays on alone: the ladder is down, and stays down.
 const LADDER := &"l2_store_ladder"
 ## At a gap in the long deck's rail, away from where one hauls the other up.
@@ -23,7 +31,8 @@ var chain: Interactable
 
 var _puzzled := 0.0
 var _waiting := 0.0
-var _dust: GPUParticles3D
+var _leak: OreStream
+var _pour: OreStream
 var _lit: OmniLight3D
 var _drawn_up: Node3D
 var _been_up := {}
@@ -39,6 +48,9 @@ func _ready() -> void:
 	lift.over = OVER
 	lift.needs_flag = QUIET
 	lift.alone_after = CoopTale.ALONE
+	lift.ore_edge = 0.56
+	lift.ore_crown = 0.86
+	lift.ore_falls = 0.7
 	add_child(lift)
 	_dress_cage()
 	_dress_skip()
@@ -52,9 +64,13 @@ func _ready() -> void:
 	if Game.flag(LADDER) or Game.flag(&"l2_fuse_timber"):
 		_let_down(true)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	chain.enabled = lift.awake()
 	_lit.light_energy = 2.2 if lift.awake() else 0.0
+	var skip := lift.skip.get_global_transform_interpolated()
+	var left := lift.ore_seen - CounterLift.LOW
+	_leak.pour(skip * LIP, RUNS_OUT, SPILT.y + 0.15, clampf(left / 0.3, 0.15, 1.0) if left > 0.02 and lift.awake() else 0.0, delta)
+	_pour.pour(SPOUT, COMES_DOWN, skip.origin.y + 0.08 + lift.ore_crown * lift.level(), 1.0 if lift.pouring() else 0.0, delta)
 
 ## Tully, when nothing has come of it for a while.
 func _advise(delta: float) -> void:
@@ -142,10 +158,14 @@ func _dress_skip() -> void:
 	var d := lift.deck
 	Build.part(lift.skip, Build.block(Vector3(d.x, 0.16, d.z), 0.02), rust, Vector3(0, 0, 0))
 	for s: float in [-0.5, 0.5]:
-		Build.part(lift.skip, Build.block(Vector3(d.x, 0.75, 0.07), 0.01), rust, Vector3(0, 0.42, s * (d.z - 0.07)))
 		Build.part(lift.skip, Build.block(Vector3(0.07, 0.75, d.z - 0.14), 0.01), rust, Vector3(s * (d.x - 0.07), 0.42, 0))
 		Build.part(lift.skip, Build.block(Vector3(d.x + 0.05, 0.08, 0.12), 0.01), steel, Vector3(0, 0.82, s * (d.z - 0.07)))
 		Build.part(lift.skip, Build.block(Vector3(0.12, 0.08, d.z - 0.2), 0.01), steel, Vector3(s * (d.x - 0.07), 0.82, 0))
+	Build.part(lift.skip, Build.block(Vector3(d.x, 0.75, 0.07), 0.01), rust, Vector3(0, 0.42, -0.5 * (d.z - 0.07)))
+	# The side with the hatch in it, round the hole
+	for r: Rect2 in [Rect2(-d.x * 0.5, 0.045, HATCH.position.x + d.x * 0.5, 0.75), Rect2(HATCH.end.x, 0.045, d.x * 0.5 - HATCH.end.x, 0.75),
+			Rect2(HATCH.position.x, 0.045, HATCH.size.x, HATCH.position.y - 0.045), Rect2(HATCH.position.x, HATCH.end.y, HATCH.size.x, 0.795 - HATCH.end.y)]:
+		Build.part(lift.skip, Build.block(Vector3(r.size.x, r.size.y, 0.07), 0.004), rust, Vector3(r.get_center().x, r.get_center().y, 0.5 * (d.z - 0.07)))
 	# The slings, to one eye
 	for x: float in [-0.5, 0.5]:
 		for z: float in [-0.5, 0.5]:
@@ -154,28 +174,34 @@ func _dress_skip() -> void:
 			var sling := Build.joint(lift.skip, "Sling", (a + b) * 0.5)
 			sling.basis = Basis.looking_at(b - a, Vector3.RIGHT)
 			Build.part(sling, Build.tube(0.018, 0.018, a.distance_to(b)), Build.paint("2b2b2b", 0.8, 0.5), Vector3.ZERO, Vector3(90, 0, 0))
-	# It leaks at one corner for as long as it has more than its bottom covered
-	_dust = GPUParticles3D.new()
-	_dust.name = "Leak"
-	_dust.amount = 26
-	_dust.lifetime = 0.9
-	var mat := ParticleProcessMaterial.new()
-	mat.direction = Vector3(1, -0.4, 0.3)
-	mat.spread = 9.0
-	mat.initial_velocity_min = 0.6
-	mat.initial_velocity_max = 1.1
-	mat.gravity = Vector3(0, -7.0, 0)
-	mat.scale_min = 0.5
-	mat.scale_max = 1.3
-	_dust.process_material = mat
-	_dust.draw_pass_1 = Build.block(Vector3.ONE * 0.05)
-	_dust.material_override = Build.paint("574a3a", 0.1, 0.95)
-	_dust.position = Vector3(d.x * 0.5, 0.12, d.z * 0.3)
-	lift.skip.add_child(_dust)
+	_hatch(rust, steel)
+
+## Worn, and hanging by one hinge: here the ore runs out for as long as it lies above the sill.
+func _hatch(rust: Material, steel: Material) -> void:
+	var z := lift.deck.z * 0.5
+	var hole := Vector3(HATCH.get_center().x, HATCH.get_center().y, z)
+	for s: float in [-0.5, 0.5]:
+		Build.part(lift.skip, Build.block(Vector3(0.06, HATCH.size.y + 0.12, 0.05), 0.01), steel, hole + Vector3(s * (HATCH.size.x + 0.06), 0, 0.01))
+		Build.part(lift.skip, Build.block(Vector3(HATCH.size.x + 0.1, 0.05, 0.05), 0.01), steel, hole + Vector3(0, s * (HATCH.size.y + 0.05), 0.01))
+	Build.part(lift.skip, Build.block(Vector3(HATCH.size.x, 0.02, 0.24), 0.005), rust, hole + Vector3(0, -HATCH.size.y * 0.5 - 0.03, 0.1), Vector3(12, 0, 0))
+	# Its door, off the lower hinge
+	var door := Build.joint(lift.skip, "Hatch", Vector3(HATCH.end.x + 0.03, HATCH.end.y, z + 0.05), Vector3(-6, 24, -38))
+	Build.part(door, Build.block(Vector3(HATCH.size.x + 0.04, HATCH.size.y + 0.05, 0.03), 0.008), rust, Vector3(HATCH.size.x * 0.5, -HATCH.size.y * 0.5, 0))
+	Build.part(door, Build.block(Vector3(HATCH.size.x - 0.06, 0.04, 0.03), 0.008), steel, Vector3(HATCH.size.x * 0.5, -HATCH.size.y * 0.5, 0.025))
+	Build.part(self, Ore.heap(Vector2(0.72, 0.62), 0.0, 0.34, 4), Ore.look(), SPILT)
+	_leak = _stream("Leak", 0.34, 1.25)
+	_pour = _stream("Pour", 0.75, 2.8)
+
+func _stream(id: String, width: float, lumps: float) -> OreStream:
+	var out := OreStream.new()
+	out.name = id
+	out.width = width
+	out.lumps = lumps
+	add_child(out)
+	return out
 
 func _physics_process(delta: float) -> void:
 	_advise(delta)
-	_dust.emitting = lift.awake() and lift.ore > CounterLift.LOW + 0.02
 
 func _wheels() -> void:
 	var top := DECK + OVER
