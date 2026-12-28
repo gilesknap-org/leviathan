@@ -172,7 +172,8 @@ func _whole_step(i: int) -> void:
 		_say("%-15s %4.0f s, %s" % [steps[i][0], clock - began, _state()])
 		_bot.goal = Vector3.INF
 		await _meet("step%d" % i)
-		await _compare(steps[i][0])
+		# On a full machine a guest's copy of the level may be some seconds behind just after the loading
+		await _compare(steps[i][0], 12 if i == 0 else 4)
 		if steps[i][0] in ["spanner", "rivet gun"]:
 			var tool: StringName = &"spanner" if steps[i][0] == "spanner" else &"rivet_gun"
 			_good(await _until(func() -> bool: return _player.arsenal.current == tool, 3.0), "both have it in hand, whoever took it: '%s'" % _player.arsenal.current)
