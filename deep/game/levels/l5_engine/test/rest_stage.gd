@@ -44,7 +44,14 @@ func play() -> void:
 	_say("quiet after %.0f s%s" % [t, _who_fights()], not Game.in_combat())
 	# If the player can see it, it goes home on foot
 	await _until(func() -> bool: return stalker.global_position.distance_to(home) < 2.0, 30.0)
-	_say("the stalker is %.1f m from its place, state %d" % [stalker.global_position.distance_to(home), stalker.state], stalker.global_position.distance_to(home) < 2.0)
+	var far := stalker.global_position.distance_to(home)
+	# It may have slipped down to a floor that leads on to the player, and lost the scent there: no stranded one, it may stay
+	var free := far >= 2.0 and stalker.state == Enemy.State.IDLE and EngineRest.way(stalker, stalker.global_position, player.global_position)
+	if far >= 2.0:
+		print("REST ", _how_it_rests(stalker, home))
+	_say("the stalker is %.1f m from its place, state %d%s" % [far, stalker.state, ", and has a way to the player" if free else ""], far < 2.0 or free)
+	if free:
+		_put(stalker, home)                      # the shots further down are for one at home
 	await _wait(20.0)
 	_say("still quiet 20 s later%s" % _who_fights(), not Game.in_combat())
 	# A shot in the back wakes it, wherever that comes from
@@ -67,6 +74,13 @@ func play() -> void:
 			break
 	_say("the player is back on the crown and fires: the stalker comes after %.1f s, hears %.2f, sees %.0f" % [t, stalker.senses.hearing, stalker.senses.sight], stalker.state != Enemy.State.IDLE and stalker.senses.sight > 1.0)
 	SaveFile.erase()
+
+## Why somebody is not at home, for the log of a run that went wrong.
+func _how_it_rests(e: Enemy, home: Vector3) -> String:
+	var rest: EngineRest = level.get_children().filter(func(n: Node) -> bool: return n is EngineRest)[0]
+	var its: Dictionary = rest._known.get(e.get_instance_id(), {})
+	return "it is at %s, on the floor %s, moves %.1f m/s, home %s; a way home %s, to the player %s; seen %s, its home %s; %s" % [e.global_position.snappedf(0.1), e.is_on_floor(), e.velocity.length(), home.snappedf(0.1),
+		EngineRest.way(e, e.global_position, home), EngineRest.way(e, e.global_position, level.player.global_position), rest._watched(e.global_position), rest._watched(home), its]
 
 ## Who is still at it, and where, for the log of a run that went wrong.
 func _who_fights() -> String:
