@@ -52,7 +52,7 @@ func _run() -> void:
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_pose("idle", .05)
 	var sk: Skeleton3D = actor.find_children("*", "Skeleton3D", true, false)[0]
-	for part in BodyMap.parts(creature, sk, [], sk.find_bone("head") if "head" in info.get("weak_bones", []) else -1):
+	for part in BodyMap.parts(creature, sk, [], RigHitboxes.find_bone(sk, [info.get("head_bone", "head")]) if "head" in info.get("weak_bones", []) else -1):
 		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
 	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())

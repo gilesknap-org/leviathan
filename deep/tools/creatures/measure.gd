@@ -10,7 +10,8 @@ func _run() -> void:
 	var model := (load(base + ".glb") as PackedScene).instantiate()
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
-	var keep := sk.find_bone("head") if "head" in info.get("weak_bones", []) else -1
+	var keep := RigHitboxes.find_bone(sk, [info.get("head_bone", "head")]) if "head" in info.get("weak_bones", []) else -1
+	print("Measure ", id, " preserving ", sk.get_bone_name(keep) if keep >= 0 else "no extra bones")
 	var parts := {}
 	for p in BodyMap._measure(sk, [], keep):
 		var b := p.box
