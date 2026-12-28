@@ -24,6 +24,12 @@ func run() -> Array[String]:
 			if left_out.call(path):
 				models.append(path)
 			continue
+		if path.get_extension() in ["scn", "res"]:
+			if not left_out.call(path):
+				for needed in ResourceLoader.get_dependencies(path):
+					if Array(needed.split("::")).any(left_out):
+						bad.append("%s needs %s, which is left out of the finished game" % [path, needed])
+			continue
 		var text := FileAccess.get_file_as_string(path)
 		if not left_out.call(path):
 			texts[path] = text
@@ -34,7 +40,8 @@ func run() -> Array[String]:
 	var quoted := RegEx.create_from_string("\"[^\"\\n]*\"")
 	var remark := RegEx.create_from_string("#[^\\n]*")
 	var word := RegEx.create_from_string("\\b(%s)\\b" % "|".join(gone.keys()))
-	var held := RegEx.create_from_string("(?:preload\\(|extends |path=)\"(res://[^\"]+)\"")
+	# A file named as the script loads, or a model named anywhere
+	var held := RegEx.create_from_string("(?:(?:preload\\(|extends |path=)\"|\"(?=res://models/))(res://[^\"\\n]+)\"")
 	# A path put together as the game runs: "res://models/%s.glb", or a folder that a name is added to
 	var made := RegEx.create_from_string("\"(res://[^\"\\n]*(?:%[^\"\\n]*|/))\"")
 	var blank := RegEx.create_from_string("%[0-9]*[sd]")
@@ -62,7 +69,7 @@ func run() -> Array[String]:
 
 func _list(folder: String, into: Array[String]) -> void:
 	for file in DirAccess.get_files_at(folder):
-		if file.get_extension() in ["gd", "tscn", "tres", "glb"]:
+		if file.get_extension() in ["gd", "tscn", "tres", "glb", "scn", "res"]:
 			into.append(folder.path_join(file))
 	for sub in DirAccess.get_directories_at(folder):
 		if not sub.begins_with("."):
