@@ -70,9 +70,9 @@ func _run() -> void:
 			if t.begins_with("ok") or t.begins_with("FAIL") or t.begins_with("      ") and not t.contains("at: ") and not t.contains("] "):
 				print("%-6s%s" % [who, t])
 				_failed += int(t.begins_with("FAIL"))
-			elif t.contains("!connected_peers.has(sender)"):
-				# A word of the guest that came before the host had noted who joined. The engine drops it and says so; told once, and
-				# not a failure: what was asked in the room shows whether anything is missing.
+			elif t.contains("!connected_peers.has(sender)") or t.contains("packet[1] != SYS_COMMAND_AUTH"):
+				# A word that came before the other side had noted who joined, the first time or again. The engine drops it and says
+				# so; told once, and not a failure: what was asked in the room shows whether anything is missing.
 				if not seen.has(t):
 					seen[t] = true
 					print("%-6snote  %s" % [who, t])
