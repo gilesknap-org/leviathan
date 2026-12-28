@@ -433,7 +433,9 @@
 		"res://core/paints/l1_station.res"
 	],
 	"l2_workings": [
-		"res://audio/sfx/checkpoint_1.ogg",
+		"res://audio/music/workings_calm.ogg",
+		"res://audio/music/workings_combat.ogg",
+		"res://audio/music/workings_tense.ogg",
 		"res://audio/sfx/low_health_1.ogg",
 		"res://audio/sfx/weapon_switch_1.ogg",
 		"res://audio/sfx/weapon_switch_2.ogg",
