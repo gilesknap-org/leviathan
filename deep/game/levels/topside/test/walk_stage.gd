@@ -146,6 +146,31 @@ func _busy() -> bool:
 		return Story.in_cutscene
 	return super()
 
+## Down the cliffs, where no way on foot begins: off the ledge and into the sea, which brings everybody back.
+func _climb_out(goal: Vector3, title: String) -> bool:
+	if await super(goal, title):
+		return true
+	if not _cut_off(goal):
+		return false
+	_say("   no way up from %s: into the sea" % _here())
+	_hands(false)
+	var time := 0.0
+	while time < 20.0 and not dead and _cut_off(goal):
+		# Away from the middle of the island, with a hop now and then for what lies in the way; held up there, more to one side
+		var out := ((_player.global_position - Vector3(-5, 0, 18)) * Vector3(1, 0, 1)).normalized()
+		_look(_player.view.aim_origin() + out.rotated(Vector3.UP, [0.0, 0.8, -0.8][int(time / 4.0) % 3]) * 5.0)
+		_bot._key("forward", true)
+		_bot._key("jump", fmod(time, 1.5) > 1.2)
+		await _tick()
+		time += 1.0 / 60.0
+	_hands(true)
+	_say("   and back at %s after %.0f s" % [_here(), time])
+	return not _cut_off(goal)
+
+func _cut_off(goal: Vector3) -> bool:
+	var way := Walker.path(_player, goal)
+	return _player.global_position.y < 20.0 and way and way[0].distance_to(_player.global_position) > 3.0
+
 ## The heights in the table are guesses.
 func _flat(way: Vector3) -> float:
 	return Vector2(way.x, way.z).length()
