@@ -17,7 +17,13 @@ func run() -> Array[String]:
 	var texts := {}
 	var gone := {}
 	var naming := RegEx.create_from_string("(?m)^class_name (\\w+)")
+	# The artist's own models, which the finished game goes without
+	var models: Array[String] = []
 	for path in files:
+		if path.get_extension() == "glb":
+			if left_out.call(path):
+				models.append(path)
+			continue
 		var text := FileAccess.get_file_as_string(path)
 		if not left_out.call(path):
 			texts[path] = text
@@ -29,8 +35,16 @@ func run() -> Array[String]:
 	var remark := RegEx.create_from_string("#[^\\n]*")
 	var word := RegEx.create_from_string("\\b(%s)\\b" % "|".join(gone.keys()))
 	var held := RegEx.create_from_string("(?:preload\\(|extends |path=)\"(res://[^\"]+)\"")
+	# A path put together as the game runs: "res://models/%s.glb", or a folder that a name is added to
+	var made := RegEx.create_from_string("\"(res://[^\"\\n]*(?:%[^\"\\n]*|/))\"")
+	var blank := RegEx.create_from_string("%[0-9]*[sd]")
 	for path: String in texts:
 		if path.ends_with(".gd"):
+			for m in made.search_all(texts[path]):
+				var like := blank.sub(m.get_string(1), "*", true) + ("*" if m.get_string(1).ends_with("/") else "")
+				var hit := models.filter(func(f: String) -> bool: return f.match(like))
+				if hit:
+					bad.append("%s may load %s by \"%s\", which is left out of the finished game" % [path, hit[0], m.get_string(1)])
 			var code := remark.sub(quoted.sub(texts[path], "", true), "", true)
 			for m in word.search_all(code):
 				bad.append("%s names %s, which is left out of the finished game with %s" % [path, m.get_string(1), gone[m.get_string(1)]])
@@ -48,7 +62,7 @@ func run() -> Array[String]:
 
 func _list(folder: String, into: Array[String]) -> void:
 	for file in DirAccess.get_files_at(folder):
-		if file.get_extension() in ["gd", "tscn", "tres"]:
+		if file.get_extension() in ["gd", "tscn", "tres", "glb"]:
 			into.append(folder.path_join(file))
 	for sub in DirAccess.get_directories_at(folder):
 		if not sub.begins_with("."):
