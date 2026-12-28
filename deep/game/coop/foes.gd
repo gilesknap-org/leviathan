@@ -306,6 +306,8 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		_tracks[id].add(sent, Vector3(all[i + 1], all[i + 2], all[i + 3]), Quaternion(all[i + 4], all[i + 5], all[i + 6], w).normalized())
 		_speeds[id] = all[i + 7]
 		var flags := int(all[i + 8])
+		# Also of the dead: what was blown to bits is hidden, and gone a moment later.
+		e.model.visible = flags & HIDDEN == 0
 		if not e.alive:
 			continue
 		e.health = (all[i + 8] - flags) / 0.99 * e.max_health
@@ -316,7 +318,6 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		else:
 			_wake(e)
 		e.wet = int(flags & WET != 0)
-		e.model.visible = flags & HIDDEN == 0
 		e._set_fighting(flags & FIGHTING != 0)
 		e.state = Enemy.State.ATTACK if flags & ATTACKING else (Enemy.State.STAGGER if flags & STAGGERED else (Enemy.State.HUNT if flags & FIGHTING else Enemy.State.IDLE))
 		if e is Charger:
@@ -341,7 +342,9 @@ func _follow(delta: float) -> void:
 		e.velocity = Vector3.ZERO if jumped else (at.origin - was) / span
 		if jumped:
 			e.reset_physics_interpolation()
-		e.model.move(_speeds[id] if e.state != Enemy.State.STAGGER else 0.0, delta)
+		# The dead lie as they fell. Moved, they would stand again as soon as their last clip is over.
+		if e.alive:
+			e.model.move(_speeds[id] if e.state != Enemy.State.STAGGER else 0.0, delta)
 
 @rpc("authority", "call_remote", "reliable")
 func _does(at: int, id: int, what: StringName, args: Array) -> void:

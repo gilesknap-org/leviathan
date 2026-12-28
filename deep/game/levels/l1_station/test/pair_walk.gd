@@ -672,7 +672,7 @@ func _line() -> void:
 			_say("in the sea at %s, hanging %s, on the Line %s" % [_here(), tool.hanging, tool.on_line()]))
 	if holds:
 		_good(await _clip(tool, line), "one tap clips on")
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, true)
 		_good(await _until(func() -> bool: return tool.braced, 2.0), "and one braces")
 		await _meet("jetty braced")
 		await _meet("jetty over the edge")
@@ -683,7 +683,7 @@ func _line() -> void:
 		_press_key(KEY_S, true)
 		_good(await _ticks_until(func() -> bool: return _pal().motor.on_ground and _pal().global_position.y > -0.3, 20.0), "and hauled up again to %.2f" % _pal().global_position.y)
 		_press_key(KEY_S, false)
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, false)
 	else:
 		await _meet("jetty braced")
 		await _look_until(func() -> Vector3: return Vector3(2.7, 1.4, 60), func() -> bool: return false, 0.6)
@@ -853,7 +853,7 @@ func _window_cleaner() -> void:
 	if above:
 		if not _good(await _clip(tool, line), "clipped on at the lip"):
 			stuck += 1
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, true)
 		await _meet("shaft firm")
 		await _meet("shaft hanging")
 	else:
@@ -878,7 +878,7 @@ func _window_cleaner() -> void:
 	var on_deck := func(p: Node3D) -> bool: return p.global_position.z < room.HI.z + 0.2 and p.global_position.x < room.HI.x + 0.3 and absf(p.global_position.y - room.HI.y) < 0.4
 	if above:
 		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _noted("shaft landed"), 60.0), "the other is on the cradle, at %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, false)
 		await _meet("shaft loose")
 		await _straight_to(Vector3(-1.4, 0, -65.2))
 		await _meet("shaft firm there")
@@ -908,14 +908,14 @@ func _window_cleaner() -> void:
 		_good(not room.way_up.down, "no ladder yet, with one still above")
 		# The jump let go of the Line.
 		_good(line.strung() or await _clip(tool, line), "clipped on again from the cradle")
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, true)
 		_good(await _ticks_until(func() -> bool: return tool.braced, 2.0), "and braces there")
 		await _meet("shaft firm there")
 		await _meet("shaft below")
 		_press_key(KEY_S, true)
 		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _pal().motor.on_ground, 25.0), "hauled the other up to %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
 		_press_key(KEY_S, false)
-		await _tap_key(KEY_CTRL)
+		_press_key(KEY_CTRL, false)
 		await _meet("shaft both")
 	if above and line.strung():
 		await _look_until(func() -> Vector3: return _player.global_position + Vector3(3, 9, -3), func() -> bool: return tool.target == null, 1.5)

@@ -164,9 +164,11 @@ func let_line_go(p: Pilot) -> bool:
 	return check(not line.strung(), "%s could not let the line go at %s" % [p.player.name, at(p)])
 
 func brace(p: Pilot, on := true) -> void:
-	if tool(p).braced != on:
-		p.tap(&"crouch")
-		await until(func() -> bool: return tool(p).braced == on, 1.0 + lag / 20.0)
+	# Whoever dug in at the lip without crouching goes low first, and then up.
+	for i in 2:
+		if tool(p).braced != on:
+			p.tap(&"crouch")
+			await until(func() -> bool: return tool(p).braced == on, 1.0 + lag / 20.0)
 	check(tool(p).braced == on, "%s brace %s failed at %s: ends %s, bends %d, line %.2f used %.2f, grips %s, partner %s" % [p.player.name, on, at(p), line.ends,
 		line.path.bends.size(), line.length, line.used, line.grips, at(a if p == b else b)])
 
