@@ -5,6 +5,8 @@ from lib.sdf import Part, vec, unit, rot, spline, frame
 from lib.anatomy import hook, segment, talon, eyes, chitin_relief
 import human as U
 import basemesh as B
+from lib import shell
+import miner
 from human import A, M, sm
 
 MATS = ["cloth", "navy", "strip", "leather", "metal", "skin", "flesh", "bone", "gum"]
@@ -44,7 +46,7 @@ def ribs(p, side, z0, n, dz=.034, a0=8, a1=80):
 
 
 def body():
-    p = Part("body", .0031, MATS)
+    p = Part("body", .0030, MATS)
     U.flesh_body(p, "skin", arms=(.38, .105))
     # Right arm ends in a torn stump under the hook limb.
     d = U.SHOULDER
@@ -70,7 +72,7 @@ def body():
     U.suit(p, TEARS)
     U.boots(p)
     U.belt(p)
-    return p
+    return miner.dress(p)
 
 
 def drips(p, tears, reach=.24):
@@ -91,7 +93,14 @@ def body_masks(o, n, w, cav):
     skin = w["skin"] + w["flesh"] + w["bone"]
     blood = np.clip(wet * .85, 0, 1) * (1 - .45 * skin)
     grime = .42 * sm(.60, .08, Z) + .12 * sm(.02, -.12, Y) * sm(1.1, .8, Z) + .22 * sm(1.32, 1.54, Z) + .16
-    return dict(blood=blood, grime=grime)
+    return dict(blood=.80*blood, grime=grime, **miner.masks(o))
+
+
+def dressed_relief(p, n, w):
+    seam, stitch, teeth = miner.seams(p)
+    woven = w["cloth"]+w["navy"]+w["strip"]
+    return (body_relief(p,n,w) + woven*(.00165*seam+.00095*stitch)
+            + w["metal"]*teeth*.0011*np.cos(p[:,2]*951))
 
 
 def body_relief(p, n, w):
@@ -141,7 +150,7 @@ RIB_LEGS = [(1.44, .0165, 1, .035), (1.32, .0175, 1, -.030), (1.18, .0160, 1, -.
 
 
 def parasite():
-    p = Part("para", .0027, ["chitin", "flesh", "bone", "amber"])
+    p = Part("para", .00225, ["chitin", "flesh", "bone", "amber"])
     p.tube(SPINE, [.03, .072, .090, .076, .056, .050], n=24, flat=((0, 1, 0), .85), k=.01, mat="flesh")
     # Amber, pressed out between the plates and riding high on the shoulders.
     for c, r in (((.062, -.232, 1.36), (.066, .070, .085)), ((-.066, -.228, 1.31), (.066, .068, .090)), ((.050, -.215, 1.21), (.05, .055, .06)),
@@ -161,10 +170,22 @@ def parasite():
         p.shell(k, (wd * 1.02, ln * 1.35, .088), R, .0095, keep, lip=.004, k=.003, mat="chitin", sharp=3)
         top = k + R[:, 2] * .092
         p.tube([top + R[:, 1] * .05 - R[:, 2] * .01, top + R[:, 2] * .003, top - R[:, 1] * ln * 1.0], [.006, .015, .004], k=.014, mat="chitin")
+        # Paired flutes catch the lamp across each overlapping plate. Rake
+        # these towards the root of the spike rather than parallel to it.
+        for side in (-1,1):
+            path = [top + R[:,0]*wd*side*u + R[:,1]*ln*v - R[:,2]*d
+                    for u,v,d in ((.13,.61,.010),(.33,.22,.006),(.54,-.15,.014),(.74,-.58,.031))]
+            p.tube(path,[.004,.007,.005,.002],n=14,k=.004,mat="chitin")
         l = [.05, .075, .105, .135, .150, .125, .09][i]
         for s in ((-1, 1) if i in (2, 3, 4, 5) else (0,)):
             b = top + R[:, 0] * s * wd * .42 - R[:, 2] * (.006 if s else 0) - R[:, 1] * ln * .3
             hook(p, b, b + R[:, 2] * l * .80 + R[:, 1] * l * .42 * (1 if i > 2 else -.6) + R[:, 0] * s * l * .28, R[:, 2] * l * .10 - R[:, 1] * l * .16 * (1 if i > 2 else -.6), l * .118, k=.009)
+    # Three little fingers root in the wall of each dorsal bladder.
+    for side, z in ((1,1.36),(-1,1.31)):
+        for j in (-1,0,1):
+            p.tube([(side*.051,-.25,z+j*.058), (side*.085,-.282,z+j*.039),
+                    (side*.118,-.251,z+j*.036-.011), (side*.129,-.207,z+j*.028-.026)],
+                   [.009,.006,.004,.002],n=16,k=.004,mat="flesh")
     # Six legs hooked round the ribs.
     for z, r, s, drop in RIB_LEGS:
         ang = np.radians([26, 46, 70, 94, 116, 136, 153])
@@ -194,7 +215,8 @@ def parasite():
 def para_masks(o, n, w, cav):
     tip = w["bone"] * sm(.02, .10, o[:, 1])
     seam = sm(-.13, -.09, o[:, 1]) * .35
-    return dict(glow=np.clip(w["amber"] * (.35 + .65 * sm(-.17, -.24, o[:, 1]) + .4 * sm(1.45, 1.5, o[:, 2])), 0, 1), blood=.75 * tip + seam * w["flesh"])
+    band = np.exp(-((np.sin(53*o[:,2]+np.abs(o[:,0])*21)-.40)/.24)**2)
+    return dict(band=band, glow=np.clip(w["amber"] * (.35 + .65 * sm(-.17, -.24, o[:, 1]) + .4 * sm(1.45, 1.5, o[:, 2])), 0, 1), blood=.75 * tip + seam * w["flesh"])
 
 
 def head_gone(x):
@@ -212,7 +234,7 @@ def peel(x):
 
 
 def head():
-    p = Part("head", .0016, MATS_B)
+    p = Part("head", .00128, MATS_B)
     U.face(p, "skin", 19, peel)
     p.paint(lambda x: sm(.0, .012, (1.536 - x[:, 2]) + .010 * nz.fbm(x, .03, 3, seed=5)), "flesh")
     # What is left of the muscle over the bared jaw.
@@ -220,6 +242,16 @@ def head():
                     ((.056, .078, 1.676), (.034, .096, 1.634), .0032), ((.072, .024, 1.690), (.060, .000, 1.628), .0060), ((.071, .040, 1.735), (.070, .030, 1.690), .0070)):
         a, b = np.array(a), np.array(b)
         p.tube([a, (a + b) / 2 + [.004, .002, 0], b], [r * .8, r, r * .55], n=12, k=.004, mat="flesh", bump=(.0012, .008, 4))
+    # The uninjured orbit retains its weight. A hood of skin falls across
+    # the cornea, leaving the lower tear line clear of the cheek.
+    p.tube([(-.051,.082,1.713),(-.043,.093,1.717),(-.035,.096,1.718),
+            (-.026,.095,1.717),(-.020,.092,1.712)],[.003,.003,.0024,.002,.0016],
+           n=17,k=.0018,mat="skin")
+    p.tube([(-.051,.083,1.713),(-.043,.092,1.709),(-.034,.095,1.708),
+            (-.024,.093,1.709),(-.019,.092,1.713)], [.002,.002,.0015,.0017,.001],
+           n=16,k=.0016,mat="skin")
+    p.tube([(-.016,.094,1.729),(-.029,.094,1.733),(-.046,.089,1.734),(-.061,.077,1.729)],
+           [.002,.0055,.004,.0015],n=14,k=.005,mat="skin")
     # The right eye has been replaced.
     p.ball((.0355, .084, 1.714), (.018, .013, .016), k=.004, mat="chitin")
     eyes(p, [((.030, .096, 1.719), .0068, (.0, 1, .2)), ((.0415, .092, 1.716), .0058, (.3, 1, 0)), ((.034, .095, 1.7065), .0052, (.1, 1, -.4))])
@@ -251,6 +283,14 @@ def head():
     hook(p, (-.074, -.066, 1.665), (-.044, .052, 1.592), (-.040, .016, -.006), .0115, k=.008, flat=.75, n=20)
     hook(p, (.074, -.066, 1.655), (.040, .052, 1.585), (.042, .016, -.006), .0110, k=.008, flat=.75, n=20)
     p.tube([(-.060, -.085, 1.76), (-.086, -.058, 1.74), (-.094, -.030, 1.735)], [.024, .020, .013], k=.012, mat="flesh")
+    # Feeding cords follow the cheekbone and disappear under the jaw.
+    for side in (-1,1):
+        p.tube([(side*.081,-.068,1.796),(side*.100,-.033,1.742),
+                (side*.086,-.014,1.690),(side*.074,-.028,1.638),(side*.058,-.06,1.584)],
+               [.015,.011,.006,.004,.008],n=23,mat="flesh",k=.004)
+        p.tube([(side*.081,-.07,1.773),(side*.093,-.042,1.746),
+                (side*.086,.002,1.704),(side*.070,.027,1.676)],
+               [.008,.006,.004,.0025],n=17,mat="flesh",k=.005)
     # Crown spines, swept back.
     for x, y, z, l, r in ((.024, -.020, 1.888, .105, .0135), (.066, -.030, 1.862, .080, .0115), (-.022, -.065, 1.872, .085, .0115), (.040, -.090, 1.858, .12, .0135)):
         b = vec(x, y, z)
@@ -291,8 +331,15 @@ def head_masks(o, n, w, cav):
     b = np.max([hooks * .75, b, .42 * w["flesh"] * (Z > 1.56), left, right * .8, .55 * sm(1.550, 1.525, Z)], 0)
     flush, stubble, dirt = U.skin_zones(o)
     keep = 1 - w["flesh"]
-    return dict(blood=b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .7), glow=w["amber"] + w["eye"], grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
-                flush=flush * keep, stubble=stubble * keep)
+    left_eye = np.hypot(X+.0358,Z-1.7127)
+    eye = np.exp(-((X+.035)/.024)**2-((Z-1.714)/.016)**2)*sm(.042,.08,Y)
+    lip = np.exp(-((Z-1.637+.12*np.abs(X))/.005)**2-(X/.026)**4)*sm(.090,.109,Y)
+    brow = np.exp(-((Z-1.733+9*(X+.037)**2)/.0038)**2-((X+.037)/.022)**4)*sm(.058,.087,Y)
+    band = np.exp(-((Z-1.829+.23*X+.19*Y)/.0037)**2)
+    return dict(band=band, socket=eye, brow=brow, lip=lip,
+                iris=sm(.0067,.0051,left_eye),pupil=sm(.0038,.0022,left_eye),
+                blood=b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .7), glow=w["amber"] + w["eye"], grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
+                flush=flush * keep, stubble=np.clip(1.45*stubble * keep,0,1))
 
 
 # The hook limb -------------------------------------------------------------------
@@ -332,16 +379,19 @@ def hook_upper():
 
 
 def hook_fore():
-    return segment(Part("hook_fore", .0022), HOOK_L, .046, .064, .042, bow=.034, crest=4, spike=.066, seed=21, knee=1.2)
+    return shell.joint("hook_fore", HOOK_L, .046, .064, .042, .034, 21, .066, 4)
 
 
 def hook_blade():
-    p = talon(Part("hook_blade", .0022), BLADE_L, .050, .115, serr=6, seed=22, collar=1.2, sleeve=.62)
+    p = talon(Part("hook_blade", .0016), BLADE_L, .050, .115, serr=6, seed=22, collar=1.2, sleeve=.62)
+    for s in (-1,1):
+        p.tube([(.008,s*.035,.018),(.073,s*.034,.121),(.115,s*.023,.235),(.101,s*.011,.321)],
+               [.017,.013,.009,.002],n=22,k=.007,mat="chitin")
     return p
 
 
 def dead_hand():
-    q = U.hand("dead_hand", curl=1.35, h=.0016, length=.195, z0=.175)
+    q = U.hand("dead_hand", curl=1.35, h=.00125, length=.195, z0=.175)
     # Forearm opened to the bone.
     q.cut("ball", (.018, .010, .075), (.024, .022, .070), k=.006, mat="flesh")
     q.tube([(.004, .008, .0), (.010, .010, .075), (.004, .006, .15)], [.0075, .0062, .0070], k=.003, mat="bone", sharp=3)
@@ -355,7 +405,7 @@ def limb_masks(o, n, w, cav):
 
 
 def left_hand():
-    return U.hand("hand_l", curl=.95, h=.0015, length=.215)
+    return U.hand("hand_l", curl=.95, h=.00116, length=.215)
 
 
 def hand_masks(o, n, w, cav, curl=.95):
@@ -381,6 +431,20 @@ def hand_relief(p, n, w, curl=.95):
             d = np.maximum(d, h * np.exp(-(r[:, 1] / .0032) ** 2) * sm(.03, .015, np.abs(r[:, 0])))
     vein = nz.ridged(p * [1, 1, .55], .034, 2, seed=12) ** 6
     return ((d + .0011 * vein * sm(.075, .05, p[:, 2])) * back + w["skin"] * (nz.fbm(p, .006, 3, seed=8) * .0003)).astype(np.float32)
+
+
+def dead_relief(p,n,w):
+    return hand_relief(p-[0,0,.175],n,w,1.35) + chitin_relief(p,n,w,.65)
+
+
+def dead_masks(o,n,w,cav):
+    a = hand_masks(o-[0,0,.175],n,w,cav,1.35)
+    a["blood"] = np.maximum(.55*a["blood"],.77*w["flesh"])
+    return a
+
+
+def hinge_masks(o,n,w,cav):
+    return dict(**limb_masks(o,n,w,cav), **shell.leg_masks(o,n,w,cav))
 
 
 def limb_relief(p, n, w):
