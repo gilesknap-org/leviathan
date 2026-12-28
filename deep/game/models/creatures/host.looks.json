@@ -1,0 +1,8 @@
+{
+	"looks": [
+		{"weight": 4},
+		{"weight": 2, "tints": {"host_body": "c4d9e5"}, "size": 0.985},
+		{"weight": 2, "tints": {"host_body": "e5c3a7"}, "size": 1.015},
+		{"levels": ["l2_workings"], "weight": 3, "tints": {"host_body": "b7bcaa"}}
+	]
+}

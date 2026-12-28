@@ -80,7 +80,7 @@ func _death(kind: String, way: String) -> void:
 	# Longer than any death clip, or what they were doing before
 	await _wait(e.model.length(&"death_a"))
 	await _picture(called + " 3 later", e)
-	var mine := {state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
+	var mine := {look = e.model.look, state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
 	var fallen := e.model._doll != null or clip.begins_with("death")
 	var high := _height(e)
 	var theirs: Variant = await _swap(called + " body", mine)

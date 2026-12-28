@@ -34,3 +34,30 @@ The meshes made from them are `deep/game/world/kit/{boulder,rock_a,rock_b,rock_c
 `deep/game/levels/l1_station/{crags_*,strand}.res` (`deep/tools/world/scan_models.py`). The desk keeps the typewriter, tray and cups of the artist's own.
 Walls, tables, the serving counter, the cooker and its hood, rubble and tarpaulins are our own shapes (`deep/tools/world/{fittings,openings,overhead,passages,tiling,stores,smalls,joinery,steelware,broken,settle}.py`), with the scanned boards above on seats, crates and
 the reception counter.
+
+## Creature art and the living material
+
+Keep the rig, rest pose, clip tracks, contact times, damage meshes and existing JSON of the base creature. Extra decorative bones are fine.
+Name loose bones `jiggle_*`, `tendril_*` or `cloth_*` and eye pivots `eye_l` and `eye_r`. Place the origin of each loose bone at its fixed end, +Y down its length.
+Use opaque glTF PBR materials. Keep the existing base colour (sRGB), tangent normal (+Y), linear ORM (R occlusion, G roughness, B metal)
+and emissive (sRGB, black outside the glow) on UV0. UV1 remains the travelling pulse coordinate for `flow_uv2`.
+The optional texture `res://models/creatures/<material>_living.png` uses the glTF **material name**, e.g. `host_body_living.png`.
+Import as data, with mipmaps. R is soft skin, G is wet film, B is the solid material (0 shell, 0.5 bone, 1 cloth). Paint G independently
+over either hard or soft areas. Metal comes from ORM and suppresses soft shading. No alpha needed. Without a map the shader estimates
+these from colour, metal and roughness. Leave glass, cutouts and special shaders on their own materials.
+
+Optional `res://models/creatures/<id>.looks.json` example
+
+```json
+{"looks":[
+  {"weight":3},
+  {"levels":["l1_station","l2_workings"], "weight":1, "model":"host_shift", "size":0.99,
+   "show":["badge"], "hide":["cap"], "tints":{"host_body":"c1d6cd"},
+   "materials":{"host_body":"res://models/creatures/shift.tres"}}
+]}
+```
+
+Model is a sibling GLB stem. Use the same rig and animation as the default. Show/hide name **mesh nodes**.
+Group each optional piece into a single surface. Do not use damage meshes as optional pieces.
+Materials replace by original material name and tints multiply albedo only. Size is clamped to 0.96–1.04.
+Omit levels for all levels. Weight defaults to 1, zero disables a row. An empty row is the base art.

@@ -5,11 +5,15 @@ class_name EnemyModel extends Node3D
 ## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
 signal did(what: StringName, args: Array)
 
+const Looks := preload("res://enemies/creature_looks.gd")
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
 const FLOW := 5.0
 const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling", &"charge_loop", &"lie"]
 
+## -2 chooses locally. An arriving guest or a saved survivor can supply its original row.
+var look := -2
+var spawn_key := ""
 var body: Enemy
 var info := {}
 var player: AnimationPlayer
@@ -43,7 +47,13 @@ func setup(owner_body: Enemy) -> void:
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s%s.json" % [DIR, body.id]))
 		if data is Dictionary:
 			info = data
-	_use_scene((load("%s%s.glb" % [DIR, body.id]) as PackedScene).instantiate())
+	var art := Looks.select(self)
+	if look == -2:
+		look = -1
+	var file := "%s%s.glb" % [DIR, art.get("model", body.id)]
+	if not ResourceLoader.exists(file):
+		file = "%s%s.glb" % [DIR, body.id]
+	_use_scene((load(file) as PackedScene).instantiate(), art)
 	_glow.light_energy = 0.0
 	_glow.omni_range = 2.5
 	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
@@ -52,7 +62,7 @@ func setup(owner_body: Enemy) -> void:
 	_reach = clampf(body.eye_height / 1.4, 0.35, 1.0)
 	add_child(_glow)
 
-func _use_scene(scene: Node3D) -> void:
+func _use_scene(scene: Node3D, art: Dictionary) -> void:
 	_scene = scene
 	add_child(scene)
 	var players := scene.find_children("*", "AnimationPlayer", true, false)
@@ -68,6 +78,8 @@ func _use_scene(scene: Node3D) -> void:
 		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
 		return
 	skeleton = skeletons[0]
+	if art:
+		Looks.dress(skeleton, art)
 	if not _silent:
 		_own_light()
 	_hider = BoneHider.new()
