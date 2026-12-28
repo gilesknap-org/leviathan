@@ -24,6 +24,7 @@ var _ids := {}
 var _foes := {}
 var _tracks := {}
 var _speeds := {}
+var _watched := {}
 ## Host: the last word about each, and how often it has been said.
 var _said := {}
 var _same := {}
@@ -66,6 +67,7 @@ func enter(level: Level) -> void:
 	_foes.clear()
 	_tracks.clear()
 	_speeds.clear()
+	_watched.clear()
 	_new.clear()
 	_fresh.clear()
 	_said.clear()
@@ -127,6 +129,7 @@ func _announce(id: int) -> void:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
 		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look)
+		_watched.erase(id)
 		if e.model._spin:
 			_on_did(&"spin", [e.model._spin.rate], id)
 
@@ -154,6 +157,7 @@ func _on_gone(id: int) -> void:
 	if is_instance_valid(e) and not e.is_queued_for_deletion():
 		return
 	_foes.erase(id)
+	_watched.erase(id)
 	if Coop.together() and Coop.host:
 		_gone.rpc_id(Coop.link.other, Coop.tale.epoch, id)
 
@@ -207,6 +211,12 @@ func _send() -> void:
 		var e := foe(id) as Enemy
 		if not e:
 			continue
+		# Send changes only. Do not pack extra flags into the float carrying health.
+		var target := e.senses.target
+		var watching := Coop.number(target) if target is Player else -1
+		if watching != _watched.get(id, -1):
+			_watched[id] = watching
+			_on_did(&"watch", [watching], id)
 		var turn := e.global_basis.get_rotation_quaternion()
 		if turn.w < 0.0:
 			turn = -turn
@@ -357,6 +367,9 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 	if not e or not Coop.tale.here(at):
 		return
 	match what:
+		&"watch":
+			var players := Coop.players()
+			e.model.watching = players[args[0]] if args[0] >= 0 and args[0] < players.size() else null
 		&"flinch", &"jolt", &"die":
 			var hit := Hit.make(args[0], args[1], null, args[2], args[3], args[4])
 			if what == &"die":

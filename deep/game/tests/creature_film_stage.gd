@@ -2,6 +2,19 @@ extends Node
 # SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/creature_film.gd -- <folder> [id]
 # Identical trajectories and lighting for both builds. Each strip samples eight frames.
 
+# Measure inside the skeleton pass, between two empty modifiers. Includes
+# the existing hider and spin. No test branches or clock reads in gameplay.
+class Probe extends SkeletonModifier3D:
+	var start: Probe
+	var stamp := 0
+	var samples := PackedInt32Array()
+
+	func _process_modification_with_delta(_dt: float) -> void:
+		if start:
+			samples.append(Time.get_ticks_usec() - start.stamp)
+		else:
+			stamp = Time.get_ticks_usec()
+
 var camera := Camera3D.new()
 var folder: String
 var kind := "host"
@@ -136,10 +149,19 @@ func _shot(label: String) -> void:
 
 func _bench() -> void:
 	var crowd: Array[Enemy] = []
+	var probes: Array[Probe] = []
 	for i in 10:
 		var e := _make(["host", "skitter", "spitter", "stalker", "warden"][i % 5])
 		e.position = Vector3((i % 5 - 2) * 1.9 + (i / 5) * 0.6, 0, i / 5 * 2)
 		crowd.append(e)
+		var start := Probe.new()
+		var end := Probe.new()
+		end.start = start
+		var sk := e.model.skeleton
+		sk.add_child(start)
+		sk.move_child(start, 0)
+		sk.add_child(end)
+		probes.append(end)
 	camera.look_at_from_position(Vector3(0, 2.6, -6.3), Vector3(0, 0.9, 0))
 	var port := get_tree().root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(port, true)
@@ -157,4 +179,17 @@ func _bench() -> void:
 			samples.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
 	samples.sort()
 	print("TEN wall ms ", (Time.get_ticks_usec() - begin) / 240000.0, " GPU ms median ", samples[120], " p95 ", samples[228], " max ", samples.back())
+	var all := 0.0
+	for i in probes.size():
+		var us := probes[i].samples.slice(60)
+		us.sort()
+		if not us:
+			push_error("No modifier callback")
+			continue
+		var total := 0
+		for sample in us:
+			total += sample
+		all += float(total) / us.size()
+		print("POSE ", crowd[i].id, " mean us ", float(total) / us.size(), " median ", us[us.size() / 2], " p95 ", us[int(us.size() * 0.95)])
+	print("TEN mean us per skeleton ", all / probes.size())
 	await _shot("ten")

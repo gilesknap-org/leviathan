@@ -5,6 +5,7 @@ class_name EnemyModel extends Node3D
 ## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
 signal did(what: StringName, args: Array)
 
+const GroundPose := preload("res://enemies/ground_pose.gd")
 const Looks := preload("res://enemies/creature_looks.gd")
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
@@ -20,6 +21,8 @@ var player: AnimationPlayer
 var skeleton: Skeleton3D
 var hitboxes: Array[Hitbox] = []
 
+var watching: Player
+var _ground: GroundPose
 var _scene: Node3D
 var _action := &""
 var _action_left := 0.0
@@ -82,6 +85,7 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 		Looks.dress(skeleton, art)
 	if not _silent:
 		_own_light()
+		_fit()
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
 	if info.has("spin_bone"):
@@ -89,6 +93,10 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 		_spin.bone = RigHitboxes.find_bone(skeleton, [info.spin_bone])
 		skeleton.add_child(_spin)
 	RigHitboxes.build(self)
+
+func _fit() -> void:
+	_ground = GroundPose.new()
+	_ground.bind(self)
 
 ## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
 func _own_light() -> void:
