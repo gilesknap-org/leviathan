@@ -632,6 +632,15 @@ func _out() -> void:
 	Story.cutscene_started.connect(func(id: StringName) -> void: seen.append(id))
 	await _meet("both are at the rope")
 	if host:
+		# What only this machine has counted
+		Game.stats.kills = 137
+		Game.seconds += 900.0
 		rope.use(_player)
 	_good(await _until(func() -> bool: return seen == [&"cs_ending"], 60.0), "both see the end: %s" % [seen])
 	_good(await _until(func() -> bool: return _level.get_children().any(func(n: Node) -> bool: return n is EngineTally), 90.0), "and what it came to")
+	var mine: Array = _tally()
+	var theirs_: Array = await _swap("tally", mine)
+	_good("137" in mine and mine == theirs_, "the same numbers for both: %s and %s" % [mine, theirs_])
+
+func _tally() -> Array:
+	return _level.find_children("*", "EngineTally", true, false)[0].find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)

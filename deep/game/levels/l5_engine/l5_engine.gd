@@ -25,6 +25,8 @@ var bags: EngineBags
 var fight: EncounterZone
 var _allies: Array[Enemy] = []
 var _leaving := false
+## What it came to, as the host counted it when they went aboard.
+var _figures: Array = []
 var _quiet := 0.0
 ## Host: how far it is at the wound, for somebody who comes in the middle.
 var _stage := &""
@@ -510,6 +512,8 @@ func coop_told(what: StringName, value: Variant) -> void:
 			_risen = _risen or value == Coop.number(player)
 		&"aboard":
 			if Coop.guest:
+				if value is Array and value.size() == 4 and value.all(func(v: Variant) -> bool: return v is int):
+					_figures = value
 				_leaving = true
 				player.set_control(false)
 				hud.visible = false
@@ -722,7 +726,9 @@ func _aboard() -> void:
 		return
 	_leaving = true
 	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + int(Game.flags.get("l5_wardens", _living())))
-	_say(&"aboard")
+	# Now, before either of them reads it: a guest's machine does not count what is killed
+	_figures = EngineTally.count()
+	_say(&"aboard", _figures)
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false
@@ -740,6 +746,7 @@ func _last_picture() -> void:
 	cam.make_current()
 	ending.hide()
 	var tally := EngineTally.new()
+	tally.figures = _figures
 	add_child(tally)
 	await tally.finished
 	hud.visible = true
