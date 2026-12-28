@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Makes the Linux and Windows builds people play, from a commit:
 #
-#   deep/tools/release.sh <git ref>      for example  deep/tools/release.sh origin/staging
+#   deep/tools/release.sh <git ref> [name]      for example  deep/tools/release.sh origin/staging "Build 12"
 #
+# The name stands before the date and commit on the title screen, and the folder in the zips is called after it, so that
+# two computers can be compared at a glance and an old copy is not started by mistake.
 # Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system, and deep/build/latest points at it.
 # To play it on another machine, run deep/tools/release/fetch.sh there. The commit is checked out in a
 # worktree of its own (.claude/worktrees/release-build), so unfinished work here never gets in. The export settings,
@@ -13,6 +15,7 @@ here=$(cd -- "$(dirname -- "$0")" && pwd)
 main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")
 tree="$main/.claude/worktrees/release-build"
 commit=$(git -C "$here" rev-parse --short=8 "$ref^{commit}")
+name=${2:-}
 version=$(git -C "$here" show -s --format=%cd --date=format:%Y-%m-%d "$commit")-$commit
 out="$here/../build/$version"
 linux="$out/StationNine-linux"
@@ -38,9 +41,9 @@ if [ ! -d "$GAME/.godot" ] && [ -d "$here/../game/.godot/imported" ]; then
 	cp -a --reflink=auto "$here/../game/.godot/imported" "$GAME/.godot/"
 fi
 cp "$here/../game/export_presets.cfg" "$GAME/"
-echo "$version" > "$GAME/build.txt"
+echo "${name:+$name, }$version" > "$GAME/build.txt"
 mkdir -p "$out"
-rm -rf "$linux" "$windows" "$out"/*.zip
+rm -rf "$linux" "$windows" "$out"/*.zip "$out"/zip-*
 mkdir "$linux" "$windows"
 
 say "importing $version"
@@ -100,13 +103,21 @@ env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS XDG_DATA_HOME="$ho
 	die "the Linux build did not run, see $out/boot.log"
 grep -q "res://ui/title.tscn" "$out/boot.log" || die "the title screen never loaded, see $out/boot.log"
 # Being stopped in the middle of the music leaves that music behind, which is harmless.
-if grep -E "^(SCRIPT |USER )?ERROR" "$out/boot.log" | grep -v "resources still in use at exit"; then die "errors at the start, see $out/boot.log"; fi
+# So does the node for Automatic resolution, which only a start with a screen puts to use; naming it is what fails.
+# And scripts that refer to each other in a circle are not let go at the end, with the menu's fonts and styles in them.
+if grep -E "^(SCRIPT |USER )?ERROR" "$out/boot.log" | grep -vE "resources still in use at exit|RID allocations of type .* were leaked at exit|Cannot get path of node as it is not in a scene tree"; then die "errors at the start, see $out/boot.log"; fi
 # The notes for players say the log is here.
 [ -s "$home/godot/app_userdata/Station Nine/logs/godot.log" ] || die "the log is not where READ ME FIRST.txt says"
 
 say "zipping"
-(cd "$out" && zip -qr "StationNine-$version-linux.zip" StationNine-linux) & one=$!
-(cd "$out" && zip -qr "StationNine-$version-windows.zip" StationNine-windows) & two=$!
+pack() { # linux or windows. A folder of its own holds the link that gives the folder in the zip its name
+	mkdir "$out/zip-$1" && cd "$out/zip-$1"
+	ln -s "../StationNine-$1" "Station Nine${name:+ $name}"
+	zip -qr "../StationNine-$version-$1.zip" "Station Nine${name:+ $name}"
+	cd .. && rm -r "zip-$1"
+}
+(pack linux) & one=$!
+(pack windows) & two=$!
 wait $one && wait $two || die "zip"
 ln -sfn "$version" "$out/../latest"
 say "done: $(cd "$out" && pwd). The Windows build has not been run."
