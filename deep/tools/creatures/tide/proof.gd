@@ -37,7 +37,7 @@ func _run() -> void:
 	_pose("idle",0.0)
 	await process_frame
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
-	if mode in ["all", "studio", "quick"]:
+	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
 	if mode in ["all", "field", "bench"]:
 		await _field()
@@ -102,7 +102,7 @@ func _studio() -> void:
 	_light(stage,Vector3(-3,2,3),Color("cee6ff"),2.0,false)
 	_light(stage,Vector3(-2,1,-4),Color("c5daff"),.48,false)
 	await process_frame
-	for dist: float in [1.,2.5,6.,10.,15.,25.]:
+	for dist: float in ([] if mode == "lod" else [1.,2.5,6.,10.,15.,25.]):
 		for yaw: int in [0,40,90,180]:
 			if dist in [10.,25.] and yaw != 40:
 				continue
@@ -110,7 +110,7 @@ func _studio() -> void:
 				continue
 			_set_camera(dist,yaw)
 			await _snap("studio_%s_%s" % [dist,yaw],12)
-	if mode != "quick":
+	if mode not in ["quick","lod"]:
 		_set_camera(3.55 if human else 3.0,54)
 		cam.fov = 45 if human else 37
 		for clip in ["walk","run","attack_a","hit","death_a","attack_b" if human else "leap"]:
@@ -119,6 +119,8 @@ func _studio() -> void:
 				await _snap("%s_%s" % [clip,f])
 	_pose("idle",0.0)
 	stage.free()
+	if mode in ["all","lod","quick"]:
+		await _lod()
 	await process_frame
 
 func _set_camera(dist: float, yaw: int) -> void:
@@ -210,3 +212,17 @@ func _field() -> void:
 		for m in pack:
 			m.visible = true
 		await _bench(view[0])
+
+# Count the model alone, excluding shadow passes, with the game's own LOD threshold.
+func _lod() -> void:
+	var high := root.mesh_lod_threshold
+	for dist in [2.5,10.0,25.0,50.0]:
+		_set_camera(dist,40)
+		cam.fov = 74
+		var counts := []
+		for threshold in [0.0,high]:
+			root.mesh_lod_threshold = threshold
+			for i in 4:
+				await process_frame
+			counts.append(RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
+		print("LOD ",kind," ",dist,"m full/high ",counts)

@@ -21,7 +21,22 @@ static var _known := {}
 ## `keep` is a bone that has a box of its own however small.
 static func parts(id: StringName, skeleton: Skeleton3D, without: Array = [], keep := -1) -> Array[Part]:
 	if not _known.has(id):
-		_known[id] = _measure(skeleton, without, keep)
+		# A denser skin changes the percentiles in _gather. Use the original measurements
+		# for replacement skins so shots and fallen bodies keep the same shapes.
+		var boxes: Dictionary = preload("res://enemies/rest_boxes.gd").PARTS.get(id, {})
+		if boxes:
+			var fixed: Array[Part] = []
+			var parents := {}
+			for name: StringName in boxes:
+				var part := Part.new()
+				part.bone = skeleton.find_bone(name)
+				part.parent = _parent(skeleton, part.bone, parents)
+				parents[part.bone] = true
+				part.box = boxes[name]
+				fixed.append(part)
+			_known[id] = fixed
+		else:
+			_known[id] = _measure(skeleton, without, keep)
 	return _known[id]
 
 ## One separate mesh, on the bone that carries most of it.

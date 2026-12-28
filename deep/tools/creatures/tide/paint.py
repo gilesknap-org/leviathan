@@ -187,6 +187,10 @@ def project(at,ps,geo,size,channels):
         obj.data.materials.append(mat)
         high.append(obj)
         mats.append(mat)
+    # Cycles otherwise builds a full scene and scans the entire image per source.
+    # Keep the exploded offsets and per-piece materials in a single projection mesh.
+    if len(high) > 2:
+        high = [mesh.join(high, "projection")]
     for ch in channels:
         start = time.monotonic()
         px = mesh.bake(lo,high,mats,size,cache,at,.004,only=[ch],samples=1,retry=False)[ch]
