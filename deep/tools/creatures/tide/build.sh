@@ -21,7 +21,12 @@ run_stage() {
     fi
 }
 for at in "${atlases[@]}"; do
-    run_stage "$at" sculpt "$at"
+    if [[ $at == host_parasite ]]; then
+        run_stage "$at-first" sculpt "$at" first
+        run_stage "$at" sculpt "$at" continue
+    else
+        run_stage "$at" sculpt "$at"
+    fi
 done
 for at in "${atlases[@]}"; do
     run_stage "$at-colour" bake "$at" "${RES:-$size}" albedo orm

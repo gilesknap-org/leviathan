@@ -39,8 +39,14 @@ def carve(ob, part):
     Apply the sculpt level so the archived bake source needs no external displacement files.
     """
     bpy.context.view_layer.objects.active = ob
-    mod = ob.modifiers.new("Striae", "MULTIRES")
-    bpy.ops.object.multires_subdivide(modifier=mod.name, mode="CATMULL_CLARK")
+    # Multires allocates a sculpt grid on every corner. On dense voxel bases
+    # evaluate the same Catmull-Clark level directly to keep peak memory down.
+    if len(ob.data.vertices) > 65000:
+        mod = ob.modifiers.new("Striae", "SUBSURF")
+        mod.use_limit_surface = False
+    else:
+        mod = ob.modifiers.new("Striae", "MULTIRES")
+        bpy.ops.object.multires_subdivide(modifier=mod.name, mode="CATMULL_CLARK")
     mod.levels = 1
     mesh.apply(ob)
     me = ob.data
@@ -70,10 +76,16 @@ def carve(ob, part):
     me.update()
 
 
-def sculpt(atlas, ps):
-    build.reset()
-    lows = []
+def sculpt(atlas, ps, step):
+    if step == "continue":
+        build.load(atlas+"_first")
+        lows = [bpy.data.objects["cage_"+ps[0].name]]
+    else:
+        build.reset()
+        lows = []
     for i,p in enumerate(ps):
+        if step == "continue" and i == 0:
+            continue
         log("sculpt", p.name)
         part = p.make()
         hi = mesh.sculpt(part,p.detail,p.fibre,p.masks,crumbs=.002)
@@ -90,6 +102,9 @@ def sculpt(atlas, ps):
         mesh.put(lo.data,"part",np.full(len(v),i))
         mesh.put(lo.data,"density", np.full(len(v),p.density) if np.isscalar(p.density) else p.density(v))
         lows.append(lo)
+        if step == "first":
+            build.save(atlas+"_first")
+            return
     low = mesh.join(lows,"cage")
     log("unwrap")
     mesh.unwrap(low,ps[0].chart,mesh.take(low.data,"density"),.0015 if atlas!="skitter" else .002)
@@ -166,7 +181,7 @@ def channels(at):
 kind,action,*args = sys.argv[sys.argv.index("--")+1:]
 rig,atlases = recipe(kind)
 if action=="sculpt":
-    sculpt(args[0],atlases[args[0]])
+    sculpt(args[0],atlases[args[0]], args[1] if len(args)>1 else "all")
 elif action=="bake":
     import paint
     at = args[0]
