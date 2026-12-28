@@ -68,6 +68,7 @@ func bind(to: EnemyModel) -> void:
 func _process_modification_with_delta(delta: float) -> void:
 	if not model or not model.body.alive or model._frozen:
 		return
+	model._posed.clear()
 	var body := model.body
 	var camera := get_viewport().get_camera_3d()
 	var range_sq := camera.global_position.distance_squared_to(body.global_position) if camera else INF
@@ -112,7 +113,7 @@ func _look(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 func _turn(sk: Skeleton3D, bone: int, by: Vector2) -> void:
 	var pose := sk.get_bone_global_pose(bone)
 	pose.basis = Basis(Vector3.UP, by.x) * Basis(Vector3.RIGHT, by.y) * pose.basis
-	sk.set_bone_global_pose(bone, pose)
+	model.pose_bone(bone, pose)
 
 func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 	var world := sk.global_transform
@@ -141,7 +142,7 @@ func _feet(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 	var angle := Quaternion(Vector3.UP, (home.basis * _up).normalized())
 	var tilt := Basis(Quaternion.IDENTITY.slerp(angle, _share * (0.54 if body.body_height < 0.8 else 0.16)))
 	var shift := Transform3D(tilt, pivot - tilt * pivot)
-	sk.set_bone_global_pose(_root, shift * root)
+	model.pose_bone(_root, shift * root)
 	var unshift := shift.affine_inverse()
 	for n in _legs.size():
 		var leg := _legs[n]
@@ -203,6 +204,6 @@ func _reach(sk: Skeleton3D, leg: Leg, ankle: Transform3D, goal: Vector3, basis: 
 	knee.basis = Basis(Quaternion(b.normalized(), (axis * length - bent).normalized())) * knee.basis
 	ankle.origin = hip.origin + axis * length
 	ankle.basis = basis
-	sk.set_bone_global_pose(leg.hip, hip)
-	sk.set_bone_global_pose(leg.knee, knee)
-	sk.set_bone_global_pose(leg.ankle, ankle)
+	model.pose_bone(leg.hip, hip)
+	model.pose_bone(leg.knee, knee)
+	model.pose_bone(leg.ankle, ankle)

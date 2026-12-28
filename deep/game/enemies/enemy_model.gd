@@ -5,6 +5,7 @@ class_name EnemyModel extends Node3D
 ## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
 signal did(what: StringName, args: Array)
 
+const TissueMotion := preload("res://enemies/tissue_motion.gd")
 const GroundPose := preload("res://enemies/ground_pose.gd")
 const Looks := preload("res://enemies/creature_looks.gd")
 const DIR := "res://models/creatures/"
@@ -23,6 +24,8 @@ var hitboxes: Array[Hitbox] = []
 
 var watching: Player
 var _ground: GroundPose
+var _motion: TissueMotion
+var _posed: Dictionary[int, Transform3D] = {}
 var _scene: Node3D
 var _action := &""
 var _action_left := 0.0
@@ -97,6 +100,45 @@ func _use_scene(scene: Node3D, art: Dictionary) -> void:
 func _fit() -> void:
 	_ground = GroundPose.new()
 	_ground.bind(self)
+	_motion = TissueMotion.new()
+	_motion.bind(self)
+
+## Remember only render corrections. At death the skeleton has already restored the
+## authored clip, but the physical bones must start from what was on screen.
+func pose_bone(bone: int, pose: Transform3D) -> void:
+	_posed[bone] = pose
+	skeleton.set_bone_global_pose(bone, pose)
+
+func hand_over() -> void:
+	if _posed.is_empty():
+		return
+	for child in skeleton.get_children():
+		if child is Looks.ScaleSkin and _posed.has(skeleton.find_bone("root")):
+			child.active = false
+	# Write from the root outwards, even if the flinch came last.
+	for bone in skeleton.get_bone_count():
+		if _posed.has(bone):
+			skeleton.set_bone_global_pose(bone, _posed[bone])
+	_posed.clear()
+
+## A body part may use a chain of boxes. Find the closest matching one,
+## or the nearest solid bone for an unlabelled blast.
+func near_bone(hit: Hit) -> int:
+	var best := -1
+	var nearest := INF
+	for f in _followers:
+		var box := f[0] as Hitbox
+		if not is_instance_valid(box) or not box.collision_layer:
+			continue
+		var distance := box.global_position.distance_squared_to(hit.position)
+		if hit.part != &"body" and box.part != hit.part:
+			distance += 100.0
+		if distance < nearest:
+			best = f[1]
+			nearest = distance
+	if info.get("height", 1.0) < RigHitboxes.SMALL and hit.part == &"body":
+		best = RigHitboxes.find_bone(skeleton, ["body", "root"])
+	return best
 
 ## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
 func _own_light() -> void:
@@ -275,6 +317,8 @@ func jolt(hit: Hit) -> void:
 	_give(hit, 0.45)
 
 func _give(hit: Hit, share: float) -> void:
+	if _motion:
+		_motion.struck(hit, share)
 	var local := body.global_basis.inverse() * hit.direction
 	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0) * share
 
