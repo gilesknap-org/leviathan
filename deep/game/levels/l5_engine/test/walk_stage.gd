@@ -729,7 +729,10 @@ func _escape() -> void:
 			bot.goal = points[0]
 			while tries < 4 and not _dead and clock < since + 15.0 and player.global_position.distance_to(points[0]) > 2.0:
 				await _tick()
-			since = clock if tries < 4 else 0.0
+			if tries < 4:
+				since = clock
+				continue
+			since = 0.0
 		bot.goal = way[next]
 		await _tick()
 		var gap := player.global_position - way[next]

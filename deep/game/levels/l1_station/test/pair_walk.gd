@@ -127,6 +127,8 @@ func _all_steps(to: int) -> void:
 	await _meet("over")
 	if to >= steps.size() - 1:
 		await _the_end()
+	else:
+		_say("cut short on purpose after '%s': THE END WAS LEFT OUT" % steps[to][0])
 
 ## On to the next chapter there is for two, still joined.
 func _the_end() -> void:
@@ -372,10 +374,11 @@ var _dry := false
 
 func _count_dry() -> void:
 	var now: bool = is_instance_valid(_player) and _player.alive and Game.in_combat() and Arsenal.spent(Game.loadout)
+	var place: String = steps[mini(at_step, steps.size() - 1)][0]
 	if now:
-		dry_in[steps[at_step][0]] = dry_in.get(steps[at_step][0], 0.0) + 1.0 / 60.0
+		dry_in[place] = dry_in.get(place, 0.0) + 1.0 / 60.0
 	if now and not _dry:
-		_say("DRY in '%s', lance %d, %s" % [steps[at_step][0], Game.loadout.loaded.get(&"arc_lance", 0), _state()])
+		_say("DRY in '%s', lance %d, %s" % [place, Game.loadout.loaded.get(&"arc_lance", 0), _state()])
 	_dry = now
 
 func _note_blow(amount: float, _angle: float, hit: Hit) -> void:

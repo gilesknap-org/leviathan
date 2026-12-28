@@ -165,12 +165,12 @@ func _on_from(save: String) -> int:
 			next = maxi(next, done[flag])
 	return next
 
-## Six times down in one place, and it is walked unhurt, so that what comes after it is seen too. It says so.
+## Six times down in one place, and it is walked unhurt, so that what comes after it is seen too. The walk has failed all the same.
 func _whole_step(i: int) -> void:
 	var mercy: bool = retries_in.get(steps[i][0], 0) >= 6
 	_player.invulnerable = calm or mercy
 	if mercy:
-		_say("UNHURT through '%s' after %d tries" % [steps[i][0], retries_in[steps[i][0]]])
+		_good(false, "'%s' can be got through: both fell there %d times, and go on unhurt" % [steps[i][0], retries_in[steps[i][0]]])
 	await super(i)
 
 func _take_over() -> void:

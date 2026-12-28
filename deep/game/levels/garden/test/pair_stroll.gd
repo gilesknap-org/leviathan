@@ -158,4 +158,4 @@ func _on_its_back(s: Array) -> void:
 				return
 		_say("   once more, from %s" % _here())
 	_hands(true)
-	_help(s[2], s[0])
+	_carry(s[2], s[0])

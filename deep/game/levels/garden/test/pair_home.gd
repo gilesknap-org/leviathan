@@ -12,7 +12,8 @@ const STORY := &"l5_engine"
 var chapter := &"l4_fever"
 var both_came := false
 var _goal := ""
-## Level -> the names of those who were alive there at the first visit.
+## Level -> the names of those who were alive there when both left it by its end, and then at the first visit.
+var _at_the_end := {}
 var _left_there := {}
 var _at_port := 0
 var _turns := 0
@@ -315,6 +316,17 @@ func _arrived(id: StringName, from: StringName) -> bool:
 	await _compare("%s %s" % [id, _turn()])
 	return true
 
+func _hostile() -> Array:
+	var foes := _level.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive and not e.is_queued_for_deletion() and e.hostile_to_player())
+	var names := foes.map(func(e: Enemy) -> String: return String(e.name))
+	names.sort()
+	return names
+
+func _the_end() -> void:
+	_at_the_end[Game.level_id] = _hostile()
+	_say("left alive there: %s" % [_hostile()])
+	await super()
+
 ## A place that is only visited, and the story as it stood.
 func _as_it_was(id: StringName) -> void:
 	if not _goal:
@@ -323,11 +335,13 @@ func _as_it_was(id: StringName) -> void:
 	_good(Coop.cleared() == (id != STORY), "%s: this one knows whether it is a visit" % id)
 	_good(await _until(func() -> bool: return Game.objective == _goal, 5.0), "%s: it still says '%s'" % [id, Game.objective])
 	if id != STORY:
-		var foes := _level.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive and not e.is_queued_for_deletion() and e.hostile_to_player())
 		# Whoever they left alive is still there, and nobody else
-		var names := foes.map(func(e: Enemy) -> String: return String(e.name))
-		names.sort()
-		var before: Array = _left_there.get_or_add(id, names if both_came else [])
+		var names := _hostile()
+		if not _left_there.has(id):
+			var left: Array = _at_the_end.get(id, [])
+			_good(names.all(func(n: String) -> bool: return n in left), "%s: nobody has come back to life, of %s: %s" % [id, left, names])
+			_left_there[id] = names
+		var before: Array = _left_there[id]
 		_good(names == before, "%s: nobody is there to fight but whom they left, %s: %s" % [id, before, names])
 		_good(both_came or not Game.in_combat(), "%s: no fight" % id)
 		_good(await _swap("foes %s" % _turn(), names) == names, "%s: the same for both" % id)
@@ -365,7 +379,7 @@ func _ferry(home: bool) -> void:
 			_good(true, "over the hollow")
 			await _meet("over the hollow %s" % _turn())
 			return
-	_help(to, "over the hollow")
+	_carry(to, "over the hollow")
 	await _meet("over the hollow %s" % _turn())
 
 ## The rope that they came down by, up again.
