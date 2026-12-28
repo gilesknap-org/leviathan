@@ -105,8 +105,14 @@ func _first() -> void:
 	Story.cutscene_started.connect(func(id: StringName) -> void: seen.append(id))
 	_put(_land(Vector3(0, 25, 80)) if host else _land(Vector3(0, 25, 50)))
 	await _secs(4.0)
-	var asked := told.any(func(t: String) -> bool: return t.begins_with("Wait for"))
-	_good(asked != host, "only whoever is there is told to wait: %s" % [told])
+	var asked := func() -> bool: return told.any(func(t: String) -> bool: return t.begins_with("Wait for"))
+	if host:
+		await _until(func() -> bool: return _pal().global_position.z < 52.0, 20.0)
+	await _meet("the host sees who is there")
+	if not host:
+		await _until(asked, 6.0)                 # by way of the host
+	await _meet("whoever is there has been told")
+	_good(asked.call() != host, "only whoever is there is told to wait: %s, the other one at %s, seen %s" % [told, _pal().global_position, seen])
 	await _meet("one is there")
 	if host:
 		for z in range(79, 54, -1):
@@ -212,7 +218,13 @@ func _come() -> void:
 		await _secs(0.5)
 		r.strike(r.global_position + r.global_basis.y * 0.6, _player)
 	_good(await _ticks_until(func() -> bool: return r.count == 1, 20.0), "one stroke")
-	await _go_and_come(func() -> void: pass)
+	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two at the collar")
+	# What the host is asked at the moment the other is gone: when the goodbye is lost, they are back in the same frame
+	var alone: Array[String] = []
+	Coop.partner_left.connect(func() -> void: alone.append(Game.objective))
+	await _go_and_come(func() -> void:
+		_good(alone.size() == 1 and alone[0] == "Strike again when all nine lamps are lit", "alone at the collar it says: %s" % [alone]))
+	await _asks("If you did not strike first, strike when all nine lamps are lit", "for two again at the collar")
 	r = _level.get("rhythm")
 	var bore: EngineBore = _level.get("bore")
 	_good(await _ticks_until(func() -> bool: return r.active and (not bore._body.is_visible_in_tree() or bore._body.position.y > 5.0), 6.0), "the bore is out and the collar waits, here too")
@@ -223,7 +235,7 @@ func _come() -> void:
 		words.chime.strike(EngineVoice.NOTES.find(note), false, _player if who == 0 else _pal())
 	if host:
 		r.active = false
-		_level.call("_say", &"words")
+		_level.call("_chimes")
 		await _secs(1.0)
 		var hello := Phrases.notes(EngineWords.ORDER[0])
 		for k in hello.size():
@@ -231,8 +243,10 @@ func _come() -> void:
 			await _secs(0.4)
 		_good(await _ticks_until(func() -> bool: return words.busy, 3.0), "HELLO is said")
 	await _go_and_come(func() -> void:
+		_good(alone.size() == 2 and alone[1] == "Play the words on the chimes", "alone at the chimes it says: %s" % [alone])
 		await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 20.0)
 		words.chime.strike(EngineVoice.NOTES.find(Phrases.notes(EngineWords.ORDER[1])[0]), false, _player))
+	await _asks("Play the words on the chimes, taking turns after each note", "for two again at the chimes")
 	words = _level.get("words")
 	# The host rings the next one when it can, which may be after the other is back
 	await _ticks_until(func() -> bool: return words.at == 1 and words.now()[1].size() == 1, 20.0)
@@ -240,6 +254,9 @@ func _come() -> void:
 	var theirs: Array = await _swap("words", words.now())
 	_good(theirs == words.now() and words.at == 1 and words.now()[1].size() == 1, "both are at the same word, after the same note, by the same hand: %s and %s" % [words.now(), theirs])
 	_good(words.is_visible_in_tree() and words.chime.enabled, "with the cards and the irons here")
+
+func _asks(goal: String, when: String) -> void:
+	_good(await _until(func() -> bool: return Game.objective == goal, 4.0), "%s it says: %s" % [when, Game.objective])
 
 ## The guest turns from one iron to the next and presses at once: it is that one that rings, every time.
 func _iron() -> void:
@@ -461,7 +478,7 @@ func _words() -> void:
 		_good(await _ticks_until(func() -> bool: return words.busy or words.at != i, 4.0), "said by both")
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_answered")), 40.0), "she answers")
 	var escape: EngineEscape = _level.get("escape")
-	_good(await _ticks_until(func() -> bool: return escape.running, 12.0), "and it is time to run, here")
+	_good(await _until(func() -> bool: return escape.running, 30.0), "and it is time to run, here")
 
 # ---- the way out -------------------------------------------------------
 
@@ -473,7 +490,7 @@ func _rise() -> void:
 		Game.set_flag(&"l5_answered")
 		_level.call("_say", &"run", 0.0)
 	var escape: EngineEscape = _level.get("escape")
-	_good(await _ticks_until(func() -> bool: return escape.running, 8.0), "it is time to run")
+	_good(await _until(func() -> bool: return escape.running, 8.0), "it is time to run")
 	var ledge := _land(Vector3(-66, 87, -132))
 	_put(ledge)
 	await _meet("on the ledge")
@@ -583,7 +600,7 @@ func _on_the_ledge() -> void:
 		(_level.get_node("Play/DrillDeck") as Checkpoint).activate()
 		_level.call("_nobody_left")
 		_level.call("_say", &"run", 0.0)
-	_good(await _ticks_until(func() -> bool: return (_level.get("escape") as EngineEscape).running, 8.0), "it is time to run")
+	_good(await _until(func() -> bool: return (_level.get("escape") as EngineEscape).running, 8.0), "it is time to run")
 	_put(_land(Vector3(-66, 87, -132)))
 	await _meet("on the ledge")
 
@@ -595,7 +612,7 @@ func _out() -> void:
 			Game.set_flag(&"l5_brood_dead")
 			Game.set_flag(&"l5_answered")
 			_level.call("_say", &"run", 0.0)
-		_good(await _ticks_until(func() -> bool: return escape.running, 8.0), "it is time to run, here")
+		_good(await _until(func() -> bool: return escape.running, 8.0), "it is time to run, here")
 	# One far up, the other still low: the water waits for the lower one
 	_put(escape._path[-1] + Vector3.UP * 0.5 if host else escape._path[1] + Vector3.UP * 0.5)
 	await _meet("apart")
@@ -625,6 +642,15 @@ func _out() -> void:
 	Story.cutscene_started.connect(func(id: StringName) -> void: seen.append(id))
 	await _meet("both are at the rope")
 	if host:
+		# What only this machine has counted
+		Game.stats.kills = 137
+		Game.seconds += 900.0
 		rope.use(_player)
 	_good(await _until(func() -> bool: return seen == [&"cs_ending"], 60.0), "both see the end: %s" % [seen])
 	_good(await _until(func() -> bool: return _level.get_children().any(func(n: Node) -> bool: return n is EngineTally), 90.0), "and what it came to")
+	var mine: Array = _tally()
+	var theirs_: Array = await _swap("tally", mine)
+	_good("137" in mine and mine == theirs_, "the same numbers for both: %s and %s" % [mine, theirs_])
+
+func _tally() -> Array:
+	return _level.find_children("*", "EngineTally", true, false)[0].find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
