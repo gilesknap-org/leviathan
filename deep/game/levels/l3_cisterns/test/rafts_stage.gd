@@ -42,6 +42,8 @@ func _take_over() -> void:
 	# The hollow's breath would blow one away from the raft at its mouth
 	for wind: WindVolume in level.find_children("*", "WindVolume", true, false):
 		wind.process_mode = Node.PROCESS_MODE_DISABLED
+	# Whoever stays by the lake begins the last scene, which takes the controls away
+	(level.get_node("Play/AtLake") as CisternFlag).monitoring = false
 
 func _raft(raft: CisternRaft, ways: PackedStringArray, turn := 0) -> void:
 	for way in ways:

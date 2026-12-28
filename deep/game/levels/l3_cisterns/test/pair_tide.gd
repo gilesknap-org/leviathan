@@ -163,8 +163,7 @@ func _spoiled() -> void:
 	# What is lost on the line just after loading is sent again only seconds later
 	_good(await _ticks_until(func() -> bool: return not Game.flag(&"l3_at_her") and not Game.flag(&"l3_lake"), 20.0), "neither counts as reached")
 	await _meet("not reached")
-	if host:
-		_put((_find("AtHer") as Node3D).global_position)
+	_put((_find("AtHer") as Node3D).global_position + Vector3(0.0 if host else 0.9, 0, 0))
 	_good(await _until(func() -> bool: return bool(Game.flag(&"l3_found")) and not Story.in_cutscene, 60.0), "the scene comes to both")
 	await _meet("found")
 	_put(Vector3(5, 23.5, 90) if host else Vector3(3, 23.5, 90), PI)
