@@ -194,13 +194,19 @@ func _knock() -> void:
 		_good(await _ticks_until(func() -> bool: return not man._knock.enabled or bool(Game.flag(Anselm.OPENED)), 30.0), "somebody opens")
 		_note("heard")
 	_good(await _ticks_until(func() -> bool: return not is_instance_valid(man._wall), 30.0), "the boards are down")
+	await _secs(1.0)
+	_good(_no_sign(man) and man.in_the_way(), "their sign too, and he sits there, solid")
 	_good(await _ticks_until(func() -> bool: return man._figure.talk_point.enabled, 5.0) and not man._knock.enabled and not man._ask.enabled, "there is somebody to talk to, and nothing left to knock at")
+
+func _no_sign(man: Anselm) -> bool:
+	return not man._sign.is_visible_in_tree() or man._sign.get_parent_node_3d().position.y < 0.6
 
 ## After everything has been loaded once more.
 func _ask() -> void:
 	var man := _find("Anselm") as Anselm
+	_good(_no_sign(man) and man.in_the_way(), "no sign without its boards, and he is solid")
 	var talk := man._figure.talk_point
-	_good(await _ticks_until(func() -> bool: return talk.enabled, 5.0) and not man._wall.is_inside_tree() and not man._ask.enabled, "after a load the boards are still down")
+	_good(await _ticks_until(func() -> bool: return talk.enabled, 5.0) and not (is_instance_valid(man._wall) and man._wall.is_inside_tree()) and not man._ask.enabled, "after a load the boards are still down")
 	var heard: Array[StringName] = []
 	Story.line_started.connect(func(id: StringName) -> void: heard.append(id))
 	var to := man._ask.use_point()
@@ -246,7 +252,10 @@ func _ask() -> void:
 		_look(away + Vector3.FORWARD * 5.0)
 		return not man._figure.visible, 8.0), "and then he is gone, for both")
 	await _meet("gone")
-	man._wall.free()
+	await _secs(0.5)
+	_good(not man.in_the_way(), "body and all")
+	if is_instance_valid(man._wall):
+		man._wall.free()
 
 # ---- a fall ------------------------------------------------------------
 
@@ -399,7 +408,7 @@ func _rejoin() -> void:
 	var mine := [ways.up.enabled, ways.calls[0].enabled, ways.calls[1].enabled]
 	_good(await _swap("controls", mine) == mine and mine[0], "the lift's controls answer both alike: %s" % [mine])
 	var man := Game.level.find_child("Anselm", true, false) as Anselm
-	_good(not man._figure.visible and bool(Game.flag(Anselm.SAVED)), "Anselm has gone to the Kettle, for both")
+	_good(not man._figure.visible and not man.in_the_way() and _no_sign(man) and bool(Game.flag(Anselm.SAVED)), "Anselm has gone to the Kettle, for both")
 
 ## Let in while the other rides the lift: onto the landing, not into the shaft. Up from far below, then down.
 func _midride() -> void:

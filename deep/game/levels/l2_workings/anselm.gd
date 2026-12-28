@@ -13,7 +13,8 @@ const OPENED := &"l2_anselm_open"
 @export var feet := 0.0
 
 var _figure: Survivor
-var _planks: Array[MeshInstance3D] = []
+var _planks: Array[Node3D] = []
+var _sign: Node3D
 var _wall := StaticBody3D.new()
 var _knock := Interactable.new()
 var _ask := Interactable.new()
@@ -26,12 +27,12 @@ func _ready() -> void:
 	var stand_in := owner.find_child("AnselmStandIn", true, false) as Node3D if owner else null
 	if stand_in:
 		stand_in.hide()
+	_sign = owner.find_child("AnselmSign", true, false) as Node3D if owner else null
 	_figure = (load("res://people/anselm.tscn") as PackedScene).instantiate()
 	_figure.name = "Himself"
 	_figure.position.y = feet
 	_figure.seated = true              # and knits
 	_figure.can_talk = false
-	_figure.solid = false
 	_figure.stage = &"store"
 	add_child(_figure)
 	_figure.talk_point.position = Vector3(0, 1.3 - feet, -0.5)
@@ -45,6 +46,7 @@ func _ready() -> void:
 	# Told, but still on his crate: a guest who comes in then sees him there until the host says otherwise
 	if Coop.active and (Game.flag(OPENED) or Game.flag(SAVED)):
 		_down = true
+		_sign.hide()
 		return
 	_board_up()
 	_knock.name = "Knock"              # by name: whoever comes back later has not had the boards, and would count otherwise
@@ -84,6 +86,10 @@ func _board_up() -> void:
 		plank.rotation = Vector3(0, 0, deg_to_rad(5.0 * sin(i * 1.7)))
 		add_child(plank)
 		_planks.append(plank)
+	var middle := Build.joint(self, "SignPivot")      # the sign's own origin is the level's
+	middle.global_position = _sign.global_transform * (_sign as MeshInstance3D).get_aabb().get_center()
+	_sign.reparent(middle)
+	_planks.append(middle)                            # nailed on last, so it is the first to go
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(2.8, 2.5, 0.2)
@@ -171,8 +177,16 @@ func load_state(value: Variant) -> void:
 	if value:
 		_go()
 
+## For the tests: whether somebody bumps into him.
+func in_the_way() -> bool:
+	var at := _figure.global_position + Vector3.UP * 1.2
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at - global_basis.z, at + global_basis.z, Layers.WORLD))
+	return hit and _figure.is_ancestor_of(hit.collider)
+
 func _go() -> void:
 	_gone = true
+	if _planks.is_empty():
+		_sign.hide()
 	_ask.enabled = false
 	_figure.talk_point.enabled = false
 	_figure.hide()

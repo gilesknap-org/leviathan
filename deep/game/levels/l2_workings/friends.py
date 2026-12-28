@@ -97,8 +97,9 @@ def build(L):
     m, c = cable_car(); put(m, CAR, -135, "CableCar"); put(c, CAR, -135, "CableCar", True)
     rope = Mesh(); rope.tube("cable_yellow", [np.array(p, float) for p in ((0, 3.95, -4.2), (0, 3.95, -1.6), (0, 4.3, 0.0), (0, 8.2, 5.0), (0, 21.0, 16.0), (0, 25.0, 19.4))], 0.045, 8); put(rope, CAR, -135, "CarCords")
     m, c = hoist(); put(m, HOIST, 0, "Hoist"); put(c, HOIST, 0, "Hoist", True)
-    s = Mesh(); sign(s, "w_kettle", HOIST[0], 3.75, HOIST[2] - 0.7, 0, scale=0.85); q = at(-128, 28.7); sign(s, "n_skyline", q[0], 13.5, q[2], -100, posts=1.7); sign(s, "n_nobody", HIDE[0] + 0.25, 1.62, 51.05, 4)
+    s = Mesh(); sign(s, "w_kettle", HOIST[0], 3.75, HOIST[2] - 0.7, 0, scale=0.85); q = at(-128, 28.7); sign(s, "n_skyline", q[0], 13.5, q[2], -100, posts=1.7);
     L.mesh(s, solid=False, name="FriendSigns")
+    s = Mesh(); sign(s, "n_nobody", HIDE[0] + 0.25, 1.62, 51.05, 4); L.mesh(s, solid=False, name="AnselmSign")      # comes down with his boards
     q = at(-135, 31, 14.1); L.light("caged", *q, reach=8, energy=2.4, color="ffb860"); L.light("fill", *at(-135, 43, 24), reach=16, energy=3.0, color="a9c8e8")
     # Warm, and the only bunting in the mine
     L.light("fill", HOIST[0], 2.0, HOIST[2] - 0.3, reach=5, energy=3.0, color="ffb060"); L.light("fill", HOIST[0], 1.6, HOIST[2] - 1.8, reach=6, energy=1.8, color="ffb060")

@@ -9,8 +9,8 @@ const DECK := 5.43
 ## The cage comes up level with the end of the short deck.
 const CAGE := Vector3(-67.74, 0, 36)
 const SKIP := Vector3(-73.5, 0, 36)
-## Where the hopper's chain hangs: too far from the cage for one to be in both places.
-const CHAIN := Vector3(-77.2, 1.35, 36.6)
+## Where the hopper's chain hangs: too far from the cage for one to be in both places, and in sight of the hatch.
+const CHAIN := Vector3(-75.4, 1.35, 40.2)
 const OVER := 3.35
 ## The hatch in the skip's side, low in the wall, and its lip, seen from the skip. The ore runs out until it lies no higher than the sill.
 const HATCH := Rect2(-0.8, 0.32, 0.5, 0.24)
@@ -188,7 +188,7 @@ func _hatch(rust: Material, steel: Material) -> void:
 	var door := Build.joint(lift.skip, "Hatch", Vector3(HATCH.end.x + 0.03, HATCH.end.y, z + 0.05), Vector3(-6, 24, -38))
 	Build.part(door, Build.block(Vector3(HATCH.size.x + 0.04, HATCH.size.y + 0.05, 0.03), 0.008), rust, Vector3(HATCH.size.x * 0.5, -HATCH.size.y * 0.5, 0))
 	Build.part(door, Build.block(Vector3(HATCH.size.x - 0.06, 0.04, 0.03), 0.008), steel, Vector3(HATCH.size.x * 0.5, -HATCH.size.y * 0.5, 0.025))
-	Build.part(self, Ore.heap(Vector2(0.72, 0.62), 0.0, 0.34, 4), Ore.look(), SPILT)
+	Build.part(self, Ore.heap(Vector2(0.72, 0.62), 0.0, 0.34, 4), Ore.look(), SPILT).create_trimesh_collision()
 	_leak = _stream("Leak", 0.34, 1.25)
 	_pour = _stream("Pour", 0.75, 2.8)
 
@@ -228,13 +228,13 @@ func _hopper() -> void:
 		Build.part(self, Build.block(Vector3(0.14, 2.6, 0.14), 0.01), steel, at + Vector3(s * 0.95, 1.9, 0.4))
 	# The chain: from the hopper's gate along the roof, and down to where a hand gets at it
 	var link := Build.paint("8f9599", 0.9, 0.4)
-	var a := at + Vector3(-1.1, -0.5, 0)
+	var a := at + Vector3(-1.1, -0.5, 0.4)
 	var b := Vector3(CHAIN.x, 7.2, CHAIN.z)
 	var run := Build.joint(self, "ChainRun", (a + b) * 0.5)
 	run.basis = Basis.looking_at(b - a, Vector3.UP)
 	Build.part(run, Build.tube(0.02, 0.02, a.distance_to(b), 6), link, Vector3.ZERO, Vector3(90, 0, 0))
 	Build.part(self, Build.tube(0.13, 0.13, 0.06), steel, b, Vector3(90, 40, 0))
-	Build.part(self, Build.block(Vector3(0.08, 3.0, 0.08), 0.01), steel, b + Vector3(0, 1.4, 0))
+	Build.part(self, Build.block(Vector3(0.08, 3.3, 0.08), 0.01), steel, b + Vector3(0, 1.55, 0))      # up to the rock
 	Build.part(self, Build.tube(0.02, 0.02, b.y - CHAIN.y - 0.1, 6), link, Vector3(CHAIN.x, (b.y + CHAIN.y) * 0.5 + 0.05, CHAIN.z))
 	chain = Interactable.new()
 	chain.name = "HopperChain"
@@ -245,7 +245,7 @@ func _hopper() -> void:
 	Build.part(chain, Build.tube(0.09, 0.09, 0.03), Build.paint("a03224", 0.4, 0.5, 0.2), Vector3.ZERO, Vector3(90, 0, 0))
 	add_child(chain)
 	chain.used.connect(func(p: Player) -> void: lift.ask(&"fill", Pair.slot_of(p)))
-	CoopKit.lamp(self, CHAIN + Vector3(0.5, 0.9, 0.2), "ffd9a0", 4.5, 1.2)
+	CoopKit.lamp(self, CHAIN + Vector3(-0.5, 0.9, 0.2), "ffd9a0", 4.5, 1.2)
 
 ## What is left of the way up: a few treads at the bottom, a stringer that hangs from the top.
 func _broken_stair() -> void:
