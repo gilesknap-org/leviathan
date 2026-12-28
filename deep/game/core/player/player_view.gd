@@ -186,7 +186,7 @@ func take_wheel_input() -> Vector2:
 	var out := _mouse * 0.012
 	_mouse = Vector2.ZERO
 	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down", 0.3)
-	if Controls.pad_active:
+	if player.motor.choosing:
 		var walk := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back", 0.3)
 		stick = walk if walk.length() > stick.length() else stick
 	return stick * 2.0 if stick.length() > 0.4 else out

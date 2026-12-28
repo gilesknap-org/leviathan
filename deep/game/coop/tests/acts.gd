@@ -2656,6 +2656,27 @@ func wheel() -> void:
 	await wait(0.3)
 	_pad_stick(Vector2.ZERO)
 	check(me.global_position.distance_to(was) > 0.3, "and then the stick walks again")
+	# On the run already, and Y held too long for a tap: the same weapon, and no stop
+	for ticks: int in [12, 30]:
+		_stand(Vector3(20, 0.1, 0.6 if host else 1.8))
+		me.view.set_facing(-PI * 0.5)
+		me.arsenal.select(&"rivet_gun")
+		await wait(0.8)
+		await meet("run%d" % ticks)
+		_pad_stick(Vector2.UP)
+		await wait(0.3)
+		check(me.velocity.length() > 2.0, "on the run")
+		var opened := [false]
+		_pad_y(true)
+		for i in ticks:
+			await get_tree().physics_frame
+			opened[0] = opened[0] or me.arsenal.wheel_open
+		_pad_y(false)
+		await wait(0.1)
+		check(opened[0] and me.velocity.length() > 2.0, "Y held for %d ticks on the run: the wheel was open and they run on, %.1f m/s" % [ticks, me.velocity.length()])
+		_pad_stick(Vector2.ZERO)
+		await wait(0.6)
+		check(me.arsenal.current == &"rivet_gun", "with %s in hand" % me.arsenal.current)
 	Controls.pad_active = false
 	await meet("wheel over")
 

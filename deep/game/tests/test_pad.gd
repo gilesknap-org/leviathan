@@ -324,19 +324,19 @@ func _wheel() -> void:
 				_check(arsenal.current == Arsenal.SLOTS[i], "%s took %s" % [what, arsenal.current])
 				_check(_player.global_position.distance_to(from) < 0.02, "%s moved them %.2f m" % [what, _player.global_position.distance_to(from)])
 				_check(Vector2(_player.view.yaw, _player.view.pitch).is_equal_approx(facing), "%s turned them" % what)
-	# On the run: they stop, and stay so until the stick has been let go
-	await _stand(Vector3(-2, 0.05, 17), 0.0)
-	_push(Vector2.UP)
-	await _ticks(20)
-	_check(_player.velocity.length() > 2.0, "the stick does not walk")
+	await _wheel_on_the_run()
+	# On the run, and then turned: they stop, and stay so until the stick has been let go
+	await _run_with(&"rivet_gun")
 	_button(JOY_BUTTON_Y, true)
 	await _ticks(20)
 	Fx.slow_motion(1.0)
+	_push(Vector2.DOWN)
 	await _ticks(20)
 	var at := _player.global_position
 	_button(JOY_BUTTON_Y, false)
 	await _ticks(40)
 	_check(_player.global_position.distance_to(at) < 0.02, "a stick still held over walked off with them %.2f m" % _player.global_position.distance_to(at))
+	_check(arsenal.current == &"breacher", "turned on the run, the stick took %s" % arsenal.current)
 	_push(Vector2.ZERO)
 	await _ticks(3)
 	_push(Vector2.UP)
@@ -349,6 +349,46 @@ func _wheel() -> void:
 	_push(Vector2.ZERO)
 	await _ticks(60)
 	_check(arsenal.current != had, "a tap of Y did not swap")
+
+func _run_with(weapon: StringName) -> void:
+	_push(Vector2.ZERO)
+	await _stand(Vector3(-2, 0.05, 17), 0.0)
+	_player.arsenal.select(weapon)
+	await _ticks(60)
+	_push(Vector2.UP)
+	await _ticks(20)
+	_check(_player.velocity.length() > 2.0, "the stick does not walk")
+
+## A stick that is over before the wheel opens walks on and chooses nothing, however long Y is held, and leaves the choice to the right one.
+func _wheel_on_the_run() -> void:
+	var arsenal := _player.arsenal
+	for held: int in [10, 11, 30]:
+		await _run_with(&"rivet_gun")
+		_button(JOY_BUTTON_Y, true)
+		await _ticks(held)
+		var opened := arsenal.wheel_open
+		_check(opened or held < 30, "the wheel did not open on the run")
+		Fx.slow_motion(1.0)
+		_button(JOY_BUTTON_Y, false)
+		await _ticks(5)
+		_check(_player.velocity.length() > 2.0, "Y held for %d ticks on the run stopped them" % held)
+		_push(Vector2.ZERO)
+		await _ticks(60)
+		if opened:
+			_check(arsenal.current == &"rivet_gun", "Y held for %d ticks on the run took %s" % [held, arsenal.current])
+	await _run_with(&"rivet_gun")
+	_button(JOY_BUTTON_Y, true)
+	await _ticks(20)
+	Fx.slow_motion(1.0)
+	_push(Vector2.LEFT * 0.7, true)
+	await _ticks(10)
+	_push(Vector2.ZERO, true)
+	_button(JOY_BUTTON_Y, false)
+	await _ticks(20)
+	_check(_player.velocity.length() > 2.0, "choosing with the right stick stopped the run")
+	_push(Vector2.ZERO)
+	await _ticks(60)
+	_check(arsenal.current == &"arc_lance", "on the run the right stick took %s" % arsenal.current)
 
 ## On the rungs the stick chooses as well, and takes them nowhere.
 func _wheel_on_ladder() -> void:
