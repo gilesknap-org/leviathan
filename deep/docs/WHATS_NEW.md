@@ -8,7 +8,7 @@ To play together, both computers need Build 12. Look for Build 12 in the bottom 
 - **Walk back.** Return to places you’ve already visited. They are as you left them. A few drops only go one way.
 - **All roads lead to the Kettle.** The lift goes up to Station Nine and the stairs lead to Halden Heights. The cable car down to the Workings costs three tokens.
 - **A new Standard.** Story is unchanged. Standard is now a little easier. Nightmare is what Standard used to be. You can change the difficulty at any time in the pause menu. With two players, only the host can.
-- **Back on your feet.** On Story and Standard you come back with at least 75 health, one injector and 40 rivets.
+- **Back on your feet.** If you die on Story or Standard, you come back with at least 75 health, one injector and 40 rivets.
 - **Clues you can look up.** The journal has a Hints page with your buttons and Tully’s clues. To hear Tully’s last clue again, press T or hold View on the controller.
 
 ## For two players
