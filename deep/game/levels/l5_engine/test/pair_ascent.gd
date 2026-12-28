@@ -106,7 +106,11 @@ func _leg(title: String, to: Vector3) -> void:
 	_hands(true)
 	_bot.active = true
 	_legs._blocked = false
-	await _legs._step([title, to, "", ""])
+	for i in 3:
+		await _legs._step([title, to, "", ""])
+		# There, and over the edge the moment after: up again
+		if _legs._blocked or _legs.fight.running or _player.global_position.distance_to(to) <= 4.0:
+			break
 	if _legs._blocked or _player.global_position.distance_to(to) > 4.0 and not _legs.fight.running:
 		_carry(to, title)
 	_bot.goal = Vector3.INF
