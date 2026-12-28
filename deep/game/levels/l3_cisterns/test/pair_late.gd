@@ -2,6 +2,10 @@ extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # What goes wrong between two in the Cisterns when one of them comes late, stands elsewhere, or reaches for the same thing.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip   or grab, rest, pump, her, stand, awake, joined by +
 
+# A word lost while the level loads is sent again only much later, and all that follows waits for it: at worst as long as the network
+# keeps a line at all (CoopLink.PATIENCE). What is wrong after that is wrong for good.
+const LATE := CoopLink.PATIENCE.x / 1000.0
+
 var _port := 0
 
 func play(args: PackedStringArray) -> void:
@@ -25,13 +29,11 @@ func _strip() -> void:
 	if host:
 		pegs.pick(one, _player)
 	if not host:
-		# What is lost on the line just after loading is sent again only seconds later
-		_good(await _ticks_until(func() -> bool: return not one.is_visible_in_tree(), 20.0), "what the other has is not there to be taken")
+		_good(await _ticks_until(func() -> bool: return not one.is_visible_in_tree(), LATE), "what the other has is not there to be taken")
 	await _meet("one has it")
 	if host:
 		pegs.put(one.value)
-	await _secs(0.6)
-	_good(one.is_visible_in_tree() and pegs.held == null, "hung back it is there again")
+	_good(await _ticks_until(func() -> bool: return one.is_visible_in_tree() and pegs.held == null, LATE), "hung back it is there again")
 	# Both in the same moment
 	var theirs: float = await _swap("ready", Coop.clock())
 	var when := maxf(theirs, Coop.clock()) + 0.6
@@ -40,10 +42,16 @@ func _strip() -> void:
 	await _secs(0.8)
 	var has := pegs.held == two
 	var other: bool = await _swap("has", has)
+	for turn in int(LATE):
+		if has != other:
+			break
+		await _secs(1.0)
+		has = pegs.held == two
+		other = await _swap("has%d" % turn, has)
 	_good(has != other, "one of the two has it: %s here, %s there" % [has, other])
 	if has:
 		pegs.put(6)
-	await _secs(0.8)
+	await _ticks_until(func() -> bool: return two.value == 6 and two.is_visible_in_tree(), LATE)
 	var there: int = await _swap("hangs", two.value)
 	_good(two.value == 6 and there == 6 and two.is_visible_in_tree(), "and where it is hung it hangs for both: %d and %d" % [two.value, there])
 	# The guest's own hand is not forgotten
@@ -52,18 +60,20 @@ func _strip() -> void:
 		await _secs(0.3)
 		pegs.put(5)
 	await _secs(1.0)
+	await _ticks_until(func() -> bool: return one.value == 5, LATE)
 	there = await _swap("last", one.value)
-	_good(one.value == 5 and there == 5, "what the guest hangs stays: %d and %d" % [one.value, there])
+	# Until the host has heard of it, its older word may hang the strip back here for a while
+	_good(await _ticks_until(func() -> bool: return one.value == 5, LATE) and there == 5, "what the guest hangs stays: %d and %d" % [one.value, there])
 	# Whoever goes out of the room with one in the hand has hung it back
 	if not host:
 		pegs.pick(two, _player)
-	await _secs(0.6)
 	if host:
-		_good(not two.is_visible_in_tree(), "gone here too while the guest has it")
-	else:
+		_good(await _ticks_until(func() -> bool: return not two.is_visible_in_tree(), LATE), "gone here too while the guest has it")
+	await _meet("gone")
+	if not host:
 		_put(p.to_global(Vector3(0.5, 0.1, 6.0)))
 	await _secs(1.0)
-	_good(two.is_visible_in_tree() and two.value == 6, "left behind it hangs where it was")
+	_good(await _ticks_until(func() -> bool: return two.is_visible_in_tree() and two.value == 6, LATE), "left behind it hangs where it was")
 
 ## Both reach for the same strip in the same moment, ten times. The host hangs it back before the news of the guest's hand is there,
 ## and the guest, who still holds it, has to give it back: once all is quiet no strip is missing on either side.
@@ -85,7 +95,7 @@ func _grab() -> void:
 		if p.pegs.held:
 			p.pegs.put(it.value)
 		await _meet("grabbed%d" % turn)
-		if not await _ticks_until(func() -> bool: return p.pegs.theirs == null and it.is_visible_in_tree(), 12.0):
+		if not await _ticks_until(func() -> bool: return p.pegs.theirs == null and it.is_visible_in_tree(), LATE):
 			gone += 1
 			p.pegs.they_drop()
 	_good(gone == 0, "after ten grabs at once nothing is missing: %d were" % gone)
