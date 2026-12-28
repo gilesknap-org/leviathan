@@ -5,7 +5,6 @@ extends SceneTree
 
 const STATION := [["canteen", 4.8, 0, -37.5, 0, -25], ["shop", 31.8, 0, -27.6, 90, 40],
 		["pump", 34, -4, -73.0, 0, 150]]
-const RS := RenderingServer
 var cam := Camera3D.new()
 var actor: Node3D
 var player: AnimationPlayer
@@ -41,8 +40,8 @@ func _run() -> void:
 	cam.fov = 74
 	rid = root.get_viewport_rid()
 	await process_frame
-	RS.viewport_set_measure_render_time(rid, true)
-	print("CAPTURE ", root.size, " scale ", root.scaling_3d_scale, " High ", RS.get_video_adapter_name())
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	print("CAPTURE ", root.size, " scale ", root.scaling_3d_scale, " High ", RenderingServer.get_video_adapter_name())
 	var base := "res://models/creatures/" + creature
 	info = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	height = info.height
@@ -74,9 +73,9 @@ func _pose(clip: String, fraction: float) -> void:
 
 func _save(label: String) -> void:
 	for i in 4:
-		RS.force_draw(false, 1./60)
+		RenderingServer.force_draw(false, 1./60)
 	await process_frame
-	await RS.frame_post_draw
+	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	if img.save_jpg(out.path_join(label + ".jpg"), .97) != OK:
 		push_error("Could not save " + label)
@@ -147,16 +146,16 @@ func _studio() -> void:
 func _measure(label: String, field: bool) -> void:
 	await process_frame
 	for i in (85 if field else 12):
-		RS.force_draw(false, .011)
+		RenderingServer.force_draw(false, .011)
 	var times: Array[float] = []
 	for i in (55 if field else 9):
-		RS.force_draw(false, .011)
-		times.append(RS.viewport_get_measured_render_time_gpu(rid))
+		RenderingServer.force_draw(false, .011)
+		times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 	times.sort()
 	print("BENCH %s gpu %.3f ms | %d prim | %d draws | texture %.2f MiB | video %.2f MiB" %
-		[label, times[times.size()/2], RS.get_rendering_info(RS.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
-		RS.get_rendering_info(RS.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-		RS.get_rendering_info(RS.RENDERING_INFO_TEXTURE_MEM_USED)/1048576., RS.get_rendering_info(RS.RENDERING_INFO_VIDEO_MEM_USED)/1048576.])
+		[label, times[times.size()/2], RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)/1048576., RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)/1048576.])
 
 func _location(level_id: String, sites: Array) -> void:
 	var level := (load("res://levels/%s/%s.tscn" % [level_id, level_id]) as PackedScene).instantiate()
@@ -167,9 +166,13 @@ func _location(level_id: String, sites: Array) -> void:
 	current_scene = level
 	await process_frame
 	Quality.set_tier(Quality.HIGH, self)
-	RS.viewport_set_measure_render_time(rid, true)
+	RenderingServer.viewport_set_measure_render_time(rid, true)
 	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
 		layer.hide()
+	# Resolve these after startup. Both scripts refer to game autoloads.
+	var hands: Script = load("res://core/weapons/weapon_hands.gd")
+	var view: Script = load("res://core/player/player_view.gd")
+	var near: float = view.LAMP_NEAR
 	var lamp := SpotLight3D.new()
 	lamp.position = Vector3(.16, -.14, -.05)
 	lamp.light_color = Color("ffe9c8")
@@ -181,7 +184,7 @@ func _location(level_id: String, sites: Array) -> void:
 	lamp.shadow_enabled = true
 	lamp.shadow_bias = .04
 	lamp.light_volumetric_fog_energy = .35
-	lamp.light_cull_mask = 0xFFFFF & ~WeaponHands.LAYER
+	lamp.light_cull_mask = 0xFFFFF & ~hands.LAYER
 	cam.add_child(lamp)
 	for site: Array in sites:
 		actor.position = Vector3(site[1],site[2],site[3])
@@ -195,9 +198,9 @@ func _location(level_id: String, sites: Array) -> void:
 		for i in 75:
 			await process_frame
 		level.process_mode = Node.PROCESS_MODE_DISABLED
-		var wall := PhysicsRayQueryParameters3D.create(cam.position, cam.position - cam.basis.z * PlayerView.LAMP_NEAR, Layers.WORLD)
+		var wall := PhysicsRayQueryParameters3D.create(cam.position, cam.position - cam.basis.z * near, Layers.WORLD)
 		var hit := cam.get_world_3d().direct_space_state.intersect_ray(wall)
-		lamp.light_energy = 5.5 * (lerpf(.22, 1., cam.position.distance_to(hit.position)/PlayerView.LAMP_NEAR) if hit else 1.)
+		lamp.light_energy = 5.5 * (lerpf(.22, 1., cam.position.distance_to(hit.position)/near) if hit else 1.)
 		for on in [false, true]:
 			lamp.visible = on
 			if mode != "bench":

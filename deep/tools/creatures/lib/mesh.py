@@ -1,6 +1,7 @@
 """From sculpted Parts to a game mesh: high-poly objects, decimation, UV charts, baking."""
 import heapq
 import math
+import os
 import numpy as np
 import bpy
 from . import look
@@ -383,11 +384,24 @@ def join(obs, name):
 
 # Baking -----------------------------------------------------------------------
 
+def bake_device(sc):
+    sc.cycles.device = "CPU"
+    if os.environ.get("CREATURE_CUDA") == "1":
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "CUDA"
+        prefs.refresh_devices()
+        for device in prefs.devices:
+            device.use = device.type == "CUDA"
+            if device.use:
+                print("Bake on", device.name, flush=True)
+                sc.cycles.device = "GPU"
+
+
 def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, only=None):
     """Bake normal, albedo, ORM and emission. Returns {channel: numpy image}."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    bake_device(sc)
     sc.cycles.use_denoising = False
     sc.render.bake.use_selected_to_active = True
     sc.render.bake.cage_extrusion = extrude
@@ -443,6 +457,7 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
 def bake_ao(low, others, size, distance=0.3, samples=48):
     """Soft occlusion of the assembled model, into low's UVs."""
     sc = bpy.context.scene
+    bake_device(sc)
     sc.world = sc.world or bpy.data.worlds.new("w")
     sc.world.light_settings.distance = distance
     sc.render.bake.use_selected_to_active = False
