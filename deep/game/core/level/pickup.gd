@@ -59,6 +59,10 @@ static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> 
 
 func _ready() -> void:
 	super()
+	# Not with every step: a guest's pickups take none
+	if not_on_nightmare:
+		Game.difficulty_changed.connect(_show_or_not)
+		_show_or_not()
 	if not dropped:
 		add_to_group(&"persistent")
 	if kind in ["weapon"] and Game.loadout.has_weapon(item) or kind == "key" and item in Game.loadout.keys:
@@ -75,6 +79,9 @@ func _ready() -> void:
 	if StringName(kind) in AUTO:
 		remove_from_group(&"interactable")
 
+func _show_or_not() -> void:
+	visible = Game.difficulty != Tuning.NIGHTMARE
+
 func save_key() -> String:
 	return Persistent.key(self)
 
@@ -88,10 +95,8 @@ func load_state(value: Variant) -> void:
 		queue_free()
 
 func _physics_process(delta: float) -> void:
-	if not_on_nightmare:
-		visible = Game.difficulty != Tuning.NIGHTMARE
-		if not visible:
-			return
+	if not_on_nightmare and not visible:
+		return
 	_refused -= delta
 	if StringName(kind) not in AUTO or _refused > 0.0:
 		return

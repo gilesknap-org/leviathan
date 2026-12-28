@@ -175,6 +175,7 @@ SAVE=$SAVES headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=up+pieces+climb+copy+death+rejoin+alone+kill+down+again
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=car
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=half+down
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_supplies.gd delay=40 loss=2 most=300 rooms=all
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_left.gd delay=40 loss=2 most=200 rooms=car
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_lever.gd delay=40 loss=2 most=300 rooms=l2_workings
 headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_lever.gd delay=40 loss=2 most=300 rooms=l5_engine
