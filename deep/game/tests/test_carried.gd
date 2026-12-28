@@ -99,6 +99,7 @@ func _workings() -> void:
 	bright(1.0, "just found")
 	later(Carried.NEWS)
 	bright(Carried.QUIET, "a while later")
+	await _drawn()
 	var foe := Node.new()
 	add_child(foe)
 	Game.enter_combat(foe)
@@ -134,6 +135,41 @@ func _workings() -> void:
 	later(1.0)
 	bright(0.0, "loaded with all fitted")
 	await close()
+
+## How often it is drawn in a few pictures.
+func drawn() -> int:
+	var before := Carried.painted
+	for i in 4:
+		await get_tree().process_frame
+	return Carried.painted - before
+
+## It is drawn, on the map as well; when nothing changes it is let be, and what changes how it looks draws it again.
+func _drawn() -> void:
+	await drawn()
+	check(await drawn() == 0, "it is drawn again though nothing has changed")
+	var big := Settings.num(&"hud_size")
+	Settings.put(&"hud_size", 1.7)
+	check(await drawn() == 1, "another size does not draw it again")
+	Settings.put(&"hud_size", big)
+	await drawn()
+	var window := get_window()
+	var was := window.size
+	window.size = was + Vector2i(0, 200)
+	check(await drawn() > 0, "another window does not draw it again")
+	window.size = was
+	await drawn()
+	Settings.device_changed.emit()
+	check(await drawn() <= 1, "another device keeps drawing it")
+	place.player.sensed.emit(Vector3.INF, 0.0)
+	check(await drawn() > 0, "it is not drawn as it grows brighter")
+	later(Carried.NEWS + 1.0)
+	await drawn()
+	var hud: Hud = place.hud
+	hud.open_screen("res://ui/notebook.gd", {page = Notebook.MAP})
+	check(await drawn() > 0, "the map does not draw it")
+	hud._open.close()
+	await drawn()
+	bright(Carried.QUIET, "after the map")
 
 func _tokens() -> void:
 	await open("heights")

@@ -26,6 +26,9 @@ const QUIET := 0.65
 const COIN := Color("ffd27a")
 const DARK := Color("1b1f24")
 
+## How often anything was drawn, here or on the map: for the tests.
+static var painted := 0
+
 var player: Player
 
 var _kind := {}
@@ -40,8 +43,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
+func _ready() -> void:
+	get_viewport().size_changed.connect(queue_redraw)
+
 func setup(owner_player: Player) -> void:
 	player = owner_player
+	Settings.changed.connect(queue_redraw.unbind(1))
 	# Whoever asks what there is to do is shown this too
 	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _news = maxf(_news, NEWS))
 
@@ -80,7 +87,10 @@ func _process(delta: float) -> void:
 		return
 	var kind := here()
 	var now := states(kind)
+	var was := _alpha
+	var moves := _lit.any(func(l: float) -> bool: return l > 0.0)
 	if now != _now or kind != _kind:
+		moves = true
 		_lit.resize(now.size())
 		for i in now.size():
 			if _begun and now[i] != (_now[i] if i < _now.size() else MISSING):
@@ -99,7 +109,9 @@ func _process(delta: float) -> void:
 		want = 1.0 if _news > 0.0 else 0.0 if over(_kind) else QUIET
 	_alpha = move_toward(_alpha, want, delta * 2.5)
 	visible = _alpha > 0.0 and player.alive
-	queue_redraw()
+	# It stands still most of the time, and drawing it takes five times as long as all the rest of the corners
+	if moves or _alpha != was:
+		queue_redraw()
 
 func _draw() -> void:
 	if _kind:
@@ -116,6 +128,7 @@ static func wide(now: Array[int]) -> float:
 
 ## Draw it with its lower left corner at `at`. `lit`: how much each one stands out, 0 to 1. `paper`: in ink, for the map.
 static func paint(on: CanvasItem, kind: Dictionary, now: Array[int], at: Vector2, big: float, a := 1.0, lit: Array[float] = [], paper := false) -> void:
+	painted += 1
 	var most := 0.0
 	for i in now.size():
 		var stands_out := ease(lit[i], 0.6) if i < lit.size() else 0.0
