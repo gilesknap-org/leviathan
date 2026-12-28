@@ -150,7 +150,8 @@ var passing := false
 
 ## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
 func cutscene(id: StringName, seen := false) -> void:
-	if Coop.guest and not Coop.telling:
+	# Only the host's word begins one there, not what a level's script makes of a flag that has come from the host
+	if Coop.guest and not Coop.tale.showing:
 		await Coop.tale.scene(id)
 		return
 	if in_cutscene:

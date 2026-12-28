@@ -4,8 +4,8 @@ extends RefCounted
 
 ## The cable is out: nothing arrives, and nobody is told so.
 var pulled := false
-## What the host sends for certain is lost, and only that, as if it hung behind a packet that got lost.
-var mute := false
+## What the host (1) or the guest (0) sends for certain is lost, and only that, as if it hung behind a packet that got lost.
+var mute := -1
 var carried := 0
 var dropped := 0
 
@@ -39,7 +39,7 @@ func pump() -> void:
 			var from: PacketPeerUDP = link[way]
 			while from.get_available_packet_count() > 0:
 				var packet := from.get_packet()
-				if pulled or mute and way == 1 and _has_words(packet) or _dice.randf() < _loss:
+				if pulled or way == mute and _has_words(packet) or _dice.randf() < _loss:
 					dropped += 1
 					continue
 				_going.append([now + _delay + _dice.randf() * _jitter, link[1 - way], packet])

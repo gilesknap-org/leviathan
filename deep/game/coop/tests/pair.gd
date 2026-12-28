@@ -13,6 +13,8 @@ extends SceneTree
 #   ... -- level=heights only=stairs  the two up the staff stairs again after it all, and down
 #   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
 #   ... -- level=heights only=tokens_host  its three tokens won by the host and taken by the guest; tokens_guest the other way about
+#   ... -- level=l1_station only=power  its main switch, whose scene hangs on a flag
+#   ... -- level=l1_station only=early  the guest's answers hang as the level begins: no breaker may be thrown before the host's side listens
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 #   ... -- level=l1_station only=first  what each has in the first seconds of a level: the objective, the enemies, the scene
 # delay is milliseconds each way; loss is per cent of packets, each way. Which ones get lost is drawn from `dice`: the same
@@ -23,7 +25,7 @@ extends SceneTree
 # three pictures take so long together, as with a card that takes its time over them.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", car = "cable_down", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", stairs = "stairs", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
+const ONLY := {end = "way_out", car = "cable_down", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", stairs = "stairs", ending = "ending", first = "first", power = "power", early = "early", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "hang", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
@@ -63,7 +65,7 @@ func _run() -> void:
 	var again := -1
 	while Time.get_ticks_msec() - started < options.longest * 1000.0:
 		line.pulled = FileAccess.file_exists(folder.path_join("cable_out"))
-		line.mute = FileAccess.file_exists(folder.path_join("words_out"))
+		line.mute = 1 if FileAccess.file_exists(folder.path_join("words_out")) else 0 if FileAccess.file_exists(folder.path_join("answers_out")) else -1
 		line.pump()
 		OS.delay_usec(500)
 		if again < 0 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(guest):

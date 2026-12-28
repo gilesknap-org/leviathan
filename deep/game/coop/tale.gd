@@ -34,6 +34,8 @@ var _open := false
 var _met := false
 ## Host: the guest has all it was told on its arrival.
 var _knows := false
+## The host's level is running, or was as this one came.
+var _goes := false
 var _next := {}
 var _copy := {}
 var _alone := 0.0
@@ -49,6 +51,9 @@ var _heard: Array[Callable] = []
 var _alone_now := false
 var _scene := &""
 var _over := &""
+var _over_at := 0
+## Guest: this very moment the host's word begins a scene.
+var showing := false
 ## Host: how many scenes there have been; guest: the last of them it has begun. And for how long it is so.
 var _shown := 0
 var _since := 0.0
@@ -326,11 +331,13 @@ func _on_entering(_id: StringName) -> void:
 	_open = false
 	_met = false
 	_knows = false
+	_goes = false
 	_done = false
 	_their_done = false
 	_resting = false
 	_home = false
 	_scene = &""
+	_over = &""
 	_layered = false
 	_begun = false
 	_early = {}
@@ -453,9 +460,12 @@ func _welcome() -> void:
 		if _resting:
 			_rest.rpc_id(Coop.link.other, epoch)
 	_told.rpc_id(Coop.link.other, epoch)
+	if _goes:
+		_go_on.rpc_id(Coop.link.other, epoch)
 	readied.emit()
 
-## Guest: everything said on its arrival has come. The host's level begins only then, or its first scene would run without the guest.
+## Guest: everything said on its arrival has come. The host's level begins only then, or its first scene would run without the guest;
+## and the guest's only after the host's, or what is done here would come before anything there listens.
 @rpc("authority", "call_remote", "reliable")
 func _told(at: int) -> void:
 	if at == epoch:
@@ -466,9 +476,14 @@ func _heard_all(at: int) -> void:
 	if Coop.link.heard() and not Coop.guest and at == epoch and _met:
 		_knows = true
 
+@rpc("authority", "call_remote", "reliable")
+func _go_on(at: int) -> void:
+	if at == epoch:
+		_goes = true
+
 ## Still waiting for the other before the level begins.
 func _awaits() -> bool:
-	return Coop.active and Coop.link.other != 0 and not (settled() and (Coop.guest or _knows))
+	return Coop.active and Coop.link.other != 0 and not (settled() and (_goes if Coop.guest else _knows))
 
 @rpc("authority", "call_remote", "reliable")
 func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) -> void:
@@ -504,6 +519,11 @@ func gather() -> void:
 			get_tree().paused = true
 		left -= get_process_delta_time()
 		await get_tree().process_frame
+	if _leads() and is_instance_valid(level):
+		_goes = true
+		_since = 0.0
+		if _talks():
+			_go_on.rpc_id(Coop.link.other, epoch)
 	if holds and is_instance_valid(level):
 		level.hud.process_mode = Node.PROCESS_MODE_INHERIT
 		# A guest may be let in by the opening scene
@@ -724,26 +744,29 @@ func _play_scene(at: int, count: int, id: StringName, seen: bool) -> void:
 		return
 	_shown = count
 	Coop.telling = true
+	showing = true
 	Story.cutscene(id, seen)
+	showing = false
 	Coop.telling = false
 
 func _on_scene_over(id: StringName) -> void:
 	_scene = &""
 	_over = id
+	_over_at = Time.get_ticks_msec()
 	_since = 0.0
 	if _talks():
-		_end_scene.rpc_id(Coop.link.other, epoch, id)
+		_end_scene.rpc_id(Coop.link.other, epoch, _shown)
 
 @rpc("authority", "call_remote", "reliable")
-func _end_scene(at: int, id: StringName) -> void:
-	if at == epoch and Story.in_cutscene and _scene == id:
+func _end_scene(at: int, count: int) -> void:
+	if at == epoch and Story.in_cutscene and count == _shown:
 		Story.end_cutscene()
 
-## What plays now, or that nothing does. It gets lost at times, but never hangs: the next one comes at once.
+## What plays now, or that nothing does, and that the level has begun. It gets lost at times, but never hangs: the next one comes at once.
 func _say_scene(delta: float) -> void:
 	_since += delta
 	_word -= delta
-	if _shown and _since > AGAIN.after and (_scene or _since < AGAIN.over) and _word <= 0.0:
+	if _goes and _since > AGAIN.after and (_scene or _since < AGAIN.over) and _word <= 0.0:
 		_word = AGAIN.every
 		_scene_now.rpc_id(Coop.link.other, epoch, _shown, _scene)
 
@@ -751,15 +774,18 @@ func _say_scene(delta: float) -> void:
 func _scene_now(at: int, count: int, id: StringName) -> void:
 	if not here(at) or not _met or count < _shown:
 		return
+	_goes = true
+	# The count of one that is over and never came is not taken: it comes yet, and leaves everything where it belongs
 	if Story.in_cutscene and (not id or count > _shown):
 		Story.end_cutscene()
 	if id:
 		_play_scene(at, count, id, false)
 
-## On the guest, a level script that asks for a scene waits for the host's.
+## On the guest, a level script that asks for a scene waits for the host's. It may just have ended; what ended long ago was an earlier
+## showing: some are shown twice.
 func scene(id: StringName) -> void:
 	var left := 3.0
-	while left > 0.0 and _scene != id and _over != id:
+	while left > 0.0 and _scene != id and not (_over == id and Time.get_ticks_msec() - _over_at < 5000):
 		left -= get_process_delta_time()
 		await get_tree().process_frame
 	while _scene == id and Story.in_cutscene:
