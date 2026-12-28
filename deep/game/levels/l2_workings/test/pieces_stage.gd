@@ -151,24 +151,55 @@ func _friends() -> void:
 	_say(anselm._knock.prompt(player).begins_with("Somebody"), "Anselm: " + anselm._knock.prompt(player))
 	Game.set_flag(Anselm.QUIET)
 	anselm._knock.use(player)
+	var man := anselm._figure
 	for i in 60 * 40:
-		if anselm._ask.enabled:
+		if man.talk_point.enabled:
 			break
 		await get_tree().physics_frame
 	await _frames(30)         # the last of them is still falling when he can be spoken to
-	_say(anselm._ask.enabled and anselm._planks.all(func(p: Node3D) -> bool: return p.position.y < 0.6), "he takes the boards down: " + anselm._ask.prompt(player))
-	_say(anselm._figure.body.playing() == &"work", "he sits and knits: " + anselm._figure.body.playing())
-	_say((anselm.to_global(anselm.boards) - anselm._figure.global_position).normalized().dot(-anselm._figure.global_basis.z) > 0.9, "and faces the way in")
+	_say(man.talk_point.enabled and anselm._planks.all(func(p: Node3D) -> bool: return p.position.y < 0.6), "he takes the boards down: " + man.talk_point.prompt(player))
+	_say(man.body.playing() == &"work", "he sits and knits: " + man.body.playing())
+	_say((anselm.to_global(anselm.boards) - man.global_position).normalized().dot(-man.global_basis.z) > 0.9, "and faces the way in")
+	var front := anselm.to_global(Vector3(0, 0.1, -1.7))
+	var turned := anselm.global_transform.basis.rotated(Vector3.UP, PI)
+	player.place(Transform3D(turned, front))
+	await _frames(20)
+	var heard := []
+	Story.line_started.connect(func(id: StringName) -> void: heard.append(id))
+	_say(not anselm._ask.enabled and player.interact.target == man.talk_point, "the first press is to talk to him: %s" % player.interact.target)
+	man.talk_point.use(player)
+	await _frames(90)
+	_say(Chat.busy() and man.body.playing() == &"work" and man.gaze != null and not anselm._ask.enabled, "he looks up and knits on")
+	await _said()
+	_say(heard == [&"ans_08", &"ans_09"], "he says who he is: %s" % [heard])
+	_say(anselm._ask.enabled and not man.talk_point.enabled and player.interact.target == anselm._ask, "the second press is to " + anselm._ask.prompt(player))
 	var before := level.find_children("*", "Pickup", true, false).size()
 	anselm._ask.use(player)
-	await _frames(5)
+	await _frames(60)
+	_say(level.find_children("*", "Pickup", true, false).size() == before, "his presents wait for his answer")
+	await _said()
 	_say(bool(Game.flag(Anselm.SAVED)) and level.find_children("*", "Pickup", true, false).size() >= before + 4, "he leaves four presents")
+	_say(man.talk_point.enabled and not anselm._ask.enabled and man.visible and man.body.playing() == &"work", "he finishes his row, and can be talked to")
+	man.talk_point.use(player)
+	await _frames(30)
+	await _said()
+	_say(heard == [&"ans_08", &"ans_09", &"ans_11", &"ans_12", &"ans_10"] and not man.talk_point.enabled, "once more: %s" % [heard])
 	await _frames(120)
-	_say(not anselm._figure.visible, "and is gone when nobody looks")
+	_say(man.visible, "he stays while somebody is near")
+	player.place(Transform3D(anselm.global_transform.basis, anselm.to_global(Vector3(0, 0.1, -9.0))))
+	await _frames(120)
+	_say(not man.visible, "and is gone when nobody looks")
 	await _open()
 	anselm = level.get_node("Play/Anselm") as Anselm
 	await _frames(5)
 	_say(not anselm._figure.visible and anselm._planks.is_empty(), "still gone after loading, boards and all")
+
+func _said() -> void:
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if not Chat.busy():
+			break
+	await _frames(20)
 
 func _hidden() -> void:
 	Game.loadout.give_weapon(&"grapple") if Game.loadout.has_method(&"give_weapon") else Game.loadout.weapons.append(&"grapple")

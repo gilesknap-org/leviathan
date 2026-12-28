@@ -83,7 +83,7 @@ Both load `res://puzzles/<id>/<id>.tscn` when it exists; until then a stand-in w
 
 - **The hoist to the Kettle** stands beside the safe room at (2.1, 0, 39.7): `KettleHoist`, an `Interactable` that says "Out of order" until flag `kettle_hoist` is set. Nothing on this branch sets it: the Kettle has to. Connect its `used` signal to change level.
 - **Anselm** hides behind boards in the south wall of the timber store, (-65.6, 0, 54.6). A thread of red wool leads there. Once the store is quiet (`l2_store_quiet`) he can be knocked up:
-  he speaks (`chatter.anselm.found`, ans_01), the boards come down, and he can be sent to the Kettle: flag `saved_anselm`. He leaves 3 amber, an injector, 8 shells and 24 rivets.
+  he speaks (`chatter.anselm.found`, ans_01), the boards come down, and he sits and knits. The first press talks to him (`store`), the second tells him of the Kettle (`tell`, flag `saved_anselm`): with his answer come 3 amber, an injector, 8 shells and 24 rivets. Whoever stays can talk to him once more (`told`); he goes when nobody is near or watching.
   His model is loaded from `res://models/people/anselm.glb` when it exists; until then a stand-in sits there.
 - **Keepsakes:** the basket of wool, `keep_wool`, in *Behind the fall*; the dominoes, `keep_dominoes`, in *Night shift*.
 
