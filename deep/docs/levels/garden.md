@@ -58,7 +58,7 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 
 - Hands are down. They come up when the last fight starts and go down again after it.
 - Nobody is hurt by falling: in the hollow the air bears you up, and there is a way back on foot from its floor.
-- The strider sets off when somebody has stood on its back for a second and a half, waits at either end, and comes back for whoever is at the other one.
+- The strider sets off when somebody has stood on its back for a second and a half, waits at either end (whoever has ridden may stay aboard: only stepping off and on again asks for the way back), and comes back for whoever is at the other one.
 - For two players: every way is wide enough for two, nothing divides them, the strider's back is 6 m across.
 - Nothing hangs in the air (`docs/FLOATING.md`). Lamps hang on threads, and every thread goes up to the roof above itself (`gdress.bunch`); a flower's head sits on its stalk; a plant with several stems
   has them reach well below its origin, for slopes. In `afloat.json`, `grown` names the plants that grow out of walls and roofs: they are held at the foot. The picnic basket does hang, a hand's breadth
@@ -86,6 +86,9 @@ Each healed cut saves the game at the last checkpoint, and how the two flowers s
 - The pebble in `cs_garden` is brought by one of the wardens' young; that belongs to the scene, not to the level.
 - Biscuit follows from the start (the level brings it, whatever happened before), points at the cuts and sniffs at what sings.
 - `lift.gdshader` lies over every baked animal here: without it they stand black among plants that glow.
+
+**Rebuild it only if you must:** the stored build data is older than the planting in the game, so a full build puts every small plant in a new place.
+On 28 December a loose blade of rock was therefore taken out of the built files, with the 15 plants on it; `layout.py` (`L.loose`) leaves it out at the next build too.
 
 ## Tests
 
@@ -133,7 +136,7 @@ The note:
 
 ## Not tested
 
-Two players; sound and music by ear; frame times on a real card.
+Two people at the controls (two scripted players go through it: `test/pair_garden.gd`); sound and music by ear; frame times on a real card.
 
 ## Asked of others
 

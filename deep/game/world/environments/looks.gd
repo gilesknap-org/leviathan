@@ -17,6 +17,9 @@ const PRESETS := {
 	# Olwen's canteen: out of the rain, lamplight on wood and cream paint
 	kettle = {ambient = "64503c", ambient_energy = 1.15, fog = "2c1f14", fog_density = 0.002, volume = 0.016, volume_color = "d8b48c",
 		exposure = 1.42, contrast = 1.07, saturation = 1.0, shadows = "120c08", lights = "fff6e6", sdfgi = 1.3},
+	# The same on the first visit: hardly anything comes back from the walls, so that the ceiling is dark between the lamps
+	kettle_low = {ambient = "54524c", ambient_energy = 0.9, fog = "2c1f14", fog_density = 0.002, volume = 0.016, volume_color = "d8b48c",
+		exposure = 1.42, contrast = 1.07, saturation = 1.0, shadows = "0c0c0e", lights = "fff6e6", sdfgi = 0.4},
 	flooded = {ambient = "1c3a3a", ambient_energy = 2.3, fog = "0c1e1c", fog_density = 0.011, volume = 0.035, volume_color = "86a8a0",
 		exposure = 1.51, contrast = 1.08, saturation = 0.95, shadows = "04100f", lights = "f2fff6", sdfgi = 1.3},
 	cave = {ambient = "333f48", ambient_energy = 2.5, fog = "1a232b", fog_density = 0.011, volume = 0.021, volume_color = "9aa0a8",

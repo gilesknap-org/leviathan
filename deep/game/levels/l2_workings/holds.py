@@ -181,7 +181,7 @@ def bore(L):
 
 def yard(L):
     L.bars("SpeakerMast", ("steel_dark", (-2.5, 3.7, 40.35), (-2.5, 5.75, 40.35), 0.045), ("steel_dark", (-2.5, 5.4, 40.35), (-2.5, 5.4, 38.89), 0.035), ("steel_dark", (-2.5, 4.6, 40.35), (-2.5, 5.38, 39.4), 0.02))
-    L.bars("DoorLampArm", ("steel_dark", (-6, 3.25, 40.5), (-6, 3.25, 39.94), 0.035))
+    L.bars("DoorLampArm", ("steel_dark", (-4.55, 3.25, 40.5), (-4.55, 3.25, 39.94), 0.035))
     a, b, c, d = np.array((-12, 4.1, 39.6)), np.array((-15, 4.6, 32.4)), np.array((3.4, 4.5, 39.2)), np.array((15, 4.8, 30.4)); ends = [("steel_dark", a - (0, 0, 0.02), a + (0.15, 0.02, 0.8), 0.018), ("steel_dark", b, (-14.6, 4.6, 31.2), 0.018), ("steel_dark", d, (15.5, 4.8, 29.6), 0.018), ("steel_dark", c, reach(L, c, [(0, 0.5, 1), (0, 1, 0)], 5.0), 0.018)]
     for u, v in ((a, b), (c, d)):                       # an insulator where one string of bulbs goes on into the next
         n = max(1, round(np.linalg.norm(v - u) / 4)); ends += [("ceramic", u + (v - u) * i / n - (0, 0.12, 0), u + (v - u) * i / n + (0, 0.05, 0), 0.03) for i in range(1, n)]

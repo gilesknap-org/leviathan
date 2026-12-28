@@ -12,8 +12,8 @@ from tissue import ring_at
 SIZE = dict(f_=(1.2, 0.75), sign_days=(0.9, 0.9), poster_down=(0.8, 1.12), poster_sleep=(0.8, 1.12), poster_amber=(0.8, 1.12))
 
 
-def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0, roll=0.0):
-    """A plate whose face looks along -Z of yaw. y: its middle. posts: legs of that length below the middle."""
+def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0, roll=0.0, bolts=0.45):
+    """A plate whose face looks along -Z of yaw. y: its middle. posts: legs of that length below the middle; without, two bolts go back that far."""
     w, h = next(v for k, v in SIZE.items() if name.startswith(k)); w *= scale; h *= scale
     k = solids.Mesh()
     k.box("steel_dark", (w + 0.06, h + 0.06, 0.03), (0, 0, 0.02)); k.quad((MAT if name.startswith("f_") else "") + name, w, h, (0, 0, -0.004))
@@ -21,7 +21,7 @@ def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0, roll=0.0):
         if posts:
             k.beam("steel_dark", (s * w * 0.4, -posts, 0.06), (s * w * 0.4, h * 0.45, 0.06), (0.085, 0.085), grime=0.4)
         else:
-            k.rod("steel", (s * w * 0.4, h * 0.36, -0.03), (s * w * 0.4, h * 0.36, 0.45), 0.03, 6)      # long bolts, into her
+            k.rod("steel", (s * w * 0.4, h * 0.36, -0.03), (s * w * 0.4, h * 0.36, bolts), 0.03, 6)      # long bolts, into her
     m.merge(k, (x, y, z), solids.yaw_matrix(yaw) @ solids.euler(z=roll))
 
 
@@ -31,9 +31,11 @@ def wall_sign(m, W, name, frm, to, height=1.7, scale=1.0, roll=0.0):
     hit = W.ray(o, d, 14)
     if hit:
         # Clear of the folds: as far out as the proudest corner
-        side = np.array([-d[2], 0, d[0]]); reach = min((np.linalg.norm(q[0] - (o + side * s)) for s in (-0.55, 0, 0.55) if (q := W.ray(o + side * s, d, 14))), default=np.linalg.norm(hit[0] - o))
+        side = np.array([-d[2], 0, d[0]]); starts = [o + (side * s + (0, h, 0)) * scale for s in np.linspace(-0.6, 0.6, 9) for h in np.linspace(-0.38, 0.38, 5)]
+        reach = min(np.linalg.norm(q[0] - a) for a in [o, *starts] if (q := W.ray(a, d, 14)))
+        far = max(np.linalg.norm(q[0] - a) for a in starts if (q := W.ray(a, d, 14)) and np.linalg.norm(q[0] - a) < reach + 1)
         p = o + d * (reach - 0.12)
-        sign(m, name, *p, math.degrees(math.atan2(d[0], d[2])), scale=scale, roll=roll)
+        sign(m, name, *p, math.degrees(math.atan2(d[0], d[2])), scale=scale, roll=roll, bolts=max(0.45, far - reach + 0.2))
         return p
 
 
@@ -73,9 +75,9 @@ def hall(L, W):
             L.colliders.append(((x + s - 0.1, -0.5, z - 0.1), (x + s + 0.1, y - 0.6, z + 0.1)))
             wound(flesh, (x + s, 0.02, z), (0, 1, 0), 0.22, i * 3 + int(s))
         m.beam("steel", (x - 0.45, 0.4, z), (x + 1.45, y - 1.2, z), (0.07, 0.07), grime=0.5)
-    sign(m, "f_line", 7.9 + 0.5, 3.4, 9.72, 0)
+    sign(m, "f_line", 7.9 + 0.5, 3.4, 9.42, 0)
     sign(m, "f_touch", 4.9, 2.6, -18.98, 180)
-    for a, b, h, z, leg in ((7.45, 9.35, 3.67, 9.79, 9.6), (3.85, 5.75, 2.87, -19.05, -19.2)):          # the plates hang on a bar from leg to leg
+    for a, b, h, z, leg in ((7.45, 9.35, 3.67, 9.49, 9.6), (3.85, 5.75, 2.87, -19.05, -19.2)):          # the plates hang on a bar from leg to leg
         m.beam("steel_dark", (a - 0.08, h, z), (b + 0.08, h, z), (0.06, 0.06), grime=0.4)
         for x in (a, b):
             m.beam("steel_dark", (x, h, z), (x, h, leg), (0.05, 0.05), grime=0.4)
@@ -90,13 +92,13 @@ def relay(L, W):
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
     names.over(L, "RELAY FOUR", 32, 22, "e", up=3.27, h=0.4, aside=-0.45)
     for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump_spare_dismantled", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
-            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
-            ("late_letter", 35.36, 0.765, 23.16, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("papers", 34.55, 0.004, 22.2, 10), ("mug", 34.5, 0.785, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
+            ("late_letter", 35.68, 0.785, 23.04, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
         L.piece(n, x, y, z, yaw)
     m = solids.Mesh()
-    sign(m, "f_bleed", 38.6, 1.9, 23.78, 0); sign(m, "poster_down", 32.24, 1.9, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.74, 2.0, 21.9, 90)
+    sign(m, "f_bleed", 37.8, 1.9, 23.64, 0); sign(m, "poster_down", 32.365, 2.64, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.639, 2.0, 22.02, 90)
     L.mesh(m, solid=False, name="RelaySigns", far=30)
-    L.light("desk", 35.8, 0.76, 23.4, 20); L.light("screen", 35.75, 1.4, 17.2); L.light("emergency", 32.3, 3.1, 23.4, -90)
+    L.light("desk", 35.8, 0.78, 23.4, 20); L.light("screen", 35.75, 1.4, 17.2); L.light("emergency", 32.3, 3.1, 23.4, -90)
     # She is growing back in through the corner
     L.piece("growth_medium", 33.2, 0, 23.0, 40)
     L.light("caged", 27.0, 3.4, 22.0); L.light("caged", 38.0, 3.4, 12.6)

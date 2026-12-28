@@ -146,8 +146,8 @@ def along_ways(L):
     fence_line(L, [(70, -19), (77, -30), (81.5, -39)], 1); fence_line(L, [(56, 72), (50, 82), (47, 90)], 2); fence_line(L, [(34, 111), (20, 114.5), (4, 116)], 3); fence_line(L, [(-46, -44), (-42, -30), (-40, -18)], 4); fence_line(L, [(-54, 50), (-50, 38), (-44, 28)], 5)
     bath(L, -14.5, 109.5, 160); pitch(L); puffins(L); jawbone(L, -32.5, -106.0, -40); mast(L)
     # Halden Deep's idea of a picnic: a table by the pitch road, and everything on it weighed down
-    s = L.spot(68, g.at(68, 47), 47, -60, seed=3, ground=True); s.piece("table_mess", 0, 0, 0); s.piece("crate_wood_small", 1.6, 0.6, 20); s.piece("sign_no_flame", -1.9, 0.4, 0, y=0.2, tilt=(-20, 0), collide=False)
-    px, py, pz = L.pieces[-1]["pos"]; back = solids.yaw_matrix(L.pieces[-1]["yaw"]) @ (0, 0, 0.022); L.bars("SignStake", ("wood", (px + back[0], land.floor(L, px, pz) - 0.35, pz + back[2]), (px + back[0], py + 0.12, pz + back[2]), 0.03))
+    s = L.spot(68, g.at(68, 47), 47, -60, seed=3, ground=True); s.piece("table_mess", 0, 0, 0); s.piece("crate_wood_small", 1.6, 0.6, 20); s.piece("sign_no_flame", -1.9, 0.4, 0, y=0.2, collide=False)
+    px, py, pz = L.pieces[-1]["pos"]; back = solids.yaw_matrix(L.pieces[-1]["yaw"]) @ (0, 0, 0.034); L.bars("SignStake", ("wood", (px + back[0], land.floor(L, px, pz) - 0.35, pz + back[2]), (px + back[0], py + 0.12, pz + back[2]), 0.03))
     # Lighthouse cottage garden
     s = L.spot(54.6, g.at(54.6, -95), -95, 12, seed=8, ground=True); s.piece("plant_pots", 1.4, 0.2, 170); s.piece("chair", -0.4, 0.6, 200); s.piece("barrel_teal", -1.7, -0.4); s.piece("boots", 0.5, -0.4, 30); L.piece("washing_line", 54.4, g.at(54.4, -98.5) + 1.9, -98.5, 20, collide=False)
     m = solids.Mesh()
@@ -161,7 +161,7 @@ def along_ways(L):
     for px, pz in pts: y = g.at(px, pz); m.rod("rust", (px, y - 0.45, pz), (px, y + 0.95, pz), 0.025, 7); tops.append(np.array([px, y + 0.9, pz]))
     for a, b in zip(tops, tops[1:]): t = np.linspace(0, 1, 8)[:, None]; c = solids.Mesh(); c.tube("rope", a + (b - a) * t - np.array([0, 0.6, 0]) * t * (1 - t), 0.02, 6); L.mesh(c, solid=False, name="HandCords", far=90)
     L.mesh(m, solid=False, name="HandLine", far=90)
-    for i, (x, z, ln, yaw) in enumerate(((-60, -84, 2.0, 40), (47, 44, 1.6, 100))): driftwood(L, x, z, ln, yaw, 90 + i)
+    for i, (x, z, ln, yaw) in enumerate(((-60, -84, 2.0, 40), (46.2, 43.3, 1.6, 10))): driftwood(L, x, z, ln, yaw, 90 + i)
 
 
 def infection(L):

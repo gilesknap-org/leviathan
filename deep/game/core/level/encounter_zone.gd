@@ -28,14 +28,14 @@ enum Trigger { ON_ENTER, ON_FLAG, MANUAL }
 @export var flag_on_complete := &""
 @export var direct_on_complete := &""
 @export var objective_on_complete := ""
-## Extra waves only on Nightmare.
-@export var nightmare_waves: PackedStringArray = PackedStringArray()
 
 var running := false
 var done := false
 var wave := -1
 
 var _alive: Array[Enemy] = []
+## Whoever was alive when the fight was broken off.
+var _survivors: Array = []
 var _pending := 0
 var _waiting := false
 var _last_spawn: Node3D
@@ -56,6 +56,9 @@ func _ready() -> void:
 			_adopt(child)
 			_boss = _boss or child is Boss
 	Game.flag_changed.connect(_on_flag)
+	if Game.level is Level and Game.level.peace:
+		load_state(true)
+		_quiet()
 
 func save_key() -> String:
 	return Persistent.key(self)
@@ -63,6 +66,10 @@ func save_key() -> String:
 func save_state() -> Variant:
 	# A fight begun by a flag or a script has nothing left to start it again after a reload.
 	# A boss has: its level wakes it, and takes a fight already running for one it has begun.
+	if _survivors.any(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive):
+		return {left = _survivors.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive).map(func(e: Enemy) -> Array:
+			var at := e.global_position
+			return [String(e.id), at.x, at.y, at.z, e.global_rotation.y])}
 	var alone := trigger == Trigger.ON_FLAG or trigger == Trigger.MANUAL and not _boss
 	return true if done else ("running" if running and alone else null)
 
@@ -74,6 +81,27 @@ func load_state(value: Variant) -> void:
 	for e in _alive:
 		e.queue_free()
 	_alive.clear()
+	if value is Dictionary:
+		_quiet()
+		for one: Array in value.left:
+			var e: Enemy = (load("res://enemies/%s.tscn" % one[0]) as PackedScene).instantiate()
+			add_child(e)
+			e.global_position = Vector3(one[1], one[2], one[3])
+			e.rotation.y = one[4]
+			_survivors.append(e)
+
+## Somebody may be waiting for the end of a fight that does not come any more.
+func _quiet() -> void:
+	if flag_on_complete:
+		Game.set_flag.call_deferred(flag_on_complete)
+
+## Left behind in the middle of it.
+func break_off() -> void:
+	if running:
+		running = false
+		done = true
+		_survivors.append_array(_alive)
+		_alive.clear()
 
 func _on_flag(id: StringName, value: Variant) -> void:
 	if trigger == Trigger.ON_FLAG and id == start_flag and value:
@@ -146,14 +174,10 @@ func _on_gone(e: Enemy) -> void:
 		_alive.erase(e)
 		_check()
 
-func _all_waves() -> PackedStringArray:
-	return waves + nightmare_waves if Game.difficulty == Tuning.NIGHTMARE else waves
-
 func _check() -> void:
 	if done or not running or _waiting or not is_inside_tree() or Coop.guest:
 		return
-	var list := _all_waves()
-	if wave + 1 < list.size():
+	if wave + 1 < waves.size():
 		if remaining() <= next_when_left:
 			_next_wave(wave_delay)
 	elif remaining() == 0:
@@ -168,7 +192,7 @@ func _next_wave(delay: float) -> void:
 		return
 	wave += 1
 	wave_started.emit(wave)
-	var ids := Coop.wave(parse(_all_waves()[wave]), self)
+	var ids := Coop.wave(parse(waves[wave]), self)
 	_pending += ids.size()
 	for id in ids:
 		if not is_inside_tree() or done:

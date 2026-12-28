@@ -24,7 +24,11 @@ var _tick := 0
 var _nodes := {}
 var _wrong := {}
 var _busy := 0
+## Guest: what was told before the level's script had begun.
+var _early := []
 var _hums := {}
+## Guest: which doors the host has sealed.
+var _sealed := {}
 
 # ---- naming nodes ------------------------------------------------------
 
@@ -115,20 +119,32 @@ func _tell_often(epoch: int, path: String, what: StringName, value: Variant) -> 
 func _told(epoch: int, path: String, what: StringName, value: Variant) -> void:
 	if not Coop.tale.here(epoch):
 		return
+	if not Coop.tale.begun():
+		_early.append([epoch, path, what, value])
+		return
 	var node := Game.level if path == "." else node_at(path)
 	if node and node.has_method(&"coop_told"):
 		node.call(&"coop_told", what, value)
+
+## Guest: the level's script listens now.
+func catch_up() -> void:
+	var early := _early
+	_early = []
+	for told: Array in early:
+		_told(told[0], told[1], told[2], told[3])
 
 # ---- a new level -------------------------------------------------------
 
 ## The level has just been built, on either machine.
 func enter(level: Level) -> void:
+	_early.clear()
 	_sent.clear()
 	_toggles.clear()
 	_live.clear()
 	_nodes.clear()
 	_wrong.clear()
 	_hums.clear()
+	_sealed.clear()
 	movers.clear()
 	_still.clear()
 	_rest.clear()
@@ -325,12 +341,14 @@ func show(node: Node, value: Variant) -> void:
 		return
 	if node.has_method(&"show_state"):
 		node.call(&"show_state", value)
+	# A closed door and a lever that is off may both be null
 	elif node is Door:
-		node._set_open(bool(value))
+		node._set_open(value == true)
 	elif node is Switch:
-		if node.is_on != bool(value):
+		var on: bool = value == true
+		if node.is_on != on:
 			node.spent = true
-			node.throw(bool(value))
+			node.throw(on)
 	elif value == null:
 		return
 	elif node is EncounterZone:
@@ -365,10 +383,8 @@ func show(node: Node, value: Variant) -> void:
 func _show_live(node: Node, now: Variant) -> void:
 	if node is EncounterZone and now is Array:
 		if now[0] and not node.running:
+			# Its doors have their own word: a fight may begin before anybody is inside, and they stay open until then
 			node.running = true
-			for door: Door in node.lock_doors:
-				if door:
-					door.seal(true)
 			node.started.emit()
 		elif not now[0]:
 			node.running = false
@@ -376,6 +392,7 @@ func _show_live(node: Node, now: Variant) -> void:
 			node.wave = now[1]
 			node.wave_started.emit(node.wave)
 	elif node is Door:
+		_sealed[node.get_instance_id()] = bool(now)
 		node.sealed = bool(now)
 		node._show_lock()
 	elif node is ElevatorPlatform and now is Array:
@@ -398,6 +415,9 @@ func _put_right() -> void:
 			continue
 		var key: String = node.save_key()
 		var want: Variant = known.get(key)
+		# A level's script seals doors for what it sees here
+		if node is Door and _sealed.get(node.get_instance_id(), node.sealed) != node.sealed:
+			_show_live(node, _sealed[node.get_instance_id()])
 		if node is ElevatorPlatform or _same(node.save_state(), want) or (want == null and not node.has_method(&"show_state") and not node is Door):
 			_wrong.erase(key)
 			continue

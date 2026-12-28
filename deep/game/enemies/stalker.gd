@@ -41,6 +41,7 @@ func _configure() -> void:
 
 func _ready_more() -> void:
 	senses.memory = _tune(&"memory")
+	Game.difficulty_changed.connect(func() -> void: senses.memory = _tune(&"memory"))
 
 func heard(at: Vector3, source: Node, clarity: float) -> void:
 	if is_hunting():

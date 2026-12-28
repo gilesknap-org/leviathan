@@ -76,7 +76,9 @@ def build(L, B):
     # Way in
     for x in (19.4, 22.6):
         drum(g, ["white", "green"], 0.24, 0, 3.6, (x, 0, F0 + 0.4), 10); ball(a, "white", 0.42, (x, 3.95, F0 + 0.4))
-    sign(a, "golf", (21, 3.4, F0 + 0.55), back="green"); bulbs(a, [(19.4, 4.05, F0 + 0.5), (22.6, 4.05, F0 + 0.5)], 0.4)
+    sign(a, "golf", (21, 3.4, F0 + 0.88), back="green"); bulbs(a, [(19.4, 4.05, F0 + 0.84), (22.6, 4.05, F0 + 0.84)], 0.4)          # in front of the posts and their balls
+    for x in (19.4, 22.6):
+        box(a, "green", (x - 0.1, 2.95, F0 + 0.6), (x + 0.1, 3.8, F0 + 0.83), 0.0)
     clubhouse(B); mill(B, 36, -13.5); volcano(B, 46.4, -13.6); mine(B); light(B, 28.25, -21.75, 0.58); village(L, B)
     rail(B("golf_rails", "metal"), [(23.0, Y, -7.8), (50.2, Y, -7.8), (50.2, Y, -30)], h=0.8); rail(B("golf_rails", "metal"), [(14.4, Y, -30), (14.4, Y, -7.8), (19.2, Y, -7.8)], h=0.8)
     for x, z in ((33, -19), (45, -19.5), (32.6, -30.6), (48.6, -24), (46, -27)):

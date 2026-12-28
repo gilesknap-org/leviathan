@@ -73,6 +73,7 @@ func _replay() -> void:
 	Game.journal.append({id = "iri_01", title = r.title, text = r.text})
 	var book := JournalScreen.new()
 	Game.level.hud._root.add_child(book)
+	book.turn(JournalScreen.STORY)
 	await wait(0.1)
 	check("Listen" in book.footer, "a recording cannot be listened to")
 	book._listen(Game.journal[-1])
@@ -123,6 +124,7 @@ func run() -> Array[String]:
 	await press(&"ui_cancel")
 	await wait(0.1)
 	check(screen() == null and not get_tree().paused, "backing out did not resume")
+	await _harder()
 	for page: Script in [SettingsScreen, ChapterScreen, DifficultyScreen]:
 		var s: Screen = page.new()
 		level.hud._root.add_child(s)
@@ -204,3 +206,34 @@ func run() -> Array[String]:
 		get_tree().current_scene.queue_free()
 	get_tree().paused = false
 	return bad
+
+## Another difficulty from the pause menu, with the keys: at once, and in the save, of which nothing else changes.
+func _harder() -> void:
+	var before := SaveFile.read()
+	Game.loadout.amber += 1
+	await press(&"pause")
+	await wait(0.1)
+	var menu := screen() as PauseMenu
+	check(menu._difficulty.text == "Difficulty: Standard", "the pause menu says '%s'" % menu._difficulty.text)
+	for i in 8:
+		if menu._difficulty.has_focus():
+			break
+		await press(&"ui_down")
+	await press(&"ui_accept")
+	await wait(0.1)
+	check(menu._child is DifficultyScreen, "the difficulty cannot be chosen from the pause menu")
+	await press(&"ui_down")
+	await press(&"ui_accept")
+	await wait(0.1)
+	check(menu._child == null and menu._difficulty.has_focus(), "choosing does not lead back to the pause menu")
+	check(menu._difficulty.text == "Difficulty: Nightmare", "after choosing Nightmare the pause menu says '%s'" % menu._difficulty.text)
+	check(Game.difficulty == Tuning.NIGHTMARE and Tuning.value(&"injector_heal") == 45.0, "the other difficulty does not count at once")
+	var after := SaveFile.read()
+	check(int(after.difficulty) == Tuning.NIGHTMARE, "the other difficulty is not in the save")
+	after.difficulty = before.difficulty
+	check(after == before, "choosing a difficulty saved more than that")
+	check(Game.choose_difficulty(Tuning.STANDARD), "the save could not be written")
+	await press(&"ui_cancel")
+	await wait(0.1)
+	check(screen() == null, "the pause menu did not close")
+	Game.loadout.amber -= 1

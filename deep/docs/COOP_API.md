@@ -43,6 +43,9 @@ func show_state(value: Variant) -> void: ...    # Optional. On the guest, as it 
 
 Without `show_state`, the guest gets `load_state`, and never hears of a change back to `null`.
 
+`Pickup.drop()` needs nothing more: the host's is shown to the guest and goes when it is taken; on the guest the call does nothing.
+A level's `_start()` runs once both are in. Until then the world stands still for whoever is there first, so signals connected there miss nothing.
+
 ## Things that move
 
 Put the node in group **`coop_moving`**. The host's transform is copied 20 times a second and shown smoothly; on the guest its own
@@ -74,7 +77,7 @@ Read `player.motor.crouched`, `view.yaw`, `view.forward()`, `velocity`, `alive`,
 ## Two layers of one level
 
 Group **`coop_only`**: gone in a solo game. Group **`solo_only`**: gone when two play. Taken out as the level enters the tree, before any `_ready`, navigation or save key.
-Nothing outside a layer may refer to a node in it. Bake navigation with both present and keep gates out of it (doors already are).
+Nothing outside a layer may refer to a node in it. Bake navigation with both present and keep gates out of it (doors already are). A mesh of its own that is there for one only and can be walked on (`L.mesh(..., group=)`, solid) gives two a walking map of their own, `nav_two.res`; `Coop.prepare()` puts it in, and `run.sh test one_way` sees that nobody walks on what is not there.
 
 ## Which machine runs what
 

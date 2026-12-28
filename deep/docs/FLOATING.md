@@ -21,10 +21,16 @@ A line reads: why, name, where, gap to what is under it, note, how many things h
 | end | a rope or cable with a free end | run it into the wall, or tie it |
 | open | a pipe or duct that stops in the open | into the wall, round a bend, or a flange |
 | sunk | next to nothing of it shows | raise it |
+| loose rock | a closed piece of rock that touches no other rock | see below |
 
 The scanner (`game/world/build/afloat.gd`) looks at the triangles of visible meshes, not at collision. Things that touch within 2.2 cm hold
 each other, and everything must lead back to the rock or a room. Findings nobody can see from walkable ground (hidden, or smaller than
 two pixels from there) are left out; their number is in the first line.
+
+**Loose rock.** Where a pillar is broken through or two hollows meet, a piece of rock can be left standing in the air. `build.sh rock` leaves
+out every such piece under 0.4 m3, with the stones and plants on it, and prints `LOOSE rock:` for the larger ones. Cure those in the
+layout: `L.core(x, z, y0, y1, radius)` fills the waist of a broken pillar after everything else has been cut. The suite lists loose rock by
+size, with the nearest walkable point, for every level; it fails only where `afloat.json` says `rock_mended`.
 
 ## Mend
 
@@ -52,7 +58,7 @@ Do not move things to other places, do not change fights or routes, and keep pos
 
 `game/levels/<id>/afloat.json`: `shell` (names of meshes that are floor and walls), `whole` (nodes that are one thing made of loose meshes,
 such as a big wheel), `grown` (scattered pieces that grow out of walls and roofs too: they must be held at their foot, not stand),
-`hangs` (beginnings of names of meshes that hang on threads: a hold at the top does, however long), `exceptions` (`name`, `at` if there are several, `why`), and `mended`. Set `mended` to true once nothing is left: from
+`hangs` (beginnings of names of meshes that hang on threads: a hold at the top does, however long), `exceptions` (`name`, `at` if there are several, `why`), `rock_mended`, and `mended`. Set `mended` to true once nothing is left: from
 then on the suite `floating` fails when something hangs there. Levels without it are named by the suite and left.
 
 ## False or real?

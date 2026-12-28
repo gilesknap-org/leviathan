@@ -6,6 +6,9 @@ const FACES: Texture2D = preload("res://cutscenes/landing/helm_dials.webp")
 const SCOPE: Shader = preload("res://cutscenes/landing/helm_radar.gdshader")
 ## Where the boat's own instruments stand, above the board.
 const OLD := AABB(Vector3(-1.26, 2.3535, -3.17), Vector3(2.51, 0.4265, 0.67))
+## The mate's chair, and how far aft it goes to leave Tully room.
+const CHAIR := AABB(Vector3(-1.05, 1.539, -2.04), Vector3(0.65, 1.25, 0.62))
+const CHAIR_BACK := 0.1
 const SPAN := 125.0
 const SIZES: Array[float] = [0.05, 0.057, 0.057, 0.057, 0.057, 0.05, 0.0835]
 ## The middle of the grab rail over the starboard end of the board, and half its length.
@@ -131,6 +134,9 @@ func _clear(console: MeshInstance3D) -> void:
 		gone.resize(points.size())
 		for v in points.size():
 			gone[v] = int(OLD.has_point(points[v]))
+			if CHAIR.has_point(points[v]):
+				points[v].z += CHAIR_BACK
+		arrays[Mesh.ARRAY_VERTEX] = points
 		var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var kept := PackedInt32Array()
 		for c in range(0, corners.size(), 3):

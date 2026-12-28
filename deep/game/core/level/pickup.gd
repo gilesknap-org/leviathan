@@ -24,8 +24,12 @@ signal taken
 @export var objective_on_take := ""
 ## A weapon that lies where it was put, instead of turning a little to catch the light.
 @export var still := false
+## Out of sight and not to be had on Nightmare. The difficulty may change while it lies there.
+@export var not_on_nightmare := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
+## Where it will lie, for one that is still on its way down.
+var lands := Vector3.INF
 ## What was left behind by someone with their pockets full; -1 when nothing has been taken.
 var left := -1
 # The least that anybody it was just given to had no room for.
@@ -37,10 +41,13 @@ var _refused := 0.0
 var _model: Node3D
 var _spin := randf() * TAU
 
+## A guest hears of it from the host: see CoopFoes.
 static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> void:
-	if amount_ <= 0:
+	if amount_ <= 0 or Coop.guest:
 		return
 	var p := Pickup.new()
+	# Without one of its own it would shift the count by which two games know the nodes that have none
+	p.name = "Dropped%d" % p.get_instance_id()
 	p.kind = kind_
 	p.amount = amount_
 	p.dropped = true
@@ -52,6 +59,10 @@ static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> 
 
 func _ready() -> void:
 	super()
+	# Not with every step: a guest's pickups take none
+	if not_on_nightmare:
+		Game.difficulty_changed.connect(_show_or_not)
+		_show_or_not()
 	if not dropped:
 		add_to_group(&"persistent")
 	if kind in ["weapon"] and Game.loadout.has_weapon(item) or kind == "key" and item in Game.loadout.keys:
@@ -68,6 +79,9 @@ func _ready() -> void:
 	if StringName(kind) in AUTO:
 		remove_from_group(&"interactable")
 
+func _show_or_not() -> void:
+	visible = Game.difficulty != Tuning.NIGHTMARE
+
 func save_key() -> String:
 	return Persistent.key(self)
 
@@ -81,6 +95,8 @@ func load_state(value: Variant) -> void:
 		queue_free()
 
 func _physics_process(delta: float) -> void:
+	if not_on_nightmare and not visible:
+		return
 	_refused -= delta
 	if StringName(kind) not in AUTO or _refused > 0.0:
 		return

@@ -1,5 +1,6 @@
 {
 	"mended": true,
+	"rock_mended": true,
 	"whole": [
 		"Geo/Scaffold",
 		"Play/Infant0",
@@ -11,6 +12,10 @@
 		{
 			"name": "Geo/WayDown",
 			"why": "the rope they came down: it comes from the surface, and its lower end is free"
+		},
+		{
+			"name": "Back/WayUp",
+			"why": "the same rope at the place where they climb it again: it goes on up, out of sight"
 		},
 		{
 			"name": "Play/Puzzle_rhythm/Rhythm/Ribs/Mesh",

@@ -41,6 +41,14 @@ static func run(level: Level) -> void:
 	acid.set_physics_process(false)
 	acid.position = Vector3(0, 0, -2)
 	shown.append(acid)
+	# The first mirror drawn in a run of the game has the engine make the shaders of all there is once more: a tenth of a second.
+	if level.find_children("*", "ReflectionProbe", true, false):
+		var mirror := ReflectionProbe.new()
+		mirror.size = Vector3.ONE * 0.1
+		mirror.cull_mask = 0
+		camera.add_child(mirror)
+		mirror.position = Vector3(0, 0, -2)
+		shown.append(mirror)
 	for i in 3:
 		await tree.process_frame
 	Fx.warmed()
@@ -82,7 +90,7 @@ static func _cast(level: Level) -> Array[StringName]:
 	for node: Node in level.get_tree().get_nodes_in_group(&"encounter"):
 		var zone := node as EncounterZone
 		if zone and not zone.done:
-			for wave in zone.waves + zone.nightmare_waves:
+			for wave in zone.waves:
 				for id in EncounterZone.parse(wave):
 					if id not in ids:
 						ids.append(id)

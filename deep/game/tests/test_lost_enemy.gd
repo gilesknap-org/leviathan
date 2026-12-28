@@ -50,6 +50,7 @@ func run() -> Array[String]:
 	await _behind_a_wall()
 	await _a_long_way_round()
 	await _in_plain_sight()
+	await _too_far_to_spit()
 	return bad
 
 ## Dead within seconds of falling through, not when it has fallen half a kilometre.
@@ -196,3 +197,35 @@ func _in_plain_sight() -> void:
 	Game.objective = ""
 	Story.stop()
 	await close_arena()
+
+## In the Fever's hall a spitter up on the gallery, in sight but too far away to spit, stood there for ever and the fight did not end.
+func _too_far_to_spit() -> void:
+	Game.checkpoint_id = "none"
+	arena = load("res://levels/l4_fever/l4_fever.tscn").instantiate()
+	add_child(arena)
+	await ticks(4)
+	arena.player.invulnerable = true
+	var hall: EncounterZone = arena.get_node(^"Play/Welcome")
+	var e: Enemy = load("res://enemies/spitter.tscn").instantiate()
+	arena.add_child(e)
+	e.set_physics_process(false)
+	e.global_position = Vector3(-25.1, 9.5, -1.6)
+	e.state = Enemy.State.HUNT
+	await _stand_at(Vector3(6, 0.1, 12))
+	check(hall._in_play(e), "the spitter on the gallery is not in sight from the middle of the hall")
+	check(not arena._takes_part(e, hall), "a spitter too far away to spit counts as fighting, and is never fetched")
+	# Somewhere on the floor within its reach it can be seen as well
+	for i in 12:
+		await _stand_at(Vector3(-25.1, 0.1, -1.6) + Vector3.RIGHT.rotated(Vector3.UP, (i - 6) * 0.15) * 19.0)
+		if hall._in_play(e):
+			break
+	check(hall._in_play(e), "the spitter on the gallery is in sight from nowhere near")
+	check(arena._takes_part(e, hall), "a spitter within reach does not count as fighting")
+	Game.checkpoint_id = ""
+	Game.objective = ""
+	Story.stop()
+	await close_arena()
+
+func _stand_at(where: Vector3) -> void:
+	arena.player.place(Transform3D(Basis.IDENTITY, where))
+	await ticks(2)

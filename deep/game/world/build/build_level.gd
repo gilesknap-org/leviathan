@@ -1,7 +1,7 @@
 extends SceneTree
 # Assembles res://levels/<id>/ from the data written by deep/tools/world/build.py:
 #   rock.scn   chunk meshes, collision, occluders        geo.scn  kit, props, scatter, custom meshes and their collision
-#   nav.res, nav_walls.res   walkable and wall-crawler navigation
+#   nav.res, nav_walls.res   walkable and wall-crawler navigation; nav_two.res the first for two players, where a way is there for one only
 #   <id>.tscn  the level: everything above plus lights, water, decals, effects and gameplay nodes
 
 const FAR_KIT := 95.0
@@ -14,6 +14,8 @@ var data: Dictionary
 var kit: Dictionary
 var folder: String
 var source := NavigationMeshSourceGeometryData3D.new()
+var only_one := NavigationMeshSourceGeometryData3D.new()	# what one player walks on and two do not have
+var only_two := NavigationMeshSourceGeometryData3D.new()	# and the other way about
 var shapes := {}
 var skinned := {}
 const Outline := preload("res://world/build/outline.gd")
@@ -270,7 +272,22 @@ func _geo() -> Node3D:
 		if c.solid:
 			var shape := ConcavePolygonShape3D.new()
 			shape.set_faces(m.mesh.get_faces())
-			_add_shape(top, "metal", shape, Transform3D(Basis.IDENTITY, m.position), "Custom")
+			if c.group in ["solo_only", "coop_only"]:
+				# There for one or for two only, so not among the colliders that everybody has
+				var body := StaticBody3D.new()
+				body.name = c.name + "_body"
+				body.collision_layer = 1
+				body.collision_mask = 0
+				body.position = m.position
+				body.set_meta(&"surface", "metal")
+				body.add_to_group(c.group, true)
+				top.add_child(body, true)
+				var on := CollisionShape3D.new()
+				on.shape = shape
+				body.add_child(on)
+				(only_one if c.group == "solo_only" else only_two).add_faces(shape.get_faces(), Transform3D(Basis.IDENTITY, m.position))
+			else:
+				_add_shape(top, "metal", shape, Transform3D(Basis.IDENTITY, m.position), "Custom")
 	if data.has("occluders") and data.occluders:
 		var occ := ArrayOccluder3D.new()
 		var points := PackedVector3Array()
@@ -319,6 +336,19 @@ func _navigation() -> void:
 				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
 					foot.append(_xf(a) * (size.position + Vector3(size.size.x * c.x, 0, size.size.z * c.y)))
 				source.add_projected_obstruction(foot, _xf(a).origin.y - 0.2, size.size.y + 0.6, false)
+	var two := nav.duplicate() as NavigationMesh
+	var path := folder + "nav_two.res"
+	if only_one.has_data() or only_two.has_data():
+		var theirs := NavigationMeshSourceGeometryData3D.new()
+		theirs.merge(source)
+		theirs.set_projected_obstructions(source.get_projected_obstructions())
+		theirs.merge(only_two)
+		NavigationServer3D.bake_from_source_geometry_data(two, theirs)
+		ResourceSaver.save(two, path, ResourceSaver.FLAG_COMPRESS)
+		print("navigation for two: %d polygons" % two.get_polygon_count())
+		source.merge(only_one)
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())
@@ -558,7 +588,8 @@ func _links(top: Node, stage: Node3D) -> void:
 	var made: Array[Vector3] = []
 	var one_way: Array[NavigationLink3D] = []
 	for key: Vector2i in edges:
-		if edges[key] == null:
+		# settings.drops = False: indoors, where the only drop is over a rail
+		if edges[key] == null or not data.settings.get("drops", true):
 			continue
 		var a: Vector3 = edges[key][0]
 		var b: Vector3 = edges[key][1]
@@ -589,6 +620,9 @@ func _links(top: Node, stage: Node3D) -> void:
 ## A drop into a place with no way back up would strand whatever chases the player down it: ladders are for hands. Those
 ## links go on layer 3 (value 4), which enemies do not use.
 func _no_return(holder: Node, one_way: Array[NavigationLink3D], stage: Node3D, map: RID) -> int:
+	# Nothing new on the map, and it would never say that it has it
+	if one_way.is_empty():
+		return 0
 	var copy := holder.duplicate()
 	stage.add_child(copy)
 	var before := NavigationServer3D.map_get_iteration_id(map)

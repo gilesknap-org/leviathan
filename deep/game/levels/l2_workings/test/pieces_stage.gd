@@ -25,6 +25,12 @@ func play() -> int:
 		await _kept_on_the_floor()
 		await _afresh()
 		await _stuck_one()
+		await _in_the_rock()
+		await _tank_shut()
+	if not only or "back" in only:
+		await _back_up()
+		await _back_from_a_save()
+		await _afresh()
 	if not only or "pieces" in only:
 		await _quiet_rooms()
 		await _board()
@@ -42,6 +48,11 @@ func play() -> int:
 		await _afresh()
 	if not only or "foreman" in only:
 		await _foreman_gets_about()
+		await _afresh()
+	if not only or "words" in only:
+		await _advice(false)
+		await _afresh()
+		await _advice(true)
 		await _afresh()
 	if not only or "secrets" in only:
 		await _hidden()
@@ -258,7 +269,7 @@ func _lands(from: Vector3, hook: GrapplePoint, secret: Vector3) -> bool:
 func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
 	var places := 0
 	for spot: Vector2 in [Vector2(0, 0), Vector2(1.2, 0.5), Vector2(1.2, 1.6), Vector2(1.4, -0.8), Vector2(0, 1.6)]:
-		player.global_position = lift.global_position + Vector3(spot.x, 0.05, spot.y)
+		player.global_position = lift.global_position + Vector3(spot.x * signf(lever.position.x), 0.05, spot.y)
 		player.velocity = Vector3.ZERO
 		await _frames(15)
 		var to := lever.use_point() - player.view.aim_origin()
@@ -266,6 +277,109 @@ func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
 		await _frames(8)
 		places += int(player.interact.target == lever)
 	return places
+
+func _still(lift: WorkingsLift) -> void:
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if not lift.moving:
+			break
+	await _frames(20)
+
+## Down, up again, called from either end, and nobody taken for fallen who is where the lift is not.
+func _back_up() -> void:
+	Game.set_flag(&"l2_power")
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var ways := level.get("_ways") as LiftWays
+	await _frames(5)
+	_say(not ways.up.enabled and not ways.calls[0].enabled and ways.calls[1].enabled, "in the yard only the lift floor may call it")
+	await _reach_lever(lift, lever)
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 1 and bool(Game.flag(&"l2_riding")) and not lever.enabled and ways.up.enabled and ways.calls[0].enabled and not ways.calls[1].enabled, "down there Up answers, Down does not")
+	_say(await _reach_lever(lift, ways.up) >= 3, "Up can be reached")
+	await _press()
+	_say(lift.moving and lift.stop == 0, "and starts the lift")
+	player.global_position = Vector3(0, -35.9, 5.5)
+	await _still(lift)
+	_say(lift.stop == 1 and absf(lift.position.y + 36.0) < 0.02, "which comes back for somebody who stepped off")
+	await _reach_lever(lift, ways.up)
+	await _press()
+	await _still(lift)
+	await _frames(60)
+	_say(lift.stop == 0 and absf(player.global_position.y) < 0.3, "and takes up somebody who stays on, to %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	_say(not Game.flag(&"l2_riding") and Game.objective == "Take the lift down" and lever.enabled and Game.checkpoint_id.ends_with("CheckBridge"), "'%s', saved in the yard: %s" % [Game.objective, Game.checkpoint_id])
+	player.global_position = Vector3(0.6, -35.9, 5.5)
+	player.invulnerable = false
+	var health := player.health
+	await _frames(120)
+	_say(player.global_position.y < -35.0 and player.health == health, "left on its floor, nobody is taken for fallen: %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	player.global_position = Vector3(2.6, -35.9, 5.0)
+	_say(await _look_at(ways.calls[1]), "the call down there can be reached")
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 1 and absf(lift.position.y + 36.0) < 0.02, "and brings it")
+	player.global_position = Vector3(0.2, 0.1, 5.6)
+	_say(await _look_at(ways.calls[0]) and player.global_position.y > -0.5, "the call in the yard can be reached")
+	await _frames(60)
+	var stood: Vector3 = level.get("_footing")
+	player.global_position = Vector3(8, -9, 4)
+	player.velocity = Vector3.DOWN * 8.0
+	await _frames(60)
+	_say(player.global_position.y > -0.5 and player.health < health, "with the lift below, a fall from the bridge ends at %s, stood at %s" % [player.global_position.snapped(Vector3.ONE * 0.1), stood.snapped(Vector3.ONE * 0.1)])
+	player.invulnerable = true
+	player.global_position = Vector3(0.2, 0.1, 5.6)
+	await _look_at(ways.calls[0])
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 0 and absf(lift.position.y) < 0.02, "and it comes when it is called")
+
+func _look_at(thing: Interactable) -> bool:
+	player.velocity = Vector3.ZERO
+	await _frames(15)
+	var to := thing.use_point() - player.view.aim_origin()
+	player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await _frames(8)
+	return player.interact.target == thing
+
+## A save made down there before there was a way up; then the fight, and both ways once it is won.
+func _back_from_a_save() -> void:
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	lift.load_state(1)
+	Game.set_flag(&"l2_riding")
+	(level.get_node("Play/CheckFloor") as Checkpoint).activate()
+	await Game.continue_game()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	lift = level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var ways := level.get("_ways") as LiftWays
+	var fight := level.get("foreman_fight") as EncounterZone
+	_say(lift.stop == 1 and player.global_position.y < -35.0 and ways.up.enabled and not lever.enabled, "a save from the lift floor: Up answers, player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	fight.process_mode = Node.PROCESS_MODE_DISABLED
+	fight.running = true
+	await _frames(3)
+	_say(not ways.up.enabled and not ways.calls[0].enabled and not lever.enabled, "during the fight nothing answers")
+	fight.running = false
+	fight.done = true
+	Game.set_flag(&"l2_foreman_dead")
+	fight.completed.emit()
+	await _frames(3)
+	_say(ways.up.enabled and lever.enabled, "after it both do")
+	await _reach_lever(lift, ways.up)
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 0 and player.global_position.y > -0.5, "up once more")
+	await _reach_lever(lift, lever)
+	await _press()
+	await _still(lift)
+	await _frames(60)
+	_say(lift.stop == 1 and lever.enabled and Game.checkpoint_id.ends_with("CheckFloor") and Game.objective != "Find a way further down", "and down, with '%s'" % Game.objective)
+	await _reach_lever(lift, lever)
+	await _press()
+	_say(lift.stop == 2, "and on down")
 
 func _press() -> void:
 	Input.action_press(&"interact")
@@ -339,6 +453,65 @@ func _stuck_one() -> void:
 	_say(skitter.global_position.distance_to(lift.global_position) > 2.5, "a skitter stuck on the lift is put back on firm ground, %s" % skitter.global_position.snapped(Vector3.ONE * 0.1))
 	skitter.queue_free()
 
+## A hollow in the wall of the Bore, above the depth that counts as fallen, which lets nobody out who walks or jumps.
+func _in_the_rock() -> void:
+	player.invulnerable = false
+	player.health = 100.0
+	player.global_position = Vector3(-4, -9.5, 19.5)
+	await _frames(60 * 6)
+	_say(player.global_position.y < -9.0 and is_equal_approx(player.health, 100.0), "whoever stands on the ledge in the Bore stays there: %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	player.global_position = Vector3(-9.2, -6.0, 16.7)
+	await _frames(60 * 7)
+	_say(player.global_position.y > -7.0 and is_equal_approx(player.health, 100.0), "and whoever looks round from the arch over it: %s, health %d" % [player.global_position.snapped(Vector3.ONE * 0.1), player.health])
+	player.global_position = Vector3(0, 0.1, 24)
+	await _frames(60)
+	player.place(Transform3D(Basis.IDENTITY, Vector3(-12.6, -6.4, 14.4)))
+	await _frames(50)
+	Input.action_press(&"move_forward")
+	var held := 0
+	for i in 60 * 16:
+		if i % 60 == 0:
+			player.view.set_facing(TAU * i / 960.0)
+			Input.action_press(&"jump")
+		elif i % 60 == 10:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		if player.global_position.y > -3.0:
+			break
+		held += 1
+	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	await _frames(20)
+	_say(held > 60 * 3 and player.global_position.y > -0.5 and player.health < 100.0, "whoever is caught in the rock of its wall is put back up after %.1f s: %s, health %d" % [held / 60.0, player.global_position.snapped(Vector3.ONE * 0.1), player.health])
+	player.invulnerable = true
+	player.health = 100.0
+
+## Nobody gets past the end of the tank's grating, and whoever is behind it all the same is put out.
+func _tank_shut() -> void:
+	player.invulnerable = true
+	var ins := 0
+	for z: float in [84.6, 85.2, 85.8, 86.4, 87.0, 87.6, 88.2, 88.8]:
+		for turn: int in [-2, -1, 0, 1, 2]:
+			for key: StringName in [&"jump", &"crouch"]:
+				player.place(Transform3D(Basis.IDENTITY, Vector3(-2.2, -10.35, z)))
+				await _frames(3)
+				player.view.set_facing(PI * 0.5 + turn * PI / 12.0)
+				Input.action_press(&"move_forward")
+				var far := player.global_position.x
+				for i in 90:
+					if i == 8 or key == &"crouch":
+						Input.action_press(key)
+					await get_tree().physics_frame
+					far = minf(far, player.global_position.x)
+				Input.action_release(&"move_forward")
+				Input.action_release(key)
+				ins += int(far < -4.4)
+	_say(ins == 0, "nobody jumps or creeps past the grating into the tank: %d of 80" % ins)
+	for at: Vector3 in [Vector3(-7, -10.2, 85), Vector3(-4.2, -10.4, 82), Vector3(-15, -10.0, 84)]:
+		player.place(Transform3D(Basis.IDENTITY, at))
+		await _frames(60)
+		_say(player.global_position.x > -3.0 and player.global_position.y > -11.5, "from %s behind it one is put out: %s" % [at, player.global_position.snapped(Vector3.ONE * 0.1)])
+
 ## He is three times as wide as the paths are made for. From where cs_foreman leaves him, and from the middle, to people standing about.
 func _foreman_gets_about() -> void:
 	var fight := level.get("foreman_fight") as EncounterZone
@@ -352,6 +525,11 @@ func _foreman_gets_about() -> void:
 	boss.dormant = false
 	boss.model.freeze(false)
 	var map := level.get_world_3d().navigation_map
+	# Before it is made it answers (0, 0, 0) to everything
+	for i in 600:
+		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point(map, Vector3(-4, -36, -21)).distance_to(Vector3(-4, -36, -21)) < 5.0:
+			break
+		await get_tree().physics_frame
 	var spots: Array[Vector3] = [Vector3(-4, -36, -21), Vector3(4, -36, -21)]
 	for phi in range(0, 360, 30):
 		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
@@ -494,6 +672,32 @@ func _load_during_scene() -> void:
 	player.invulnerable = true
 	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
 	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+
+## What Tully says about who waits below, with a voice: to the end on the way down, and not again after loading down there.
+func _advice(grapple: bool) -> void:
+	Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun"] + (["grapple"] if grapple else [])})
+	var heard := []
+	var note := func(id: StringName) -> void: heard.append([id, Story._voice.playing, (level.get_node("Play/Lift") as WorkingsLift).moving])
+	Story.line_started.connect(note)
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	player.global_position = lift.global_position + Vector3(0, 0.4, 1.0)
+	await _frames(30)
+	lift.go(1)
+	var late := false
+	while lift.moving:
+		await _frames(1)
+		late = Story._speaking
+	await _frames(60 * 5)
+	_say(Game.checkpoint_id == "Play/CheckFloor", "down, and kept there: %s" % Game.checkpoint_id)
+	await Game.continue_game()
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	await _frames(60 * 40)
+	Story.line_started.disconnect(note)
+	var want := &"d2_boss" if grapple else &"d2_boss_bare"
+	var mine := heard.filter(func(h: Array) -> bool: return String(h[0]).begins_with("d2_boss"))
+	_say(mine.size() == 1 and mine[0][0] == want and mine[0][1] and mine[0][2] and not late, "%s the grapple Tully says %s once, on the ride, and has ended when the lift stops: %s" % ["with" if grapple else "without", mine, not late])
 
 ## A gap or a lip in front of a room's door is stepped over by bots and tripped on by people.
 func _thresholds() -> void:

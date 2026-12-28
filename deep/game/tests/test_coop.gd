@@ -24,6 +24,8 @@ func run() -> Array[String]:
 	await _no_reply()
 	await _beside()
 	_words()
+	_meals()
+	_entrances()
 	_failed_write()
 	return bad
 
@@ -99,6 +101,33 @@ func _addresses() -> void:
 	other.free()
 	check(Coop.join("8.8.8.8") != "", "an address outside is refused")
 	check(not Coop.active and Coop.link.state == CoopLink.OFF, "and nothing is left open")
+
+## A game saved while the two had one order between them, and one that Moss carries on alone.
+func _meals() -> void:
+	var was := Game.flags
+	Game.flags = {ate_k1 = true, meal = "tea", meal_level = "heights"}
+	Meals.share_out()
+	check(Meals.eaten(0) == &"tea" and Meals.eaten(1) == &"tea" and Game.flag(&"ate_k1_moss") and Game.flag(&"meal_level_moss") == "heights", "what one order was for both is not for both: %s" % Game.flags)
+	Game.flags["ate_k2"] = true
+	Meals.share_out()
+	check(not Game.flag(&"ate_k2_moss"), "Marlow's own meal is given to Moss as well")
+	Game.flags.meal = "soup"
+	Meals.change_over(Game.flags)
+	check(Meals.eaten(0) == &"tea" and Meals.eaten(1) == &"soup" and not Game.flag(&"ate_k2") and Game.flag(&"ate_k2_moss"), "Moss carries on with Marlow's meal: %s" % Game.flags)
+	Game.flags = was
+
+## Moss carries on alone and goes back to an earlier chapter: what they had as it began is theirs again, not Marlow's.
+func _entrances() -> void:
+	var save := {loadout = {injectors = 1}, flags = {own_meals = true, meal = "soup"}, level_states = {coop = {injectors = 2}}, level_starts = {
+		heights = {loadout = {injectors = 3}, other = {injectors = 0}, flags = {own_meals = true, meal = "tea", meal_level = "heights", ate_k1 = true, meal_moss = "toast"}},
+		l1_station = {loadout = {injectors = 2}, other = {}, flags = {meal = "soup"}}, kettle = {step = 1}}}
+	Coop.tale._swapped(save)
+	check(save.loadout.injectors == 2 and save.level_states.coop.injectors == 1, "Moss does not carry on with their own things")
+	var start: Dictionary = save.level_starts.heights
+	check(start.loadout.injectors == 0 and start.other.injectors == 3, "an earlier chapter begins with Marlow's things for Moss: %s" % start)
+	check(start.flags.get("meal") == "toast" and start.flags.get("meal_moss") == "tea" and start.flags.get("ate_k1_moss") and not start.flags.has("ate_k1"), "or with Marlow's meal: %s" % start.flags)
+	start = save.level_starts.l1_station
+	check(start.loadout.injectors == 2 and not start.other and start.flags == {meal = "soup"}, "what one had alone was for both, and stays so: %s" % start)
 
 func _plain() -> void:
 	var node := Node.new()

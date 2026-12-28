@@ -3,6 +3,8 @@ extends Node
 # The words are in res://core/script.json; voices in res://audio/voice/<id>.ogg.
 
 signal line_started(id: StringName)
+## Tully has just given a clue, which can be heard again from now on.
+signal clue_given
 signal cutscene_started(id: StringName)
 signal cutscene_finished(id: StringName)
 
@@ -11,12 +13,15 @@ const QUIET := 25.0
 ## A direct line that has waited this long is no longer worth saying.
 const STALE := 45.0
 const AFTER_COMBAT := 4.0
+## A clue stays to be read for this long after the voice.
+const LINGER := 2.5
 
 var script_data := {}
 var in_cutscene := false
 var _zone_clock := QUIET
 var _pending := &""
 var _pending_age := 0.0
+var _pending_soon := false
 var _speaking := false
 var _recording := &""
 var _token := 0
@@ -55,7 +60,7 @@ func _process(delta: float) -> void:
 
 ## Whether an in-play line may be spoken now.
 func can_direct() -> bool:
-	return _zone_clock >= QUIET and not _speaking and not in_cutscene and not _recording \
+	return (_zone_clock >= QUIET or _pending_soon and _pending) and not _speaking and not in_cutscene and not _recording \
 		and not Game.in_combat() and Game.calm_for() >= AFTER_COMBAT
 
 func line(section: String, id: StringName) -> Dictionary:
@@ -83,8 +88,9 @@ func who_name(who: String) -> String:
 
 ## Ask for one in-play line. It is said once per game, after the quiet window and out of
 ## combat, or not at all. A newer request replaces one still waiting.
-func direct(id: StringName) -> void:
-	if Coop.guest:
+## `soon`: advice that is no use later. It waits for a voice, a scene or a fight, but not for the quiet after a door.
+func direct(id: StringName, soon := false) -> void:
+	if Coop.guest or Game.level is Level and Game.level.peace:
 		return
 	if line("direct", id).is_empty():
 		push_warning("No direct line '%s'" % id)
@@ -92,11 +98,16 @@ func direct(id: StringName) -> void:
 	if Game.flag("said_" + id) or id == _pending:
 		return
 	_pending = id
+	_pending_soon = soon
 	_pending_age = 0.0
 
 func cancel(id: StringName) -> void:
 	if _pending == id:
 		_pending = &""
+
+## Somebody is in the middle of a line, or a recording runs.
+func speaking() -> bool:
+	return _speaking or _recording != &""
 
 func pending() -> StringName:
 	return _pending
@@ -134,9 +145,13 @@ func playing_recording() -> StringName:
 
 # ---- cutscenes ---------------------------------------------------------
 
+## The scene that has just been asked for is over at once.
+var passing := false
+
 ## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
 func cutscene(id: StringName, seen := false) -> void:
-	if Coop.guest and not Coop.telling:
+	# Only the host's word begins one there, not what a level's script makes of a flag that has come from the host
+	if Coop.guest and not Coop.tale.showing:
 		await Coop.tale.scene(id)
 		return
 	if in_cutscene:
@@ -145,6 +160,7 @@ func cutscene(id: StringName, seen := false) -> void:
 	stop_recording()
 	_pending = &""
 	in_cutscene = true
+	passing = seen
 	cutscene_started.emit(id)
 	Music.duck(true)
 	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []), seen)
@@ -174,6 +190,13 @@ func cutscene_scripts() -> Array[GDScript]:
 ## Say one line and wait for it to finish.
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)
+
+## Tully's last clue once more, for this player alone. It is no new line to anybody: nothing is told to the partner's machine,
+## and nothing moves on. Not over somebody who is speaking.
+func say_again() -> void:
+	var id := StringName(Clues.last())
+	if id and not _speaking and not in_cutscene and not _recording:
+		_say(id, find_line(id), true)
 
 ## Cut speech short, on skipping or leaving a level.
 func stop() -> void:
@@ -205,7 +228,7 @@ func _stream(id: StringName) -> AudioStream:
 	var path := "res://audio/voice/%s.ogg" % id
 	return load(path) if id and ResourceLoader.exists(path) else null
 
-func _say(id: StringName, entry: Dictionary) -> void:
+func _say(id: StringName, entry: Dictionary, again := false) -> void:
 	_token += 1
 	var mine := _token
 	_speaking = true
@@ -213,12 +236,21 @@ func _say(id: StringName, entry: Dictionary) -> void:
 	var stream := _stream(id)
 	var length := voice_length(id, text)
 	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""),
-		stream == null and entry.get("asked", false))
+		again or stream == null and entry.get("asked", false))
 	if stream:
 		_voice.stream = stream
 		_voice.play()
-	line_started.emit(id)
+	var clue := again
+	if not again:
+		clue = Clues.hear(id)
+		line_started.emit(id)
+		if clue:
+			clue_given.emit()
 	await get_tree().create_timer(length + 0.15, false, false, false).timeout
+	if mine != _token:
+		return
+	_speaking = false
+	if clue:
+		await get_tree().create_timer(LINGER, false, false, false).timeout
 	if mine == _token:
-		_speaking = false
 		_captions.clear()

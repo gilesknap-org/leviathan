@@ -1,10 +1,10 @@
 """The things people leave about when they have lived in one place for five months. Sets for L.set(...), see WORLD.md."""
 
 
-def supper_over(s):
+def supper_over(s, when=""):
     """The end of a table somebody has just left. Origin on the floor at the middle of a place, table top at 0.775."""
     for name, x, z, yaw in (("bottle", 0.1, 0.1, 0), ("tin", -0.16, 0.12, 40), ("book", 0.28, -0.05, 25), ("sketchbook", -0.42, 0.02, -12)):
-        s.piece(name, x, z, yaw, y=0.775, collide=False)
+        s.piece(name, x, z, yaw, y=0.775, collide=False); s.L.pieces[-1]["group"] = when
 
 
 def pantry(s):
@@ -21,11 +21,6 @@ def reading(s):
     for x, z, yaw in ((0.3, -0.1, 20), (0.38, 0.22, -50), (-0.28, 0.16, 80)):
         s.piece("book", x, z, yaw)
     s.piece("mug", -0.2, -0.16, 40); s.piece("papers", 0.1, -0.4, 60)
-
-
-def mending(s):
-    """Anselm's corner: tools, wool, a boot with a hole."""
-    s.on("crate_wood_small", 0, 0, 8, ("tin", -0.15, 0), ("mug", 0.14, 0.06), ("book", 0.02, -0.1, 30)); s.piece("toolbox", -0.55, 0.05, 25); s.piece("boots", 0.45, -0.1, 160); s.piece("cable_bundle", -0.55, -0.42, 30, scale=0.5)
 
 
 def keep_warm(s):

@@ -959,7 +959,7 @@ angle = 60.0
 shadow = "off"
 
 [node name="Light_desk2" type="Node3D" parent="Lights" unique_id=529036576]
-transform = Transform3D(-0.34202006, 0, -0.9396927, 0, 1, 0, 0.9396927, 0, -0.34202006, 39, 18.763, 38.95)
+transform = Transform3D(-0.31996194, 0, -0.9474304, 0, 1, 0, 0.9474304, 0, -0.31996194, 39.00176, 18.763, 38.931133)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.2
@@ -994,7 +994,7 @@ angle = 60.0
 shadow = "off"
 
 [node name="Light_desk3" type="Node3D" parent="Lights" unique_id=388914188]
-transform = Transform3D(0.93969256, 0, -0.34202036, 0, 1, 0, 0.34202036, 0, 0.93969256, 44.95, 20.763, -19.2)
+transform = Transform3D(0.9533519, 0, -0.30186114, 0, 1, 0, 0.30186114, 0, 0.9533519, 44.95098, 20.763, -19.218658)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.2
@@ -1140,7 +1140,7 @@ energy = 2.0
 reach = 6.0
 
 [node name="Light_desk4" type="Node3D" parent="Lights" unique_id=658527698]
-transform = Transform3D(-0.76604444, 0, 0.64278764, 0, 1, 0, -0.64278764, 0, -0.76604444, -67.461815, 33.4, 14.034783)
+transform = Transform3D(-0.84523535, 0, 0.53439426, 0, 1, 0, -0.53439426, 0, -0.84523535, -67.48531, 33.233887, 14.059777)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.4
@@ -2543,7 +2543,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray()
-nightmare_waves = PackedStringArray()
 size = Vector3(10, 10, 12)
 
 [node name="Host0" type="CharacterBody3D" parent="Play/FightGallery" unique_id=924984757 instance=ExtResource("37_v1thg")]
@@ -2569,7 +2568,6 @@ collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("host*2, skitter*2", "skitter*3, spitter", "host*2")
 wave_delay = 2.0
-nightmare_waves = PackedStringArray("host*2, spitter")
 size = Vector3(13, 8, 25)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightYard" unique_id=742925337]
@@ -2812,7 +2810,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("skitter*2")
-nightmare_waves = PackedStringArray()
 size = Vector3(10.109689, 11, 8.483036)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightLedge" unique_id=1264291519]
@@ -2834,7 +2831,6 @@ collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("skitter*4", "spitter, skitter*3", "host*2, skitter*2")
 wave_delay = 2.0
-nightmare_waves = PackedStringArray("spitter, host*2")
 size = Vector3(18, 9.5, 22)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightShelf" unique_id=1466096187]
@@ -2876,6 +2872,7 @@ transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34
 script = ExtResource("46_bvson")
 radius = 1.75
 open_for = 2.4
+rest_flag = &"l5_pulled"
 
 [node name="Pickup_amber_16" type="Node3D" parent="Play" unique_id=1894882573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.49219, 32.9, 14.345906)
@@ -3011,7 +3008,6 @@ collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("host*3", "host*2, skitter*3")
 wave_delay = 2.0
-nightmare_waves = PackedStringArray("host*2, stalker")
 size = Vector3(23, 7.5, 10)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightSeparator" unique_id=1965092923]
@@ -3038,7 +3034,6 @@ script = ExtResource("36_b5p2x")
 waves = PackedStringArray("host*3, skitter*2", "host*2, spitter")
 trigger = 1
 start_flag = &"l5_feed_1"
-nightmare_waves = PackedStringArray()
 size = Vector3(21, 5, 6.4)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightSeparatorBack" unique_id=958561046]
@@ -3154,7 +3149,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("spitter*2, skitter*2", "skitter*4")
-nightmare_waves = PackedStringArray("spitter*2")
 size = Vector3(22.5, 12, 24)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightAuricle" unique_id=1818253100]
@@ -3263,7 +3257,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray()
-nightmare_waves = PackedStringArray()
 size = Vector3(20, 11, 17)
 
 [node name="Host0" type="CharacterBody3D" parent="Play/FightBridge" unique_id=1631970790 instance=ExtResource("37_v1thg")]
@@ -3298,7 +3291,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("36_b5p2x")
 waves = PackedStringArray("skitter*3")
-nightmare_waves = PackedStringArray("stalker")
 size = Vector3(19, 6, 22)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightCrown" unique_id=1453062531]
@@ -3329,7 +3321,6 @@ script = ExtResource("36_b5p2x")
 waves = PackedStringArray("skitter*4, spitter", "stalker")
 trigger = 1
 start_flag = &"l5_feed_3"
-nightmare_waves = PackedStringArray()
 size = Vector3(19, 6, 22)
 
 [node name="Spawn0" type="Marker3D" parent="Play/FightCrownBack" unique_id=1507262780]
@@ -3490,7 +3481,6 @@ script = ExtResource("36_b5p2x")
 waves = PackedStringArray()
 trigger = 2
 min_distance = 9.0
-nightmare_waves = PackedStringArray()
 size = Vector3(68, 30, 68)
 
 [node name="Spawn0" type="Marker3D" parent="Play/BroodFight" unique_id=1991052909]
@@ -3889,7 +3879,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 166.6, -174)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("32_f4wm8")
-needs_flag = &"l5_answered"
+needs_flag = &"l5_out"
 size = Vector3(6, 4, 5)
 
 [node name="Return" type="Marker3D" parent="Play/SunOut" unique_id=700124416]

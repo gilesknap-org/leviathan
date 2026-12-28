@@ -17,6 +17,7 @@ var _bow := 0.0
 ## Kit is here for it, on this machine.
 var _on := false
 var _turn := 0.0
+var _does := ""
 
 func _ready() -> void:
 	puzzle.solved.connect(_begin)
@@ -58,6 +59,8 @@ func _come() -> void:
 	var way := _mark(2) - _kit.global_position
 	_kit.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_kit, "_home", _kit._home + angle_difference(_kit._home, atan2(-way.x, -way.z)), 0.5)
 	_bow = BOW
+	_does = _kit.pastime
+	_kit.pastime = "listen"		# the guest's Kit knows of no chat, and would draw on while the others speak
 	if Coop.guest:
 		return
 	var chat := Chat.start(_kit, puzzle.level_player(), People.conversations(&"charts", &"solved")[0])
@@ -71,6 +74,9 @@ func _go() -> void:
 	Story.line_started.disconnect(_on_line)
 	_bow = 0.0
 	_kit.turn = _turn
+	if _does:
+		_kit.pastime = _does
+		_does = ""
 	_kit.gaze = null
 	if _tully:
 		_tully.gaze = null

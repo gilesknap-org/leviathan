@@ -17,6 +17,7 @@ import play
 import quiet
 import friends
 import holds
+import pair
 import settle
 import steel
 import yardfloor
@@ -46,6 +47,7 @@ def make():
     crews.build(L)
     yardfloor.build(L)
     play.build(L)
+    pair.add(L)
     holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
     holds.down(L)
@@ -176,6 +178,9 @@ def arena(L):
     for phi in (30, 90, 150, -30, -90, -150):
         p = at(phi, 11.8 if abs(phi) != 90 else 10.2)
         L.pillar(p[0], p[2], f, f + 6.5, radius=1.1, blend=0.8)
+        if abs(phi) == 30:          # broken through at the waist, and the upper half hung in the air
+            L.core(p[0], p[2], *((f + 2.7, f + 4.6) if phi > 0 else (f + 2.0, f + 3.4)))
+    L.core(5.1, 10.45, f + 1.6, f + 1.65, 0.6, rough=0.0, blend=0.2)          # a cleft in the side of the first, black and sharp as a slab by the lamp
     L.chamber((0, f + 3, -19), (7, 5, 6), floor=f, wet=0.9, flesh=0.3)      # where he comes from
 
 

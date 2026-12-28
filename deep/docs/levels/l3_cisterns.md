@@ -96,7 +96,7 @@ Hand-placed groups are in `groves.py`. In the laboratory they follow her day: bo
 | Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
 | Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
 | Rib stair | 1 warden, old: 65 % health | it spends half its round at the lower window: go by behind it, go by the windows, or fight it at the stair's foot, round the stone. Legs from the front, anything while it is dazed |
-| Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
+| Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself. It begins only for somebody who goes on to the water and looks out over it for a moment (`gaze` of `cistern_flag.gd`), or stays within a few steps of it for ten seconds, wherever they look (`stay`): the mouth of the passage and the back of the shore are free to come and go |
 
 From the head of the rib stair to the lake there is no fight: the gallery, the cards and Vance are quiet, and so is the camp.
 
@@ -118,6 +118,8 @@ where it cannot go on. It logs every place it was held up (STICK) and every clim
 `way=lock out=0..5` measures how long it takes to get out of the drowned stair's two locks from three places at eight states of the tide. The first lock can be left
 at any tide by a rock stair on the shore side (at most 5 s); up to the far ledge it takes the raft and high water. The second lock is left on the water, at most half a minute's wait.
 A raft lets whoever is under it come up through it, so that the falling tide cannot press a swimmer into the bed.
+Below its edge a collar that only players feel keeps a swimmer beside it, where Jump finds the rim. `test/rafts.gd` swims at every raft from eight sides
+at three states of the tide, `test/pair_rafts.gd` does it with a guest.
 
 ## Secrets, easiest first
 

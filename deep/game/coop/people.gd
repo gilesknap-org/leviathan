@@ -52,6 +52,7 @@ func recall() -> void:
 	_over = 0.0
 	var saved: Dictionary = Game.level_states.get("coop", {})
 	theirs = Loadout.from_dict(saved) if saved else Loadout.from_dict(Game.loadout.to_dict())
+	Meals.share_out()
 	_same_finds()
 	_keep()
 
@@ -115,7 +116,9 @@ func spot_for_partner() -> Transform3D:
 	var me := _me()
 	if not me:
 		return Transform3D.IDENTITY
-	return beside(me.get_world_3d().direct_space_state, Transform3D(Basis(Vector3.UP, me.view.yaw), me.safe if me.safe != Vector3.ZERO else me.global_position))
+	# The last firm floor of somebody on the lift is the one it left from
+	var at := me.global_position if me.safe == Vector3.ZERO or me.riding(0.0) is WorkingsLift else me.safe
+	return beside(me.get_world_3d().direct_space_state, Transform3D(Basis(Vector3.UP, me.view.yaw), at))
 
 ## The first of right, left, behind and in front with room to stand and floor all the way; else the same spot.
 static func beside(space: PhysicsDirectSpaceState3D, at: Transform3D) -> Transform3D:
@@ -185,7 +188,8 @@ func _send(me: CoopPlayer) -> void:
 		_pack.put_float(value)
 	_pack.put_u16(flags)
 	_pack.put_u8(clampi(ceili(me.health), 0, 255))
-	_pack.put_u8(WeaponData.ALL.find(arsenal.current) + 1)
+	# Right down where nobody fights (Holster, the Garden, a quiet puzzle): empty hands for the other one too
+	_pack.put_u8(WeaponData.ALL.find(arsenal.current) + 1 if arsenal.hands._lower < 0.99 else 0)
 	_pack.put_u8(me.motor.mode)
 	var head: Vector3 = arsenal.grapple._head if flags & CoopPartner.HOOK else Vector3.ZERO
 	for value: float in [head.x, head.y, head.z]:
@@ -232,7 +236,7 @@ func _did(at: int, what: StringName, with: Variant) -> void:
 
 func _on_noise(at: Vector3, radius: float, source: Node) -> void:
 	if Coop.guest and Coop.together() and source and source == _me():
-		_noise.rpc_id(1, Coop.tale.epoch, at, radius)
+		_noise.rpc_id(1, Coop.tale.epoch, at, radius * Game.hearing_scale)
 
 @rpc("any_peer", "call_remote", "reliable")
 func _noise(at_epoch: int, at: Vector3, radius: float) -> void:
@@ -479,7 +483,7 @@ func _found(at: int, weapons: Array, upgrades: Dictionary, amber: int, keys: Arr
 	mine.changed.emit()
 
 func _pockets(of: Loadout) -> Dictionary:
-	return {loaded = of.loaded.duplicate(), reserve = of.reserve.duplicate(), injectors = of.injectors, flares = of.flares, current = of.current}
+	return {loaded = of.own_loaded(), reserve = of.own_reserve(), injectors = of.injectors, flares = of.flares, current = of.current}
 
 ## Guest: how much is left, so that the host knows what there is room for and can save it.
 func _report() -> void:
@@ -498,8 +502,8 @@ func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, fla
 			theirs.loaded[id] = clampi(_whole(loaded.get(id)), 0, 99)
 	for kind: StringName in Loadout.MAX_RESERVE:
 		theirs.reserve[kind] = clampi(_whole(reserve.get(kind)), 0, Loadout.MAX_RESERVE[kind])
-	# One over, for what may be wrapped in a napkin
-	theirs.injectors = clampi(injectors, 0, Loadout.MAX_INJECTORS + 1)
+	# Over the limit, for what may be wrapped in napkins: no less than is known of already
+	theirs.injectors = clampi(injectors, 0, maxi(theirs.injectors, Loadout.MAX_INJECTORS + maxi(1, Meals.pockets(1))))
 	theirs.flares = clampi(flares, 0, Loadout.MAX_FLARES)
 	theirs.current = current if theirs.has_weapon(current) else &""
 	_keep()

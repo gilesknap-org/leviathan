@@ -27,7 +27,11 @@ func _ready() -> void:
 	add_child(p)
 	_point = p
 
+## Touched by one, it shuts for both.
 func _use(_player: Player) -> void:
+	Coop.tell(self, &"touched")
+
+func coop_told(_what: StringName, _value: Variant) -> void:
 	_afraid = 4.5
 
 func _process(delta: float) -> void:
@@ -35,8 +39,7 @@ func _process(delta: float) -> void:
 	_afraid = maxf(_afraid - delta, 0.0)
 	if _wait <= 0.0:
 		_wait = 0.15
-		var who := GardenLife.friend()
-		if who:
+		for who in Coop.players():
 			var gap := (who.global_position - global_position).length()
 			var pace := Vector2(who.velocity.x, who.velocity.z).length()
 			if gap < (2.6 if pace > 3.0 else 0.75) * maxf(size, 0.8):
@@ -44,7 +47,10 @@ func _process(delta: float) -> void:
 	var want := 1.0 if _afraid > 0.0 else 0.0
 	if _shut == want:
 		return
-	if want > 0.0 and not _was:
+	# Each machine sees for itself who hurries past; what the host plays is heard on both
+	if Coop.guest:
+		pass
+	elif want > 0.0 and not _was:
 		Sfx.play(&"garden_fold", global_position + Vector3.UP * 0.5, -4.0)
 	elif want == 0.0 and _was:
 		Sfx.play(&"garden_open", global_position + Vector3.UP * 0.5, -8.0)

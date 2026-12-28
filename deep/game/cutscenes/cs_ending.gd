@@ -1,7 +1,7 @@
 extends Staging
 # Everyone aboard. She lifts her head, looks back once, and goes home; and then, on a radio in an empty wheelhouse, the last word.
 # The boat, the sky and the sea are the level's (EngineEnding, Play/EndingStage); she is her_at_last.gd, and answers "And the
-# island?" by moving. Marlow is never in the picture: whenever we are aboard, we are where Marlow stands.
+# island?" by moving. Whenever we are aboard we are where Marlow stands; only for the last answer do we step back and see who gives it.
 # The question and its answer are one frame, twice: first it holds an island, then it holds her.
 # Music: `ending` comes in where its "looks back and dives", at 99 s, will be hers; its last note is over before anybody speaks.
 
@@ -9,15 +9,21 @@ const Her := preload("res://cutscenes/her_at_last.gd")
 const PEOPLE := "res://models/people/%s.glb"
 ## Bench height on the port side, where Tully sits.
 const BENCH := 1.40
+const TULLY_AT := Vector3(-1.55, BENCH - 0.26, 2.95)
 ## In the boat's space, where their feet are. Whoever has a clip for it sits.
 const PLACES := {olwen = Vector3(1.24, 0.96, 1.74), dobbs = Vector3(1.70, 0.94, 2.22), kit = Vector3(1.70, 0.94, 2.84), lamb = Vector3(1.70, 0.94, 3.44), anselm = Vector3(1.70, 0.94, 4.10)}
 ## Over Tully's shoulder, to where her head will be.
 const SHOULDER := Vector3(-0.12, 2.26, 3.16)
+const STERN := Vector3(0.0, 0.96, 4.3)
+## A step back from there, for the one time that Marlow is seen.
+const BEHIND := Vector3(0.75, 2.5, 3.15)
 const AHEAD := Vector3(-9.0, 2.62, -1.45)
 
 var _at: Vector3
 var _boat: Node3D
 var _stage: Node3D
+var _marlow: CoopExtra
+var _moss: CoopExtra
 var _her: Node3D
 var _folk := {}
 var _air: Environment
@@ -63,9 +69,13 @@ func _direct() -> void:
 	for who: StringName in PLACES:
 		act(seen - 0.4, _up.bind(who))
 	shot(seen + 2.4, _at + Vector3(-8, 3.0, -5), _at + Vector3(-300, 34, -196), {look_to = _at + Vector3(-300, 58, -226), fov = 27.0, fov_to = 25.0})
-	_cut(on(&"end_06", -0.9), SHOULDER, AHEAD, {fov = 46.0})
+	var last := on(&"end_06", -0.9)
+	act(last, _at_the_rail.bind(true))
+	# With Moss there too, a little further to the left
+	_cut(last, BEHIND, BEHIND + (AHEAD - SHOULDER).rotated(Vector3.UP, deg_to_rad(3.0 if _moss else 0.0)), {fov = 50.0})
 	# Once, back at them.
 	var look := after(&"end_06", 0.8)
+	act(look, _at_the_rail.bind(false))
 	act(look, _her.look_back)
 	act(look, _clear.bind(0.7))
 	shot(look, _at + Vector3(-9, 3, -9), _at + Vector3(-215, 44, -212), {to = _at + Vector3(-9, 3.4, -9), look_to = _at + Vector3(-172, 41, -200), fov = 24.0, fov_to = 16.0})
@@ -132,14 +142,18 @@ func _seat_everybody() -> void:
 			var it := Game.level.find_child(id, true, false) as Node3D
 			if it:
 				it.hide()
-	var tully := actor(TULLY, Vector3(-1.55, BENCH - 0.26, 2.95), 86.0, &"tully", _boat)
+	var tully := actor(TULLY, TULLY_AT, 86.0, &"tully", _boat)
 	tully.settle_into(&"sit", 0.0)
 	_folk.tully = tully
 	# In the stern by the winch, looking where they are all looking.
-	var pal := other(Vector3(0.0, 0.96, 4.3), 78.0, &"idle", _boat)
-	if pal:
-		pal.lit(false)
-		pal.look(AHEAD)
+	var two := both(Vector3(-0.95, 0.96, 2.55), 57.0, STERN, 78.0, &"idle", _boat)
+	for one in two:
+		if one:
+			one.lit(false)
+			one.look(AHEAD)
+	_marlow = two[0]
+	_moss = two[1]
+	_marlow.hide()
 	lamp(Vector3(-0.55, 2.75, 2.75), Color("ffd9b8"), 0.5, 1.9, _boat)
 	for who: String in PLACES:
 		if ResourceLoader.exists(PEOPLE % who):
@@ -157,6 +171,14 @@ func _up(who: StringName) -> void:
 	if _folk.has(who):
 		(_folk[who] as Actor).rest = &"idle"
 		(_folk[who] as Actor).play(&"startled")
+
+## Marlow beside Tully, and Moss on the other side. Moss would hide Tully, who then sits further along, before the dark water.
+func _at_the_rail(there: bool) -> void:
+	_marlow.visible = there
+	if _moss:
+		_moss.position = Vector3(-1.0, 0.96, 3.4) if there else STERN
+		_moss.rotation_degrees.y = 57.0 if there else 78.0
+		(_folk.tully as Actor).position.z = 1.45 if there else TULLY_AT.z
 
 func _turn(yaw: float) -> void:
 	(_folk.tully as Actor).rotation_degrees.y = yaw

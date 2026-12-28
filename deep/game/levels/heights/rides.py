@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from front import heart
+from front import heart, lattice
 from make import ball, box, bulbs, cone, drum, quad, rail, rod, steps, string, wall
 from palette import M
 from signs import sign
@@ -18,7 +18,7 @@ def part(L, name):
 
 
 def build(L, B):
-    wheel(L, B); carousel(L, B); swan(L); sun(L); car(L); floats(L); ducks(L); haldie(L); strength(L, B); small(L); people(L); dodgems(L, B)
+    wheel(L, B); carousel(L, B); swan(L); sun(L); car(L); gate(L); floats(L); ducks(L); haldie(L); strength(L, B); small(L); people(L); dodgems(L, B)
 
 
 def wheel(L, B):
@@ -137,7 +137,7 @@ def sun(L):
 
 
 def car(L):
-    m = part(L, "cablecar"); w, h, d = 1.7, 2.7, 2.0                          # floor at 0, open to the south until it leaves
+    m = part(L, "cablecar"); w, h, d = 1.7, 2.7, 2.0                          # floor at 0, its gate to the south
     box(m, "deck_z", (-w, -0.14, -d), (w, 0, d), 0.02); box(m, "red", (-w - 0.05, -0.5, -d - 0.05), (w + 0.05, -0.14, d + 0.05), 0.08); box(m, "cream", (-w - 0.1, h, -d - 0.1), (w + 0.1, h + 0.16, d + 0.1), 0.05); box(m, "red", (-w * 0.7, h + 0.16, -d * 0.7), (w * 0.7, h + 0.36, d * 0.7), 0.08)
     for x in (-w, w):
         box(m, "red", (x - 0.05, 0, -d), (x + 0.05, 0.95, d), 0.02); box(m, "cream", (x - 0.05, h - 0.35, -d), (x + 0.05, h, d), 0.02)
@@ -146,9 +146,24 @@ def car(L):
     box(m, "red", (-w, 0, -d - 0.05), (w, 0.95, -d + 0.05), 0.02); box(m, "cream", (-w, h - 0.35, -d - 0.05), (w, h, -d + 0.05), 0.02)
     for s in (-1, 1):
         box(m, "red", (s * w - (0.6 if s > 0 else 0), 0, d - 0.05), (s * w + (0 if s > 0 else 0.6), 0.95, d + 0.05), 0.02); box(m, "timber", (s * 1.15 - 0.4, 0.42, -d + 0.2), (s * 1.15 + 0.4, 0.5, -0.4), 0.02)
+        for z in (-d + 0.4, -0.6):   # what the seat stands on, and what ties it to the wall
+            rod(m, "steel", (s * 0.82, -0.01, z), (s * 0.82, 0.43, z), 0.022, 8); rod(m, "steel", (s * 0.82, 0.4, z), (s * (w - 0.03), 0.4, z), 0.02, 8)
     m.beam(M("steel"), (0, h + 0.3, 0), (0, h + 1.75, 0), (0.16, 0.3)); box(m, "steel", (-0.24, h + 1.55, -0.8), (0.24, h + 1.85, 0.8), 0.04)
     bulbs(m, [(-w, h + 0.1, d + 0.12), (w, h + 0.1, d + 0.12)], 0.35); bulbs(m, [(-w, h + 0.1, -d - 0.12), (w, h + 0.1, -d - 0.12)], 0.35)
     g = part(L, "cargate"); box(g, "brass", (-1.1, 0.1, -0.03), (1.1, 0.16, 0.03)); box(g, "brass", (-1.1, 0.95, -0.03), (1.1, 1.03, 0.03)); [rod(g, "brass", (-1.1 + i * 0.22, 0.1, 0), (-1.1 + i * 0.22, 1.0, 0), 0.02, 6) for i in range(11)]
+
+
+def gate(L):
+    """One leaf of the gate in the turnstile, from its post at z 0 to the middle, and the lamps that come on round it when it opens."""
+    m = part(L, "gateleaf"); lattice(m, 0, 0, 0.95, 0.03, 4.36, 0.19); ball(m, "butter", 0.04, (-0.05, 1.05, 0.88))
+    n = part(L, "gatelamps")
+    for z in (-0.98, 0.98):
+        rod(n, "brass", (-0.12, 1.12, z), (-0.12, 4.3, z), 0.02, 6)
+        for y in np.linspace(1.3, 4.1, 9):
+            ball(n, "bulb", 0.055, (-0.16, y, z), detail=1)
+    rod(n, "brass", (-0.12, 4.3, -0.98), (-0.12, 4.3, 0.98), 0.02, 6)
+    for z in np.linspace(-0.75, 0.75, 6):
+        ball(n, "bulb", 0.055, (-0.16, 4.3, z), detail=1)
 
 
 def floats(L):

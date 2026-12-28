@@ -1,6 +1,6 @@
 # Station Nine: player guide
 
-Play the story on your own, or play the first chapter, Station Nine, together. Expect dark places, sudden noises and some gore.
+Play the whole story on your own or with a second player. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
 Each new place can take a minute or two to load. It’s much quicker next time.
 
@@ -38,6 +38,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
 | Map                     | M                      | View                             |
 | Journal                 | J                      | View, then left bumper           |
+| Hear Tully’s last clue  | T                      | Hold View                        |
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
@@ -52,6 +53,7 @@ or while moving in another direction, to dash. Changing layout resets your contr
 ## Staying alive
 
 - Lost? Use **Show objective** to see what to do and which way to go.
+- **Journal > Hints** shows your buttons, explains how to use the Line and keeps Tully’s clues. **Story** keeps the notes and recordings you find. Each player has their own journal.
 - The map names the rooms you’ve visited. The red arrow is you. Orange marks your objective or points towards it. The flag marks your last save.
   Change floors with R and F, or D-pad up and down.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
@@ -60,10 +62,20 @@ or while moving in another direction, to dash. Changing layout resets your contr
 - Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
 - Look around. Hidden places hold useful things, and benches turn red amber into better gear.
 
+## Finding your way
+
+After Station Nine you reach the Kettle, a warm canteen with people to talk to. Have a meal. It’ll help you in the next level.
+Stairs lead up to Halden Heights. The cable car goes down to the Workings. It costs three tokens, which you win in Halden Heights.
+
+You can walk back to places you’ve already visited. The Kettle’s lift goes up to Station Nine, and its stairs and cable car work both ways. Later places have ways back too, but a few drops only go one way.
+With two players, go through the door together. Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you
+used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title
+screen to pick up the story where you left off.
+
 ## Two players
 
-You’ll need a computer each. In Station Nine, some rooms take both of you to get through.
-Both computers need to be on the same home network, and both need the same version of the game. Choose **Two players** to see which version each has.
+You’ll need a computer each. You can play the whole story together. Some rooms take both of you to get through.
+Both computers need to be on the same home network, and both need the same version of the game. You’ll find the version number in the bottom right corner of the title screen.
 
 1. **On the first computer**, choose **Two players > Host a game**. This player is Marlow. Leave this screen open.
 2. **On the second computer**, choose **Two players > Join a game**, then pick the game in the list. This player is Moss.
@@ -90,11 +102,11 @@ If it says **Versions differ**, copy the same version to both computers.
 
 ## Difficulty
 
-You choose when you start a new game, and it stays the same for that game.
+Choose a difficulty when you start a new game. You can change it at any time in the pause menu. With two players, only the host can change it.
 
-- **Story**: more ammunition, and enemies hurt less. Best if you want to look around.
-- **Standard**: enemies hit hard. A real challenge even if you play a lot of shooters.
-- **Nightmare**: less ammunition, and faster enemies with a harder bite.
+- **Story.** Plenty of ammunition, and enemies hurt less. A good choice if you want to look around.
+- **Standard.** Enemies are dangerous, but ammunition is easier to find and injectors heal more than on Nightmare. If you die, you come back with enough to fight on.
+- **Nightmare.** Enemies hit hard, ammunition is scarce and you come back with very little if you die.
 
 ## Saving
 
@@ -104,6 +116,8 @@ at a checkpoint. If you die, choose **Retry from checkpoint** to try again.
 To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Leave > Quit**.
 You lose anything since the last save. Choose **Continue** to pick up where you saved.
 There’s one saved game. **New game** replaces it.
+
+Saves from earlier versions still work. See WHAT IS NEW.txt for details.
 
 ## Playing a chapter again
 

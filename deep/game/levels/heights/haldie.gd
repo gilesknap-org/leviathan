@@ -209,7 +209,7 @@ func _let_out() -> void:
 ## Never more than two skitters about at once, or they are the fight and he is the scenery.
 func _party(count: int) -> void:
 	var out := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.id == &"skitter" and e.is_hunting()).size()
-	help(&"skitter", mini(count, 2 + int(Tuning.difficulty == Tuning.NIGHTMARE) - out))
+	help(&"skitter", mini(count, 2 - out))
 
 ## Something on the prom got the better of him.
 func machine(damage: float, from: Vector3) -> void:
@@ -244,7 +244,7 @@ func _phase_started() -> void:
 	treat(16)
 	if phase == 3 and _crowd().any(func(p: Player) -> bool: return Coop.supplies(p).injectors < 2):
 		treat(1, &"injector")
-	_party(1 + int(Tuning.difficulty == Tuning.NIGHTMARE))
+	_party(1)
 	if phase == 3:
 		run_speed = 4.4
 		turn_speed = 185.0

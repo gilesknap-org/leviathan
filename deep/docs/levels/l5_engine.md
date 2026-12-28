@@ -104,6 +104,7 @@ Play a whole word and wait: the heart sings it back and glows. It teaches, one l
 4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over seven hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
    depends on hearing or colour. The card shows the word first; the notes appear under it after nine seconds; after twenty-two the next iron glimmers. No timer, no wrong answer: a wrong note rings and is forgotten.
    She answers each word, faintly, then louder, and a little more of her light comes back each time. After GO, nine seconds, and then her own beat, for the first time without anything driving it.
+   Before GO it is saved, and the objective says that this is the last moment to look about; the side vein, which opens on the beat, rests open from the pull on.
 
 ## The way out (three minutes)
 
@@ -124,6 +125,18 @@ It now goes 3.5 m higher and throws further. Every updraught also takes hold of 
 sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s. A jump onto the bore no longer counts as being carried up: the bot then stood on it and waited for the breath until the water came. At feed 2 the fight bot sometimes came by the south ledge, jumped where the way turns and slid off sideways into the brine, round and round until its time was up; now it takes the corner by hand after 20 s without headway. People are not held up there: the jump from the ledge 8 of 8, from the brine by the north bank to the feed 8 of 8.
 
 ## Walked with keys only
+
+**27 December: `walk.gd` has no other way any more.** Whatever its options, nobody is moved, given or opened anything. It ends with 0 only if it came to the end asked for, and with 1 at a BLOCK, a flag that is not set, 25 deaths on one save (`lives=`), or no ending.
+Until then only `pure=1` was honest about it. The plain walk moved its player on whenever it stuck, gave a step up after 240 s, called it reached, and ended with 0. Without `calm=1` the fights are real; after a death it goes on from the save, as "Try again" does.
+Two places looked like holes in the level and were not (`test/held.gd` asks them and twelve more, by keys and by the walker, four starts at each):
+
+* (26, 2.5, -16), beside the foot of the wall stair. The shared bot takes a corner as passed one metre before it, turned too soon and pushed at the side of the stair: 0 of 4. By keys 4 of 4.
+* (28, 1, 22) and all along the ring there. No obstacle: a host asleep on the gallery's far end, 17 m overhead, is in plain sight from here. The shared bot goes for whatever it sees, awake or not, and walked to and fro under it until its time was up. The host does nothing. The walker (`careful_bot.gd`) keeps to its way.
+* The bare ledges under the yard, (39.3, 6.9, -2) and (35.5, 8.4, 19.9), have no way on the map. A step or jump towards the heart leads off them; the walker does that when no way leads on.
+* The updraught in the Auricle blows only after feed 2, and the map shows it as a way always. The walker, fallen down there before that, went to it again and again; it now leaves out an updraught that does not blow (`only_real_ways`).
+
+With real fights and the usual start: three walks finished, with 1, 27 and 19 deaths, most of them in the separator (a host takes 43 of 100) and on the drill deck with the Brood Mother. The walker lets itself be cornered; the numbers say little about a person.
+**No fight without end below the service bridge.** A host put on the rock at (0.2, 3.8, 38.2) and a player at 45 places within 24 m: out of its sight the fight was over within 15 s each time. Alone only; for two it was not asked.
 
 `walk.gd -- pure=1` (calm, 36 rivets, 6 shells, 1 injector) never places the player, opens, presses, strikes or gives anything: it holds keys, and takes neither the hook nor the crawlways. It prints MOVED if anything carries the player
 a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on. They are 9.5 m and 6.1 m, to where the scene's camera comes to rest.
@@ -175,7 +188,7 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
 | `models/setpieces/creature.glb` | As `island.glb` |
 | `models/people/<id>.glb` | Feet at 0, facing -Z. Ids: as in PEOPLE.md. Each stands on a mark `Shape_<id>` in the ending |
 
-**Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
+**Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, `l5_wardens` (how many lived when the Brood Mother died), `l5_lost_<marker>` (a warden of the shelf or the ring who fell and does not stand there again), and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
 
 **Saves.** The balcony, the control deck, the north ledge and the ring's north door (these three save again after each feed), the ring when the Brood wakes (whichever way the feeds were shut), the drill deck when she is dead and again when she has answered, then five on the way out. "Get bearings" always has an answer
 (`engine_bearings.gd`): the open feeds, the Brood, the wound, the next draught, the rope.
@@ -198,6 +211,7 @@ A walk only counts if it was made after the last build.
 | `perch.gd -- x,y,z` | Can one walk off there, and does a way lead back? |
 | `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |
 | `again.gd` | Continue from the late saves (the ring, the drill deck once she has answered, under the sky): is everything as it should be? |
+| `shore.gd` | One player comes up under the sky and it is saved on the way to the rope; they die, quit and continue there, and still get the end, once |
 | `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |
 | `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
 

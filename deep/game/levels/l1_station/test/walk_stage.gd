@@ -57,24 +57,40 @@ class Walker extends Bot:
 	var _since := 0.0
 	var _aside := 0.0
 	var _side := 1.0
+	## Goes through crawls as well, where nothing else leads there: in a fight it may end up in one.
+	var crawls := false
 
-	static func path(who: Player, to: Vector3, from := Vector3.INF) -> PackedVector3Array:
+	static func path(who: Player, to: Vector3, from := Vector3.INF, layers := 5) -> PackedVector3Array:
 		var query := NavigationPathQueryParameters3D.new()
 		query.map = who.get_world_3d().navigation_map
 		query.start_position = who.global_position if from == Vector3.INF else from
 		query.target_position = to
 		query.path_search_max_polygons = 0
 		# 4 is the drops with no way back: enemies keep off them, people do not
-		query.navigation_layers = 5
+		query.navigation_layers = layers
 		var result := NavigationPathQueryResult3D.new()
 		NavigationServer3D.query_path(query, result)
 		return result.path
+
+	func way_to(to: Vector3) -> PackedVector3Array:
+		var on_foot := path(player, to)
+		if not crawls or on_foot and on_foot[-1].distance_to(to) < 1.6:
+			return on_foot
+		var low := path(player, to, Vector3.INF, 7)
+		if not low or on_foot and low[-1].distance_to(to) > on_foot[-1].distance_to(to) - 1.0:
+			return on_foot
+		# On from the stretch it is on: a crawl is one, and a path begun in the middle of it would lead back to its mouth
+		var here := player.global_position
+		for i in range(low.size() - 1, 0, -1):
+			if Geometry3D.get_closest_point_to_segment(here, low[i - 1], low[i]).distance_to(here) < 0.9:
+				return low.slice(i)
+		return low
 
 	func _way() -> Vector3:
 		_path_wait -= get_physics_process_delta_time()
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
-			_path = path(player, goal)
+			_path = way_to(goal)
 		while _path.size() > 1 and _reached(_path[0]):
 			_path.remove_at(0)
 		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
@@ -121,10 +137,21 @@ var hurt := 0.0
 var stuck := 0
 var dead := false
 var saved := 0.0
+## What the program that runs a stage ends with: true until the stage has seen what it is there to see.
+var fell_short := true
+## retry=1: a death is told, and the walk goes on from the last save, as a player would. More than so many at one save is a failure.
+const LIVES := 6
+var deaths := 0
+## Step that was on its way when a save was made, by its name; and how often somebody died who had come from there.
+var _step_at := {"": 0}
+var _deaths_at := {}
+var _doing := 0
 
 var _bot: Bot
 var _player: Player
 var _level: Level
+## So many seconds without getting nearer, with nobody about, and it is helped on.
+var patience := 12.0
 var _last := 100.0
 var _pressed := 0.0
 ## Fell down a hole in a fight: what hunts them waits at its head, so they climb before it is over.
@@ -149,43 +176,83 @@ func play(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_file("res://levels/l1_station/l1_station.tscn")
 	for i in 20:
 		await get_tree().physics_frame
-	_level = Game.level
-	_player = _level.player
-	_player.invulnerable = opt.has("calm")
-	_player.health_changed.connect(_note_health)
-	_player.died.connect(func(hit: Hit) -> void:
-		dead = true
-		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
-		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
 	Game.checkpoint_reached.connect(func() -> void:
 		saved = clock
+		_step_at[Game.checkpoint_id] = _doing
 		_say("saved %s, %s" % [Game.checkpoint_id, _state()]))
 	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
-	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
-		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
-	_bot = Walker.new()
-	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
-	add_child(_bot)
+	_into_the_level(opt)
 	if opt.has("film"):
 		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
 		add_child(watch)
 		watch.begin(opt)
-	for i in steps.size():
-		if i < int(opt.from) or i > int(opt.to):
-			continue
-		if i == int(opt.from) and i > 0:
-			await _jump_in(i)
+	var i := int(opt.from)
+	_step_at[""] = i
+	if i > 0:
+		await _jump_in(i)
+	while i < steps.size() and i <= int(opt.to):
+		_doing = i
 		var began := clock
 		await _step(steps[i])
 		await _gather()
 		if dead:
-			print("WALK FAILED: died on the way to '%s'" % steps[i][0])
-			return
+			i = await _back_to_the_save(steps, i, opt)
+			if i < 0:
+				return
+			continue
 		_say("%-15s %4.0f s, %s" % [steps[i][0], clock - began, _state()])
-	for i in 120:
+		i += 1
+	for k in 120:
 		await _tick()
-	print("WALK %s in %.0f s, hurt %d, stuck %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck])
+	fell_short = stuck > 0 or int(opt.to) >= steps.size() - 1 and not _level.finished
+	print("WALK %s in %.0f s, hurt %d, stuck %d, deaths %d %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, deaths, _deaths_at])
+
+## This level's player, and a new bot for them: at the start, and after each death.
+func _into_the_level(opt: Dictionary) -> void:
+	_level = Game.level
+	_player = _level.player
+	_player.invulnerable = opt.has("calm")
+	_last = _player.health
+	dead = false
+	_player.health_changed.connect(_note_health)
+	_player.died.connect(func(hit: Hit) -> void:
+		dead = true
+		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
+		_say("DIED at %s to %s" % [_here(), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else str(hit.kind)]))
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
+		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
+	_bot = _new_bot()
+	_bot.setup(_player, StringName(opt.skill), int(opt.seed) + deaths)
+	add_child(_bot)
+
+func _new_bot() -> Bot:
+	var walker := Walker.new()
+	walker.crawls = true
+	return walker
+
+## After a death: the step to go on with, or -1 if this was the end of the walk.
+func _back_to_the_save(plan: Array, at: int, opt: Dictionary) -> int:
+	var title: String = plan[at][0]
+	if _player.alive or not opt.has("retry"):
+		print("WALK FAILED: %s on the way to '%s'" % ["gave up" if _player.alive else "died", title])
+		return -1
+	deaths += 1
+	var save := Game.checkpoint_id
+	_deaths_at[save] = _deaths_at.get(save, 0) + 1
+	if _deaths_at[save] > LIVES:
+		print("WALK FAILED: died %d times after the save %s, the last time on the way to '%s'" % [_deaths_at[save], save, title])
+		return -1
+	_bot.release_all()
+	_bot.queue_free()
+	await get_tree().create_timer(2.0).timeout
+	await Game.retry()
+	for i in 20:
+		await get_tree().physics_frame
+	_into_the_level(opt)
+	var next: int = _step_at.get(Game.checkpoint_id, _step_at[""])
+	_say("BACK at the save '%s' after death %d, on to '%s', %s" % [Game.checkpoint_id, deaths, plan[next][0], _state()])
+	return next
 
 ## For working on a late part: grants what the earlier steps would have.
 func _jump_in(at: int) -> void:
@@ -280,7 +347,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 				continue
 			var left := _left(_bot.goal)
 			still += 1.0 / 60.0
-			if left < best - 0.3:
+			if left < best - 0.3 or left > best + 10.0:      # nearer, or fallen from somewhere: then all of the way is before it again
 				best = left
 				still = 0.0
 			if still > 3.0 and await _climb_out(_bot.goal, title):
@@ -289,14 +356,14 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		else:
 			still = 0.0
 			best = INF
-		if still > 12.0 or seconds > 300.0:
+		if still > patience or seconds > 300.0:
 			_help(goal, title)
 			break
 	_bot.goal = Vector3.INF
 
 ## Metres still to walk, along the path when there is one.
 func _left(goal: Vector3) -> float:
-	var path := Walker.path(_player, goal)
+	var path := (_bot as Walker).way_to(goal) if _bot is Walker else Walker.path(_player, goal)
 	var sum := 0.0
 	for i in range(1, path.size()):
 		sum += path[i].distance_to(path[i - 1])
@@ -321,9 +388,27 @@ func _reach(from: Vector3, to: Vector3) -> bool:
 	var route := Walker.path(_player, to, from)
 	return route.size() > 0 and route[-1].distance_to(to) < 1.6
 
+## What stands against this one.
+func _touching() -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.5
+	body.height = 1.5
+	ask.shape = body
+	ask.transform = Transform3D(Basis(), _player.global_position + Vector3.UP * 0.95)
+	ask.collision_mask = _player.collision_mask
+	ask.exclude = [_player.get_rid()]
+	return _player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
+		return "/".join(String((hit.collider as Node).get_path()).split("/").slice(-2)))
+
+## Whom the bot has in mind: it goes nowhere else meanwhile.
+func _after() -> String:
+	var foe := _bot._target
+	return "%s at %s, seen %s" % [foe.name, foe.global_position.snapped(Vector3.ONE * 0.1), _bot._known.get(foe)] if is_instance_valid(foe) else "nobody"
+
 func _help(goal: Vector3, title: String) -> void:
 	stuck += 1
-	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat()])
+	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s, touching %s, after %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat(), _touching(), _after()])
 	_player.global_position = goal + Vector3.UP * 0.3
 
 func _door_ahead() -> Door:
@@ -363,9 +448,19 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 	_bot._key("use", false)
 	return false
 
+## Which way round it turns to something behind it.
+var _round := 0.0
+
 func _look(point: Vector3) -> void:
 	var to := point - _player.view.aim_origin()
 	var yaw := wrapf(atan2(-to.x, -to.z) - _player.view.yaw, -PI, PI)
+	# A turn shows only a tick after the next one is asked for. Taking the shorter way round each time, it could swing to and
+	# fro with its back to the thing for ever, so it stays with one way until the thing is well to one side.
+	if absf(yaw) < 2.4:
+		_round = 0.0
+	else:
+		_round = _round if _round else signf(yaw)
+		yaw = _round * absf(yaw)
 	var pitch := atan2(to.y, Vector2(to.x, to.z).length()) - _player.view.pitch
 	_bot._turn(Vector2(-yaw, -pitch).limit_length(6.0) * 0.18)
 
@@ -394,8 +489,13 @@ func _use(s: Array) -> void:
 		if not _busy():
 			stuck += 1
 			_say("could not use %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
+			# The way a press goes, which for the guest is through the host, and the host may say no
 			if is_instance_valid(node) and node is Interactable:
-				(node as Interactable).use(_player)
+				_player.interact._use(node)
+				for i in 120:
+					if done.call():
+						break
+					await _tick()
 			break
 	_hands(true)
 

@@ -798,8 +798,8 @@ func _nest() -> void:
 	Shell.prop(self, "barrel_group", Vector3(5.0, 0, -0.95), 20.0, true)
 	Shell.prop(self, "gas_bottles", Vector3(-5.55, 0, -2.3), 80.0, true)
 	Shell.prop(self, "noticeboard", Vector3(5.98, 1.75, -5.35), -90.0)
-	Shell.prop(self, "poster_tidy_shaft", Vector3(-2.6, 1.8, -0.02), 180.0)
-	Shell.prop(self, "poster_warm_walls", Vector3(2.4, 1.8, -0.02), 180.0)
+	Shell.prop(self, "poster_tidy_shaft", Vector3(-2.25, 1.8, -0.003), 180.0)
+	Shell.prop(self, "poster_warm_walls", Vector3(2.25, 1.8, -0.003), 180.0)
 	Shell.prop(self, "crate_stack", Vector3(-3.3, 0, -0.85), 170.0, true)
 	_boards()
 

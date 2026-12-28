@@ -1,6 +1,7 @@
 class_name FeverNode extends Node3D
 # An infected node: shut while any of its feeders live, then open, then burnt by the player. l4_fever.gd listens for the
 # flag and lets the cure run outwards. Feeders are FeverFeeder children, or any in group `feeders`.
+# With two it folds up again unless one of them holds it open: NodeSinew.
 
 @export var flag := &""
 ## Group name its feeders carry.
@@ -12,6 +13,9 @@ signal burnt
 
 const HERE := "res://levels/l4_fever/"
 var is_open := false
+## Only with two, and how far it lets the petals open.
+var sinew: NodeSinew
+var spread := 0.0
 var _use: Interactable
 var _petals: ShaderMaterial
 var _dry := 4.0
@@ -60,6 +64,12 @@ func _ready() -> void:
 	body.position.y = -1.4
 	_use.add_child(body)
 	_use.used.connect(func(_p: Player) -> void: burn())
+	Game.flag_changed.connect(_on_flag)
+	if Coop.active and Coop.paired:
+		sinew = NodeSinew.new()
+		sinew.name = "Sinew"
+		sinew.node = self
+		add_child(sinew)
 	if Game.flag(flag):
 		_burn = 1.0
 		_open = 1.0
@@ -88,8 +98,19 @@ func _count(tell: bool) -> void:
 	FeverSound.once("node_open", self, 0.0, 14.0)
 	Sfx.play(&"brood_birth", global_position)
 	Fx.shake(0.35, global_position, 20.0)
-	Game.set_objective("Burn out the node")
+	Game.set_objective("Burn out the node" if not sinew or sinew.one else "Hold the node open while your partner burns it out")
 	opened.emit()
+
+## With two: shut, it says what it wants.
+func held_open(yes: bool) -> void:
+	_use.needs_flag = &"" if yes else &"l4_never"
+	_use.locked_text = "Pull the ring to open the node"
+
+## The host burnt it: here it is only seen and heard.
+func _on_flag(id: StringName, value: Variant) -> void:
+	if id == flag and value and Coop.guest:
+		_use.enabled = false
+		FeverSound.once("cure", self, 3.0, 40.0)
 
 func burn() -> void:
 	if Game.flag(flag):
@@ -109,27 +130,28 @@ func _after() -> void:
 ## A feeder out of reach takes a round. Somebody without any would be here for ever, so she coughs up some she has swallowed.
 func _cough(delta: float) -> void:
 	_dry -= delta
-	if _dry > 0.0 or not Game.level or not Game.level.player or Game.in_combat():
+	if _dry > 0.0 or Coop.guest or Game.in_combat():
 		return
 	_dry = 4.0
-	var p: Player = Game.level.player
-	var load_ := Game.loadout
-	if left() == 0 or not p.alive or p.global_position.distance_to(global_position) > 16.0 or absf(p.global_position.y - global_position.y) > 5.0:
+	for p in Coop.players():
+		var load_ := Coop.supplies(p)
+		if left() == 0 or not p.alive or p.global_position.distance_to(global_position) > 16.0 or absf(p.global_position.y - global_position.y) > 5.0:
+			continue
+		if int(load_.loaded.get(&"rivet_gun", 0)) + int(load_.loaded.get(&"breacher", 0)) + int(load_.reserve.get("rivets", 0)) + int(load_.reserve.get("shells", 0)) > 0:
+			continue
+		_dry = 20.0
+		var way := (p.global_position - global_position) * Vector3(1, 0, 1)
+		Pickup.drop(get_parent(), global_position + way.normalized() * minf(way.length() * 0.6, 2.4) + Vector3.UP * 1.2, &"rivets", 14)
+		Sfx.play(&"sac_burst", global_position)
 		return
-	if p.arsenal.loaded(&"rivet_gun") + p.arsenal.loaded(&"breacher") + int(load_.reserve.get("rivets", 0)) + int(load_.reserve.get("shells", 0)) > 0:
-		return
-	_dry = 20.0
-	var way := (p.global_position - global_position) * Vector3(1, 0, 1)
-	Pickup.drop(get_parent(), global_position + way.normalized() * minf(way.length() * 0.6, 2.4) + Vector3.UP * 1.2, &"rivets", 14)
-	Sfx.play(&"sac_burst", global_position)
 
 func _process(delta: float) -> void:
 	var burnt_out: bool = Game.flag(flag) == true
 	if not burnt_out and not is_open:
 		_cough(delta)
-	_open = move_toward(_open, 1.0 if is_open or burnt_out else 0.0, delta * 0.7)
+	_open = move_toward(_open, 1.0 if burnt_out else spread if sinew and is_open else float(is_open), delta * (3.0 if sinew else 0.7))
 	_burn = move_toward(_burn, 1.0 if burnt_out else 0.0, delta * 0.35)
 	_petals.set_shader_parameter(&"open", _open)
 	_petals.set_shader_parameter(&"burnt", _burn)
 	_light.light_color = Color("ff8a2a").lerp(Color("7ab8ff"), smoothstep(0.1, 0.6, _burn))
-	_light.light_energy = lerpf(2.4 + 2.5 * WorldFx.pulse + 3.0 * _open, 2.2, _burn)
+	_light.light_energy = lerpf(2.4 + 2.5 * WorldFx.pulse + 1.0 * _open, 2.2, _burn)

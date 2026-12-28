@@ -36,13 +36,15 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
 		return
-	var eye := cam.global_position
+	# What the host has put to sleep answers nobody, so the host counts the other's eyes as well
+	var eyes := (Coop.watchers(cam) if Coop.host else [cam] as Array[Camera3D]).map(func(c: Camera3D) -> Vector3: return c.global_position)
 	if _room:
-		_room.visible = _looks_in(eye)
+		_room.visible = eyes.any(_looks_in)
 	for f: Array in _folk:
 		var n: Node3D = f[0]
 		var at: Vector3 = f[1] if f[1] != null else n.global_position
-		var on := in_sight(eye, at, f[2] + (4.0 if n.visible else 0.0))
+		var reach: float = f[2] + (4.0 if n.visible else 0.0)
+		var on := eyes.any(func(eye: Vector3) -> bool: return in_sight(eye, at, reach))
 		if on == n.visible or (not on and n.has_method(&"settled") and not n.settled()):
 			continue
 		n.visible = on
@@ -69,6 +71,7 @@ func _ready() -> void:
 	for s: Array in SNAILS:
 		var n := GardenSnail.new()
 		n.size = s[1]
+		n.name = "Snail%d" % SNAILS.find(s)
 		_put(n, s[0], dice)
 		_folk.append([n, null, SNAIL_SEEN])
 	for s: Array in SHOALS:
@@ -92,6 +95,8 @@ func _ready() -> void:
 			var hit := floor_under(self, s[0] + Vector3(cos(a) * r, 0, sin(a) * r), 7.0)
 			if hit and hit.normal.y > 0.8:
 				var f := GardenShy.new()
+				# By its place in the list, so that it is the same one on both machines
+				f.name = "Shy%d_%d" % [SHY.find(s), i]
 				f.kind = ["bloom_a", "fern", "bloom_a", "star"][dice.randi() % 4]
 				f.size = dice.randf_range(0.7, 1.15)
 				f.position = hit.position
@@ -129,6 +134,7 @@ func _shoal(s: Array, dice: RandomNumberGenerator) -> void:
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	var box: Vector3 = s[1] * 1.2 + Vector3.ONE * (s[4] + 1.0)
 	m.custom_aabb = AABB(s[0] - box, box * 2.0)
+	m.name = "Shoal%d" % SHOALS.find(s)
 	add_child(m)
 	_folk.append([m, s[0], SHOAL_SEEN])
 
@@ -152,9 +158,10 @@ static func mesh_of(id: String) -> MeshInstance3D:
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return m
 
-static func friend() -> Player:
+## Whichever player is nearest to this place.
+static func friend(at: Vector3) -> Player:
 	var lv := Game.level as Level
-	return lv.player if lv and is_instance_valid(lv.player) else null
+	return Coop.nearest(at) if lv and is_instance_valid(lv.player) else null
 
 ## The animals are baked for a world with lamps in it; here most light comes from what grows. Gives them their share of it.
 static func lift(body: Node, how := 0.42) -> void:

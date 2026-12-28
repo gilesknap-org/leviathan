@@ -1,0 +1,34 @@
+{
+  "about": "Draft for Astra. Topside for two. The lamp room of the lighthouse: a sliding board stands between the window and the seven slats and falls shut by itself; a cord by the window holds it open for as long as somebody hangs on to it. A dust sheet hangs before the four marks. From the window one sees behind the sheet; whoever is at the prisms sees the bars of light but not the marks. The saddle: the fallen mast has a bar at each end, and it takes both. No line may say that the island is alive, and nobody is he or she but Vance.",
+  "prompts": [
+    {
+      "id": "cord",
+      "when": "the cord by the window in the lamp room; follows 'Hold E'",
+      "text": "to keep the board open"
+    },
+    {
+      "id": "mast_end",
+      "when": "each of the two bars on the fallen mast; follows 'Hold E'",
+      "text": "to lift this end"
+    },
+    {
+      "id": "mast_wait",
+      "when": "on the screen of whoever has lifted one end alone for a second; as 'Pull one handle each' elsewhere",
+      "text": "Lift one end each"
+    }
+  ],
+  "lines": [
+    {
+      "id": "pz_lens_hint_1_d",
+      "who": "tully",
+      "when": "first hint in the lamp room, for two",
+      "text": "The board falls shut by itself. One of you hold the cord. From the window you can see behind the sheet."
+    },
+    {
+      "id": "pz_lens_hint_2_d",
+      "who": "tully",
+      "when": "second hint in the lamp room, for two; the third stays as it is for one player",
+      "text": "At the window, call out which marks are lit. At the prisms, remember that light bends towards the fat side."
+    }
+  ]
+}

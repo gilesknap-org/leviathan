@@ -19,8 +19,15 @@ uniform float top = 999.0;		// nothing above this height
 uniform float squeeze = 0.42;	// metres the walls draw in on a beat
 uniform float hand = 0.0;		// warmth under a touch
 uniform vec3 hand_at = vec3(0.0);
+// The case the Brood Mother sleeps in, as it gives way (cutscenes/l5_wake.gd): it swells about tear_at, splits where tear_way points and folds back.
+uniform float swell = 0.0;		// metres outwards
+uniform float tear = 0.0;		// 0 whole, 1 open from top to bottom
+uniform float strain = 0.0;		// how hard the light presses through its cracks
+uniform vec3 tear_at = vec3(0.0);
+uniform vec2 tear_way = vec2(1.0, 0.0);
 varying vec3 wpos;
 varying vec3 wnormal;
+varying vec2 seam;				// metres round from the split, and how far it is open here
 
 float beat(float t) { return clamp(exp(-pow((t - 0.14) / 0.13, 2.0)) + 0.6 * exp(-pow((t - 0.52) / 0.18, 2.0)), 0.0, 1.0); }
 
@@ -33,6 +40,18 @@ void vertex() {
 	float late = clamp((28.0 - wpos.y) / 30.0, 0.0, 1.0) * 0.16;
 	VERTEX -= NORMAL * low * (beat(age - late) * squeeze * (1.0 - 0.8 * COLOR.r) * life - 0.05 * sin(TIME * 0.7 + wpos.y * 0.2) * life);
 	VERTEX += NORMAL * COLOR.g * 0.05 * beat(age - late - 0.12) * life;
+	seam = vec2(9.0, 0.0);
+	if (swell + tear + strain > 0.0) {
+		vec2 off = wpos.xz - tear_at.xz;
+		float far_ = max(length(off), 0.01), h = clamp((wpos.y - tear_at.y) / 7.3, 0.0, 1.0);
+		float a = atan(tear_way.x * off.y - tear_way.y * off.x, dot(tear_way, off));
+		float apart = smoothstep(0.0, 0.62, tear - (h - 0.4) * (h - 0.4) * 2.6);
+		float near = apart * exp(-a * a / 1.1), b = a + sign(a) * near * 0.6;
+		vec2 way = vec2(tear_way.x * cos(b) - tear_way.y * sin(b), tear_way.x * sin(b) + tear_way.y * cos(b));
+		way *= far_ + swell * smoothstep(1.0, 0.55, h) * (0.45 + 0.55 * smoothstep(0.0, 0.4, h)) + near * 0.9;
+		VERTEX.xz += way - off;
+		seam = vec2(a * far_, apart);
+	}
 }
 
 void fragment() {
@@ -43,6 +62,8 @@ void fragment() {
 	if (wpos.y + (mid.x - 0.5) * 3.0 + (far.y - 0.5) * 3.0 > top) { discard; }
 	float rim = distance(wpos, bare_at) + (mid.x - 0.5) * 1.6 - bare;
 	if (bare > 0.0 && rim < 0.0) { discard; }
+	float ragged = abs(seam.x) + (mid.x - 0.5) * 1.1 + (far.y - 0.5) * 0.5;
+	if (seam.y > 0.0 && (abs(seam.x) < min(seam.y * 1.5, 0.22) || ragged < seam.y * 0.42)) { discard; }
 	vec2 rh, bh;
 	vec3 wn = sample_nrh(nrh_map, pl, 0.34, n, 1.35, rh);
 	vec3 wide = sample_nrh(nrh_map, pl, 0.085, n, 1.5, bh);
@@ -94,8 +115,13 @@ void fragment() {
 		float halo = exp(-crack / 0.05) * open_;
 		float thin = pow(1.0 - facing, 3.0) * (0.3 + 0.7 * lumps) * t;
 		c = mix(c, vec3(0.26, 0.060, 0.010), clamp(halo * 0.35 + thin * 0.5, 0.0, 1.0));
-		emit += (vec3(0.50, 0.070, 0.008) * (halo * 0.30 + thin * 0.14) + vec3(1.0, 0.40, 0.08) * core * 1.6) * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
+		emit += (vec3(0.50, 0.070, 0.008) * (halo * 0.30 + thin * 0.14) + vec3(1.0, 0.40, 0.08) * core * 1.6) * (0.30 + 0.9 * beat(age - 0.25) * life + strain) * 1.5 * (1.0 - gone);
 		rough = mix(rough, mix(0.12, 0.34, rh.y), t * 0.85);
+	}
+	if (strain > 0.0) {
+		float hot_edge = exp(-max(ragged - seam.y * 0.42, 0.0) / 0.13) * (0.12 + seam.y);
+		if (gone > 0.0) { hot_edge = max(hot_edge, smoothstep(0.07, 0.0, mid.x * 0.6 + far.y * 0.5 - gone * 1.25 + 0.1)); }
+		emit += mix(vec3(0.9, 0.12, 0.01), vec3(1.0, 0.52, 0.14), hot_edge) * hot_edge * strain * 2.2;
 	}
 	if (bare > 0.0) { emit += vec3(1.0, 0.36, 0.08) * smoothstep(0.35, 0.0, rim) * 0.7 * life; }
 	if (hand > 0.0) {

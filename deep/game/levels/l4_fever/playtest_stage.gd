@@ -287,6 +287,9 @@ var clock := 0.0
 var hurt := 0.0
 var last := 100.0
 var moved := 0
+var _deaths_at := {}
+## Of walk alone, which playtest.gd ends with; the other parts say themselves what they found.
+var fell_short := false
 
 func walk() -> void:
 	_take_charge()
@@ -319,7 +322,11 @@ func walk() -> void:
 			await _do(r)
 		if not p.alive:
 			deaths += 1
-			if not options.has("retry") or deaths >= int(options.get("deaths", 4)):
+			var save := Game.checkpoint_id
+			_deaths_at[save] = _deaths_at.get(save, 0) + 1
+			# deaths=: so many in all; without it, seven after one save
+			if not options.has("retry") or options.has("deaths") and deaths >= int(options.deaths) or _deaths_at[save] > 6:
+				print("WALK   ended by deaths: %s" % _deaths_at)
 				break
 			i = await _again_from() - 1
 			first = 0
@@ -327,6 +334,7 @@ func walk() -> void:
 		print("STEP   %5.0f s %s, wardens %d" % [clock, r[0], (level as Node).escort.living().size()])
 		if i == int(options.get("to", 99)):
 			break
+	fell_short = moved > 0 or not p.alive or not options.has("to") and not level.finished
 	print("WALK   %.0f s, hurt %d, deaths %d, moved by hand %d times, finished %s, secrets %s" % [clock, hurt, deaths, moved, level.finished, level.secrets()])
 	bot.queue_free()
 
@@ -334,7 +342,7 @@ func _take_charge() -> void:
 	p.invulnerable = not options.has("mortal")
 	last = p.health
 	p.health_changed.connect(func(v: float) -> void: hurt += maxf(last - v, 0.0); last = v)
-	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
+	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
 		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, %s; of the last few one was idle for %.0f s, one out of sight for %.0f s" % [clock, zone.name, hurt, _load(), _worst(zone, 2), _worst(zone, 3)]))
@@ -443,7 +451,7 @@ var _last := {}
 
 func _time_the_last() -> void:
 	for zone: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
-		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone._all_waves().size():
+		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone.waves.size():
 			continue
 		for e: Enemy in zone._alive:
 			var its: Array = _last.get_or_add("%s/%s" % [zone.name, e.name], [0.0, 0.0, 0.0, 0.0])
@@ -834,6 +842,19 @@ func _sees(eye: Vector3, at: Vector3, f: FeverFeeder) -> bool:
 	var ray := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD))
 	return not ray or ray.collider == f
 
+## `_go` stops within two metres of a place, where a bend of the wall may hide the feeder again: on to the very spot, and stand still there.
+func _stand_to_see(from: Vector3, at: Vector3, f: FeverFeeder) -> bool:
+	bot.active = true
+	bot.goal = from
+	for k in 600:
+		if not p.alive or not is_instance_valid(f) or ((p.global_position - from) * Vector3(1, 0, 1)).length() < 0.4:
+			break
+		await _tick()
+	_hands_off()
+	for k in 20:
+		await _tick()
+	return is_instance_valid(f) and _sees(p.view.aim_origin(), at, f)
+
 func _burn(node: FeverNode, stand: Vector3) -> void:
 	if options.has("empty"):                     # empty=1: no rivets left for the feeders
 		await _go("the room won", stand, 60.0)
@@ -863,9 +884,8 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				break
 			tried.append(from)
 			await _go(f.name, from, 40.0)
-			if _sees(p.view.aim_origin(), at, f):
+			if await _stand_to_see(from, at, f):
 				break
-			await _go(f.name, from, 40.0)
 		if not _sees(p.view.aim_origin(), at, f):
 			await _help("no place to shoot %s from" % f.name)
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
@@ -890,6 +910,9 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				for k in 120:
 					await _tick()
 				await _go(f.name, spot, 30.0)
+			if not _sees(p.view.aim_origin(), at, f) and not await _stand_to_see(spot, at, f):
+				shots += 1                             # a fight has moved it, and it does not get back
+				continue
 			_hands_off()
 			for k in 120:
 				if _turn_to(at, 0.008):

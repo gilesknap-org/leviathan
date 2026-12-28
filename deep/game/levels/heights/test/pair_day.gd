@@ -1,6 +1,6 @@
 extends "res://levels/l1_station/test/pair_walk.gd"
-# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the card that says there is no
-# more for two yet, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
+# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the car down to the
+# Workings, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_day.gd delay=40 loss=2 most=1500 rooms=0-2
 #   rooms=<from>-<to>   0 the Kettle, 1 the Heights, 2 the Kettle again; and the words of pair_walk.gd: +calm +swap +seed3 +tries9
 #   +bare  neither has found the rivet gun in Station Nine
@@ -36,8 +36,7 @@ const HEIGHTS := [
 	["model village", "do", Vector3(23.6, 0.6, -23.2), "_village"],
 	["golf token", "flag", Vector3(26.7, 0.6, -22.0), "RailwayToken", &"heights_token_golf"],
 	["parade", "do", Vector3(8, 0, -0.5), "_parade"],
-	["slot", "flag", Vector3(3, 3.4, -25.2), "TokenSlot", &"heights_paid"],
-	["out", "do", Vector3(6, 3.4, -27.6), "_cable_car"],
+	["out", "do", Vector3(56, 0, 0), "_turnstile"],
 ]
 const EVENING := [
 	["the hall", "go", Vector3(7.7, 0, 5), ""],
@@ -244,40 +243,57 @@ func _chat(s: Array) -> void:
 	_good(read[0] > 0 and theirs == read[0], "both have read %s lines: %d" % [theirs, read[0]])
 	_hands(true)
 
+## Soup for each, one after the other.
 func _eat(s: Array) -> void:
 	var table := StringName("ate_k%d" % (_level as Kettle).visit)
-	if _my_turn():
-		var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
-		if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
-			stuck += 1
-			return
-		_hands(false)
-		_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(table)), 0.0), "and it is eaten")
-		_hands(true)
-	_good(await _ticks_until(func() -> bool: return Meals.eaten() == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
+	var mine := Meals.whose(table, 0 if host else 1)
+	for turn in 2:
+		if _my_turn() == (turn == 0):
+			var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
+			if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
+				stuck += 1
+				return
+			_hands(false)
+			_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(mine)), 0.0), "and it is eaten")
+			_hands(true)
+		_good(await _ticks_until(func() -> bool: return bool(Game.flag(Meals.whose(table, 0 if host == (_my_turn() == (turn == 0)) else 1))), 60.0), "by whoever's turn it was")
+	_good(await _ticks_until(func() -> bool: return Meals.eaten(0) == &"soup" and Meals.eaten(1) == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
 
 ## Both to the door, and one of them opens it.
 func _door(s: Array) -> void:
+	if part == DAY.size() - 1:
+		await _ride_down(s)
+		return
 	var door: KettleExit = _level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
 	await _walk(s[2] - door.global_basis.z * (0.0 if _my_turn() else 1.1), s[0], 0.7)
 	await _meet("at the door")
 	_hands(false)
-	var last := part == DAY.size() - 1
 	if _my_turn():
 		_good(await _press(door.use_point(), func() -> bool: return Game.is_busy() or _level.hud._open != null, door.hold_time), "the door is opened: %s" % door.prompt(_player))
 	_bot.release_all()
-	if last:
-		await _the_end()
+
+## In the evening: three tokens into the slot, unless that is done, and both into the car behind the door.
+func _ride_down(s: Array) -> void:
+	var slot := _find("TokenSlot") as KettleSlot
+	var car := _find("CableCar") as HeightsCableCar
+	await _walk(s[2] + Vector3(0.0 if _my_turn() else 1.3, 0, 0), s[0], 0.5)
+	await _meet("at the slot")
+	_hands(false)
+	if _my_turn() and not Game.flag(KettleSlot.PAID):
+		_good(await _press(slot.use_point(), func() -> bool: return bool(Game.flag(KettleSlot.PAID)), slot.hold_time), "the tokens go in")
+	_bot.release_all()
+	_good(await _ticks_until(func() -> bool: return car.open, 8.0), "the car is open")
+	await _ticks_until(func() -> bool: return false, 1.5)
+	await _ahead(car.global_position + Vector3(-0.5, 0, 0.5 if host else -0.5))
+	_good(await _until(func() -> bool: return car.away, 20.0), "it leaves with both, from %s" % _here())
+	await _the_end()
 
 func _the_end() -> void:
-	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
-	var said: Array = _level.hud._open.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text.to_lower())
-	_good(said.any(func(t: String) -> bool: return "the kettle complete" in t), "after the Kettle: %s" % [said])
+	_good(await _until(func() -> bool: return Game.level_id == &"l2_workings" and _both(), 90.0), "the car takes both to the Workings")
 	_note("told")
 	await _until(func() -> bool: return _noted("told"), 30.0)
 	_bot.free()
 	if host:
-		_good(SaveFile.read().waiting, "and the save waits for it")
 		Coop.tale.go_home()
 	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left")
 	_note("home")
@@ -535,23 +551,24 @@ func _parade(s: Array) -> void:
 	if not _good(bool(Game.flag(&"heights_parade_done")), "the parade is over after %.0f s" % time):
 		stuck += 1
 
-## Both in, and away; then the page that says how it went, and on.
-func _cable_car(s: Array) -> void:
-	var car := _find("CableCar") as HeightsCableCar
-	await _walk(s[2] + Vector3(0.5 if host else -0.5, 0, 0), s[0], 0.9)
-	_good(await _ticks_until(func() -> bool: return car.open, 5.0), "the gate is open")
+## Back out by the turnstile and the passage, both of them; then the page that says how it went, and on.
+func _turnstile(s: Array) -> void:
+	var gate := _find("Gate") as HeightsGate
+	await _walk(s[2] + Vector3(0, 0, 0.4 if host else -0.4), s[0], 0.9)
+	_good(await _until(func() -> bool: return gate.open, 20.0), "the gate is open")
 	_hands(false)
-	var to := car.global_position + Vector3(0.5 if host else -0.5, 0, -0.5)
+	await _ahead(Vector3(81.5, 0, 0.6 if host else -0.6))
+	_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went, from %s" % _here())
+	await _meet("summary")
+	await get_tree().create_timer(2.0).timeout
+	(_level.hud._open as Summary)._go_on()
+
+## Straight on, by hand and eye.
+func _ahead(to: Vector3) -> void:
 	var time := 0.0
-	while time < 12.0 and _player.global_position.distance_to(to) > 0.6:
+	while time < 14.0 and _player.global_position.distance_to(to) > 0.6 and not _level.finished:
 		_look(Vector3(to.x, _player.view.aim_origin().y, to.z))
 		_bot._key("forward", true)
 		await _tick()
 		time += 1.0 / 60.0
 	_bot.release_all()
-	_good(await _until(func() -> bool: return car.away, 20.0), "it leaves with both, from %s" % _here())
-	_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went")
-	_good((car._car.global_position - _player.global_position).length() < 4.0, "and are still in it")
-	await _meet("summary")
-	await get_tree().create_timer(2.0).timeout
-	(_level.hud._open as Summary)._go_on()

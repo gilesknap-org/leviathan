@@ -44,6 +44,11 @@ func tick(delta: float) -> void:
 		_use(used)
 		_scan = 0.0
 
+## What is held down now has done its work. The next thing needs a press of its own.
+func spend() -> void:
+	progress = 0.0
+	_armed = false
+
 ## See now what is in view, without waiting for the next look round.
 func look_again() -> void:
 	_scan = 0.05

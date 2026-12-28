@@ -18,7 +18,7 @@ var _hint_for := 0.0
 var _scene: Cutscene
 var _bars := 0.0
 var _elapsed := 0.0
-var _current := &""
+var _showing := 0
 var _ready_scenes: Array[Resource] = []
 
 signal _ended
@@ -95,7 +95,8 @@ func play(id: StringName, lines: Array, seen := false) -> void:
 		add_child(_camera)
 		_scene.begin(_camera)
 	if not seen:
-		_speak(id, lines, _scene.length if _scene else 0.0)
+		_showing += 1
+		_speak(_showing, lines, _scene.length if _scene else 0.0)
 		await _ended
 	Story.hush()
 	if _scene and is_instance_valid(_scene):
@@ -133,27 +134,27 @@ func _finish() -> void:
 	_running = false
 	_ended.emit()
 
-func _speak(id: StringName, lines: Array, at_least: float) -> void:
+func _speak(showing: int, lines: Array, at_least: float) -> void:
 	_elapsed = 0.0
 	for entry: Dictionary in lines:
 		await get_tree().create_timer(_scene.pause_before(entry) if _scene else float(entry.get("wait", 0.4)), false).timeout
-		if not _mine(id):
+		if not _mine(showing):
 			return
 		if _scene:
 			_scene.cue_line(StringName(entry.get("id", "")))
 		await Story.say_line(entry)
-		if not _mine(id):
+		if not _mine(showing):
 			return
 	var left := maxf(at_least - _elapsed, 0.8)
 	await get_tree().create_timer(left, false).timeout
-	if _mine(id):
+	if _mine(showing):
 		_finish()
 
-func _mine(id: StringName) -> bool:
-	return _running and _current == id
+## Whether that showing still runs. One cut short waits on for its next line, and the same scene may have begun again.
+func _mine(showing: int) -> bool:
+	return _running and _showing == showing
 
 func _find(id: StringName) -> Cutscene:
-	_current = id
 	var placed: Cutscene
 	for node: Cutscene in get_tree().get_nodes_in_group(&"cutscene"):
 		if node.id == id:

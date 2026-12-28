@@ -31,6 +31,7 @@ func _join(port: int) -> bool:
 
 func play(args: PackedStringArray) -> void:
 	hosting = args[0] == "host"
+	Coop.trying = [&"induction"]       # the story leaves the course out unless asked
 	if hosting:
 		if not _say(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
@@ -120,8 +121,8 @@ func _walk(i: int) -> void:
 	var before: Node3D = course.stretches[i - 1].node
 	if is_instance_valid(course.line):
 		plays.check(course.line.get_children().all(func(n: Node) -> bool: return not n is LineView or n.global_position == Vector3.ZERO), "the rope is drawn away from its ends")
-	if plays.level.line and plays.level.line.strung():
-		await plays.let_line_go(plays.a if plays.level.line.holds(0) else plays.b)
+	if plays.line and plays.line.strung():
+		await plays.let_line_go(plays.a if plays.line.holds(0) else plays.b)
 	for part: Array in [[before, [before.exit + Vector3(0, 0, 4.6), before.exit + Vector3(0, 0, 1.2)] if before.door else [before.exit]],
 			[course.get_node("Way%d" % i), course.get_node("Way%d" % i).path()], [course.stretches[i].node, [Vector3(0, 0, -1.4)]]]:
 		plays.room = part[0]

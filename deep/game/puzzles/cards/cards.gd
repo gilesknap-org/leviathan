@@ -2,6 +2,7 @@ class_name CardsPuzzle extends QuietPuzzle
 # Dr Vance's word cards. Five strips of notes, five cards, and five leaves of her log that say when each answer came.
 # The leaves draw the rise and fall but not the notes, and say what was happening but not the word:
 # strip to leaf by its shape, leaf to card by its story. One strip has a hole in it, and the card for it is a question mark.
+# For two, one has to hold a lamp on for the other to read the strips by: ink_lamp.gd.
 
 ## Left to right on the wall.
 const CARDS: Array[StringName] = [&"please", &"hello", &"go", &"thank_you", &"here"]
@@ -11,7 +12,12 @@ const LEAVES: Array[StringName] = [&"go", &"please", &"thank_you", &"hello", &"h
 const WALL := -5.94
 const STRIP := Vector2(0.54, 0.24)
 
+## Tests only: laid out for two in a game of one.
+static var for_two := false
+
 var pegs: CarrySet
+## Only with two players.
+var lamp: InkLamp
 var voice: PhraseVoice
 var answer: PhraseVoice
 var _glows: Array[StandardMaterial3D] = []
@@ -47,7 +53,14 @@ func right_count() -> int:
 
 ## Which hint suits: nothing hung yet, or a wall full of mistakes.
 func _hint_branch() -> String:
+	if lamp and not lamp.one:
+		return "_d"
 	return "_b" if full() else ""
+
+func _aim(player: Player) -> void:
+	super(player)
+	if aimed and lamp and lamp.between(to_local(player.view.aim_origin()), to_local(aimed.use_point())):
+		aimed = null
 
 func _refresh(now: bool) -> void:
 	if now or not pegs or is_solved:
@@ -87,6 +100,10 @@ func _celebrate(now: bool) -> void:
 # ---- the room ----------------------------------------------------------
 
 func _build() -> void:
+	if Coop.active and Coop.paired or for_two:
+		lamp = InkLamp.new()
+		lamp.name = "InkLamp"
+		lamp.puzzle = self
 	var m := Mold.new()
 	Shell.station(m, size, {lower = "tile_green", upper = "tile_white", trim = "wood_dark", floor = "lino_green", dado = 1.05, rib = 0.0, beams = true})
 	# A long shelf under the cards, and the picture rail they hang from.
@@ -100,17 +117,20 @@ func _build() -> void:
 	for s: float in [-1.0, 1.0]:
 		m.block("wood_dark", Vector3(0.04, 0.98, 0.035), Vector3(s * 2.37, 1.63, WALL + 0.02), 0.006)
 	# The string the strips wait on, along the left wall.
+	var long := InkLamp.STRING if lamp else 4.2
 	var sag := []
 	for i in 13:
 		var t := i / 12.0
-		sag.append(Vector3(-3.86, 1.72 - 0.05 * sin(PI * t), -0.9 - 4.2 * t))
+		sag.append(Vector3(-3.86, 1.72 - 0.05 * sin(PI * t), -0.9 - long * t))
 	m.tube("rope", sag, 0.005, 6)
-	for z: float in [-0.9, -5.1]:
+	for z: float in [-0.9, -0.9 - long]:
 		m.tube("brass", [Vector3(-3.99, 1.72, z), Vector3(-3.84, 1.72, z)], 0.007, 8)
 	m.build(self, "Shell")
 	_papers()
 	_strips()
 	_furnish()
+	if lamp:
+		add_child(lamp)
 	voice = PhraseVoice.new()
 	voice.voice = &"brass"
 	voice.pace = 1.4
@@ -149,10 +169,11 @@ func _strips() -> void:
 	pegs = CarrySet.new()
 	pegs.name = "Pegs"
 	add_child(pegs)
+	var long := InkLamp.STRING if lamp else 4.2
 	var box := AABB(Vector3(-STRIP.x * 0.5, -STRIP.y * 0.5, -0.03), Vector3(STRIP.x, STRIP.y, 0.06))
 	for i in 5:
 		var t := (i + 0.5) / 5.0
-		pegs.add_place(self, "Line_%d" % i, Mold.turned(Vector3(-3.84, 1.72 - 0.05 * sin(PI * t) - STRIP.y * 0.5 - 0.015, -0.9 - 4.2 * t), 90), box)
+		pegs.add_place(self, "Line_%d" % i, Mold.turned(Vector3(-3.84, 1.72 - 0.05 * sin(PI * t) - STRIP.y * 0.5 - 0.015, -0.9 - long * t), 90), box)
 	for i in 5:
 		var peg := pegs.add_place(self, "Peg_%d" % i, Transform3D(Basis.IDENTITY, Vector3(card_x(i), 1.40, WALL + 0.03)), AABB(Vector3(-0.36, -0.2, -0.03), Vector3(0.72, 0.82, 0.06)))
 		# An empty place shows itself while one is being carried: two pegs and a pencilled outline.
@@ -169,14 +190,16 @@ func _strips() -> void:
 		c.verb = "Take the strip"
 		pegs.add_item(c, "Strip_" + word, i, box)
 		var m := Mold.new()
-		m.card("@strip_" + word, STRIP, Vector3.ZERO, true)
+		m.card("ink" if lamp else "@strip_" + word, STRIP, Vector3.ZERO, true)
 		if word == &"thank_you":
 			var wool := []
 			for k in 18:
 				wool.append(Vector3(0.245 + sin(k * 1.9) * 0.008, -0.11 - k * 0.005, 0.003 + cos(k * 1.7) * 0.004))
 			m.tube("cable_yellow", wool, 0.003, 5)
-		m.build(c.body, "Paper")
+		m.build(c.body, "Paper", {ink = lamp.ink(i, word)} if lamp else {})
 		c.on_take = func() -> void:
+			if lamp and not lamp.shows(c):
+				return
 			var notes := Phrases.notes(word)
 			voice.global_position = c.global_position
 			voice.play_notes(notes, Phrases.lengths(word))
@@ -202,14 +225,16 @@ func _furnish() -> void:
 	Shell.prop(self, "vance_rug", Vector3(-0.2, 0.004, -1.75), 4.0, false, 1.5)
 	Shell.prop(self, "pressed_plants", Vector3(-2.7, 1.95, -0.004), 180.0)
 	Shell.prop(self, "photo_frame", Vector3(1.35, 0.97, WALL + 0.16), 8.0)
-	Shell.prop(self, "plant_pots", Vector3(-3.3, 0, -5.55), 10.0)
-	Shell.prop(self, "cabinet", Vector3(-2.7, 0, -0.5), 180.0, true)
+	# They would stand in the two ways round the sheet
+	if not lamp:
+		Shell.prop(self, "plant_pots", Vector3(-3.3, 0, -5.55), 10.0)
+		Shell.prop(self, "cabinet", Vector3(-2.7, 0, -0.5), 180.0, true)
 	Shell.prop(self, "poster_temple", Vector3(2.75, 1.85, -0.02), 180.0)
-	var lamp := PuzzleLamp.new()
-	lamp.name = "YellowLamp"
-	lamp.position = Vector3(0.95, 0.785, -3.1)
-	lamp.reach = 7.0
-	add_child(lamp)
+	var yellow := PuzzleLamp.new()
+	yellow.name = "YellowLamp"
+	yellow.position = Vector3(0.95, 0.785, -3.1)
+	yellow.reach = 7.0
+	add_child(yellow)
 	for x: float in [-1.3, 1.3]:
 		var s := Shell.light(self, Vector3(x, 3.6, -4.6), Color("ffe2bc"), 3.2, 4.5, false, "spot")
 		s.angle = 44.0
@@ -217,7 +242,21 @@ func _furnish() -> void:
 	Shell.light(self, Vector3(2.0, 2.8, -2.8), Color("ffe2bc"), 1.5, 4.5)
 	Shell.light(self, Vector3(-2.0, 2.8, -2.8), Color("ffe2bc"), 1.5, 4.5)
 
+func _light() -> void:
+	lamp._greeting = 60.0
+
 func views() -> Array:
+	if lamp:
+		return [
+			["dark", Vector3(1.6, 0, -0.7), 38.0, -4.0, ""],
+			["switch", Vector3(1.9, 0, -3.0), -90.0, -12.0, ""],
+			["blank", Vector3(-3.1, 0, -0.9), 20.0, -4.0, ""],
+			["lit", Vector3(1.6, 0, -0.7), 38.0, -4.0, "_light", 1.0],
+			["ink", Vector3(-3.0, 0, -0.75), 22.0, -4.0, ""],
+			["near", Vector3(-2.75, 0, -3.0), 90.0, -4.0, ""],
+			["far", Vector3(3.2, 0, -5.2), 85.0, -3.0, ""],
+			["aside", Vector3(1.6, 0, -0.7), 38.0, -4.0, "solve", 3.0],
+		]
 	return [
 		["cards", Vector3(0, 0, -4.35), 0.0, -2.0, ""],
 		["line", Vector3(-2.3, 0, -3.0), 90.0, -2.0, ""],

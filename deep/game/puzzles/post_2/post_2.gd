@@ -199,7 +199,7 @@ func _celebrate(now: bool) -> void:
 	board.write(Phrases.notes(WORD))
 	await voice.answer(WORD)
 	if is_inside_tree():
-		PhraseStrip.show_learned(self, WORD)
+		PhraseStrip.show_learned(self, WORD, true)
 
 # ---- the gallery -------------------------------------------------------
 
@@ -354,6 +354,7 @@ func _far_wall() -> void:
 func _furnish() -> void:
 	# Right of the door: her instrument, with a slate over it, facing the way in.
 	instrument = VanceInstrument.new()
+	instrument.name = "Instrument"
 	instrument.position = Vector3(2.55, 0, -0.85)
 	instrument.rotation_degrees.y = 180
 	add_child(instrument)

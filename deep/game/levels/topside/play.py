@@ -50,7 +50,7 @@ def fights(L):
         spawns=[at(x - 7.5, z - 5, -90), at(x + 6, z - 7, 40), at(x - 6, z + 9.5, -150), at(x + 7.5, z + 1.5, 90)], flag_on_complete="topside_saddle")
     # 3. The drill, the hard one
     x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*2, host", "host, spitter", "skitter*3, host, spitter"], next_when_left=1, wave_delay=4.0, min_distance=8.0,
-        residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig", nightmare_waves=["host*2, spitter*2"])
+        residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig")
 
 
 def finds(L):
@@ -74,9 +74,9 @@ def words(L):
     T("Bottle", 98.6, 48.4, "Paper in a bottle", "HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES.\n\nLOVE, KIT (9)\n\nP.S. IT WENT FOUR FEET.", 0.05)
     T("Posts", 69.0, -25.2, "Surveyor's field book", "12 March. Post 7 has moved two metres east.\n\n13 March. Checked the post. The post has not moved. Checked the hill.\n\n14 March. I have told Mr Lamb the post moved.", 0.05)
     T("Match", 26.8, 107.0, "Day Shift 3, Night Shift 3", "Match abandoned at 70 minutes. The Night Shift say their goal was over there when they started.\n\nThe referee has measured it and the Night Shift are correct.\n\nThere will be no more football until somebody can explain the pitch.", 0.05)
-    T("Lamp", 57.2, -93.4, "Keeper's log, the lighthouse", "Head office say we can put the light out. No rocks left, they say.\n\nThere never were any rocks.\n\nWhat the ships hit, in the old days, was always somewhere else by morning.", 0.05)
+    T("Lamp", 56.96, -93.18, "Keeper's log, the lighthouse", "Head office say we can put the light out. No rocks left, they say.\n\nThere never were any rocks.\n\nWhat the ships hit, in the old days, was always somewhere else by morning.", 0.02)
     x, z = land.HUTS; T("Carving", x - 0.6, z - 7.05, "The carved stone", "The island from above. The bay, the long hill, the two horns to the north.\n\nWhere the crater is, a closed eye. Under it a row of people holding hands.\n\nNobody looks worried.", 0.52, reach=False)
-    x, z = land.KITE; T("KiteNote", x + 0.9, z + 0.5, "Pinned under a stone", "Keep the string steep and steady. K.", 0.05)
+    x, z = land.KITE; T("KiteNote", x + 0.15, z - 1.05, "Pinned under a stone", "Keep the string steep and steady. K.", 0.05)
     x, z = land.RIG; T("Bore", x + 5.4, z + 6.0, "Relief Bore 1: drill record", "40 m. Good going. Hard, then soft, then hard.\n41 m. Struck water. Water is warm.\n41 m. Water is red. Iron, says Mr Lamb.\n41 m. The hill jumped. All stop.\n\nMr Lamb says resume.\n\nMr Lamb was sick behind the generator and then said resume.", 0.6, reach=False)
 
 
@@ -90,6 +90,8 @@ def actors(L):
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")
     x, z = land.CRATER; L.node("TopsideBlowhole", (x, land.CRATER_FLOOR, z), name="Blowhole")
     x, z = land.SADDLE; L.node("Marker3D", (x + 1.4, g(x + 1.4, z + 0.9), z + 0.9), 35, name="Trapped"); L.node("Interactable", (x + 0.85, g(x + 0.85, z + 2.35) + 1.0, z + 2.35), name="Lift", verb="Lift the mast", hold_time=2.2, once=True, enabled=False, extra_reach=0.6)
+    # For two, a bar at each end of it (pair_mast.gd; deep/docs/COOP_STORY.md, section 13)
+    L.node("PairMast", (0, 0, 0), name="PairMast", groups=["coop_only"])
     x, z = land.RIG; L.node("Interactable", (x + 1.0, g(x, z) + 1.3, z + 0.9), name="DrillStop", verb="Draw the drill out of her", hold_time=2.5, once=True, needs_flag="topside_rig", locked_text="Clear the drill site first", extra_reach=0.5)
     # Things for Biscuit: worth pointing at, and worth a sniff
     for n, x, z, flag in (("Bath", -14.5, 109.5, ""), ("Hut", -49.5, -92.5, ""), ("Seat", 8.0, 19.5, ""), ("West", -71, -8, ""), ("KiteString", 40, 100, "topside_kite"), ("Eye", -44.6, -95.2, "")): L.node("Marker3D", (x, g(x, z) + 0.4, z), name="Spot" + n, groups=["biscuit_spot"], meta=dict(flag=flag))

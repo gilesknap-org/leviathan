@@ -1,6 +1,6 @@
 class_name Handle extends Interactable
 # Something held on to for as long as the button is down. Tells the CoopPiece it belongs to; see CoopPiece.held_by().
-# Once gripped you can look about freely. Letting go, dying or being pulled out of reach drops it.
+# Once gripped you can look about freely. Letting go, dying or being pulled out of reach drops it. One press holds one handle.
 
 ## The stick goes to the piece and the feet stay put, as on a crane's lever.
 @export var drives := false
@@ -41,9 +41,11 @@ func _physics_process(_delta: float) -> void:
 			_send(true, stick)
 
 func grab(player: Player) -> void:
-	if holder or not can_use(player):
+	# While its flag is missing it only says so
+	if holder or not can_use(player) or not ready_to_use():
 		return
 	holder = player
+	player.interact.spend()
 	_send(true, Vector2.ZERO)
 	Sfx.play(&"ui_move")
 	var tool := LineTool.of(player)

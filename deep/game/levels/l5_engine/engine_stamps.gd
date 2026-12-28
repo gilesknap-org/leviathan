@@ -33,8 +33,14 @@ func _ready() -> void:
 			Build.part(head, Build.tube(0.11, 0.11, 4.6, 12), worn, Vector3(0, 3.0, z))
 		_heads.append(head)
 
+## With two, on both machines; the noise and the harm are the host's.
 func run() -> void:
+	Coop.tell(self, &"run")
+
+func coop_told(_what: StringName, _value: Variant) -> void:
 	_left = run_for
+	if Coop.guest:
+		return
 	Sfx.play(&"foreman_alert", global_position, -2.0, 1.4)
 
 func _physics_process(delta: float) -> void:
@@ -49,7 +55,7 @@ func _physics_process(delta: float) -> void:
 		var goal := RAISED if not on else 0.12 + lift * (RAISED - 0.12)
 		_heads[i].position.y = goal if on else move_toward(_heads[i].position.y, goal, delta * 2.0)
 		var down := on and phase > 0.90
-		if down and not _was[i]:
+		if down and not _was[i] and not Coop.guest:
 			Sfx.play(&"foreman_step", _heads[i].global_position, 2.0, 0.85)
 			Fx.shake(0.22, global_position, 18.0)
 			Fx.rumble_at(global_position, 0.2, 0.6, 0.1, 14.0)

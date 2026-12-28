@@ -4,7 +4,10 @@ class_name Senses extends RefCounted
 const THINK := 0.11
 
 var body: Enemy
-var target: Node3D
+## Null as soon as they are gone from the world, not only at the next thought.
+var target: Node3D:
+	get:
+		return target if is_instance_valid(target) else null
 var visible := false
 var last_known := Vector3.ZERO
 ## Seconds since the target was seen or placed by sound.
@@ -18,6 +21,9 @@ var eyeless := false
 ## An eyeless thing still notices what is this close, less if it creeps or stands still.
 var feel := 2.5
 var memory := 7.0
+
+## Somebody it would rather have than whoever is nearest. Only fights for two set this.
+var grudge: Node3D
 
 var _clock := randf() * THINK
 
@@ -37,7 +43,7 @@ func tick(delta: float) -> void:
 	if _clock > 0.0:
 		return
 	_clock += THINK
-	if target and not _valid(target):
+	if not _valid(target):
 		target = null
 		visible = false
 	var best := _choose()
@@ -71,6 +77,8 @@ func _choose() -> Node3D:
 			d *= 0.65
 		elif not body.is_hunting() and d > sight:
 			continue
+		if node == grudge:
+			d *= 0.25
 		if d < least:
 			least = d
 			best = node
@@ -120,7 +128,8 @@ func _on_noise(at: Vector3, radius: float, source: Node) -> void:
 	if source is Enemy and not body.hostile_to(source):
 		return
 	var distance := body.global_position.distance_to(at)
-	var range_ := radius * hearing * Game.hearing_scale
+	# The other player's machine has already counted the wind that they stand in
+	var range_ := radius * hearing * (1.0 if source is CoopPartner else Game.hearing_scale)
 	if distance > range_:
 		return
 	var space := body.get_world_3d().direct_space_state

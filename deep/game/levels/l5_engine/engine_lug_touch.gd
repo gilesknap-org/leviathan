@@ -4,4 +4,5 @@ class_name EngineLugTouch extends Interactable
 var lug: EngineLug
 
 func can_use(player: Player) -> bool:
-	return super(player) and lug.chime.aimed(player) == lug.step
+	# Which one the partner looks at, their own machine knows best: here their eyes are a little behind their hand
+	return super(player) and (player is CoopPartner or lug.chime.aimed(player) == lug.step)

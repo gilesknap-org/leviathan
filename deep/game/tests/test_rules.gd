@@ -90,6 +90,14 @@ func _damage(arena: Level) -> void:
 	check(player.alive and player.health <= Tuning.value(&"grace_health") + 0.1, "a single blow killed from full health")
 	player.health = 100.0
 
+	var hunter: Enemy = arena.spawn(&"stalker", Vector3(0, 0.05, 10), false)
+	hunter.dormant = true
+	await get_tree().physics_frame
+	for now: int in [Tuning.STORY, Tuning.NIGHTMARE, Tuning.STANDARD]:
+		Game.difficulty = now
+		near(hunter._memory(), Tuning.value(&"memory", &"stalker"), "how long a stalker remembers at difficulty %d" % now)
+	hunter.queue_free()
+
 ## The importer renames some bones and clips, so ask the imported models for what we rely on.
 func _rigs(arena: Level) -> void:
 	for id: StringName in [&"foreman", &"warden"]:
@@ -312,7 +320,7 @@ func _cues() -> void:
 		check(Sfx.has(StringName(sound)), "words for a sound that does not exist: %s" % sound)
 	for pad: bool in [false, true]:
 		Controls.pad_active = pad
-		check("{sprint}" in Hints.sprint_text(), "the sprint hint shows no button")
+		check("{sprint}" in HowTo.text("sprint"), "the sprint hint shows no button")
 	Controls.pad_active = false
 
 func _loadout() -> void:

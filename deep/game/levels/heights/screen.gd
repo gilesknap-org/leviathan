@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_child(_glow)
 	if says:
 		_use = Interactable.new()
+		_use.name = "Use"
 		_use.verb = "Insert nothing"
 		_use.used.connect(func(_p: Player) -> void:
 			HeightsParts.share(self, "cabinet", randf_range(0.9, 1.2))

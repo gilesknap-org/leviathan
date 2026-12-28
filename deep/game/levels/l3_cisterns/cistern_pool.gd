@@ -6,8 +6,14 @@ class_name CisternPool extends WaterVolume
 @export var shore := Vector3.ZERO
 @export var shore_radii := Vector3.ZERO
 
+func _enter_tree() -> void:
+	# The tide moves it, and two machines share its clock
+	if is_in_group(&"tidal"):
+		add_to_group(&"coop_local")
+
+## As the player of this machine finds it: with two, the other may be swimming above the head of the one in the cave.
 func surface_y() -> float:
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
-		if player.motor.water == self and player.global_position.y < bed - 0.7:
+		if Coop.mine(player) and player.motor.water == self and player.global_position.y < bed - 0.7:
 			return -INF
 	return global_position.y

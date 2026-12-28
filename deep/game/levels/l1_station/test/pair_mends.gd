@@ -123,6 +123,7 @@ func _back(what: String) -> void:
 	_take_over()
 	for i in 90:
 		await get_tree().physics_frame
+	_good(_player.controlled and not get_tree().paused, "they have their hands, and the world goes on")
 	await _meet("back again")
 
 func _save(what: String) -> void:
@@ -171,6 +172,7 @@ func _latches() -> void:
 	jetty = _level.get_node(^"Play/PairJetty")
 	_good(jetty.span.is_open() and jetty.span.body.position.distance_to(jetty.span.travel) < 0.05, "and the jetty's span is down: %s of %s" % [jetty.span.body.position, jetty.span.travel])
 	await _points_to(["MarkGallery"], "loaded again with all thrown,")
+	_good(not _shaft().way_up.down, "no ladder while both are above")
 	# As one player saves it on the landing, or two did before the cradle had a flag: nothing thrown, and past all that.
 	if host:
 		for l in _shaft().latches:
@@ -182,6 +184,10 @@ func _latches() -> void:
 	await _back("below by one player")
 	_good(_player.global_position.y < -3.0, "they are on the landing: %s" % _here())
 	_deck_is_up("from an old save below,")
+	_good(await _ticks_until(func() -> bool: return is_instance_valid(_shaft().way_up.ladder), 6.0), "and the ladder comes down")
+	await _save("with the ladder down")
+	await _back("with the ladder down")
+	_good(await _ticks_until(func() -> bool: return is_instance_valid(_shaft().way_up.ladder), 1.0), "loaded again, the ladder is down at once")
 	_good(_shaft().latches.all(func(l: Latch) -> bool: return l.on), "nobody has to go back up for a latch")
 	await _points_to(["MarkGallery"], "from an old save below,")
 	# As the host saves it after going on alone: the flag is there, the cradle is not.

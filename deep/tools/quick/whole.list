@@ -1,0 +1,258 @@
+# The whole test, for one and for two, as one list with one result:
+#   quick all deep/tools/quick/whole.list      with the saves to try, of one and of two, in ~/.cache/quick/saves
+# The check of the scripts comes by itself. What does not need what went before it stands on a line of its own, to run side by side.
+# WANT= is a pattern the output must have, however the run ended; a script error fails any run. LAST=1: after all the others.
+
+# ---- every suite, and the campaign level by level (each is entered and left the way the game does it)
+test
+CAMPAIGN=l1_station test campaign
+CAMPAIGN=kettle test campaign
+CAMPAIGN=heights test campaign
+CAMPAIGN=l2_workings test campaign
+CAMPAIGN=l3_cisterns test campaign
+CAMPAIGN=topside test campaign
+CAMPAIGN=l4_fever test campaign
+CAMPAIGN=garden test campaign
+CAMPAIGN=l5_engine test campaign
+
+# ---- the quiet puzzles
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- boiler
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- cards
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- charts
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- duet
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- lens
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- locks
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- post_1
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- post_2
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- railway
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- rhythm
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- ring
+headless --fixed-fps 60 --script res://puzzles/test/run.gd -- switchyard
+
+# ---- pieces of one level, by themselves
+headless --fixed-fps 60 --script res://levels/l2_workings/test/pieces.gd
+headless --fixed-fps 60 --script res://levels/l3_cisterns/test/rafts.gd
+headless --fixed-fps 60 --script res://levels/l3_cisterns/test/light.gd
+
+headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=break
+headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=hands
+headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=line
+headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=reach
+headless --fixed-fps 60 --script res://coop/puzzles/tests/run.gd -- test=solve
+
+# ---- one player through every level, with its fights
+WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/l1_station/test/playthrough.gd -- calm=1 seed=1
+WANT="visit 1: 0 blocks" headless --fixed-fps 60 --script res://levels/kettle/test/walk.gd -- visit=1
+WANT="visit 2: 0 blocks" headless --fixed-fps 60 --script res://levels/kettle/test/walk.gd -- visit=2
+WANT="visit 3: 0 blocks" headless --fixed-fps 60 --script res://levels/kettle/test/walk.gd -- visit=3
+WANT="WALK end .*finished true" headless --fixed-fps 60 --script res://levels/heights/test/walk.gd -- calm=1 honest=1 seed=1
+WANT="FOOT end .*, FINISHED" headless --fixed-fps 60 --script res://levels/l2_workings/test/foot.gd -- seed=1
+WANT="FOOT end .*, FINISHED" headless --fixed-fps 60 --script res://levels/l2_workings/test/foot.gd -- seed=2
+WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=choir calm=1 seed=1
+WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=stair calm=1 seed=1
+WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=threads calm=1 seed=1
+WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/topside/test/playthrough.gd -- calm=1 seed=1
+WANT="moved by hand 0 times, finished true" headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk trace=1 lean=1
+WANT="THROUGH; .*finished: true" headless --fixed-fps 60 --script res://levels/garden/test/calm.gd -- more=1 seed=1
+LIMIT=5400 WANT="LEVEL FINISHED true" headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- pure=1 seed=1
+
+# ---- two games, their own test level: everything they share
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 only=hostile
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 only=friend
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 only=still
+
+# ---- two games, the rooms the pieces for two were made in
+headless --script res://coop/puzzles/tests/net.gd -- rooms=1 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=2 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=3 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=4 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=5 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=6 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=7 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=8 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=9 delay=40 loss=2
+headless --script res://coop/puzzles/tests/net.gd -- rooms=10 delay=40 loss=2
+
+# ---- two games, a level each: every switch, door, lift and ladder, and what only that level has
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l2_workings
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l3_cisterns
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=topside
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l4_fever
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=garden
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l5_engine
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l5_engine only=ending
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle only=car
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle only=end
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle only=pastimes
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle only=each
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=kettle only=measure
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=stairs
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=end
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=railway
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=pastimes
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=toys
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=cue
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=tokens_host
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=heights only=tokens_guest
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=first ways=new+saved+again
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=power
+headless --script res://coop/tests/pair.gd -- delay=40 loss=2 level=l1_station only=early
+
+# ---- two games on foot, from end to end
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_walk.gd delay=40 loss=2 most=2000 rooms=0-99+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_day.gd delay=40 loss=2 most=2000 rooms=0-2+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_shift.gd delay=40 loss=2 most=2000 rooms=0-99+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=choir+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=stair+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=threads+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_coast.gd delay=40 loss=2 most=2000 rooms=coast+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_descent.gd delay=40 loss=2 most=2000 rooms=down+calm
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_stroll.gd delay=40 loss=2 most=900 rooms=stroll+swap+seed3+tries9
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_falls.gd delay=40 loss=2 most=600 rooms=falls
+LIMIT=3600 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_ascent.gd delay=40 loss=2 most=3200 rooms=up+calm
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_home.gd delay=40 loss=2 most=2000 rooms=one
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_home.gd delay=40 loss=2 most=2000 rooms=two+swap
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/induction/tests/course.gd delay=40 loss=2 most=1200 rooms=all
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/induction/tests/course.gd delay=40 loss=2 most=600 rooms=left
+
+# ---- two games, the rooms for two and what goes wrong in them
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=1-1+calm+die
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=17-17+calm+die
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=17-17+calm+load
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=18-18+calm+late
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=18-18+calm+leave
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=400 rooms=25-25+calm+cable
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=400 rooms=25-25+calm+crash
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=27-27+calm+fall
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gap.gd delay=40 loss=2 most=500 rooms=breaker+spoiled+lift
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=18-18+calm+late
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=33-33+calm+late
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=18-18+calm+early
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=18-18+calm+cards
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_gaps.gd delay=40 loss=2 most=200 rooms=14-14+calm+drops
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_mends.gd delay=40 loss=2 most=300 rooms=18-18+calm
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_mends.gd delay=40 loss=2 most=300 rooms=27-27+calm
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_mends.gd delay=40 loss=2 most=300 rooms=33-33+calm
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=yard+store+culvert+floor
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=900 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_words.gd delay=40 loss=2 most=400 rooms=hints+cage+ride
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=pools+wall+lake
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=cards
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=locks
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=lost
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_tide.gd delay=40 loss=2 most=600 rooms=spoiled
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=choir
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_listen.gd delay=40 loss=2 most=600 rooms=alone
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=strip
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=grab
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=rest
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=pump
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=her
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=stand
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_late.gd delay=40 loss=2 most=300 rooms=awake
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_rafts.gd delay=40 loss=2 most=900 rooms=RaftStair
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/own_save.gd delay=40 loss=2 rooms=skip
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/own_save.gd delay=40 loss=2 rooms=host
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/own_save.gd delay=40 loss=2 rooms=guest
+
+# ---- two games, the opening
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=new
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=begun
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=other
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=left
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=played
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=guest_slow
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=host_slow
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=late
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/opening.gd delay=40 loss=2 rooms=whole
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_begins.gd delay=40 loss=2 most=500 rooms=line+copy+again+hoist
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_hints.gd rooms=0-0+calm delay=40 loss=2
+headless --script res://coop/tests/names.gd --
+headless --script res://coop/tests/stands.gd --
+
+# ---- saves of games really played
+headless --fixed-fps 60 --script res://tests/old_saves.gd -- dir=$SAVES
+SAVE=$SAVES headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_saves.gd delay=40 loss=2 most=300 rooms=save_coop.json
+SAVE=$SAVES headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_saves.gd delay=40 loss=2 most=300 rooms=save_coop.json.bak
+
+# ---- two games, the rooms of the later chapters, the ways back and the levers
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_loan.gd delay=40 loss=2 rooms=guest+host
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=up+pieces+climb+copy+death+rejoin+alone+kill+down+again
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=car
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=900 rooms=half+down
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_supplies.gd delay=40 loss=2 most=300 rooms=all
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_left.gd delay=40 loss=2 most=200 rooms=car
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_lever.gd delay=40 loss=2 most=300 rooms=l2_workings
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_lever.gd delay=40 loss=2 most=300 rooms=l5_engine
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=yard+back
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=gone
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_rooms.gd delay=40 loss=2 most=600 rooms=fell
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=kite+lens
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=copy
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=mast
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=alone
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=drill
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=boat
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=sneeze
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_top.gd delay=40 loss=2 most=400 rooms=descend
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=wardens
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=waiter
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=slow+back
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=apart+held
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=early
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=siege
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=rings+ride
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=garden+canal
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=chase+winds
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=leave
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=late
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=ferry+aboard
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=small+light+water
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=duet
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=strider
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=ending
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=first
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=late_stroke
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sun
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=gone
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=oneway
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=fight
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=leave
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=come
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=rise
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=iron
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=last_word
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=ring
+headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=bore+strokes+words+out
+LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_coast.gd delay=40 loss=2 most=1800 rooms=coast
+
+# ---- one game, more of the later chapters
+headless --fixed-fps 60 --script res://levels/l5_engine/test/shore.gd
+headless --fixed-fps 60 --script res://levels/l5_engine/test/held.gd
+headless --fixed-fps 60 --script res://levels/l5_engine/test/again.gd
+headless --fixed-fps 60 --script res://levels/l5_engine/test/rest.gd
+headless --fixed-fps 60 --script res://levels/heights/test/strays.gd -- eyes
+headless --fixed-fps 60 --script res://levels/heights/test/strays.gd -- skitter host
+
+
+# ---- with real fights: the player can die. A death is told, with the place and the cause, and the walk goes on from the save.
+# Stuck, not finished, or more than six deaths after one save is a failure.
+LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/l1_station/test/playthrough.gd -- retry=1 seed=1
+LAST=1 WANT="WALK end .*finished true" headless --fixed-fps 60 --script res://levels/heights/test/walk.gd -- honest=1 retry=1 seed=1
+LAST=1 WANT="FOOT end .*, FINISHED" headless --fixed-fps 60 --script res://levels/l2_workings/test/foot.gd -- mortal=1 retry=1 seed=1
+LAST=1 WANT="RUN COMPLETE .*stuck 0" headless --fixed-fps 60 --script res://levels/l3_cisterns/test/hands.gd -- way=choir retry=1 seed=1
+LAST=1 WANT="WALK COMPLETE" headless --fixed-fps 60 --script res://levels/topside/test/playthrough.gd -- retry=1 seed=1
+LAST=1 WANT="moved by hand 0 times, finished true" headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk mortal=1 retry=1 lean=1
+LAST=1 LIMIT=5400 WANT="LEVEL FINISHED true" headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- honest=1 lives=7 seed=1
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_shift.gd delay=40 loss=2 most=2000 rooms=0-99+tries20
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l3_cisterns/test/pair_dive.gd delay=40 loss=2 most=2000 rooms=choir+tries20
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/topside/test/pair_coast.gd delay=40 loss=2 most=2000 rooms=coast+tries20
+LAST=1 LIMIT=2400 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_descent.gd delay=40 loss=2 most=2000 rooms=down+swap+seed3+tries20
+LAST=1 LIMIT=3600 headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_ascent.gd delay=40 loss=2 most=3200 rooms=up+swap+seed3+tries20

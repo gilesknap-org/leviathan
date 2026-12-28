@@ -88,8 +88,9 @@ void fragment() {
 	float run = texture(noise, vec2(uv.x * 0.8, uv.y * 0.05)).g * 0.7 + fine.r * 0.3;
 	c *= mix(vec3(1.0), vec3(0.62, 0.55, 0.45), fade * upright * smoothstep(0.5, 0.8, run) * 0.6);
 	c = mix(c, vec3(0.34, 0.28, 0.20), fade * level * smoothstep(0.45, 0.85, big.g * 0.6 + fine.b * 0.4) * 0.38);
-	// Salt creeping up from the ground: promenade at 0, Crescent at 3.4
-	float foot = wpos.y > 3.3 ? wpos.y - 3.4 : max(wpos.y, 0.0);
+	// Salt creeping up from the ground: promenade at 0, and 3.4 on the shop roofs, the Crescent and by the station
+	bool roofs = wpos.y > 3.3 && wpos.x < 12.95 && wpos.z < (wpos.x > -27.0 ? -6.7 : -14.2);
+	float foot = roofs ? wpos.y - 3.4 : max(wpos.y, 0.0);
 	float damp = foot + (big.r - 0.5) * 0.9 + (fine.g - 0.5) * 0.35;
 	float still = fade * upright * (1.0 - loose);
 	c = mix(c, vec3(0.42, 0.40, 0.35), still * (1.0 - smoothstep(0.1, 0.85, damp)) * 0.4);

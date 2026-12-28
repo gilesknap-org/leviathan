@@ -15,6 +15,9 @@ static func carry(level: Level) -> void:
 		coach.name = "Coach"
 		level.hud._root.add_child(coach)
 		coach.setup(level)
+	# Picked from Chapters, or in a save from before there was one
+	if Coop.host and level.level_id != Game.LEVELS[0].id:
+		Game.set_flag(HAVE_LINE)
 	if Game.flag(HAVE_LINE):
 		equip(level)
 

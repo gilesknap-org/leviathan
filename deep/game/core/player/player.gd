@@ -93,6 +93,7 @@ func place(at: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	view.set_facing(at.basis.get_euler().y)
 	reset_physics_interpolation()
+	view.follow()
 
 ## Pulse the lamp and point the way to the objective, briefly, because the player asked.
 func sense() -> void:

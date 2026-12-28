@@ -1,6 +1,7 @@
 extends Level
 # Station Nine: three breakers in any order, the main switch, steam for the shaft door, then the way down.
 
+const HELD_FAST := preload("res://core/level/held_fast.gd")
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
 const PLACES := {&"l1_dorms": "dormitories", &"l1_shop": "workshop", &"l1_tunnel": "service tunnel"}
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
@@ -18,20 +19,15 @@ var _held := {}
 var _lull := {}
 
 func _ready() -> void:
-	# The kinder first level is for Story and Standard
-	if Game.difficulty == Tuning.NIGHTMARE:
-		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
-		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
-		find_child("InjectorHub").free()
-		for check: Checkpoint in find_children("*", "Checkpoint", true, false):
-			if check.name != &"CheckSafe":
-				check.restore_health = 0.0
-	else:
-		# Whoever takes the dormitories first has only the spanner: no host then
-		var common := find_child("CommonFight") as EncounterZone
-		common.started.connect(func() -> void:
-			if not Game.loadout.has_weapon(&"rivet_gun"):
-				common.waves = PackedStringArray(["skitter*2"]))
+	var held := HELD_FAST.new()
+	# The headlands on both sides of the jetty. No fight and nothing to work at is out there
+	held.where = func(at: Vector3) -> bool: return at.z > 3.0 and absf(at.x) > 20.0
+	add_child(held)
+	# Whoever takes the dormitories first has only the spanner: no host then
+	var common := find_child("CommonFight") as EncounterZone
+	common.started.connect(func() -> void:
+		if not Game.loadout.has_weapon(&"rivet_gun"):
+			common.waves = PackedStringArray(["skitter*2"]))
 	super()
 
 func _start() -> void:
@@ -47,6 +43,18 @@ func _start() -> void:
 	_spanner()
 	_first_bite()
 	_waltz()
+	if Game.looking:
+		# Thrown long ago; now it leads back to the Kettle
+		var way_on: Switch = $Play/LiftSwitch
+		way_on.is_on = false
+		way_on.spent = false
+		way_on.verb = "to go down to the Kettle"
+		way_on.used.connect(func(p: Player) -> void:
+			p.set_control(false)
+			Game.go_through(&"kettle", "Play/StopDoor", "Play/CheckLift"))
+		var mark := ObjectiveMarker.new()
+		mark.leads_to = &"kettle"
+		way_on.add_child(mark)
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
 		if Game.flag(flag):
@@ -58,9 +66,27 @@ func _start() -> void:
 		_world.swap_look("station", "station_lit", 0.1)
 		if not Game.flag(&"l1_awake"):
 			Game.set_flag(&"l1_awake")
+	_mend()
 	# Whoever comes back from a save stood in a zone before anybody listened
 	if zone:
 		_on_zone(zone, false)
+
+## Come back by the lift, one steps out of it.
+func _start_transform() -> Transform3D:
+	if Game.looking and Game.checkpoint_id == "Play/CheckLift":
+		return Transform3D(Basis(Vector3.UP, PI), Vector3(1.5, -23.95, -100.6))
+	return super()
+
+## Saves of two from before December 27: what was thrown while the other one was still loading stayed up, and nobody had counted it.
+func _mend() -> void:
+	if BREAKERS.keys().all(func(f: StringName) -> bool: return Game.flag(f)) and not Game.flag(&"l1_breakers"):
+		(find_child("DoorBridge") as Door).open()
+		_count()
+	elif BREAKERS.keys().filter(func(f: StringName) -> bool: return bool(Game.flag(f))).size() == 2 and not Game.flag(&"l1_second"):
+		_count()
+	# By the lever as well: a chapter begun again may still have the flag from the last time
+	if Game.flag(&"l1_lift") and (find_child("LiftSwitch") as Switch).is_on:
+		finish()
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
@@ -104,7 +130,7 @@ func _spanner() -> void:
 ## its back turned, and in no hurry.
 func _first_bite() -> void:
 	var zone := find_child("WashroomBite", true, false) as EncounterZone
-	if zone.done or Game.difficulty == Tuning.NIGHTMARE:
+	if zone.done:
 		return
 	for e: Enemy in zone._alive:
 		e.shy = 1.4

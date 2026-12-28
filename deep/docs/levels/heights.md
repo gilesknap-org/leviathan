@@ -7,7 +7,7 @@ Mint, coral, butter yellow, striped awnings, bulbs, a boating lake with swan boa
 first, uneasy second: the sky's paint peels to rock, the sun sticks and jerks, there are ropes of webbing under the pier, everyone's deckchair is still out.
 **Landmark.** The big wheel against the false sunset, with a lamp blinking at the top: Mr Dobbs, stuck there since August.
 
-**Flow.** `cs_heights` at the turnstile. The cable car to the Workings takes three brass tokens, from three attractions in any order:
+**Flow.** `cs_heights` at the turnstile. You come up by the staff stairs from the Kettle and go back down by them. The cable car to the Workings leaves from the Kettle and takes three brass tokens, from three attractions here in any order:
 1. **The Arcade:** dark, neon, cabinets that light when you pass. A shooting gallery that really plays (with the rivet gun), then the ducks stop and the skitters start.
 2. **Nine Holes:** mini-golf through a haunted windmill, a volcano and a model of the mine. Spanner as putter. Hosts in deckchairs that you hope are dummies. Some are.
 3. **The Lake:** swan boats on a chain, a tunnel of love with something in it, the wreck of the lifeguard's tower.
@@ -49,17 +49,30 @@ in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, d
    score for the Kettle's board, and hole nine opens the sky panel to the backstage.
 3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
 
-A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over.
-Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. With three tokens the marker leads to the promenade, after the parade to the slot, and then to the cable car. If somebody stands in the parade's way when the third token is taken, it begins at once. A board by the first tees says where the golf token is.
+A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over. The rivets it lends are never saved: meanwhile `Loadout.own` holds the player's, for saves and for the other's game, and what they find goes there.
+**A won token is pointed out** (`token_cue.gd`). Both players get the words "Pick up the brass token" for 8 s and a small coin over it, or on a ring round the middle of the view when it is out of sight, until one of
+them takes it; also after a load. The winner's own view turns to it once, in 0.7 to 1.5 s: only while they stand still with nothing pressed, no fight and no enemy in sight, with the token behind them and nothing between.
+Any touch of mouse, stick or button ends the turn. The winner is whoever made the last hit in the arcade, held GO last at the railway, or stood on the lake's island first; the lake's token is not pointed out before that.
+Tests: `proof.gd -- token` for one, `pair.gd -- level=heights only=tokens_host` and `only=tokens_guest` for two.
+
+Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. With three tokens the loudspeaker calls everybody to the parade (`dh_parade`) and the marker leads to the promenade, after the parade back out by the turnstile. If somebody stands in the parade's way when the third token is taken, it begins at once. A board by the first tees says where the golf token is.
 
 **The finale.** With three tokens, crossing the middle of the promenade starts the parade: the shed opens, the float rolls out, Haldie gets down. He has three phases. His weak point is the engine behind the
 hatch in his back; it opens when he runs into something solid, when he lets the skitters out, or when the fairground gets him: the carousel (lever by the ponies), the dodgem floor (switch), and four crates of
-fireworks. Then put the tokens in the slot at the station and take the cable car.
+fireworks. Then the gate in the turnstile frees itself.
 
 Haldie does not swim: if you stand in the lake he throws sticks of rock from the promenade. He lets skitters out only when he can see you, and throws rivets to the crowd when you have fewer than twelve.
-As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once (three on Nightmare).
+As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once.
 
-**Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s. After that the wheel turns by itself and can be ridden: the view of the level.
+**The way out** (`gate.gd`). Nobody leaves before the parade is over. The gate in the turnstile folds back for whoever comes in from the passage and shuts behind them; from inside it stays shut. Which side of it a player
+is on is kept for each of them, so whoever is out there, after a load or a fall or because they lingered, can always come in, and the other one cannot slip out past them. It needs nothing in the save: only `heights_parade_done`.
+10.5 s after the parade, when the music and the rockets are done, it folds back for good: a bell, lamps round it, `dh_leave`. The level ends at the far end of the Staff Passage (`WayOut`), for two when both stand there.
+The cable station is only to look at: the car hangs behind a closed rail with its gate shut. The hole in the sky and the tunnel behind it stay. `heights_paid` is no longer set or read here.
+Test: `proof.gd -- gate old_saves` for one, `pair.gd -- level=heights only=end` for two.
+Up again later (`Game.looking`): `Play/CheckStairs` is where one stands, the gate is open, `WayOut` does not watch, and the call plate by the door
+(`Play/ToKettle`, the shared `WayBack`) leads down to the Kettle's `StopStaff`. Tried by `test/proof.gd arrive`.
+
+**Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s, or ride along. Nobody is left hanging: with somebody in a shut car the wheel goes on until they are down. After that the wheel turns by itself and can be ridden: the view of the level.
 
 **Toys.** Piano, coin telescope (finds Dobbs), photograph board, strength tester (the bell drops amber), slide, fortune teller, 39 cabinets (six games that nearly work; the first of each talks back), gramophone, ponies, dodgem floor.
 Scores: flags `score_gallery`, `score_strength`, `score_golf`.
@@ -78,9 +91,10 @@ so that board has to stay at (-38.45, 1.02, 4.9), facing south.
 | `rides.py` | everything that moves, as `part__*` meshes that the scripts copy |
 | `dress.py`, `more.py` | stalls with stock, toys, litter, signs, rooms, roofs, backstage |
 | `make.py`, `palette.py`, `signs.py`, `sounds.py` | mesh helpers, materials, sign atlases, synthesised sounds |
-| `play.py` | what happens; `heights.gd` runs it |
+| `play.py` | what happens; `heights.gd` runs it, `gate.gd` lets nobody out |
 | `test/walk.gd`, `test/proof.gd` | a bot from start to exit; golf and wheel by number |
 | `test/strays.gd` | whoever gets lost in the arcade's fight comes back |
+| `test/pair_loan.gd` | the gallery's rivets are not saved when the other comes to a checkpoint meanwhile |
 
 The sky is a mesh with its own shader (`sky.gd`): colour, sun position, sun light and fog per stage, and separate moods for the arcade, the tunnel, backstage and the passage.
 The light, the shaders and the palette are being tuned on a real graphics card on branch `look/heights`. SDFGI is on in `sky.gd`; on a machine without a card it cannot see the painted sky and
@@ -120,13 +134,16 @@ By a bot that cannot be hurt, in one go from the turnstile to the end of the lev
   turnstile; nothing else moved them, the put-back rule included.
 - After the floating things were mended (branch `float/heights`) seeds 1, 2 and 3 finish again, in 363 to 462 s, never stuck. Seed 1 had been stopping at (14.7, 0.6, 32.6) in the arcade: only the walker did, which stood
   aiming at enemies it could hear under the floor. A player held against the same spot gets away in all 16 directions. The walker now forgets enemies while no fight is on.
+- With real fights (`honest=1 retry=1 seed=`, without `calm=1`) it dies as anyone does and goes on from the last save, up to six times from one save. On Standard sixteen walks out of sixteen finish, with none to three
+  deaths each, all at the parade. The same seed does not give the same walk twice.
 - The attractions are done in one fixed order only.
 - `tour=1` goes to every mark on foot: 48 of 54. The other six are the flare on the tunnel's staff ledge, three things in the float shed (shut until the parade has left it) and two on top of the helter-skelter (the bot
   cannot use a ladder). Each is reached with held keys.
 - `test/proof.gd held`, `held2` and `held3` walk single spots with held keys. Forward alone does not get on to the lifeguard's tower or the jetty from the lake, nor past the turret on the tunnel's staff ledge; a jump does.
 - A swan boat pushes a walker along the lake bed until it has passed.
 - No trench at the railway room's threshold: rays every 5 cm from 0.8 m inside to 3 m outside, in seven lines across the door, find nothing below the floor (`test/proof.gd sill`).
-- `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers all but one, near (64.8, 6.2, 1.8).
+- `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers all but one, near (64.8, 6.2, 1.8), on the roof of the way in. Nobody gets there: the only place high
+  enough to jump from is the helter-skelter, and it falls short (`test/proof.gd roof`); the grapple holds only on its own points, and there are none here.
 
 By bots that can be hurt, which use no ponies, rink or fireworks:
 - The parade on Standard, twelve tries each: average skill won 8, competent 11. A fight lasts one to two minutes. Won or lost, they get rivets and injectors dropped within six metres when short of them, which the bot
@@ -147,7 +164,7 @@ Not tested: a person, a controller, how anything sounds, two players, frame rate
 - `CisternGround._walks` takes an enemy under a floor for one beside the player when the storeys are less than 3 m apart, so it is never brought back. `HeightsGround` adds
   `absf(path[-1].y - player.global_position.y) < 1.4`; the original may want it too.
 - The gallery's range behind the counter is an island in the walking map: near() in `enemy.gd` sends an enemy there, no way leads in, and it ends on the sand 2.2 m below. `HeightsGround._keep_in` turns
-  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone. `test/strays.gd` puts
+  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone, but only once nobody sees them. `test/strays.gd` puts
   them where they got lost. In the shared code two things remain, not changed: `EncounterZone._makes_way` takes the player's steps, or each new lap of a loop, for headway, so that its 25 s start again;
   and `CisternGround._bring_back` gives up when no entrance suits.
 - `Keepsake` lives in `levels/l2_workings`; the stamp and the darts use it here too, so it might move to `core`.
@@ -164,7 +181,7 @@ Signs, by key in `signs.py`; a stroke is a new line:
 - `photo`: SMILE! Photographs
 - `tea`: The Second Shift Tea Room
 - `floats`: PARADE FLOATS / keep clear when jingling
-- `cable`: CABLE CAR / to the Workings and other views
+- `cable`: CABLE CAR / For the Workings, board at the Kettle.
 - `golf`: NINE HOLES / (ten since the subsidence)
 - `village`: THE MODEL VILLAGE / everyone is home
 - `club`: THE CLUBHOUSE
@@ -197,7 +214,8 @@ Signs, by key in `signs.py`; a stroke is a new line:
 - `to_village`: TOKEN AT THE / MODEL VILLAGE
 - `mercy`: EIGHT STROKES MAXIMUM / After that we both know / how you feel
 - `waive`: INCIDENT RULE / In the event of an incident / play all nine holes. / Then report it.
-- `tokens`: THREE TOKENS / Arcade / Nine Holes / Boating Lake / No change given
+- `cable_shut`: CABLE CAR / Board downstairs / at the Kettle
+- `no_exit`: NO EXIT / UNTIL THE PARADE / IS OVER
 - `swan_rules`: SWAN PASSENGERS / Keep arms inside the swan. / Whisper in the tunnel. / The swans can hear you.
 - `rinkpower`: FLOOR POWER / Feet off, please
 - `fireworks`: FIREWORKS / SAVE FOR PARADE
@@ -273,12 +291,12 @@ Prompts, notices and refusals:
 - `gallery.gd`: Haldie says try again
 - `golf.gd`: Play hole %d
 - `golf.gd`: Hole %d   Par %d   Stroke %d
-- `heights.gd`: Take the cable car
+- `heights.gd`: Go back down the stairs to the Kettle
 - `heights.gd`: Take the token from the cashier's cage
 - `heights.gd`: Find three brass tokens
 - `heights.gd`: Find two more tokens
 - `heights.gd`: Find the last token
-- `heights.gd`: Cross the promenade to the cable car
+- `heights.gd`: Go to the promenade for the parade
 - `machines.gd`: Start the ponies
 - `machines.gd`: Switch on the dodgem floor
 - `screen.gd`: Insert nothing
@@ -286,7 +304,7 @@ Prompts, notices and refusals:
 - `strength.gd`: {fire} Swing     {interact} Walk away with dignity
 - `strength.gd`: %d   You rang the bell
 - `strength.gd`: %d   %s
-- `token.gd`: Take the token
+- `token_cue.gd`: Pick up the brass token
 - `toys.gd`: You will travel. Mostly down
 - `toys.gd`: A tall stranger. Too tall
 - `toys.gd`: You will come into money. It will be tokens
@@ -301,6 +319,7 @@ Prompts, notices and refusals:
 - `toys.gd`: Lovely. One for the file
 - `toys.gd`: Lovely. One for the other file
 - `toys.gd`: You blinked. They always blink
+- `play.py`, the call plate: to go down to the Kettle
 - `wheel.gd`: Pull the lever
 - `wheel.gd`: Mr Dobbs has gone to put the kettle on
 - `play.py`: Halden Heights
@@ -315,8 +334,6 @@ Prompts, notices and refusals:
 - `play.py`: The lift is not a toy. This is
 - `play.py`: Take Mr Lamb's rubber stamp
 - `play.py`: Take the darts, one careful owner
-- `play.py`: Insert three tokens
-- `play.py`: Bring three tokens after the parade
 - `play.py`: Back in Five Minutes
 - `play.py`: Under the Boardwalk
 - `play.py`: Sky Control
@@ -331,7 +348,7 @@ Prompts, notices and refusals:
 - `play.py`: Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Why is the chair warm?
 - `play.py`: Notice to swan operators
 - `play.py`: Fourteen couples went in on Saturday. Thirteen and a half came out.\n\nDo not count aloud in front of the queue.
-- `layout.py`: Locked from the Kettle side
+- `layout.py`: Use the plate beside the door to go down to the Kettle.
 
 Logs (`play.py`): Sky Control, standing orders; Parade supervisor's book; Lifeguard's log; Show home No. 2, visitors' card; Notice to swan operators.
 On screen (`*.gd`): objectives in `heights.gd` and `wheel.gd`; golf words, "It is only a game", "Haldie saw nothing"; strength words, "Office staff", "Tea trolley", "Loaded tea trolley", "Foreman", "Two foremen", "You rang the bell";

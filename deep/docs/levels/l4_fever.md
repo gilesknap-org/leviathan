@@ -98,6 +98,7 @@ torn lines, cross on the lull; (3) the wound closes behind: keep moving. If a wa
 opens the side way at (-8,-6.6,-204), which rejoins beside the way out.
 
 Three rings of the bore shut once everybody is past them. Whoever of a fight is still behind one no longer counts.
+Nobody is kept from going back: a ring that has shut parts again for whoever comes up to it, and shuts once everybody is well past it.
 
 **The end.** The last ring shuts behind the rig, and the light comes from the side: the bore has torn into something that was never sick. Torn
 lips, rags of coloured skin, and a warm draught of gold, coral, sea-green and violet, all the colours the level has withheld. The player walks
@@ -110,6 +111,10 @@ openings (cover), gutters of moving blood to the windpipe, cilia that lean with 
 floor, new skin and cut vessels in the bore. The sick kinds are black-violet with amber tips and turn healthy when the cure passes. **Tended wounds**:
 a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
 under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
+
+**Rebuild it only if you must:** the stored build data is older than the growth in the game, so even `build.sh l4_fever dress` puts every small growth (cilia, villi, eggs, cups) in a new place.
+On 28 December the `Scatter_*` nodes of the old `geo.scn` were therefore put back after the build; whoever builds again has to do the same, or look at the whole level anew.
+Do not delete its `rests.json` to mend again: some of the sideways moves in it were made by hand.
 
 ## What holds everything up (docs/FLOATING.md)
 

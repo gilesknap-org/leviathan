@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent)); sys.path.append(str(Path(__file__).parent.parent / "heights"))
 
 from cavekit import Level
 import lived
@@ -28,9 +28,9 @@ CREW = ("OLWEN KIT LAMB DOBBS ANSELM IDRIS MAGS TOVE BRAM PILAR SOREN ESTHER HAM
 
 def make():
     L = Level("kettle", "The Kettle", seed=41)
-    L.settings["environment"] = "kettle"
+    L.settings["environment"] = "kettle"; L.settings["drops"] = False
     L.settings["level"] = {"intro_cutscene": "cs_kettle", "theme": "kettle"}
-    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); lived_in(L)
+    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); car_shaft(L); lived_in(L); holding_out(L)
     people(L); routes(L); views(L)
     shell.repaint(L, {"wood_dark": "timber"})
     return L
@@ -105,7 +105,7 @@ def hall(L):
     L.slope((8.1, 0.0, 5), (9.0, UP, 5), 2.0, surface="wood"); L.colliders.append(((9.0, 0.3, 4.0), (9.1, UP, 6.0)))   # flush with the top of the slope
 
     # Two long tables, laid for forty-one every night
-    seat = 0
+    turned = Mesh()
     for z in (2.9, 5.6):
         for x in (3.4, 5.8):
             L.piece("table_long", x, 0, z)
@@ -114,10 +114,14 @@ def hall(L):
         for i in range(10):
             for s in (-1, 1):
                 x = 2.42 + i * 0.484
-                L.piece("plate", x, 0.775, z + s * 0.24, RNG.uniform(0, 360), collide=False)
-                L.piece("mug", x + 0.17, 0.775, z + s * 0.13, RNG.uniform(0, 360), collide=False)
-                seat += 1
-    L.piece("chair", 7.45, 0, 2.9, 90 + 6); L.piece("plate", 6.93, 0.775, 2.9, collide=False); L.piece("mug", 6.86, 0.775, 2.72, 40, collide=False)
+                used = z > 5 and i + s >= 9   # the warm end, by the steps: three eat there. The others' places wait face down, until there are more to feed
+                when = "" if used else "stage>=2"
+                L.piece("plate", x, 0.775, z + s * 0.24, RNG.uniform(0, 360), collide=False, group=when)
+                L.piece("mug", x + 0.17, 0.775, z + s * 0.13, RNG.uniform(0, 360), collide=False, group=when)
+                if not used:
+                    things.face_down(turned, x, 0.776, z + s * 0.24, x + 0.17, z + s * 0.13)
+    L.piece("chair", 7.15, 0, 2.9, 90 + 6); L.piece("plate", 6.93, 0.775, 2.9, collide=False, group="stage>=2"); L.piece("mug", 6.86, 0.775, 2.72, 40, collide=False, group="stage>=2")
+    things.face_down(turned, 6.93, 0.776, 2.9, 6.86, 2.72); L.mesh(turned, solid=False, name="FaceDown", group="stage=1")
     cloth = Mesh()
     for z in (2.9, 5.6):
         cloth.box("fabric_white", (4.5, 0.004, 0.32), (4.6, 0.777, z), bevel=0.001, wear=0.0, grime=0.5)
@@ -126,12 +130,18 @@ def hall(L):
             cloth.lathe("lamp_amber", [(0, 0.065), (0.02, 0.07), (0.013, 0.11), (0, 0.125)], (x, 0.779, z), seg=12)
             cloth.lathe("glass", [(0.028, 0.066), (0.04, 0.1), (0.024, 0.16), (0.022, 0.2)], (x, 0.779, z), seg=18)
     L.mesh(cloth, solid=False, name="Cloths")
-    for z, x in ((2.9, 3.0), (2.9, 6.2), (5.6, 4.6)):
-        L.light("fill", x, 1.2, z, color="ff9a48", energy=0.45, reach=2.6, style="flicker" if z > 5 else "")
+    for z, x, on in ((2.9, 3.0, "kettle_b"), (2.9, 6.2, "kettle_b"), (5.6, 6.2, "")):
+        L.light("fill", x, 1.2, z, color="ff9a48", energy=0.45 if on else 0.32, reach=2.6 if on else 1.5, style="flicker" if z > 5 else "", group=on, powered=on == "")
     note(L, "RESERVED\nNight shift", 7.0, 0.86, 2.62, 100, (0.12, 0.08), "tent")
 
-    pendant(L, 3.4, 2.15, 2.9); pendant(L, 5.8, 2.15, 2.9, "kettle_b"); pendant(L, 4.6, 2.15, 5.6); pendant(L, 2.9, 2.3, 8.3, energy=3.4)
-    L.light("fill", 4.5, 2.5, 4.2, color="ffb572", energy=1.5, reach=8.5); L.light("fill", 2.4, 1.6, 7.6, color="ff9c50", energy=0.6, reach=5)
+    pendant(L, 6.3, 2.15, 5.6, energy=5.2, angle=44, spill=0.6)   # over the warm end; the rest of the tables is dark on the first visit
+    pendant(L, 3.4, 2.15, 2.9, "kettle_b"); pendant(L, 5.8, 2.15, 2.9, "kettle_b"); pendant(L, 2.7, 2.15, 5.6, "kettle_b")
+    pendant(L, 1.1, 2.3, 8.2, energy=3.4)   # over the measuring board, out of the first sight
+    # Between the pools it is dim, darkest over the door, and by the notice board cool. The later visits get their warm room back
+    L.light("fill", 1.0, 0.9, 4.6, color="9db6c8", energy=0.46, reach=3.4); L.light("fill", 4.5, 2.5, 4.2, color="ffb572", energy=1.1, reach=8.5, group="kettle_b", powered=False)
+    L.light("fill", 2.4, 1.6, 7.6, color="ff9c50", energy=0.6, reach=5, group="kettle_b", powered=False)
+    # What the front door keeps out: cold light from the landing through the open door, from the sill inwards. The cone is wider than the opening, so that the frame cuts its edges
+    L.light("spot", 3.2, 2.7, 11.9, yaw=4, pitch=52, energy=22.0, fog=0.3, shine=0.3, angle=30, reach=9.0, color="86b2dc", shadow="on", group="kettle_cold", powered=False)
 
     # Mug rack left of the hatch: forty-one names, and a spare hook
     rack, spots = things.mug_rack()
@@ -152,10 +162,10 @@ def hall(L):
     m.rod("brass", (1.7, 0.22, 0.2), (5.5, 0.22, 0.2), 0.02)
     for x in (1.8, 3.6, 5.4):
         m.rod("brass", (x, 0.22, 0.2), (x, 0.22, 0.05), 0.012)
-    m.span("wood_dark", (1.7, 2.35, -0.1), (5.5, 2.42, 0.28), bevel=0.012)   # shelf over the hatch
+    m.span("wood_dark", (1.7, 2.353, -0.1), (5.5, 2.42, 0.28), bevel=0.012)   # shelf over the hatch
     L.mesh(m, name="Hatch")
     for x in (2.2, 3.6, 5.0):
-        pendant(L, x, 1.98, 0.12, "" if x == 3.6 else "kettle_b", scale_by=0.7, energy=2.2, reach=2.6)
+        pendant(L, x, 1.98, 0.12, "" if x == 3.6 else "kettle_b", scale_by=0.7, energy=3.4 if x == 3.6 else 2.2, reach=2.6)
     clutter(L, 1.85, 5.3, 2.42, 0.1, "tin tin tin tin bottle bottle", gap=0.11)
     note(L, "PLEASE RETURN PLATES.\nWE ARE COUNTING.", 5.05, 1.115, 0.12, 180, (0.2, 0.13), "tent")
     note(L, "TODAY\nPea soup\n\nTOMORROW\nSoup, of peas\n\nSUNDAY\nSee tomorrow", 0.03, 1.72, 1.2, -90, (0.62, 0.86), "slate")
@@ -166,7 +176,7 @@ def hall(L):
     for i in range(6):
         x = 0.55 + i * 0.3
         m.tube("brass", [(x, 1.68, 9.95), (x, 1.66, 9.87), (x, 1.71, 9.85)], 0.007, 6)
-        if i in (0, 2, 3, 5):   # coats, long unworn, by their loops
+        if i in (0, 2, 3):   # coats, long unworn, by their loops
             m.tube("rope", [(x, 1.665, 9.87), (x, 1.56, 9.88)], 0.004, 5)
             c = ("tarp", "fabric_blanket", "paint_mustard", "leather")[i % 4]
             m.box(c, (0.34, 0.5, 0.11), (x, 1.36, 9.88), euler(-3, 0, RNG.uniform(-3, 3)), bevel=0.05, wear=0.0, grime=0.4)
@@ -184,15 +194,16 @@ def hall(L):
     note(L, "CHESS CLUB\nis cancelled until\nI have an opponent. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="stage<2")
     note(L, "CHESS CLUB\nis back on.\nHe cheats. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="saved_dobbs")
     L.piece("poster_family", 0.02, 1.75, 3.45, -90, collide=False)
-    L.piece("poster_warm_walls", 0.02, 1.85, 8.35, -90, collide=False)
-    note(L, "They are, though.", 0.05, 1.33, 8.35, -90, (0.2, 0.06))
+    L.piece("poster_warm_walls", 1.5, 2.17, 9.997, 0, collide=False)          # over the coats: the shelf hid it
+    note(L, "They are, though.", 1.05, 1.92, 9.995, 0, (0.2, 0.06))
     L.piece("shelf", 0.32, 0, 9.0 - 0.2, -90, 0.9)
     # Useful things: the bench, and a tin of what the last shift left in its pockets
     L.node("UpgradeBench", (4.95, 0, 9.55), 0, name="Bench", mesh="workbench"); L.colliders.append(((3.85, 0, 9.1), (6.05, 0.95, 10)))
     L.pickup("rivets", 4.15, 0, 8.8, 12, name="Rivets"); L.pickup("rivets", 5.72, 0, 8.8, 12, name="RivetsLate", groups=["stage>=2"]); L.pickup("shells", 4.9, 0, 8.75, 4, name="Shells", groups=["stage>=3"])
     pendant(L, 4.95, 2.3, 8.9, "kettle_b", energy=2.6)
     # Little lights round the edges, more each time
-    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.874, 2.9, 0.3), name="FairyBeam", to=(0, 0, 9.4), nails=6)
+    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.874, 2.9, 0.3), name="FairyBeam", to=(0, 0, 5.64), nails=4)
+    L.node("FairyLights", (8.874, 2.9, 5.94), name="FairyBeamDoor", to=(0, 0, 3.76), nails=3, circuit="kettle_b")   # by the door they are out, at first
     L.node("FairyLights", (0.12, 2.86, 9.86), name="FairySouth", to=(8.7, 0, 0), nails=5, circuit="kettle_b"); L.node("FairyLights", (0.14, 2.86, 0.2), name="FairyWest", to=(0, 0, 9.6), nails=5, circuit="kettle_c")
     # The kettle's own sign at k2, cake at k3, flags when there is something to celebrate
     note(L, "THE KETTLE", 7.45, 2.45, 9.96, 0, (1.7, 0.44), "painted", when="stage>=2")
@@ -220,7 +231,7 @@ def measuring(L):
     mark("OLWEN  1.68   day 2", 1.68); mark("Kit  1.91  (1.95!!)", 1.91, side=1, lean=0.004); mark("C. LAMB  1.62   day 2", 1.62, lean=0.001); mark("1.65 in the wellington", 1.65, side=1, size=(0.15, 0.02))
     mark("Tully  1.30", 1.30, lean=-0.003); mark("DISPUTED.  T.", 1.31, side=1, lean=0.006, size=(0.13, 0.026)); mark("Tully  1.305", 1.305, "measured_k2", side=1, length=0.05, size=(0.1, 0.02))
     mark("Dobbs  1.79  when I joined", 1.79, size=(0.19, 0.022)); mark("Dobbs  1.74", 1.74, "saved_dobbs", side=1, lean=-0.002, size=(0.12, 0.026))
-    mark("ANSELM  2.04   (door 2.00)", 2.04, "saved_anselm", lean=0.002, size=(0.21, 0.026)); mark("MARLOW  1.98", 1.98, "measured_marlow", size=(0.15, 0.028))
+    mark("ANSELM  2.04   (door 2.00)", 2.04, "saved_anselm", lean=0.002, size=(0.21, 0.026)); mark("MARLOW  1.98", 1.98, "measured_marlow", size=(0.15, 0.028)); mark("MOSS  1.80", 1.80, "measured_moss", side=1, lean=0.003, size=(0.12, 0.028))
     # A little apart, on the wall itself
     line = Mesh(); line.beam("rubber", (0.0006, 1.70, 7.93), (0.0006, 1.70, 8.0), (0.0022, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(line, solid=False, name="PencilLine")
     note(L, "Dr V.  1.70", 0.0015, 1.72, 7.98, -90, (0.11, 0.024), "pencil"); note(L, "(mark kept)", 0.0015, 1.675, 7.98, -90, (0.09, 0.018), "pencil")
@@ -246,8 +257,8 @@ def kitchen(L):
     add(L, things.pot(0.17, 0.2, "copper"), 2.85, 0.93, -0.72, 90, "CopperPot"); add(L, things.kettle(), 4.62, 0.93, -0.76, 205, "TheKettle")
     L.effect("steam", 3.44, 1.2, -1.0, (0.24, 0.7, 0.24), amount=0.35); L.effect("steam", 4.3, 1.25, -0.6, (0.14, 0.5, 0.14), amount=0.25)
     L.light("fill", 4.85, 0.5, -1.5, color="ff7a2a", energy=1.3, reach=2.4, style="flicker")
-    pendant(L, 3.6, 2.1, -1.5, energy=3.4, reach=3.6); pendant(L, 5.9, 2.2, -2.4, "kettle_c", energy=2.6)
-    L.light("fill", 3.7, 2.4, -1.9, color="ffc890", energy=0.5, reach=5.0)
+    pendant(L, 3.6, 2.1, -1.5, energy=6.2, reach=3.6); pendant(L, 5.9, 2.2, -2.4, "kettle_c", energy=2.6)
+    L.light("fill", 3.7, 2.4, -1.9, color="ffc890", energy=1.8, reach=5.0)
     # Back wall: worktop, sink, shelves to the ceiling
     L.piece("counter", 4.4, 0, -3.2, 180); L.piece("counter", 6.0, 0, -3.2, 180); add(L, things.sink(), 3.12, 0, -3.33, 180, "Sink", box=(0.9, 0.9, 0.52)); L.piece("fridge", 2.3, 0, -3.12, 180)
     m = Mesh()
@@ -272,6 +283,7 @@ def kitchen(L):
     for i in range(7):
         add(L, things.jar(("food", "leather", "paint_mustard", "paint_red", "paper")[i % 5], 0.05, 0.13 + 0.03 * (i % 3)), 5.8 + i * 0.15, 2.35, -3.45, name="Jar")
     note(L, "PEAS", 4.3, 1.535, -3.318, 180, (0.16, 0.06), "tape"); note(L, "PEAS (OTHER)", 5.9, 1.935, -3.318, 180, (0.24, 0.06), "tape"); note(L, "NOT PEAS", 4.6, 2.335, -3.318, 180, (0.2, 0.06), "tape")
+    L.light("fill", 6.31, 2.5, 0.5, color="ffc890", energy=0.5, reach=1.0)   # as from the fairy lights over it: it is to be read from the hatch
     note(L, "FED TODAY:  3", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=1")
     note(L, "FED TODAY:  lost count", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=2")
     note(L, "FED TODAY:  everyone", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage>=3")
@@ -293,7 +305,7 @@ def boiler_nook(L):
     floor(L, 7.1, -2.2, 9.1, 0.0, 0.0, how=checker, size=0.4, a="concrete", b="concrete")
     kw = dict(lower="paint_red", upper="concrete", battens=0, rail=None, dado=1.0)
     wall(m, "x", -2.2, 7.1, 9.1, 0, 2.7, 1, **kw); wall(m, "z", 7.1, -2.2, -0.1, 0, 2.7, 1, **kw); wall(m, "z", 9.1, -2.2, -0.1, 0, 2.7, -1, **kw)
-    m.span("wood_dark", (7.1, 2.7, -2.2), (9.1, 2.74, 0.0))
+    m.span("wood_dark", (7.1, 2.7, -2.2), (9.1, 2.74, -0.051))
     L.mesh(m, name="Nook")
     add(L, things.boiler(), 7.85, 0, -1.55, 180, "Boiler", box=(1.05, 2.3, 1.05))
     m = Mesh()
@@ -303,7 +315,7 @@ def boiler_nook(L):
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.24, 0.09), (8.95, 2.38, -0.75 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.08, 0.17), (8.95, 2.24, -0.79 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
     L.mesh(m, solid=False, name="NookPipes")
-    L.light("fill", 7.85, 0.65, -0.55, color="ff6a1c", energy=2.4, reach=3.4, style="flicker")
+    L.light("fill", 7.85, 0.65, -0.55, color="ff6a1c", energy=1.8, reach=3.4, style="flicker")
     L.effect("steam", 7.5, 1.9, -1.1, (0.2, 0.5, 0.2), amount=0.2)
     note(L, "HER NAME IS GLADYS.\nBE CIVIL.", 8.6, 1.72, -2.16, 180, (0.34, 0.18), "sign")
     note(L, "1.  Tap her twice.\n2.  Apologise.\n3.  Stand back.", 7.14, 1.6, -0.75, -90, (0.22, 0.2))
@@ -343,7 +355,7 @@ def snug(L):
     add(L, things.armchair(), 12.7, UP, 5.6, -140, "Armchair", box=(0.7, 0.7, 0.7)); add(L, things.armchair("tarp"), 12.75, UP, 7.1, -50, "Armchair", box=(0.7, 0.7, 0.7))
     add(L, things.stool(0.45), 13.25, UP, 6.35, 0, "WindowTable"); L.piece("mug", 13.22, UP + 0.45, 6.3, 70, collide=False); L.piece("book", 13.32, UP + 0.45, 6.42, 30, collide=False)
     add(L, things.rug(2.4, 1.9), 12.2, UP, 6.35, 90, "Rug")
-    add(L, things.standing_lamp(), 13.62, UP, 8.0, 0, "Lamp"); pendant(L, 13.62, UP + 1.62, 8.0, flex=0.0, energy=2.6, reach=3.2)
+    add(L, things.standing_lamp(), 13.62, UP, 8.0, 0, "Lamp", box=(0.36, 1.85, 0.36)); pendant(L, 13.62, UP + 1.62, 8.0, flex=0.0, energy=2.6, reach=3.2)
     m = Mesh()   # Olwen's knitting takes over
     m.box("fabric_blanket", (0.5, 0.05, 0.62), (12.74, UP + 0.74, 5.35), euler(-40, -140), bevel=0.02, wear=0.0); m.box("paint_mustard", (0.44, 0.03, 0.2), (12.74, UP + 0.77, 5.35), euler(-40, -140), bevel=0.01, wear=0.0)
     L.mesh(m, solid=False, name="Knitted", group="keep_wool")
@@ -351,7 +363,8 @@ def snug(L):
     # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
     L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
     add(L, things.side_flap(), 13.05, UP, 4.35, 0, "ChartsFlap", box=(0.84, 0.92, 0.34))
-    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
+    pendant(L, 12.5, 2.78, 3.1, energy=2.0, reach=3.8, scale_by=0.8)   # over everybody's eyes: whoever works at the charts sees all of them
+    L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
     for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)
@@ -364,8 +377,9 @@ def snug(L):
     L.node("Jukebox", (12.75, UP, 0.42), 180, name="Jukebox")
     note(L, "DO NOT KICK IT.\nIt remembers.", 13.45, UP + 1.45, 0.035, 180, (0.24, 0.13)); note(L, "IT STARTED IT.  T.", 13.45, UP + 1.25, 0.035, 180, (0.2, 0.07))
     L.node("PartyLights", (11.8, TOP - 0.16, 1.4), name="PartyLights", groups=["keep_record"])
-    pendant(L, 10.6, 2.35, 5.0, "kettle_b"); pendant(L, 10.4, 2.35, 8.6, "kettle_c")
-    L.light("fill", 11.5, 2.4, 4.5, color="ffb068", energy=1.2, reach=7.5)
+    pendant(L, 10.6, 2.72, 5.0, "kettle_b", energy=5.2, reach=4.6, angle=56); pendant(L, 10.4, 2.72, 8.6, "kettle_c", energy=5.2, reach=4.6, angle=56)   # the floor is higher here: over everybody's head
+    L.light("spot", 16.5, 3.6, 6.4, yaw=90, pitch=55, energy=14.0, angle=11, reach=7.0, shine=0.0, color="86b2dc", shadow="off")   # the shaft's cold light, through the round window
+    L.light("fill", 11.5, 2.4, 4.5, color="d8c8b4", energy=0.4, reach=7.5); L.light("fill", 11.5, 2.4, 4.5, color="ffb068", energy=0.8, reach=7.5, group="kettle_b", powered=False)
     m = Mesh()   # a cat-flap, for Tully
     m.span("wood_dark", (9.2, UP, -0.01), (9.66, UP + 0.46, 0.03), bevel=0.008); m.span("rubber", (9.24, UP + 0.03, 0.02), (9.62, UP + 0.42, 0.036), bevel=0.01); m.rod("brass", (9.23, UP + 0.42, 0.04), (9.63, UP + 0.42, 0.04), 0.008)
     L.mesh(m, solid=False, name="CatFlap"); note(L, "T. ONLY", 9.43, UP + 0.55, 0.035, 180, (0.18, 0.055), "tape"); note(L, "No wardens.\nNo Lambs.", 9.43, UP + 0.72, 0.035, 180, (0.15, 0.08))
@@ -435,12 +449,13 @@ def bunks(L):
             m.box(("fabric_blanket", "tarp")[i // 2], (0.075, 1.95, 0.05), (x + (k if i % 2 == 0 else -k) * 0.068, 1.12, 7.46 + 0.02 * (k % 2)), (k % 2) * 30 - 15, bevel=0.02, wear=0.0, grime=0.3)
     for x0 in (-6.6, -3.9):
         m.rod("brass", (x0, 2.12, 7.46), (x0 + 2.1, 2.12, 7.46), 0.012)
-    line = Mesh(); line.tube("rope", [(-0.08, 2.43, 6.55), (-0.3, 2.42, 6.55)] + [(x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58) for x in np.linspace(-0.8, -4.25, 12)], 0.004, 5); L.mesh(line, solid=False, name="Rope")   # washing
-    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.5), ("fabric_blanket", 0.3, 0.36), ("fabric_white", 0.22, 0.26), ("fabric_blanket", 0.46, 0.5), ("tarp", 0.36, 0.56), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
-        x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58, RNG.uniform(-6, 6), seed=i)
+    sags = lambda x: 2.385 - 0.05 * math.sin(math.pi * (-0.3 - x) / 4.1)   # washing, along the wall and out of everybody's eyes
+    line = Mesh(); line.tube("rope", [(-0.08, 2.43, 6.2)] + [(x, sags(x), 6.2) for x in np.linspace(-0.3, -4.22, 14)] + [(-4.22, 2.41, 6.2)], 0.004, 5); L.mesh(line, solid=False, name="Rope")
+    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.38), ("fabric_blanket", 0.3, 0.3), ("fabric_white", 0.22, 0.24), ("fabric_blanket", 0.46, 0.38), ("tarp", 0.36, 0.42), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
+        x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, sags(x), 6.2, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
     L.mesh(m, solid=False, name="Curtains")
-    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.05, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.05, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
+    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.2, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.2, 6.2, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
     note(L, "OLWEN\nKnock. Then think.\nThen knock again.", -4.78, 1.55, 5.972, 180, (0.24, 0.15))
     note(L, "NIGHT SHIFT SLEEPING", -4.25, 1.72, 7.375, 0, (0.3, 0.08), "sign"); note(L, "NIGHT SHIFT STILL SLEEPING.\nWe have checked.", -4.2, 1.56, 7.37, 0, (0.2, 0.08))
     note(L, "This bunk:  KIT\nThat bunk:  also Kit\n(books)", -1.55, 1.6, 7.375, 0, (0.22, 0.14))
@@ -448,6 +463,8 @@ def bunks(L):
     m = Mesh(); m.span("wood_dark", (-3.9, 1.525, 8.1), (-2.85, 1.55, 8.5), bevel=0.005); L.mesh(m, solid=False, name="BunkShelf")
     L.piece("boots", -4.1, 0, 7.2, 10, collide=False); L.piece("poster_red_amber", -2.2, 1.6, 6.02, 180, collide=False)
     note(L, "TO THE CABLE CAR", -6.96, 2.32, 6.7, -90, (0.8, 0.18), "sign")
+    note(L, "CABLE CAR\nDown to the Workings.\nThree tokens. No stairs.", -6.6, 1.72, 6.02, 180, (0.44, 0.24), "sign")
+    L.node("KettleSlot", (-6.6, 1.2, 6.0), 180, name="TokenSlot")
     L.node("KettleExit", (-7.0, 0, 6.7), -90, name="ToCableCar", way="down")
 
 
@@ -475,7 +492,7 @@ def radio(L):
     for i in range(7):
         m.lathe("steel", [(0, 0), (0.09, 0), (0.09, 0.014), (0, 0.014)], (-2.47, 1.4 + i * 0.016, 2.3), seg=24)
     L.mesh(m, solid=False, name="Tapes")
-    pendant(L, -1.6, 2.0, 2.6, "dobbs", energy=2.6, reach=2.8, scale_by=0.75); L.light("screen", -2.0, 1.1, 3.4, group="dobbs"); L.light("fill", -1.4, 1.3, 2.6, color="ff9a50", energy=0.8, reach=2.6, group="dobbs")
+    pendant(L, -1.6, 2.2, 2.6, "dobbs", energy=2.6, reach=2.8, scale_by=0.75); L.light("screen", -2.0, 1.1, 3.4, group="dobbs"); L.light("fill", -1.4, 1.3, 2.6, color="ff9a50", energy=0.8, reach=2.6, group="dobbs")
     curtain = Mesh()
     for k in range(13):
         curtain.box("fabric_blanket", (0.05, 1.98, 0.08), (0.01 + 0.02 * (k % 2), 1.06, 2.03 + k * 0.072), (k % 2) * 30 - 15, bevel=0.02, wear=0.0, grime=0.3)
@@ -512,7 +529,7 @@ def landing(L):
     L.decal("claw", 3.9, 1.3, 10.22, (0.8, 0.9), "n"); L.decal("tally_many", 0.83, 2.35, 12.2, (0.9, 0.7), "w")
     L.piece("barrel_teal", 1.3, 0, 14.2, 20); L.piece("set_luggage_c", 0.84, 0, 12.4, -90); L.piece("set_drying_b", 5.17, 0, 12.4, 90); L.piece("vending", 1.4, 0, 10.65, 180)
     note(L, "CANTEEN 2", 3.0, 2.42, 10.235, 180, (1.0, 0.26), "sign")
-    note(L, "LIFT:  up only.\nThen not up.", 4.8, 1.6, 14.665, 0, (0.26, 0.14))
+    note(L, "LIFT\nUp and down.\nNever at the same time.", 4.8, 1.62, 14.665, 0, (0.36, 0.2))
     L.node("KettleDoor", (3.0, 0, 10.1), 180, name="FrontDoor")
 
 
@@ -521,8 +538,8 @@ def lived_in(L):
     def pic(name, x, y, z, yaw, when=""):
         L.piece(name, x, y, z, yaw, collide=False, group=when)
     for x, z, yaw in ((3.1, 2.9, 0), (5.9, 2.9, 180), (3.9, 5.6, 180), (6.5, 5.6, 0)):
-        L.set(lived.supper_over, x, 0, z, yaw)
-    L.set(lived.pantry, 0.92, 0, -0.95, -90); L.set(lived.mending, 8.55, 0, 2.2, 90); L.set(lived.keep_warm, 8.55, 0, -0.75, 90)
+        L.set(lived.supper_over, x, 0, z, yaw, when="" if x > 6 else "stage>=2")
+    L.set(lived.pantry, 0.92, 0, -0.95, -90); L.set(lived.keep_warm, 8.55, 0, -0.75, 90)
     L.set(lived.reading, 9.5, UP, 3.3, 30); L.set(lived.reading, 13.72, UP, 5.2, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
     L.set(lived.greens, 13.45, UP, 9.3, 0); L.set(lived.greens, 0.45, 0, 5.35, -90)
     L.set(lived.fixing_radio, -2.25, 0.76, 3.0, 90)
@@ -532,12 +549,12 @@ def lived_in(L):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
     pic("photo_frame", 0.32, 1.405, 9.11, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
-    # Kit's three theories, one a visit. Each is crossed out by the next
+    # Kit's three theories, one a visit, under the bookshelf. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):
-        note(L, text, 13.955, 2.28, 2.5 + i * 0.52, 90, (0.44, 0.34), "sign", when=when)
+        note(L, text, 13.955, 2.14, 2.5 + i * 0.52, 90, (0.44, 0.34), "sign", when=when)
         if i < 2:
             m = Mesh(); z = 2.5 + i * 0.52
-            m.beam("paint_red", (13.94, 2.13, z - 0.19), (13.94, 2.43, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005); m.beam("paint_red", (13.94, 2.43, z - 0.19), (13.94, 2.13, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005)
+            m.beam("paint_red", (13.94, 1.99, z - 0.19), (13.94, 2.29, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005); m.beam("paint_red", (13.94, 2.29, z - 0.19), (13.94, 1.99, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005)
             L.mesh(m, solid=False, name="CrossedOut", group=f"stage>={i + 2}")
     L.piece("chair", 8.35, 0, 0.95, 35, group="saved_anselm")
     # Anselm knits. By the third visit he has been at the chairs
@@ -557,6 +574,63 @@ def lived_in(L):
     note(L, "GROWTH CHART\n(peas)", 0.03, 1.15, 5.35, -90, (0.2, 0.1)); note(L, "Please water.\nPlease do not talk\nabout the sun.", 13.45, UP + 1.32, 9.965, 0, (0.22, 0.15))
 
 
+def holding_out(L):
+    """What five months down here have come to (docs/levels/kettle_look.md). Each thing for a reason, and beside the ways to walk."""
+    rng = np.random.default_rng(5)
+    # A bed where the warmth is: two benches by the boiler
+    for x in (8.47, 8.78):
+        L.piece("bench", x, 0, 2.5, 90)
+    add(L, things.bedding(), 8.62, 0.47, 2.5, 0, "Bed", box=(0.62, 0.16, 1.96))
+    # Odd socks and tea cloths, along the beam to the steps
+    m = Mesh(); a, b = np.array((8.97, 2.62, 0.0)), np.array((8.97, 2.62, 3.92))
+    at = lambda t: a + (b - a) * t - np.array((0, 0.32 * t * (1 - t), 0))
+    m.tube("rope", [at(t) for t in np.linspace(0, 1, 16)], 0.004, 5)
+    wool = ("fabric_white", "paint_mustard", "tarp", "paint_teal", "fabric_blanket", "leather")
+    for i, t in enumerate((0.09, 0.13, 0.2, 0.24, 0.44, 0.48, 0.55, 0.595, 0.64, 0.86, 0.9)):
+        things.sock(m, wool[(i * 5 + i // 4) % 6], at(t), rng.uniform(-8, 8), 0.2 + 0.03 * (i % 3))
+    for t, mat, w, h in ((0.34, "fabric_white", 0.44, 0.4), (0.75, "tarp", 0.5, 0.46)):
+        x, y, z = at(t); shell.cloth(m, mat, w, h, x, y + 0.004, z, 90, seed=int(t * 100))
+    for t in (0.31, 0.68):   # held up to the beam on the way
+        x, y, z = at(t); m.rod("rope", (x, y, z), (x, TOP - 0.255, z), 0.004)
+    L.mesh(m, solid=False, name="Socks")
+    # The ceiling drips: two buckets and a pan
+    m = Mesh()
+    for x, z, turn in ((0.5, 3.72, 20), (0.86, 3.5, 75)):
+        m.merge(things.bucket(), (x, 0, z), turn)
+    m.lathe("copper", [(0, 0), (0.12, 0), (0.135, 0.08), (0.131, 0.08), (0.116, 0.005), (0, 0.005)], (0.42, 0, 4.1), seg=24)
+    m.box("fabric_white", (0.42, 0.012, 0.3), (0.86, 0.006, 3.92), 24, bevel=0.005, wear=0.0, grime=0.7)
+    L.mesh(m, solid=False, name="Buckets"); L.colliders.append(((0.34, 0, 3.34), (1.02, 0.29, 3.88)))
+    L.effect("drip", 0.5, TOP - 0.05, 3.72, (0.1, 2.8, 0.1)); L.decal("stain", 0.55, TOP, 3.7, (1.3, 1.0), "up"); L.decal("stain", 0.62, 0.02, 3.75, (1.2, 1.0), roll=70)
+    # What there is left to eat, and the count of it
+    for x, y, z, yaw in ((0.32, 0, 0.42, 90), (0.31, 0.45, 0.43, 93), (0.33, 0, 1.12, 86)):
+        L.piece("crate_wood_small", x, y, z, yaw)
+    for i in range(11):
+        L.piece("tin", 0.17 + 0.1 * (i % 4), 0.9, 0.24 + 0.1 * (i // 4), rng.uniform(0, 360), collide=False)
+    for i in range(5):
+        L.piece("tin", 0.2 + 0.1 * (i % 3), 0.45, 0.98 + 0.1 * (i // 3), rng.uniform(0, 360), collide=False)
+    note(L, "TINS\n\n412\n371\n330\n288", 0.03, 1.42, 0.45, -90, (0.3, 0.52), "slate")
+    m = Mesh()
+    for y in (1.475, 1.405, 1.335):
+        m.beam("fabric_white", (0.0235, y - 0.012, 0.36), (0.0235, y + 0.012, 0.54), (0.006, 0.002), up=(1, 0, 0), bevel=0.0005)
+    L.mesh(m, solid=False, name="CrossedOut")
+    # By the armchair: a shirt half mended, and the basket it came out of
+    add(L, things.mending(), 12.75, UP + 0.462, 7.1, -50, "Mending")
+    m = Mesh(); m.lathe("wood", [(0, 0), (0.13, 0), (0.17, 0.17), (0.16, 0.17), (0.12, 0.02), (0, 0.02)], (13.5, UP, 6.88), seg=18)
+    for i in range(5):
+        m.rock(wool[i], 0.055, (13.44 + 0.07 * (i % 3), UP + 0.15 + 0.03 * (i // 3), 6.83 + 0.09 * (i // 2)), seed=i + 11, detail=2, rough=0.08, squash=(1.2, 0.8, 0.8), facet=0.0)
+    L.mesh(m, solid=False, name="MendingBasket")
+    # Only for whoever turns round: what the door is barred with at night, and a vent that somebody has seen to
+    m = Mesh()
+    for x, w in ((2.0, 0.055), (2.085, 0.05), (2.17, 0.055)):
+        m.beam("steel_dark", (x, 0.0, 9.62), (x + 0.01, 1.68, 9.93), (w, 0.022), up=(0, 0, 1), bevel=0.004, grime=0.3)
+    m.beam("wood", (1.91, 0.0, 9.5), (1.915, 1.86, 9.89), (0.1, 0.1), up=(0, 0, 1), bevel=0.01, grime=0.4); m.box("wood_dark", (0.2, 0.07, 0.16), (1.91, 1.8, 9.86), euler(12), bevel=0.01)
+    for x in (2.27, 3.8):
+        for y in (0.3, 0.72, 1.36):
+            m.span("steel_dark", (x - 0.035, y - 0.05, 9.9), (x + 0.035, y - 0.035, 10.0), bevel=0.004); m.span("steel_dark", (x - 0.035, y - 0.05, 9.9), (x + 0.035, y + 0.04, 9.912), bevel=0.004)
+    L.mesh(m, solid=False, name="Bars")
+    add(L, things.stuffed_vent(), 0.68, 2.5, 9.985, 0, "StuffedVent")
+
+
 def staff(L):
     m = Mesh(); y = UP
     floor(L, 10.0, -8.0, 12.0, -0.1, y, how=checker, size=0.4, a="lino_green", b="lino_cream")
@@ -570,20 +644,21 @@ def staff(L):
         for y1, x1 in ((2.594, 10.115), (2.714, 10.135)):
             m.span("steel_dark", (10.0, y1 - 0.012, z - 0.015), (x1, y1 + 0.002, z + 0.015), bevel=0.002)
     L.mesh(m, name="Staff")
-    pendant(L, 10.8, 2.4, -1.6, energy=2.4, reach=3.2, scale_by=0.75); pendant(L, 10.8, 2.4, -5.8, "kettle_b", energy=2.2, reach=3.2, scale_by=0.75)
+    pendant(L, 10.8, 2.72, -1.6, energy=3.4, reach=3.6, scale_by=0.75); pendant(L, 10.8, 2.72, -5.8, "kettle_b", energy=3.2, reach=3.6, scale_by=0.75)
     L.light("fill", 10.8, 1.7, -7.2, color="8fb0c8", energy=0.6, reach=3.4)
-    L.piece("locker", 10.29, y, -3.4, -90); L.piece("locker_open", 10.29, y, -4.7, -90); L.piece("helmet", 10.3, y + 1.83, -3.2, 60, collide=False); L.piece("poster_tidy_shaft", 11.98, y + 1.55, -2.9, 90, collide=False)
+    L.piece("locker", 10.29, y, -3.4, -90); L.piece("locker", 10.29, y, -4.7, -90); L.piece("helmet", 10.3, y + 1.83, -3.2, 60, collide=False); L.piece("poster_tidy_shaft", 11.98, y + 1.55, -2.9, 90, collide=False)
     L.piece("sign_days", 11.98, y + 1.6, -4.6, 90, collide=False); L.piece("crate_wood_small", 11.68, y, -7.62, 90)
     note(L, "TO THE HEIGHTS\nHats on. Hold everything.", 10.8, y + 2.24, -7.965, 180, (0.9, 0.16), "sign")
     note(L, "STAFF ONLY\n(we are all staff now)", 10.8, UP + 2.23, 0.035, 180, (0.6, 0.18), "sign")
     note(L, "Umbrella: do not.\nWe have lost two umbrellas\nand Umbrella Dave.", 11.965, y + 1.4, -7.0, 90, (0.24, 0.16))
+    note(L, "HALDEN HEIGHTS\nUpstairs for games\nand prizes", 11.68, y + 1.62, -7.965, 180, (0.5, 0.27), "sign")
     L.node("KettleExit", (10.8, y, -8.0), 180, name="ToHeights", way="up")
 
 
 def window_shaft(L):
     """What the round window looks into: the great shaft, with other people's lights in it."""
     L.shaft(22.5, 6.4, 5.4, -16, 13, flesh=0.0, wet=0.6)
-    L.carve_box((14.25, 1.0, 5.3), (18.5, 3.1, 7.5))
+    L.carve_box((14.25, 1.0, 5.3), (18.5, 3.1, 7.5)); L.window((13.3, 0.4, 4.9), (14.3, 3.4, 7.9))
     m = Mesh()
     for z in (4.6, 8.2):
         m.tube("steel_dark", [(20.0, -16, z), (20.0, 13, z)], 0.11, 8)
@@ -601,6 +676,39 @@ def window_shaft(L):
     L.node("PalePasser", (20.8, 2.0, 6.4), name="Pale")
 
 
+def car_shaft(L):
+    """Behind the west door: a few boards, the cable car of the Heights, and the way it goes, down through the rock to the Workings."""
+    import rides
+    m = Mesh(); x0, z0, z1 = -9.05, 5.0, 8.4
+    floor(L, x0, z0, -7.12, z1, 0.0, mats=("wood_dark",))
+    kw = dict(lower="paint_red", upper="paint_cream", dado=1.0, battens=0)
+    wall(m, "x", z0, x0, -7.12, 0, 2.9, 1, **kw); wall(m, "x", z1, x0, -7.12, 0, 2.9, -1, **kw)
+    wall(m, "z", -7.12, z0, z1, 0, 2.9, -1, holes=[(6.15, 7.25, 0, 2.12)], **kw)
+    ceiling(m, x0, z0, -7.12, z1, 2.9, beams=())
+    m.span("wood_dark", (x0 - 0.06, -0.3, z0), (x0, 0.0, z1), bevel=0.01)
+    L.mesh(m, name="CarHall")
+    L.light("fill", -8.0, 2.2, 6.7, color="ffb068", energy=1.6, reach=4.0); pendant(L, -8.05, 2.5, 7.75, energy=2.6, reach=3.4, scale_by=0.75)
+    # The rock: room for the car, then down at the slope of its rope
+    # and under it, since the back of the car hangs level over ground that rises. The boards stand in the open as far as the door.
+    L.carve_box((-14.0, -4.4, 4.3), (-9.15, 5.6, 9.1)); L.carve_box((-9.5, -0.4, 4.8), (-7.06, 3.1, 8.6)); L.doorway((-7.6, -0.6, 5.7), (-6.4, 2.5, 7.7)); L.window((-8.0, -1.2, 4.0), (-6.2, 3.9, 9.4))
+    L.tunnel([(-13.0, -3.4, 6.7), (-16.0, -5.7, 6.7), (-25.0, -12.4, 6.7), (-34.0, -19.0, 6.7)], radius=3.8, floor=3.2, rough=0.4, wet=0.5)
+    m = Mesh()
+    slope = lambda x: -0.75 * (-11.1 - x)
+    for z in (6.1, 7.3):
+        m.tube("steel", [(-8.7, 5.2, z), (-11.1, 4.62, z)] + [(x, slope(x) + 4.62, z) for x in (-20.0, -30.0, -42.0)], 0.03, 6)
+    L.mesh(m, solid=False, name="Rope"); m = Mesh()
+    for x in (-14.6, -19.0, -23.4):   # frames, with a lamp on each
+        y = slope(x)
+        for z in (4.35, 9.05):
+            m.beam("steel_dark", (x, y - 3.4, z), (x, y + 5.1, z), (0.2, 0.2))
+        m.beam("steel_dark", (x, y + 5.0, 2.4), (x, y + 5.0, 11.0), (0.2, 0.24))
+        L.light("caged", x + 0.1, y + 3.2, 4.35, energy=3.0, reach=8, color="ffb860")
+    L.mesh(m, solid=False, name="CarFrames")
+    L.light("fill", -26.0, -8.0, 6.7, color="a9c8e8", energy=2.4, reach=9); L.effect("fog", -28.0, -12.0, 6.7, (8, 7, 7), amount=0.3)
+    rides.car(L)
+    L.node("HeightsCableCar", (-11.1, 0, 6.7), 90, name="CableCar", travel=(0, -9.75, -13.0), speed=3.4)
+
+
 def people(L):
     def who(name, x, y, z, yaw, when="", **kw):
         L.node("Survivor", (x, y, z), yaw, name=name.capitalize(), who=name, **({"groups": [when]} if when else {}), **kw)
@@ -615,7 +723,7 @@ def people(L):
 def routes(L):
     L.start(3.0, 0, 13.3, 0)
     # Where each visit arrives. Saved as soon as the player stands there.
-    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
+    L.checkpoint("StopDoor", 3.0, 0, 8.9, 0, (1.6, 2.4, 1.2)); L.checkpoint("StopStaff", 10.8, UP, -6.6, 180, (1.4, 2.2, 1.6)); L.checkpoint("StopCar", -8.4, 0, 6.7, -90, (0.9, 2.2, 1.6)); L.checkpoint("StopHoist", 2.5, 0, -2.5, -90, (1.0, 2.2, 1.0))
     L.zone("Kettle", (-7, -0.2, -8), (14, 3.4, 10), "", music="calm", ambience="amb_kettle"); L.zone("Outside", (0.8, -0.2, 10.4), (5.2, 3.4, 14.8), "", music="silence", ambience="amb_station")
     for label, x, y, z in (("hatch", 3.6, 0, 0.8), ("boiler", 8.0, 0, -0.5), ("snug", 11, UP, 5), ("jukebox", 12.5, UP, 1.4), ("oche", 11.4, UP, 7.5), ("Lamb", 7.4, 0, 7.2), ("bunks", -4, 0, 6.7), ("cable car", -6.4, 0, 6.7),
                            ("heights", 10.8, UP, -7.4), ("hoist", 2.5, 0, -2.5), ("window", 13.2, UP, 4.6)):

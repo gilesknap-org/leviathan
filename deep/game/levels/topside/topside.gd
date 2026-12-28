@@ -11,6 +11,8 @@ var light: TopsideLight
 var birds := TopsideBirds.new()
 var biscuit: Biscuit
 var _mast := StaticBody3D.new()
+var _mast_down := false
+var _turning := false
 var _drill: AudioStreamPlayer3D
 var _feet := ""
 ## The last few places the player stood in the dry, oldest first.
@@ -27,10 +29,16 @@ var _astray := {}
 var _ground: Image
 var _body_ground: Node
 
+## Saves from before the sunrise was kept: whoever is past the lamp room has seen it. The lens asks before _ready().
+func _enter_tree() -> void:
+	super()
+	if Game.flag(&"puzzle_lens") and (Game.looking or Game.checkpoint_id and "Puzzle_lens" not in Game.checkpoint_id):
+		Game.set_flag(&"topside_turned")
+
 func _ready() -> void:
 	light = TopsideLight.new()
 	light.name = "Light"
-	light.turned = 1.0 if Game.flag(&"puzzle_lens") else 0.0
+	light.turned = 1.0 if Game.flag(&"topside_turned") else 0.0
 	add_child(light)
 	light.setup(self)
 	add_child(birds)
@@ -38,6 +46,7 @@ func _ready() -> void:
 	add_child(TopsidePools.new())
 	Story.cutscene_started.connect(func(_id: StringName) -> void: _hands(false))
 	Story.cutscene_finished.connect(func(_id: StringName) -> void: _hands(true))
+	LateWays.join(self)
 	super()
 	_ring()
 	_prop_mast()
@@ -49,6 +58,8 @@ func _hands(there: bool) -> void:
 
 func _start() -> void:
 	light.meadow.waders.append(player)
+	Coop.tale.readied.connect(_wade)
+	_wade()
 	birds.settle_puffins(func(x: float, z: float) -> float: return _floor(x, z))
 	_ground = light.paint_image()
 	_body_ground = get_node("Rock").get_node_or_null("Body_stone")
@@ -56,6 +67,9 @@ func _start() -> void:
 	(find_child("Nellie") as TopsideNellie).lead_to(find_child("WinchPost"))
 	(find_child("Blowhole") as TopsideBlowhole).went_down.connect(_leave)
 	(find_child("Lift") as Interactable).used.connect(_on_lift)
+	var ends := find_child("PairMast") as PairMast
+	if ends:
+		ends.lifted.connect(_on_lift.bind(null))
 	(find_child("DrillStop") as Interactable).used.connect(_on_drill)
 	(find_child("CampZone") as TriggerVolume).player_entered.connect(_on_camp)
 	_drill = TopsideSound.loop("drill", find_child("DrillStop"), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
@@ -63,11 +77,21 @@ func _start() -> void:
 	_sounds()
 	_pick_up_where_you_were()
 
+## The grass bends for the other one too.
+func _wade() -> void:
+	light.meadow.waders = light.meadow.waders.filter(func(w: Variant) -> bool: return is_instance_valid(w) and not w is CoopPartner)
+	if Coop.together():
+		light.meadow.waders.append(Coop.people.partner)
+
 ## A save made half-way through: what the flags did then has to be done again.
 func _pick_up_where_you_were() -> void:
 	(find_child("Lift") as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
 	(find_child("DrillStop") as Interactable).enabled = not Game.flag(&"topside_drill")
-	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+	if Game.flag(&"puzzle_lens") and not Game.flag(&"topside_turned"):
+		# The lamp room needs a moment to notice who is in it
+		await get_tree().create_timer(1.0, false).timeout
+		_turn_to_the_sun()
+	elif Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
 		_next_job()
 
 # ---- flags -------------------------------------------------------------
@@ -84,7 +108,14 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		&"topside_open":
 			birds.startle(4.0)
 			_next_job()
-		&"topside_drill", &"topside_biscuit":
+		&"topside_drill":
+			(find_child("DrillStop") as Interactable).enabled = false
+			_still_the_drill()
+			_next_job()
+		&"topside_biscuit":
+			# The host does this itself when the scene is over
+			if Coop.guest:
+				_set_free()
 			_next_job()
 		&"topside_nellie":
 			birds.startle(3.0)
@@ -114,6 +145,10 @@ func _give_job() -> void:
 
 ## The best thing in the level. Four stones light along the coast; a long pause; and then the shadows start to move.
 func _turn_to_the_sun() -> void:
+	# Whoever comes back just as the lens is solved hears of it twice: from the save and from the other
+	if _turning:
+		return
+	_turning = true
 	var lens := find_child("Lens") as TopsideLens
 	# It happens out of doors, and waits until you are there to see it
 	if lens.indoors():
@@ -126,6 +161,7 @@ func _turn_to_the_sun() -> void:
 			patience -= 0.25
 	lens.shine()
 	await get_tree().create_timer(6.0, false).timeout
+	Game.set_flag(&"topside_turned")
 	Fx.shake(0.45)
 	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
 	birds.startle(9.0)
@@ -134,6 +170,7 @@ func _turn_to_the_sun() -> void:
 	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
 	get_tree().create_timer(7.0, false).timeout.connect(Story.direct.bind(&"dt_turn"))
 	await t.finished
+	keep_progress()
 	_next_job()
 	_play_morning()
 
@@ -148,14 +185,16 @@ func _play_morning() -> void:
 	Music.set_state(StringName(zone.music) if is_instance_valid(zone) else &"calm")
 
 func _on_drill(_p: Player) -> void:
+	Game.set_flag(&"topside_drill")
+	# The hardest fight is over: the next one must not cost it again
+	(find_child("RigEdge") as Checkpoint).activate()
+
+func _still_the_drill() -> void:
 	if _drill:
 		create_tween().tween_property(_drill, "pitch_scale", 0.05, 3.0)
 		create_tween().tween_property(_drill, "volume_db", -40.0, 3.4)
 	Fx.shake(0.5)
 	TopsideSound.once("sigh", find_child("DrillStop"), 3.0, 40.0, 0.7)
-	Game.set_flag(&"topside_drill")
-	# The hardest fight is over: the next one must not cost it again
-	(find_child("RigEdge") as Checkpoint).activate()
 
 # ---- Biscuit -----------------------------------------------------------
 
@@ -174,33 +213,34 @@ func _meet_biscuit() -> void:
 		return
 	biscuit.trap(true)
 
+## The host's, by the one who lifts it alone or by the two of them. The guest sees it fall.
 func _on_lift(_p: Player) -> void:
+	if _mast_down:
+		return
+	(find_child("Lift") as Interactable).enabled = false
 	_drop_mast(false)
+	if Coop.guest:
+		return
+	Coop.tell(self, &"mast", null)
 	Sfx.play(&"metal_groan", biscuit.global_position)
 	await get_tree().create_timer(1.7, false).timeout
-	_play_rescue()
 	await Story.cutscene(&"cs_biscuit")
-	biscuit.trap(false)
-	biscuit.set_following(true)
-	light.meadow.waders.append(biscuit)
+	_set_free()
 	_give_job()
 	keep_progress()
 
-## Its part in the scene, by the words.
-func _play_rescue() -> void:
-	biscuit.act(&"uncurl", "calm")
-	var parts := {bis_01 = [&"idle_curious", "curious"], bis_02 = [&"steal", "happy"], bis_03 = [&"happy", "happy"], bis_04 = [&"sit", "happy"], bis_05 = [&"idle_curious", "curious"], bis_06 = [&"steal", "happy"], bis_07 = [&"stroke", "happy"]}
-	var follow := func(id: StringName) -> void:
-		if parts.has(String(id)):
-			biscuit.act(parts[String(id)][0], parts[String(id)][1])
-		if id == &"bis_02":
-			biscuit.hold_wrench(1)
-		elif id == &"bis_06":
-			biscuit.hold_wrench(2)
-	Story.line_started.connect(follow)
-	await Story.cutscene_finished
-	Story.line_started.disconnect(follow)
-	biscuit.hold_wrench(0)
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what == &"mast":
+		_on_lift(null)
+
+func _set_free() -> void:
+	# Whoever comes in between the lifting and the end of the scene has not seen it fall
+	if not _mast_down:
+		_drop_mast(true)
+	biscuit.trap(false)
+	biscuit.set_following(true)
+	if biscuit not in light.meadow.waders:
+		light.meadow.waders.append(biscuit)
 
 ## The mast's own collision, so that it can go when the mast does.
 func _prop_mast() -> void:
@@ -224,15 +264,30 @@ func _prop_mast() -> void:
 			_mast.add_collision_exception_with(n))
 
 func _drop_mast(at_once: bool) -> void:
+	_mast_down = true
 	_mast.process_mode = Node.PROCESS_MODE_DISABLED
 	_mast.collision_layer = 0
 	for m: Node3D in get_tree().get_nodes_in_group(&"fallen_mast"):
+		# Two may have it up a hand's breadth already
+		var lay: Vector3 = m.get_meta(&"lay", m.position)
+		var aside := Transform3D(m.basis, lay + Vector3(-2.6, -0.5, -2.8))
+		if m.name == "Cable2":
+			aside = _loose_end(m as MeshInstance3D, aside)
 		if at_once:
-			m.position += Vector3(-2.6, -0.5, -2.8)
+			m.transform = aside
 			continue
 		var t := create_tween()
-		t.tween_property(m, "position", m.position + Vector3(-0.4, 0.9, -0.5), 1.5).set_trans(Tween.TRANS_SINE)
-		t.tween_property(m, "position", m.position + Vector3(-2.6, -0.5, -2.8), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		t.tween_property(m, "position", lay + Vector3(-0.4, 0.9, -0.5), 1.5).set_trans(Tween.TRANS_SINE)
+		t.tween_property(m, "transform", aside, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+## The stay that was moored uphill would end in the air once the mast lies aside, across whoever stands there: from the mast
+## it hangs to the ground.
+func _loose_end(stay: MeshInstance3D, at: Transform3D) -> Transform3D:
+	var points: PackedVector3Array = stay.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var top := at * points[0]
+	var way := at * points[-1] - top
+	var turn := Basis(Quaternion(way.normalized(), (way + Vector3.DOWN * 0.7).normalized()))
+	return Transform3D(turn * at.basis, top + turn * (at.origin - top))
 
 # ---- the place ---------------------------------------------------------
 
@@ -250,15 +305,18 @@ func _stone() -> void:
 	body.collision_mask = 0
 	body.set_meta(&"surface", &"stone")
 	geo.add_child(body)
-	for s: CollisionShape3D in metal.find_children("Custom*", "CollisionShape3D", false, false):
+	for s: CollisionShape3D in metal.find_children("*", "CollisionShape3D", false, false):
 		if stones.has(s.position.snapped(Vector3.ONE * 0.01)):
 			s.reparent(body)
 
-## The settlers' stones stand here themselves until the puzzle brings its own.
+## The settlers' stones stand here themselves until the puzzle brings its own. What is solid of them goes too: it lies in Geo's common body.
 func _ring() -> void:
 	var room := find_child("Puzzle_ring")
 	if ResourceLoader.exists("res://puzzles/ring/ring.tscn"):
 		for m: Node3D in get_tree().get_nodes_in_group(&"own_ring"):
+			for s: CollisionShape3D in get_node("Geo").find_children("*", "CollisionShape3D", true, false):
+				if s.global_position.is_equal_approx(m.global_position):
+					s.queue_free()
 			m.queue_free()
 	elif room:
 		for c in room.get_children():

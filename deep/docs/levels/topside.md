@@ -25,7 +25,7 @@ houses, the stone ring (puzzle `ring`, optional), Kit's kite, and small things i
 |---|---|
 | Lighthouse axis | (60, –, -96). The gallery floor is y 41.6; the lamp y 43.5 |
 | Door of `lens` | (60, 41.6, -91.5), yaw 0: you go in northwards |
-| Door of `ring` | (3, about 28, -115), yaw 0; the ring's middle is (3, -123) |
+| Door of `ring` | (11, 30, -123), yaw 90: you go in westwards, over the sill; the ring's middle is (3, -123). The turf banks round it can be walked over from every side |
 | Sun as you wake | 20 degrees **south** of east, 11 degrees up |
 | Sun after the lens | 10 degrees **north** of east, 17 degrees up |
 | Mark 1, Cove | (79, 20): south-south-east of the lamp |
@@ -104,4 +104,4 @@ Last measured on 25 December 2026, an average player on Standard: the Biscuit fi
 | `dt_sneezed` | you fall in the blowhole and are sneezed out | Tully | "Twice in one morning. She will think you are doing it on purpose." |
 | `dt_posts` | the first survey post beside its old hole | Tully | "The post has not moved. I would like that noted." |
 
-They would hang on flags the level already sets: `puzzle_lens`, `topside_drill`, `topside_nellie`, `topside_sneezed`.
+They would hang on flags the level already sets: `puzzle_lens`, `topside_turned` (the sunrise has been seen; a reload before that shows it), `topside_drill`, `topside_nellie`, `topside_sneezed`.

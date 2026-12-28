@@ -17,6 +17,8 @@ var _bars: Array[Node3D] = []
 var _light: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _hint := -1
 var _ready_at := 0
+## Whose hand it was, 0 or 1: for whoever hears `struck`.
+var by := 0
 
 func _ready() -> void:
 	var body: Material = load("res://world/materials/%s.tres" % ("brass" if brass else "steel_dark"))
@@ -60,10 +62,19 @@ func _ready() -> void:
 static func place_of(note: StringName) -> Vector3:
 	return Vector3((Phrases.SCALE.find(note) - 3.5) * 0.29, 0.82 + Phrases.height(note) * 0.78, 0.0)
 
-func strike(step: int, by_hand := false) -> void:
+func strike(step: int, by_hand := false, who: Player = null) -> void:
 	if Engine.get_physics_frames() < _ready_at:
 		return
 	_ready_at = Engine.get_physics_frames() + Engine.physics_ticks_per_second / 8
+	Coop.tell(self, &"struck", [step, by_hand, Coop.number(who) if who else 0])
+
+## With two, on both machines.
+func coop_told(_what: StringName, value: Variant) -> void:
+	if value is Array and value.size() == 3 and value[0] is int and value[1] is bool and value[2] is int and value[0] >= 0 and value[0] < _bars.size():
+		by = value[2]
+		_sound(value[0], value[1] and by == int(Coop.guest))
+
+func _sound(step: int, by_hand: bool) -> void:
 	EngineVoice.struck(EngineVoice.NOTES[step], self, _bars[step].global_position, not brass)
 	light(step, 1.0)
 	Settings.rumble(0.15, 0.4, 0.1)

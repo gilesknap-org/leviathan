@@ -16,9 +16,16 @@
   "d2_grapple": {"who": "tully", "text": "The grapple will hold. I did the sums twice."},
   "d2_spitter": {"who": "tully", "text": "Keep well back. Shoot the glowing sac."},
   "d2_boss": {"who": "tully", "text": "Use the grapple on his armour."},
+  "d2_boss_two": {"who": "tully", "text": "Grapple the armour off his arm. Use the Line to tie that arm to a pillar."},
+  "d2_boss_bare": {"who": "tully", "text": "Let him charge into a wall."},
+  "d2_store_two": {"who": "tully", "text": "The stairs have retired. Try hanging from the cage by the Line."},
+  "d2_hoist_two": {"who": "tully", "text": "Whoever is outside, pull the hopper chain. The skip needs ore."},
   "d3_tide": {"who": "tully", "text": "Low tide for the tunnels. High tide for the ledges."},
   "d3_stalker": {"who": "tully", "text": "Wait for the wind. It covers your footsteps.", "do": "[whispering] Wait for the wind. It covers your footsteps."},
   "d3_lab": {"who": "tully", "text": "Vance kept a laboratory above the middle pool. She had the good view."},
+  "d3_locks_two": {"who": "tully", "text": "The pump lifts the raft. I would agree who goes first. You can swap at the next pump."},
+  "d3_threads_two": {"who": "tully", "text": "Light makes the threads draw back. Useful for a curtain. Less so for a step. Aim past your partner."},
+  "d3_choir_two": {"who": "tully", "text": "Knock on a pipe and the sound comes out above. It opens a way through and draws trouble to the same spot. Pick a spot well away from your partner."},
   "d4_breath": {"who": "tully", "text": "Jump with the wind."},
   "d4_brood": {"who": "tully", "text": "That is the infection. Burn it out."},
   "d4_rig": {"who": "halden", "text": "Drilling is ahead of schedule. Well done, everyone!"},
@@ -26,6 +33,7 @@
   "d5_sacs": {"who": "tully", "text": "It feeds through the sacs. Take those first."},
   "dh_tokens": {"who": "tully", "text": "Three tokens for the cable car. Arcade, golf, lake."},
   "dh_parade": {"who": "halden", "text": "The parade is starting early today! Do stay and watch."},
+  "dh_leave": {"who": "halden", "text": "The parade is over. You may now stop enjoying yourselves.", "do": "[a cheerful recorded announcement, quite delighted to grant permission, smiling to the very end] The parade is over. You may now stop enjoying yourselves."},
   "dt_camp": {"who": "tully", "text": "Smoke down the beach. I detect toast."},
   "dt_blowhole": {"who": "tully", "text": "The blowhole. Wait for her to breathe in."},
   "dt_turn": {"who": "tully", "text": "The sun is not moving. We are."},
@@ -343,6 +351,21 @@
     ]
    ]
   },
+  "overheard": {
+   "k1": [
+    [
+     {"id": "ovh_01", "who": "kit", "wait": 0.6, "text": "Still no tokens for the cable car?", "do": "[hopeful, as though the answer might have changed since breakfast] Still no tokens for the cable car?"},
+     {"id": "ovh_02", "who": "lamb", "wait": 0.8, "text": "Up the staff stairs to Halden Heights. Three games, a token for each. I've lodged an appeal.", "do": "[precise, entirely serious] Up the staff stairs to Halden Heights. Three games, a token for each. [short pause] I've lodged an appeal."}
+    ],
+    [
+     {"id": "ovh_03", "who": "olwen", "wait": 0.6, "text": "Forty-one plates. Only three to wash. I still count them.", "do": "[busy washing up] Forty-one plates. Only three to wash. [quietly, almost to herself] I still count them."}
+    ],
+    [
+     {"id": "ovh_04", "who": "kit", "wait": 0.6, "text": "It held again.", "do": "[a little surprised, pretending it was never in doubt] It held again."},
+     {"id": "ovh_05", "who": "lamb", "wait": 0.8, "text": "I'll put it down as satisfactory.", "do": "[already writing it down] I'll put it down as satisfactory."}
+    ]
+   ]
+  },
   "jukebox": {
    "k1": [
     [
@@ -400,6 +423,13 @@
      {"id": "msr_16", "who": "lamb", "wait": 0.6, "text": "Anselm is two metres four. The door is two metres."},
      {"id": "msr_17", "who": "marlow", "wait": 0.6, "text": "How does he get in?"},
      {"id": "msr_18", "who": "lamb", "wait": 0.8, "text": "He apologises to it."}
+    ]
+   ],
+   "moss": [
+    [
+     {"id": "msr_24", "who": "lamb", "wait": 0.6, "text": "Back against the door, please. It's for the lifejackets."},
+     {"id": "msr_25", "who": "lamb", "wait": 2.0, "text": "One metre eighty. Five foot eleven."},
+     {"id": "msr_26", "who": "lamb", "wait": 0.8, "text": "That's average. I haven't had an average one all year."}
     ]
    ],
    "camp": [

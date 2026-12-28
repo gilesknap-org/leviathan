@@ -323,7 +323,6 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("20_odrgt")
 waves = PackedStringArray("skitter*2")
-nightmare_waves = PackedStringArray()
 size = Vector3(14, 5, 14)
 
 [node name="Spawn0" type="Marker3D" parent="Play/Cave" unique_id=1285787091]

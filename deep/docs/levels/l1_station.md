@@ -3,7 +3,7 @@
 **Feeling.** Dread, with a few warm lamps to be sorry to leave. **Landmarks:** the lighthouse beam outside, rain falling through the canteen roof
 inside, the lit far wall of the shaft below.
 
-Built by `build.sh level l1_station` from `layout.py`; writing in `texts.py`; logic in `l1_station.gd`; the waltz from `sounds.py`. North is -Z.
+Built by `build.sh level l1_station` from `layout.py`; writing in `texts.py`; logic in `l1_station.gd`, which also puts back whoever is held in a cleft of the headlands (`core/level/held_fast.gd`); the waltz from `sounds.py`. North is -Z.
 Maps: [surface](l1_station_surface.png), [ground floor](l1_station_ground.png), [below](l1_station_below.png), [the shaft](l1_station_deep.png).
 
 Pictures, on High: [the jetty](../art/l1_jetty.jpg), [the front door](../art/l1_front.jpg), [the lighthouse](../art/l1_lighthouse.jpg), [the canteen](../art/l1_canteen.jpg), [from its balcony](../art/l1_canteen_balcony.jpg), [the workshop](../art/l1_workshop.jpg), [the service tunnel](../art/l1_service_tunnel.jpg), [the overlook console](../art/l1_overlook_console.jpg), [the pump hall](../art/l1_pump_hall.jpg), [the survey gallery](../art/l1_survey_gallery.jpg), [candlelight under the landing](../art/l1_candlelight.jpg), [the door at the bottom](../art/l1_kettle_door.jpg).
@@ -48,7 +48,7 @@ The spanner lies on the desk under its own lamp. That first skitter holds back a
 the workshop without the rivet gun finds a second one in the pump hall.
 
 **Saves.** One lies at the door of the common room, of the workshop, on the workshop's gantry and at the tunnel's valves, each a few steps before a breaker or the gun
-brings on a fight. After a death the player has at least half health (`Game.RETRY_HEALTH`), except on Nightmare.
+brings on a fight. After a death the player has at least `Game.RETRY`: 75 health, an injector, 40 rivets with the gun; on Nightmare half health and nothing else.
 
 **Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/`; both real rooms are in. Each lays its own steel sill over the gap the cave leaves outside its door, and saves the game when solved. The boiler room opens only after the pump hall
 fight, and nothing is left alive near it; the post has no enemy within 14 m.
@@ -62,7 +62,7 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 | Where | Who | Starts | Shape of the space |
 | --- | --- | --- | --- |
 | Washroom | 1 skitter, waiting | noticed | small room off the dormitory passage, one door |
-| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Without the rivet gun the host stays away (not on Nightmare) |
+| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Without the rivet gun the host stays away |
 | Workshop | 2 skitters; then 2 and a host | taking the rivet gun | machines for cover, gantry 4 m up, three ways in |
 | Canteen | 3 skitters; then a host and a skitter | the second breaker | balcony on two sides, ladder hole, three doors |
 | Service tunnel | host; then 2 skitters | the bend | knee-deep water, from both ends |
@@ -82,8 +82,8 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 
 ## Finds
 
-156 rivets, 10 flares, 8 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room.
-Checkpoints: reception, canteen, safe room (heals fully), pump hall, first landing, lift station; the others top health up to 80, so one stalker lunge never decides a retry. Not on Nightmare. The pump hall one saves again once the boiler is thawed.
+186 rivets, 10 flares, 9 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room. 30 of the rivets and one injector lie on the barrels and sandbags of the pump hall, and not on Nightmare (`not_on_nightmare`).
+Checkpoints: reception, canteen, safe room (heals fully), pump hall, first landing, lift station; the others top health up to 80, so one stalker lunge never decides a retry. The pump hall one saves again once the boiler is thawed.
 
 No ordinary fight waits for a lost enemy: every few seconds the idle are told where the player is, and one that has wedged itself out of sight comes in again by an entrance.
 

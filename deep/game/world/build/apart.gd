@@ -48,7 +48,7 @@ func part(mesh: Dictionary) -> Dictionary:
 	var first_area := 0.0
 	var left := 0.0
 	for turn in ROUNDS:
-		var form := form_of(arrays, paints, names, AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0))
+		var form := form_of(arrays, paints, names, _around(arrays))
 		var hits := _compare(form, form, Transform3D.IDENTITY, true)
 		left = hits.reduce(func(sum: float, h: Array) -> float: return sum + h[2], 0.0)
 		if turn == 0:
@@ -110,6 +110,14 @@ func part(mesh: Dictionary) -> Dictionary:
 			box = box.expand(p)
 		surfaces[s].aabb = box
 	return {first = first_area, left = left, moved = moved.size(), surfaces = surfaces}
+
+## The mesh's own box and no larger: leaning planes are compared in its middle, and far from the mesh two that meet in it lie wide apart.
+static func _around(arrays: Array) -> AABB:
+	var box := AABB((arrays[0][Mesh.ARRAY_VERTEX] as PackedVector3Array)[0], Vector3.ZERO)
+	for a: Array in arrays:
+		for p in a[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			box = box.expand(p)
+	return box
 
 ## How far whole pieces of a level step back from each other: {node: {instance: way}}. Only where somebody can see it, and only what geo.scn holds.
 ## Where a wall's end, the next wall's back, a post and a ceiling's edge all share one plane, each of them gets a depth of its own.

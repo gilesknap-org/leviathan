@@ -1,8 +1,9 @@
 class_name MeasureDoor extends TableGame
 # Stand against the door frame and be measured. Mr Lamb comes over with his tape; the words are
-# `chatter.measure.<stage>` in script.json. Heard to the end, it leaves a pencil mark (flag
-# measured_marlow) and an entry in the register. Tully comes over from the jukebox if he has a line, and is
-# there in time for it. Origin on the floor at the foot of the frame, the room at -Z. Leaving early costs
+# `chatter.measure.<stage>` in script.json, and `chatter.measure.moss` for Moss's own turn, whenever it
+# comes. Heard to the end, it leaves a pencil mark (flags measured_marlow, measured_moss) and an entry in the
+# register. Tully comes over from the jukebox if he has a line, and is
+# there in time for it. Of two, either stands there on their own machine; the words are the host's. Origin on the floor at the foot of the frame, the room at -Z. Leaving early costs
 # nothing: it can be asked for again.
 
 const SECTION := &"measure"
@@ -12,13 +13,15 @@ const TULLY_CLIPS := "res://models/gear/tully_door.glb"
 ## Metres a second: a trundle, and what he makes of it when somebody hurries the words along.
 const TRUNDLE := 0.9
 const HURRY := 2.2
+## Metres from which he is heard.
+const CALLING := 7.0
 ## The last picture is held this long.
 const HOLD := 1.6
 ## How much of the player's lamp is left for it: the whole would bleach every face at this distance, and without
 ## any Mr Lamb is a dark shape before a bright room.
 const LAMP_LOW := 0.08
-## Whose marks are on the door, for the register: those who are here, and one who is not.
-const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &"lamb", &"iri", &"dobbs", &"anselm"]
+## Whose marks are on the door besides, for the register: those who are here, and one who is not.
+const ON_THE_DOOR: Array[StringName] = [&"tully", &"olwen", &"kit", &"lamb", &"iri", &"dobbs", &"anselm"]
 
 ## Where Mr Lamb stands to do it, and the corner he goes round to get there. In the level's space.
 @export var corner := Vector3.ZERO
@@ -28,39 +31,104 @@ const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &
 ## One step nearer, to be measured.
 @export var tullys_mark := Vector3(2.05, 0, 8.15)
 
+## The host's.
 var _chat: Chat
+## Who stands there, and what is said to them, on both machines.
+var _whom: Player
+var _number := 0
+var _said_here: Array = []
+var _heard_here := &""
+## Something is still to be said.
+var _talking := false
+var _speaker: Survivor
+var _line := &""
 var _lamb: Survivor
 var _tully: Survivor
+var _hurried := false
 var _aim := Vector3.ZERO
 var _lamp := true
 var _last := 0.0
 ## They are here for it, on this machine.
 var _on := false
-var _lamb_does := "work"
+## Mr Lamb is wanted here, so nobody else sends him back to his stamping.
+static var fetched := false
 var _tape: Array[Node] = []
 
 func _ready() -> void:
 	super()
+	fetched = false
 	verb = "Stand against the door"
 	extra_reach = 0.4
+	Coop.partner_left.connect(_on_left)
+
+## Host: it was Moss who stood there.
+func _on_left() -> void:
+	if _number:
+		_stop()
 
 func use_point() -> Vector3:
 	return to_global(Vector3(0, 1.45, -0.05))
 
-func _lines() -> Array:
-	var sets := People.conversations(SECTION, People.stage())
+## What there is to say to this player: Moss's own measuring first, else what this visit has for whoever asks.
+func _section(player: Player) -> StringName:
+	return &"moss" if Coop.number(player) and not Game.flag(&"measured_moss") else People.stage()
+
+func _lines(of: StringName) -> Array:
+	var sets := People.conversations(SECTION, of)
 	return sets[0] if sets else []
 
-func _heard() -> StringName:
-	return StringName("measured_" + People.stage())
-
 func can_use(player: Player) -> bool:
+	return super(player) and _wanted(player)
+
+## Whether Mr Lamb has something for this player, and time.
+func _wanted(player: Player) -> bool:
 	var lamb := People.find(get_tree(), &"lamb")
-	# Of two it is Marlow who is asked, and the other one hears it
-	return super(player) and not Coop.guest and not Game.flag(_heard()) and not _lines().is_empty() and lamb != null and not lamb.startled and not lamb.strolling
+	var of := _section(player)
+	# A visit's words go to Marlow until there is a mark for Marlow, so that Moss cannot use up the turn of the two
+	if Coop.number(player) and of != &"moss" and not Game.flag(&"measured_marlow"):
+		return false
+	return not _on and not Game.flag("measured_" + of) and not _lines(of).is_empty() and lamb != null and not lamb.startled and not lamb.strolling
+
+func _use(player: Player) -> void:
+	if not playing():
+		Coop.ask(self, &"stand")
+
+func coop_asked(player: Player, what: StringName, _value: Variant) -> void:
+	if what == &"stand":
+		if _wanted(player) and not Chat.busy():
+			_begin(player)
+	elif _on and player == _whom:
+		if what == &"next" and is_instance_valid(_chat):
+			_chat.next()
+			_hurry()
+		elif what == &"leave":
+			_stop()
+
+func _begin(player: Player) -> void:
+	var of := _section(player)
+	_chat = Chat.start(People.find(get_tree(), &"lamb"), player, _lines(of))
+	if not _chat:
+		return
+	_chat.reach = 20.0
+	_chat.finished.connect(_done_measuring)
+	_chat.ended.connect(func() -> void:
+		if _on:
+			Coop.tell(self, &"said")
+			if _last <= 0.0:
+				_stop())
+	_chat.not_yet = _wait_for_tully
+	Coop.tell(self, &"begin", [Coop.number(player), of])
+
+## Host: whoever stood there has gone, or all is said.
+func _stop() -> void:
+	if not _on:
+		return
+	Coop.tell(self, &"end")
+	if is_instance_valid(_chat) and Chat.current == _chat:
+		_chat.stop()
+	_chat = null
 
 func _opened() -> void:
-	_lamb = People.find(get_tree(), &"lamb")
 	_aim = to_global(Vector3(0, 1.45, -4.0))
 	_lamp = guest.view.lamp_on
 	guest.view.lamp_on = false
@@ -68,57 +136,74 @@ func _opened() -> void:
 	# Turned round and stood up straight, so that this is also where the player is afterwards.
 	guest.place(Transform3D(global_basis.orthonormalized(), to_global(Vector3(0, 0, -OUT))))
 	hint.set_text("{fire} Go on      {interact} Step away", 22)
-	_chat = Chat.start(_lamb, guest, _lines())
-	if not _chat:
-		leave()
-		return
-	_chat.reach = 20.0
-	_last = 0.0
-	_chat.finished.connect(_done_measuring)
-	_chat.ended.connect(func() -> void:
-		if _last <= 0.0:
-			leave())
-	_chat.not_yet = _wait_for_tully
-	Coop.tell(self, &"begin")
 
 func _closed() -> void:
 	if is_instance_valid(guest):
 		guest.view.lamp_on = _lamp
 		guest.view.lamp_low = 0.0
-	if is_instance_valid(_chat) and Chat.current == _chat:
-		_chat.stop()
-	_chat = null
-	Coop.tell(self, &"end")
+	if _on:
+		Coop.ask(self, &"leave")
 
-## Of two, both see them come and go; the words are the host's.
-func coop_told(what: StringName, _value: Variant) -> void:
-	if what == &"begin":
-		_come()
-	elif _on:
-		_go()
+## Of two, both see them come and go.
+func coop_told(what: StringName, value: Variant) -> void:
+	match what:
+		&"begin":
+			_heard_here = value[1]
+			_said_here = _lines(value[1])
+			_number = value[0]
+			_whom = null
+			for p in Coop.players():
+				if Coop.number(p) == _number:
+					_whom = p
+			_last = 0.0
+			_talking = true
+			_speaker = null
+			_line = &""
+			_come()
+			if Coop.mine(_whom):
+				super._use(_whom)
+		&"hurry":
+			# Not the one step up to be measured
+			if _on and is_instance_valid(_tully) and _tully.position.distance_to(tullys_mark) > 1.0:
+				_tully.hurry(HURRY)
+		&"said":
+			_talking = false
+		&"written":
+			_write_down()
+		&"end":
+			if _on:
+				_go()
+				leave()
 
 func _come() -> void:
 	_on = true
+	fetched = true
+	_hurried = false
 	_lamb = People.find(get_tree(), &"lamb")
 	Story.line_started.connect(_on_line)
 	_lamb.stroll([corner, stand])
-	_lamb_does = _lamb.pastime
 	# There is no desk here to stamp things on
 	_lamb.pastime = "listen"
 	_take_tape()
 	_tully = People.find(get_tree(), &"tully")
-	if not _lines().any(func(l: Dictionary) -> bool: return l.who == "tully"):
+	if not _said_here.any(func(l: Dictionary) -> bool: return l.who == "tully"):
 		_tully = null
 	if _tully:
 		_tully.body.learn(TULLY_CLIPS)
-		_tully.stroll(tullys_way, false, HURRY if _lines()[0].who == "tully" else TRUNDLE)
+		# He may still be on his way home from the last time: from where he is, and not from the jukebox
+		var way := tullys_way.duplicate()
+		while way.size() > 1 and way[0].distance_to(tullys_mark) > _tully.position.distance_to(tullys_mark):
+			way.remove_at(0)
+		_tully.stroll(way, false, HURRY if _said_here[0].who == "tully" else TRUNDLE)
 
 func _go() -> void:
 	_on = false
+	fetched = false
 	Story.line_started.disconnect(_on_line)
 	if is_instance_valid(_lamb):
 		_lamb.gaze = null
-		_lamb.pastime = _lamb_does
+		# Of two, one may be at the dominoes: no stamping among the tiles
+		_lamb.pastime = "listen" if TableGame.current is DominoTable else "work"
 		_lamb.stroll([corner, _lamb.home], true)
 		_put_away_tape()
 	if is_instance_valid(_tully):
@@ -144,10 +229,20 @@ func _leave_after(who: Survivor, way: PackedVector3Array) -> void:
 func _wait_for_tully(line: Dictionary) -> bool:
 	if line.who != "tully" or not is_instance_valid(_tully) or not _tully.strolling:
 		return false
-	_tully.body.pace = HURRY
-	return _tully.position.distance_to(tullys_mark) > 3.0
+	# What opens the talk he calls out as he comes; anything else he says beside Mr Lamb
+	if line == _said_here[0] and _tully.position.distance_to(tullys_mark) < CALLING:
+		return false
+	_hurry()
+	return true
+
+func _hurry() -> void:
+	if not _hurried:
+		_hurried = true
+		Coop.tell(self, &"hurry")
 
 func _on_line(id: StringName) -> void:
+	_line = id
+	_speaker = People.find(get_tree(), StringName(Story.find_line(id).get("who", "")))
 	match id:
 		&"msr_08":
 			# Extra material: three boxes, three ticks
@@ -207,9 +302,9 @@ func _take_tape() -> void:
 	_tape = [hand, hang]
 
 func _put_away_tape() -> void:
-	while is_instance_valid(_lamb) and _lamb.strolling:
+	while is_inside_tree() and is_instance_valid(_lamb) and _lamb.strolling:
 		await get_tree().physics_frame
-	if _on:
+	if _on or not is_inside_tree():
 		return
 	for part in _tape:
 		if is_instance_valid(part):
@@ -217,11 +312,16 @@ func _put_away_tape() -> void:
 	_tape = []
 
 func _done_measuring() -> void:
-	Game.set_flag(_heard())
-	Game.set_flag(&"measured_marlow")
+	Game.set_flag("measured_" + _heard_here)
+	if _number == 0:
+		Game.set_flag(&"measured_marlow")
+	Coop.tell(self, &"written")
+
+## The register is on each machine.
+func _write_down() -> void:
 	HouseSound.play(&"pencil", self)
 	var known := Game.measured_so_far()
-	for who in ON_THE_DOOR:
+	for who: StringName in [&"moss" if _number else &"marlow"] + ON_THE_DOOR:
 		if String(who) not in known and (who not in People.RESCUED or People.saved(who)):
 			Game.measure(who)
 
@@ -231,9 +331,9 @@ func leave(at_once := false) -> void:
 	super(at_once)
 
 func _tick(delta: float) -> void:
-	if is_instance_valid(_chat):
+	if _talking:
 		if yes():
-			_chat.next()
+			Coop.ask(self, &"next")
 	elif _last > 0.0:
 		# Nobody has anything to add
 		_last -= delta
@@ -247,10 +347,10 @@ func _seat() -> Transform3D:
 	var want := _aim
 	if is_instance_valid(_lamb):
 		var face := _lamb
-		if is_instance_valid(_chat) and is_instance_valid(_chat.speaker):
-			face = _chat.speaker
+		if _talking and is_instance_valid(_speaker) and _speaker.is_inside_tree():
+			face = _speaker
 		want = face.global_position + Vector3.UP * face.body.tall * 0.88
-		if is_instance_valid(_tully) and is_instance_valid(_chat) and _chat.line_now() in [&"msr_10", &"msr_11"] or _last > 0.0:
+		if is_instance_valid(_tully) and (_talking and _line in [&"msr_10", &"msr_11"] or _last > 0.0):
 			# Between his face and his feet, with Mr Lamb still in the corner
 			want = _tully.global_position.lerp(_lamb.global_position, 0.25) + Vector3.UP * 0.5
 	_aim = _aim.lerp(want, 1.0 - exp(-2.2 * get_process_delta_time()))

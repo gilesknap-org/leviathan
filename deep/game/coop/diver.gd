@@ -206,6 +206,10 @@ func _place(side: int) -> Array:
 		return [shoulder + to, Basis.from_euler(Vector3(0.0 if pose == &"point" else 1.2, 0, 0))]
 	if who.down or _helping():
 		return []
+	if _ladder and not _ladder.rungs and _ladder.holds.y > 0.0:
+		# A fist round a rope: upright, as round a handle, the rope running through it, and no higher than these arms reach. The ladder
+		# in the shaft, which draws its own rungs, has them where every ladder has
+		return [_rung(side, Climbing.HANDS, 0.0) + Vector3(x * 0.03, -0.2, 0.045), Basis.IDENTITY]
 	if _ladder:
 		return [_rung(side, Climbing.HANDS, ClimbingHands.APART) + Vector3(0, -0.06, 0.05), Basis.from_euler(Vector3(1.1, 0, 0))]
 	if who.flags & CoopPartner.HOOK and side == 0:
@@ -215,7 +219,7 @@ func _place(side: int) -> Array:
 	if rope and (side == 0 or not _held):
 		var grip: Dictionary = CoopLine.current.grips[Pair.slot_of(who)]
 		var along := (0.3 if side else 0.48) + (0.1 * sin(_phase_of_winch() + side * PI) if grip.reel != 0.0 else 0.0)
-		return [Vector3(x * 0.03, CoopLine.CHEST - 0.08, -0.12) + rope * along, _toward(rope)]
+		return [Vector3(x * 0.03, CoopLine.belt(who), -0.12) + rope * along, _toward(rope)]
 	if not _held or who.flags & CoopPartner.MENU or (_held_id == &"spanner" and side == 0):
 		return []
 	if who.flags & CoopPartner.RELOADING and side == 0:
@@ -241,7 +245,7 @@ func _rope_way() -> Vector3:
 	if not (grip.hanging or grip.braced or grip.reel != 0.0):
 		return Vector3.ZERO
 	var next: Vector3 = line.points[1] if line.ends[0] == "@%d" % slot else line.points[-2]
-	return (to_local(next) - Vector3(0, CoopLine.CHEST - 0.08, 0)).normalized()
+	return (to_local(next) - Vector3(0, CoopLine.belt(who), 0)).normalized()
 
 # ---- weapons -----------------------------------------------------------
 

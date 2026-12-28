@@ -20,6 +20,13 @@ func play(args: PackedStringArray) -> int:
 	SaveFile.path = "user://held_l2_%d.json" % OS.get_process_id()
 	Game.level_id = &"l2_workings"
 	Game.loadout = Loadout.from_dict({weapons = ["spanner"]})
+	if "two" in args:
+		# As it is laid out for two, without the other one
+		var wrong := Coop.open_game(20000 + OS.get_process_id() % 9000)
+		if wrong:
+			push_error(wrong)
+			return 1
+		Coop.paired = true
 	get_tree().change_scene_to_file("res://levels/l2_workings/l2_workings.tscn")
 	await _ticks(20)
 	Story.stop()
@@ -30,6 +37,8 @@ func play(args: PackedStringArray) -> int:
 	for kind: String in ["EncounterZone", "Enemy"]:
 		for node in Game.level.find_children("*", kind, true, false):
 			node.queue_free()
+	for ways in Game.level.find_children("*", "LiftWays", true, false):
+		ways.set_physics_process(false)
 	await _ticks(20)
 	for a in args:
 		if a == "prove":
@@ -44,7 +53,7 @@ func play(args: PackedStringArray) -> int:
 		if a.begins_with("floor="):
 			var f := a.trim_prefix("floor=").split_floats(",")
 			await _floor(Vector3(f[0], f[1], f[2]), f[3], f[4], int(f[5]), int(f[6]))
-	print("HELD %d bad, %d void" % [bad, void_])
+	print("HELD %d bad, %d void%s" % [bad, void_, ", laid out for two" if Game.level.get_node_or_null(^"Play/PairCulvert") else ""])
 	return bad + void_
 
 ## Below the yard the level puts back up whoever stands lower than the lift: it has to be down there first.

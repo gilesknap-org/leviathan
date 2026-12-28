@@ -8,9 +8,18 @@ const LINE := 46.0
 ## The camera's trigger is a clothes peg. It goes off when the string is this steep and pulls the right way.
 const STEEP := 0.72
 
+## With two the other one waits their turn, and sees it fly. Whoever flies it, both get the picture.
+class KiteString extends Interactable:
+	var by: Player
+	func prompt(player: Player) -> String:
+		return Coop.wait_for_them() if is_instance_valid(by) and by != player else super(player)
+
 var held := false
 var photo: Texture2D
-var _hold := Interactable.new()
+## Its picture has been taken, and is held up to whoever sits at this machine.
+var shown := false
+var _hold := KiteString.new()
+var _said := 0.0
 var _at := Vector3(0, 0.4, 0)
 var _speed := Vector3.ZERO
 var _kite := Node3D.new()
@@ -32,6 +41,9 @@ func _ready() -> void:
 	_hold.position = Vector3(0, 1.0, 0)
 	_hold.used.connect(_on_string)
 	add_child(_hold)
+	Game.flag_changed.connect(func(id: StringName, on: Variant) -> void:
+		if id == &"topside_photo" and on and held:
+			_take_picture())
 	_kite.top_level = true
 	add_child(_kite)
 	_build()
@@ -81,25 +93,51 @@ func _lie_down() -> void:
 		_at = _rest.origin
 
 func _on_string(who: Player) -> void:
-	held = not held
+	if held and is_instance_valid(_player) and who != _player:
+		return
+	_take_string(null if held else who)
+	Coop.tell(self, &"string", _slot())
+	if held:
+		Game.set_flag(&"topside_kite")
+
+## Which of the two has it, or -1.
+func _slot() -> int:
+	return Coop.number(_player) if held and is_instance_valid(_player) else -1
+
+func coop_told(_what: StringName, value: Variant) -> void:
+	_said = 0.0
+	if value is int and value != _slot():
+		_take_string(null)
+		for p in Coop.players():
+			if Coop.number(p) == value:
+				_take_string(p)
+
+func _take_string(who: Player) -> void:
+	held = who != null
 	_player = who
+	_hold.by = who
 	_hold.verb = "Peg the string down" if held else "Fly Kit's kite"
 	_good = 0.0
 	if held:
 		_speed = Vector3.UP * 9.0
 		TopsideSound.once("flap", _kite, 0.0, 12.0)
-		Game.set_flag(&"topside_kite")
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var hand := global_position + Vector3.UP * 1.15
 	if held:
-		if not is_instance_valid(_player) or _player.global_position.distance_to(global_position) > 24.0 or Game.in_combat():
-			_on_string(_player)
+		_said += delta
+		if not _still_flies():
+			_take_string(null)
+			Coop.tell(self, &"string", -1)
 			return
-		hand = _player.view.camera.global_position + _player.view.camera.global_basis * Vector3(0.25, -0.35, -0.5)
+		if Coop.together() and Coop.host and _said > 1.0:
+			_said = 0.0
+			Coop.tell(self, &"string", _slot(), true)
+		var eyes: Node3D = (_player as CoopPartner).eyes if _player is CoopPartner else _player.view.camera
+		hand = eyes.global_position + eyes.global_basis * Vector3(0.25, -0.35, -0.5)
 		# The use point follows the hand, so that letting go is always in reach
-		_hold.global_position = _player.view.camera.global_position + _player.view.forward() * 1.2
+		_hold.global_position = eyes.global_position + _player.view.forward() * 1.2
 		var want := _player.view.forward()
 		want.y = clampf(want.y, 0.10, 0.96)
 		var gust := Vector3(sin(_time * 1.3) + sin(_time * 2.9) * 0.5, sin(_time * 1.9 + 2.0) * 0.6, cos(_time * 1.1)) * 2.6
@@ -116,12 +154,17 @@ func _physics_process(delta: float) -> void:
 		_speed = Vector3.ZERO
 	_pose(hand)
 
+## The host says when it is let go; a guest who hears nothing more of it lets it go too.
+func _still_flies() -> bool:
+	if not is_instance_valid(_player):
+		return false
+	return _said < 4.0 if Coop.guest else _player.global_position.distance_to(global_position) <= 24.0 and not Game.in_combat()
+
 func _look_for_picture(hand: Vector3, delta: float) -> void:
 	var up := (_at - hand).normalized()
 	_good = _good + delta if up.y > STEEP else maxf(_good - delta, 0.0)
 	if _good > 2.2 and not Game.flag(&"topside_photo"):
 		Game.set_flag(&"topside_photo")
-		_take_picture()
 
 func _pose(hand: Vector3) -> void:
 	_kite.global_position = _at
@@ -183,8 +226,12 @@ func _box(size: Vector3, at: Vector3, paint: String, parent: Node3D) -> MeshInst
 # ---- the picture -------------------------------------------------------
 
 func _take_picture() -> void:
+	shown = true
 	Sfx.play(&"switch", _kite.global_position, 6.0)
 	Fx.flash(_at, Color.WHITE, 6.0, 40.0, 0.12)
+	# A machine that draws nothing would wait for ever for the picture
+	if DisplayServer.get_name() == "headless":
+		return
 	var view := SubViewport.new()
 	view.size = Vector2i(1024, 1024)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE

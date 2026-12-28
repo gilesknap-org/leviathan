@@ -163,6 +163,11 @@ func relay(node: Node, hit: Hit, how := &"hit") -> bool:
 func clock() -> float:
 	return link.clock() if active else Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 
+## The running level is behind them, and they are only back to look in. What takes two there was done then, or was not in the way of
+## the one who came through alone: it stands done.
+func cleared() -> bool:
+	return not Game.looking.is_empty()
+
 # ---- hooks called by the game ------------------------------------------
 
 ## From Level, before its children wake: take out what belongs to the other mode.
@@ -176,6 +181,17 @@ func prepare(level: Level) -> void:
 			tale.layered()
 		elif node.is_in_group(&"coop_only") or node.is_in_group(&"solo_only"):
 			tale.layered()
+	if unwanted == &"solo_only":
+		_walk_as_two(level)
+
+## Where one player has a stair and two have none, two have a walking map of their own: nobody goes up on air.
+func _walk_as_two(level: Level) -> void:
+	var region := level.get_node_or_null(^"Navigation") as NavigationRegion3D
+	if not region or not region.navigation_mesh:
+		return
+	var path := region.navigation_mesh.resource_path.get_base_dir().path_join("nav_two.res")
+	if path.is_absolute_path() and ResourceLoader.exists(path):
+		region.navigation_mesh = load(path)
 
 ## The player this machine moves.
 func new_player() -> Player:
