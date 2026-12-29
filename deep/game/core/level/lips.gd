@@ -23,6 +23,10 @@ var _player: AnimationPlayer
 var _bones: Skeleton3D
 var _eyes := PackedInt32Array()
 var _head := -1
+var _eyelids: MeshInstance3D
+var _blink := PackedInt32Array()
+var _wide := -1
+var _resting := 0.0
 var _track := PackedByteArray()
 var _clock := 0.0
 var _gaze := 0.0
@@ -42,6 +46,19 @@ static func give(model: Node, speaker: StringName) -> Lips:
 	l.name = "Lips"
 	l.who = String(speaker)
 	l._faces = faces
+	# Gently lower only the resting lids. A startle still opens them and
+	# the recorded blink can finish all the way to shut.
+	l._resting = {"kit": 0.185, "olwen": 0.045, "lamb": 0.15, "dobbs": 0.055, "anselm": 0.04}.get(l.who, 0.0)
+	if l._resting > 0.0:
+		for face in faces:
+			if not face.name.ends_with("_head"):
+				continue
+			l._eyelids = face
+			l._wide = face.find_blend_shape_by_name(&"eyes_wide")
+			for key: StringName in [&"blink_l", &"blink_r"]:
+				var index := face.find_blend_shape_by_name(key)
+				if index >= 0:
+					l._blink.append(index)
 	for m in faces:
 		l._shapes.append(PackedInt32Array(MOUTH.map(func(s: StringName) -> int: return m.find_blend_shape_by_name(s))))
 	var found := model.find_children("*", "Skeleton3D", true, false)
@@ -107,6 +124,12 @@ func _digit(letter: int) -> int:
 
 ## Laid over the clip, once it has moved the face.
 func _over() -> void:
+	if _eyelids:
+		var wide := _eyelids.get_blend_shape_value(_wide) if _wide >= 0 else 0.0
+		var floor_value := _resting * maxf(0.0, 1.0 - 2.0 * wide)
+		for blink in _blink:
+			if _eyelids.get_blend_shape_value(blink) < floor_value:
+				_eyelids.set_blend_shape_value(blink, floor_value)
 	if not is_processing():
 		return
 	for f in _faces.size():

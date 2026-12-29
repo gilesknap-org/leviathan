@@ -104,3 +104,61 @@ tissue mask are shared. Each donor references those images and three shared 1K
 maps for the new shell material. Donors have their own skin and two surfaces.
 Only the temporary fit copies contain animation. Omit `SKITTER_REFERENCE` to
 skip that measurement during work on a shell.
+
+## The people in conversation
+
+The cast uses the original Station Nine meshes, rigs, recordings and atlases. All additional maps come from this
+repository's own geometry and procedural painting. No new external sources or scans are required. See PEOPLE_RIG.md
+for the rest coordinates. Attach `res://people/portrait_import.gd` as the scene import script on the speaking models.
+It replaces materials once on the imported scene so that dialogue, a cutscene double and a network copy see the same
+paint. Keep the glTF material and piece names, UVs, eye bones, lashes and mouth shapes.
+
+From deep, with NumPy, SciPy and Pillow available, run
+
+```sh
+tools/run.sh python python3 tools/people/complexion_maps.py olwen kit lamb anselm dobbs vance
+tools/run.sh python python3 tools/people/tailoring.py olwen kit lamb anselm dobbs vance marlow moss
+tools/run.sh python python3 tools/people/whiskers.py anselm dobbs
+tools/run.sh import
+tools/run.sh test portraits lips
+```
+
+Each script accepts a list of model ids. Import the new PNGs first with mipmaps and high-quality VRAM compression,
+then reimport the affected GLBs after any changes to the import script. The input is the GLB exported by person.py.
+The linear `_detail` map follows the face's UVs, including the expression shapes. Red varies blood colour and green
+carries local relief, age marks and occlusion. Blue separates lips, tongue, enamel and the two corneas. On the eye
+islands red and green instead hold position across the eyeball. The iris colours come from heads.py and standins.py.
+If the eye tessellation changes, update the pole detection in complexion_maps.py. The `_tailoring` map records panel
+edges and stitches in red, yarn type in green and a garment mask in blue. The original normal and roughness maps
+still supply the cut and weave, the fingers and nails. The near-light response uses the lamp offset in PlayerView.
+
+Olwen's alpha channel softens the change in the cheek normal. The other faces use opaque alpha.
+The linear `_hairline` maps for Anselm and Dobbs use red for edge coverage, green for strands and blue to
+select hair. Keep Mr Lamb's solid underlayer. The transparent fringe uses its existing strand atlas.
+Both suits keep opaque dark glass. Leave their lens surfaces on the original material for the co-op
+lamp switch. Tully uses the model's original emission texture. These maps are original procedural work
+from the existing models, including the seated figure made by seat.py and the cast's own kit textures.
+
+Include `res://people/lamp.gdshaderinc` for the shared lighting function. Set these varyings in fragment()
+before light() runs, keeping the offset in step with PlayerView. Values are in camera space and linear light.
+
+```glsl
+to_lamp = normalize(vec3(0.16, -0.14, -0.05) - VERTEX);
+dielectric = 0.04;
+```
+
+The import step uses `porthole.gd` on the two diving helmets. The profile is in millimetres in
+`tools/people/diver.py`. Keep it in step with the brass and glass profiles there. The script splits
+angular spans greater than four degrees, projecting the new points back onto the lathe profile and
+rebuilding Godot LODs. The red vertex channel is zero on the reshaped brass so it skips the old bevel map. No new surfaces are needed. The bolts, side ports and bones stay where they are.
+For wool, carry the stitching in the original garment's normal map. The tailoring shader reads the
+relief of those stitches so that they stay aligned with the rows on a fold.
+
+The survey script takes an absolute output directory, then `kettle` or `later`, optionally a directory
+of previously imported `<id>.scn` files for same-frame material comparisons, then optional model ids.
+Use `line` for speech or `cost` with the originals for the interleaved group and close view. For example
+
+```sh
+SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/people_survey.gd -- "$out" kettle "$originals" cost > "$out.log"
+tools/run.sh python python3 tools/people/cast_times.py "$out.log"
+```
