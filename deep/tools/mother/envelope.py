@@ -48,10 +48,10 @@ def extent(skin, mat, axis=None):
     for p, j, ids in skin:
         x[ids] += np.einsum("ijk,ik->ij", mat[j, :3, :], p)
     if axis is not None:
-        index=(x.argmin(0) if axis<3 else x.argmax(0))[axis%3]
+        index = (x.argmin(0) if axis < 3 else x.argmax(0))[axis % 3]
         # Return the offending point in Blender rest coordinates.
-        rest=sum((points[np.searchsorted(ids,index)] for points,_,ids in skin if index in ids),np.zeros(4))
-        return (rest[[0,2,1]]*[1,-1,1]).round(3).tolist()
+        rest = sum((points[np.searchsorted(ids, index)] for points, _, ids in skin if index in ids), np.zeros(4))
+        return (rest[[0, 2, 1]] * [1, -1, 1]).round(3).tolist()
     return np.r_[x.min(0), x.max(0)]
 
 
@@ -97,16 +97,16 @@ def main(a, b):
     new = skins(*load(b))
     for clip in doc["animations"]:
         diff = []
-        samples=[]
+        samples = []
         for t, mat in poses(doc, data, clip):
-            samples.append((t,mat))
+            samples.append((t, mat))
             diff.append(np.stack([extent(y, mat) - extent(x, mat) for x, y in zip(old, new)]))
         delta = np.rint(1000 * np.array(diff)).astype(int)
-        for axis, largest in enumerate(abs(delta[:,0]).max(0)):
-            if largest>80:
-                idx=abs(delta[:,0,axis]).argmax()
-                t,mat=samples[idx]
-                print(axis,delta[idx,0,axis], round(float(t),2),extent(old[0],mat,axis),extent(new[0],mat,axis))
+        for axis, largest in enumerate(abs(delta[:, 0]).max(0)):
+            if largest > 80:
+                idx = abs(delta[:, 0, axis]).argmax()
+                t, mat = samples[idx]
+                print(axis, delta[idx, 0, axis], round(float(t), 2), extent(old[0], mat, axis), extent(new[0], mat, axis))
         print(clip["name"], len(diff), "keys; body mm", abs(delta[:, 0]).max(0), "sacs mm", abs(delta[:, 1:]).max(), flush=True)
 
 

@@ -4,6 +4,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "foreman"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from envelope import load
+from mathutils.bvhtree import BVHTree
 from works import V, X, Y, Z, align, arc, cos, np, p, pi, rot, sin, tau
 
 # These points are also the local handles for the existing clips in brood_anim.py.
@@ -59,22 +62,27 @@ def sac(num, s, c, r):
     bone = "sac_" + str(num)
     p.bone(bone, bone, 1.76)
 
-    # Keep both projection poles away from the camera. Each pad presses out from inside.
+    # The old fluid volume is the limit for the new membrane. Intersect rays
+    # with the source skin first, then sculpt over these radial measurements.
+    part = next(m for m in ref["meshes"] if m["name"] == bone)["primitives"][0]
+    raw = access(part["attributes"]["POSITION"])
+    volume = BVHTree.FromPolygons(raw[:, [0, 2, 1]] * [1, -1, 1], access(part["indices"]).reshape(-1, 3), all_triangles=True)
+
     def shell(t, a):
-        x = sin(a) * cos(t)
-        z = sin(t)
-        y = cos(a) * cos(t)
-        bumps = 0
-        for j in [-1, 0, 1]:
-            bumps += max(0, 1 - ((abs(x) - 0.365 + 0.123 * abs(j)) / 0.245) ** 2 - ((z - j * 0.37) / 0.201) ** 2) ** 2
-        wobble = 0.022 * sin(a * 6 + num + t * 3) + 0.025 * sin(9 * t + 3 * a)
-        return c + V((x * s * (1.02 - 0.07 * z), y * 0.965, z * 1.10)) * (r * (1 + wobble + 0.081 * bumps))
+        x, z, y = sin(a) * cos(t), sin(t), cos(a) * cos(t)
+        unit = V((s * x, y, z))
+        offset = volume.ray_cast(c, unit)[3] or r
+        wobble = 0.009 * sin(a * 6 + num + t * 3) + 0.012 * sin(9 * t + 3 * a)
+        pad = 0
+        if num in [1, 4]:
+            pad = max(0, 1 - ((x - 0.46) / 0.208) ** 2 - ((z - 0.335) / 0.153) ** 2) ** 2
+        return c + unit * (offset * (0.996 + wobble) + r * 0.055 * pad)
 
     p.grid(
         "yolk", np.linspace(-pi / 2 + 0.001, pi / 2 - 0.001, 27), np.linspace(-pi, pi, 44, endpoint=False), shell, flip=s < 0
     )
-    for i in range(7):
-        theta = -pi + tau * (i + 0.09 * sin(i + num)) / 7
+    for i in range(5):
+        theta = -pi + tau * (i + 0.09 * sin(i + num)) / 5
 
         def branch(t, delta=0, theta=theta, i=i):
             a = theta + 0.21 * sin(t * 3 + i * 1.5) + delta
@@ -296,6 +304,12 @@ def throat():
             aim,
         )
         p.bone(current)
+        for j in range(3):
+            t = (j + 0.28) / 3
+            base = a.lerp(b, t) - Y * (radius * 0.61)
+            D = V((0.036 * sin(i + j), -1, 0.15 + 0.8 * max(0, i - 3))).normalized()
+            end = base + D * (radius * 0.31 + 0.39 + 0.225 * sin(pi * (i + t) / 5) - 0.103 * ((i * 3 + j) % 2)) - Z * 0.20
+            spine("obsidian", [base, base.lerp(end, 0.56) + Z * 0.079, end], [0.101, 0.061, 0.002], 8, 7, 0.75, X, 0.173)
         for j in range(2):
             r = radius * (1.23 - 0.129 * j)
             center = a + aim * L * (0.22 + 0.42 * j) - Y * 0.094
@@ -348,72 +362,129 @@ def relic():
     # A dry face under the first pair of hands. Sink the skull into a
     # cradle of red tissue, with the jacket seam continuing behind the neck.
     p.bone("host", density=3.45)
-    at = V((0.009, 1.881, 2.276))
-    R = rot(X, -0.155) @ rot(Y, -0.108) @ rot(Z, 0.102)
+    at = V((-0.018, 1.877, 2.259))
+    R = rot(Z, 0.24) @ rot(Y, -0.41) @ rot(X, -0.052)
 
     def loc(x, y, z):
         return at + R @ V((x, y, z))
 
-    p.ball("clot", loc(0, -0.056, 0.012), (0.195, 0.122, 0.219), 16, 11, R)
-    p.lathe(
-        "bone",
-        [
-            (-0.096, 0.055),
-            (-0.05, 0.077),
-            (-0.019, 0.119),
-            (0.021, 0.128),
-            (0.087, 0.13),
-            (0.124, 0.118),
-            (0.163, 0.076),
-            (0.181, 0.001),
-        ],
-        at,
-        22,
-        turn=R,
-        scales=(1, 0.98, 1),
-    )
-    p.ball("tar", loc(0.006, 0.101, -0.078), (0.063, 0.034, 0.081), 13, 8, R)
-    p.ball("bone", loc(0.009, 0.092, -0.151), (0.069, 0.049, 0.032), 14, 7, R)
+    p.ball("clot", loc(0.024, -0.061, 0.007), (0.18, 0.141, 0.213), 16, 11, R)
+    profile = [
+        (-0.161, 0.025, 0.055),
+        (-0.15, 0.054, 0.081),
+        (-0.133, 0.07, 0.088),
+        (-0.109, 0.078, 0.073),
+        (-0.069, 0.084, 0.064),
+        (-0.04, 0.086, 0.074),
+        (-0.018, 0.109, 0.101),
+        (0.008, 0.123, 0.114),
+        (0.027, 0.113, 0.109),
+        (0.046, 0.108, 0.106),
+        (0.063, 0.11, 0.125),
+        (0.089, 0.113, 0.128),
+        (0.12, 0.105, 0.113),
+        (0.145, 0.092, 0.078),
+        (0.168, 0.063, 0.048),
+        (0.178, 0.008, 0.008),
+    ]
+
+    def skull(row, a):
+        z, w, d = row
+        x = w * sin(a)
+        y = d * cos(a)
+        if y > 0:
+
+            def pull(x0, z0, w, h):
+                return max(0, 1 - ((x - x0) / w) ** 2 - ((z - z0) / h) ** 2) ** 2
+
+            y -= 0.035 * pull(-0.048, 0.036, 0.054, 0.042) + 0.023 * pull(0.05, 0.032, 0.055, 0.043)
+            y += 0.021 * pull(0, 0.007, 0.031, 0.072) + 0.025 * pull(0, -0.019, 0.036, 0.026)
+            y -= 0.025 * pull(-0.072, -0.039, 0.04, 0.061) + 0.018 * pull(0.072, -0.039, 0.034, 0.064)
+            y += 0.036 * pull(0, -0.035, 0.073, 0.03) + 0.036 * pull(0, -0.136, 0.072, 0.031)
+            y += 0.004 * sin(42 * x + z * 62) * cos(34 * z)
+        return loc(x + 0.023 * max(0, -z / 0.14), y, z)
+
+    p.grid("hide", profile, arc(28), skull)
+    p.ball("tar", loc(0.014, 0.086, -0.084), (0.043, 0.018, 0.05), 15, 8, R)
+    p.ball("hide", loc(0.021, 0.081, -0.144), (0.056, 0.038, 0.023), 14, 7, R)
+    p.ball("hide", loc(-0.005, 0.123, -0.016), (0.019, 0.026, 0.018), 11, 7, R)
     for s in [-1, 1]:
-        p.ball("tar", loc(s * 0.059, 0.111, 0.033), (0.054, 0.031, 0.049), 13, 8, R)
-        p.ball("resin", loc(s * 0.057, 0.139, 0.03), (0.014, 0.008, 0.014 if s < 0 else 0.008), 8, 5, R)
+        if s < 0:
+            p.ball("tar", loc(-0.048, 0.084, 0.033), (0.035, 0.013, 0.02), 11, 7, R)
+            p.ball("mist", loc(-0.048, 0.095, 0.038), (0.016, 0.008, 0.012), 9, 5, R)
+        else:
+            p.ball("hide", loc(0.046, 0.091, 0.03), (0.037, 0.019, 0.023), 11, 6, R)
         spine(
-            "bone",
-            [loc(0.005 * s, 0.113, 0.079), loc(0.059 * s, 0.137, 0.09), loc(0.113 * s, 0.061, 0.049)],
-            [0.027, 0.023, 0.014],
-            8,
+            "clot",
+            [loc(s * 0.019, 0.102, 0.03), loc(s * 0.052, 0.109, 0.024), loc(s * 0.087, 0.069, 0.034)],
+            [0.002, 0.004, 0.001],
+            6,
             7,
-            0.73,
         )
         spine(
-            "bone",
-            [loc(s * 0.107, 0.084, 0.006), loc(0.076 * s, 0.109, -0.024), loc(0.052 * s, 0.13, -0.048)],
-            [0.034, 0.025, 0.013],
+            "hide",
+            [loc(0.009 * s, 0.118, 0.064), loc(0.046 * s, 0.108, 0.072), loc(0.095 * s, 0.061, 0.061)],
+            [0.014, 0.021, 0.012],
+            9,
+            7,
+            0.56,
+        )
+        spine(
+            "hide",
+            [loc(0.1 * s, 0.067, 0.005), loc(0.085 * s, 0.083, -0.002), loc(0.049 * s, 0.093, -0.033)],
+            [0.028, 0.023, 0.008],
             8,
-            6,
+            7,
             0.68,
         )
         spine(
-            "bone",
+            "hide",
             [
-                loc(s * 0.103, 0.022, -0.014),
-                loc(0.089 * s, 0.057, -0.092),
-                loc(0.063 * s + 0.009, 0.106, -0.149),
-                loc(0.006, 0.115, -0.156),
+                loc(0.096 * s, 0.026, -0.014),
+                loc(0.084 * s + 0.012, 0.05, -0.09),
+                loc(0.05 * s + 0.023, 0.085, -0.143),
+                loc(0.021, 0.106, -0.143),
             ],
-            [0.026, 0.021, 0.015, 0.011],
+            [0.029, 0.022, 0.016, 0.013],
             8,
-            7,
-            0.75,
+            8,
+            0.62,
         )
-        p.ball("tar", loc(s * 0.011, 0.123, -0.015), (0.012, 0.013, 0.023), 8, 5, R)
+        p.ball("clot", loc(s * 0.009, 0.139, -0.027), (0.007, 0.006, 0.005), 7, 4, R)
         for j in range(3):
-            t = 0.009 + 0.015 * j
             for upper in (True, False):
-                if j == 2 and s == 1 and not upper:
+                if (j == 2 and s == 1) or (j == 1 and not upper and s == -1):
                     continue
-                pt = loc(s * t + (0 if upper else 0.01), 0.142 - 0.007 * j, -0.047 if upper else -0.131)
-                p.ball("tooth", pt, (0.008, 0.012, 0.019 + 0.005 * cos(j * 4 + s)), 6, 4, R)
+                pt = loc(
+                    s * (0.007 + 0.011 * j) + (0.005 if upper else 0.023),
+                    (0.112 if upper else 0.105) - 0.003 * j,
+                    -0.047 if upper else -0.121,
+                )
+                p.ball("bone", pt, (0.006, 0.008, 0.012 + 0.004 * cos(j * 4 + s)), 6, 4, R)
+        if s > 0:
+            spine(
+                "gut",
+                [
+                    loc(0.052, 0.044, 0.158),
+                    loc(0.113, 0.079, 0.092),
+                    loc(0.095, 0.121, 0.007),
+                    loc(0.085, 0.091, -0.113),
+                    loc(0.141, 0.011, -0.181),
+                ],
+                [0.035, 0.058, 0.044, 0.028, 0.062],
+                10,
+                13,
+                0.68,
+                X,
+                0.22,
+            )
+            spine(
+                "clot",
+                [loc(0.062, 0.085, 0.144), loc(0.075, 0.097, 0.048), loc(0.07, 0.115, 0.007), loc(0.051, 0.094, -0.024)],
+                [0.027, 0.017, 0.021, 0.003],
+                7,
+                8,
+            )
         spine(
             "clot",
             [
@@ -539,10 +610,10 @@ def trunk():
         (0, -1.53, 2.05),
         (0, -2.74, 1.742),
         (0, -3.86, 1.22),
-        (0, -4.68, 0.82),
-        (0, -5.21, 0.76),
+        (0, -4.68, 0.91),
+        (0, -5.16, 0.76),
     ]
-    radii = [0.65, 1.069, 1.163, 1.493, 1.364, 0.865, 0.534, 0.046]
+    radii = [0.65, 1.069, 1.163, 1.493, 1.364, 0.76, 0.33, 0.014]
 
     def row(t, a):
         c = V(spline(list(map(V, axes)), t))
@@ -688,33 +759,40 @@ def jaws():
         28,
         turn=H @ align(Y),
     )
-    # The pale rasp projects into the throat from two unlike rows.
-    for depth, n in enumerate([13, 9]):
-        for i in range(n):
-            a = tau * (i + 0.52 * depth) / n
-            u = H @ V((sin(a), 0, cos(a)))
-            f = H @ Y
-            root = O + u * (0.354 - 0.103 * depth) + f * (0.538 - 0.165 * depth)
-            length = 0.146 + 0.037 * cos(i * 4.2) - 0.027 * depth
-            spine(
-                "tooth",
-                [root, root - u * length * 0.42 + f * 0.036, root - u * length - f * (0.068 + 0.029 * sin(i))],
-                [0.052, 0.038, 0.002],
-                8,
-                6,
-                0.64,
-                f,
-                0.11,
-            )
-    for j in range(3):
-        r = 0.172 + j * 0.081
-        p.pipe(
-            "resin",
-            [O + H @ V((r * sin(t), 0.266 + 0.146 * j + 0.027 * cos(6 * t), r * cos(t))) for t in arc(32)],
-            0.042,
+    # A hooked, interrupted spiral. Only the deep pleats transmit amber.
+    for i in range(26):
+        if i in (1, 6, 7, 16, 19, 23):
+            continue
+        depth = i / 26
+        a = 0.39 * i + 0.079 * sin(23 * i)
+        u = H @ V((sin(a), 0, cos(a)))
+        f = H @ Y
+        along = H @ V((cos(a), 0, -sin(a)))
+        root = O + u * (0.363 - 0.155 * depth) + f * (0.53 - 0.364 * depth + 0.031 * cos(i * 9))
+        length = (0.209 + 0.074 * cos(i * 4.2) - 0.027 * depth) * (0.38 if i in (3, 8, 12, 15) else 1)
+        spine(
+            "tooth",
+            [
+                root,
+                root - u * length * 0.32 + f * 0.031 + along * 0.053,
+                root - u * length * 0.72 + along * 0.086,
+                root - u * length + along * 0.077 - f * (0.091 + 0.064 * sin(i)),
+            ],
+            [0.045, 0.034, 0.021, 0.002],
+            8,
             7,
-            True,
+            0.73,
+            f,
+            0.13,
         )
+    for j in range(7):
+        a = tau * j / 7
+
+        def pleat(t, a=a):
+            angle = a + 0.73 * t + 0.074 * sin(8 * t + a)
+            return O + H @ V(((0.16 + 0.14 * t) * sin(angle), 0.098 + t * 0.283, (0.16 + 0.14 * t) * cos(angle)))
+
+        spine("resin", [pleat(t) for t in np.linspace(0, 1, 7)], [0.041, 0.052, 0.031, 0.05, 0.008], 7, 9, 0.73, H @ Y, 0.17)
     for key, ang, L in [
         ("u", 0, 1.02),
         ("a_r", 58, 1.10),
@@ -771,8 +849,21 @@ def jaws():
 
         spine("spur", [q - along * 0.097, q, k, end], [0.228, 0.214, 0.161, 0.04], 16, 15, 0.64, tangent, 0.23)
         spine("gum", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.164, 0.126, 0.032], 12, 10, 0.54, tangent, 0.08)
+        point = (end - k).normalized()
         spine(
-            "obsidian", [k.lerp(end, 0.57), end, end + along * 0.114 - out * 0.181], [0.097, 0.068, 0.002], 10, 7, 0.68, tangent
+            "obsidian",
+            [
+                end - point * 0.192,
+                end + point * 0.04 + out * 0.03,
+                end + point * 0.20 - out * 0.1,
+                end + point * 0.22 - out * 0.26,
+            ],
+            [0.078, 0.054, 0.037, 0.002],
+            10,
+            10,
+            0.76,
+            tangent,
+            0.17,
         )
         for side in [-1, 1]:
             spine(
@@ -803,7 +894,7 @@ def jaws():
                 )
 
     def ray(a, t):
-        L = 1.44 - 0.585 * abs(a) ** 1.17
+        L = 1.46 - 0.604 * abs(a) ** 1.25
         a = a * 1.49
         unit = V((sin(a), 0, cos(a)))
         return O + H @ spline(
@@ -817,7 +908,7 @@ def jaws():
         )
 
     for s, side in sides:
-        p.bone("crown" + side, density=1)
+        p.bone(bend("head", "crown" + side, O + X * s * 0.054, O + X * s * 1.28), density=1)
         for i in range(4):
 
             def sail(t, u, s=s, i=i):
@@ -845,6 +936,7 @@ def jaws():
 
 
 if __name__ == "__main__":
+    ref, access = load(Path(sys.argv[-1]) / "brood.glb")
     for build in [slings, hooks, trunk, throat, larva, jaws]:
         build()
         print(build.__name__, sum(len(c["tri"]) for c in p.charts), flush=True)

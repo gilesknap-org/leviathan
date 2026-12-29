@@ -12,6 +12,8 @@ from coat import layout, mix, sm
 from skin import write
 
 palette = {
+    "hide": ("ab8970", 0.62),
+    "mist": ("c0c0a4", 0.32),
     "bone": ("c8a579", 0.71),
     "tooth": ("ecc690", 0.35),
     "scale": ("311e2a", 0.43),
@@ -93,7 +95,7 @@ def coat(cache, N):
         r = r + 0.16 * s + 0.12 * f + 0.055 * g
         emit = np.zeros_like(base)
         if m == "resin":
-            emit[:] = [112, 47, 6]
+            emit[:] = [125, 55, 9]
         if m in ("plate", "ridge", "edge", "black", "horn", "tip", "spur", "scale", "obsidian"):
             flakes = sm(0.13, 0.33, s + 0.71 * f + 0.3 * g - 0.17 * b)
             ridges = sm(0.68, 0.99, np.sin(90 * u + 2.25 * np.sin(t * 7) + 2.4 * s) + 0.76 * f)
@@ -120,40 +122,71 @@ def coat(cache, N):
                 r -= 0.07
             relief += 0.25 * g + 0.36 * f
             base *= (0.81 + 0.43 * f + 0.6 * s)[..., None]
+        if m == "hide":
+            stain = sm(0.08, 0.54, s + f * 0.8 + g * 0.3)
+            base = mix(base, [104, 71, 68], 0.68 * stain)
+            r += 0.09 * stain
+            relief *= 0.46
         if m == "yolk":
-            # Bend the six submerged knee shadows around the lens. The remaining
-            # gap is pure honey. A deeper ghost gives the silhouette an amber rim.
-            x0 = (u - 0.5) * 2 * np.pi
+            # A single curled body beneath the resin. The nearer leg crosses
+            # the far pair. The lens bends it as it reaches the thick edge.
+            number = int(c["skin"][-1])
+            a0 = (u - 0.5) * 2 * np.pi
             ht = (t - 0.5) * np.pi
-            X = np.sin(x0) * np.cos(ht)
-            Z = np.sin(ht) + 0.06 * np.cos(x0) + 0.016 * s
-            # A second projection on each flank, more diffuse at grazing angles.
-            X = np.where(abs(np.cos(x0)) < 0.71, np.cos(x0) * np.cos(ht) * 1.11, X)
+            theta = a0 - 0.46 - 0.091 * np.sin(number * 4.7)
+            X = np.sin(theta) * np.cos(ht)
+            Z = np.sin(ht) + 0.054 * np.cos(theta) + 0.027 * s
             radius = X * X + Z * Z
-            X *= 0.92 + 0.245 * radius
-            Z *= 0.94 + 0.195 * radius
-            knee = 0
-            edge = 0
-            thread = 0
-            for sign in (-1, 1):
-                for j in [-1, 0, 1]:
-                    cx = sign * (0.394 - 0.097 * abs(j))
-                    cz = 0.422 * j + 0.022 * sign + 0.035 * s
-                    xd, zd = X - cx, Z - cz
-                    k = np.hypot((xd + 0.42 * j * sign * zd) / 0.242, zd / 0.182)
-                    knee = np.maximum(knee, sm(1.10, 0.71, k))
-                    edge = np.maximum(edge, sm(1.33, 1.0, k))
-                    link = Z - cz - (X - cx) * sign * (0.92 * j - 0.18)
-                    thread = np.maximum(thread, sm(0.086, 0.018, abs(link)) * sm(0.54, 0.31, abs(X)) * sm(0.01, 0.16, X * sign))
-            blood = sm(0.88, 0.99, np.cos(17 * x0 + 1.45 * np.sin(9 * ht + x0) + 1.9 * s)) * sm(0.06, 0.48, abs(Z))
-            wisp = sm(0.64, 0.99, np.sin(8 * x0 + 2.6 * np.cos(6 * ht) + s)) * sm(0.71, 1, radius)
-            rim = sm(0.56, 0.99, radius + 0.21 * s)
-            shade = np.maximum(knee * 0.81, thread * 0.67) + 0.29 * blood + 0.32 * wisp + 0.14 * rim
-            glow = np.clip(1 - shade + 0.1 * (edge - knee), 0.115, 1.02) * (0.91 + 0.25 * s + 0.16 * f + 0.074 * b)
-            emit = mix(np.array([90, 22, 3]), [163, 75, 17], sm(-0.37, 0.41, s * 0.99 + 0.12 * a + 0.12 * Z)) * glow[..., None]
-            base = mix(base, [55, 21, 21], np.clip(shade, 0, 1))
-            relief += 0.49 * blood - 0.21 * knee + 0.22 * (edge - knee)
-            r -= 0.079 * edge
+            X = X * (0.92 + 0.275 * radius) + 0.03 * s + 0.064 * np.cos(Z * 4 + number)
+            Z = Z * (0.95 + 0.21 * radius) + 0.03 * s
+
+            def shadow(points, radii, X=X, Z=Z):
+                field = 0.0
+                for (x1, z1), (x2, z2), r1, r2 in zip(points, points[1:], radii, radii[1:]):
+                    dx, dz = x2 - x1, z2 - z1
+                    w = np.clip(((X - x1) * dx + (Z - z1) * dz) / (dx * dx + dz * dz), 0, 1)
+                    dist = np.hypot(X - x1 - w * dx, Z - z1 - w * dz)
+                    rad = r1 + (r2 - r1) * w
+                    field = np.maximum(field, sm(rad + 0.074, rad * 0.47, dist))
+                return field
+
+            trunk = shadow(
+                [
+                    (-0.22, 0.32),
+                    (-0.13, 0.417),
+                    (0.153, 0.333),
+                    (0.287, 0.143),
+                    (0.28, -0.135),
+                    (0.094, -0.31),
+                    (-0.119, -0.361),
+                    (-0.221, -0.309),
+                ],
+                [0.128, 0.087, 0.094, 0.131, 0.141, 0.098, 0.063, 0.018],
+            )
+            leg = 0.0
+            for j, path in enumerate(
+                [
+                    [(0.183, 0.247), (-0.2, 0.149), (-0.535, 0.378), (-0.474, 0.07), (-0.197, -0.16)],
+                    [(0.264, 0.059), (-0.146, -0.055), (-0.588, 0.079), (-0.404, -0.209), (-0.053, -0.283)],
+                    [(0.177, -0.18), (-0.148, -0.234), (-0.46, -0.394), (-0.109, -0.576), (0.231, -0.5)],
+                    [(0.12, 0.359), (0.388, 0.513), (0.522, 0.318), (0.417, -0.062), (0.492, -0.277)],
+                    [(0.249, 0.007), (0.511, 0.224), (0.611, -0.03), (0.438, -0.261), (0.148, -0.393)],
+                    [(0.115, -0.299), (0.392, -0.425), (0.453, -0.308), (0.311, -0.546), (-0.097, -0.671)],
+                ]
+            ):
+                leg = np.maximum(leg, (1 if j < 3 else 0.73) * shadow(path, [0.025, 0.065, 0.081, 0.034, 0.007]))
+            blood = sm(0.92, 0.993, np.cos(7 * a0 + 1.36 * np.sin(8 * ht + a0) + 2.22 * s)) * sm(0.13, 0.96, Z + 0.29)
+            edge = sm(0.69, 1.1, radius + 0.32 * s)
+            thick = sm(-0.28, 0.29, s + 0.36 * f + 0.31 * np.cos(a0 * 4 + ht * 6))
+            shade = np.maximum(0.79 * trunk, 0.91 * leg) + 0.48 * blood + 0.17 * edge
+            glow = np.clip(1 - shade, 0.12, 1) * (0.98 + 0.21 * s + 0.17 * f - 0.10 * thick)
+            emit = (
+                mix(np.array([94, 27, 2]), [172, 88, 19], sm(-0.44, 0.44, s + 0.14 * Z + 0.16 * np.sin(ht * 6 + theta * 3)))
+                * glow[..., None]
+            )
+            base = mix(base, [62, 18, 19], np.clip(shade, 0, 1))
+            relief += 0.282 * blood - 0.053 * leg + 0.20 * thick
+            r -= 0.11 * (1 - thick)
         base *= (1 - 0.54 * A)[..., None]
         dy, dx = np.gradient(relief)
         q = np.stack([-dx, dy, np.ones_like(dx)], -1)

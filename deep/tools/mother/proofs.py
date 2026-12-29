@@ -162,11 +162,41 @@ if mode == "details":
         676,
     )
 
-if mode=="close" or mode=="all":
-    rows=[]
-    for place in ["Ring","Perch8","Perch17"]:
-        for yaw,dist,lit in [(0,"1.0",1),(45,"2.5",0),(90,"1.0",0),(180,"2.5",1)]:
-            rows.append((f"{place}_{dist}_{yaw}_{lit}",f"{place}   /   {dist} m   /   {yaw}°   /   {'Lamp' if lit else 'Room'}"))
-    pairs('near_brood',rows,'Surface studies',872,572,2)
-    rows=[(f"studio_{d}_{a}",f"{a}°   /   {d} m") for d in ["1.0","2.5","6.0","10.0","15.0","25.0"] for a in [0,45,90,180]]
-    pairs('turn_brood',rows,'Turn and distance',720,456,2)
+if mode == "close" or mode == "all":
+    rows = []
+    for place in ["Ring", "Perch8", "Perch17"]:
+        for yaw, dist, lit in [(0, "1.0", 1), (45, "2.5", 0), (90, "1.0", 0), (180, "2.5", 1)]:
+            rows.append(
+                (f"{place}_{dist}_{yaw}_{lit}", f"{place}   /   {dist} m   /   {yaw}°   /   {'Lamp' if lit else 'Room'}")
+            )
+    pairs("near_brood", rows, "Surface studies", 872, 572, 2)
+    rows = [
+        (f"studio_{d}_{a}", f"{a}°   /   {d} m")
+        for d in ["1.0", "2.5", "6.0", "10.0", "15.0", "25.0"]
+        for a in [0, 45, 90, 180]
+    ]
+    pairs("turn_brood", rows, "Turn and distance", 720, 456, 2)
+
+if mode in ("first", "round", "all", "study"):
+    pairs(
+        "study_brood",
+        [
+            ("mouth", "3 m   /   Rasp", 0.55),
+            ("bag", "3 m   /   Under the resin", 0.52),
+            ("figure", "3 m   /   Cradle", 0.29),
+            ("ring_6.0_1", "6 m   /   Lamp", 1.0),
+        ],
+        "Three metres on the ring",
+        1184,
+        706,
+    )
+    pairs(
+        "side_brood",
+        [(f"side_{a}", f"15 m   /   {a}°", 0.59) for a in [27, 55, 90, -90, 148]],
+        "The four bags in the turn",
+        1092,
+        698,
+    )
+
+if mode in ("round","all","lamps"):
+    pairs("lamps_brood",[(key+suffix,caption+light,k) for key,caption,k in [("mouth","Rasp",.58),("bag","Amber",.61),("figure","Cradle",.38)] for suffix,light in [("_off","    /    Lamp off"),("","    /    Lamp on")]],"Under the lamp",1056,640)

@@ -91,6 +91,7 @@ func run() -> void:
 		_pose(pose[0],pose[1],pose[2],pose[3])
 		_camera(CASE,9.6,9,3.52)
 		await _pair(pose[2])
+	await _studies()
 	if mode in ["all","survey"]:
 		await _survey()
 		await _studio()
@@ -227,6 +228,10 @@ func _live() -> void:
 	actor.alert(player.global_position,true)
 	for i in 1120:
 		await get_tree().physics_frame
+		if i==797:
+			player.place(Transform3D(Basis.IDENTITY, Vector3(26.13,17.33,8.74)))
+		var look:=Basis.looking_at(actor.global_position + Vector3.UP * 2.86 - player.view.camera.global_position).get_euler()
+		player.view.set_facing(look.y,look.x)
 		if i in [22,91,135,179,226,264,346,418,476,520,565,614,668,728,806,858,931,1006,1105]:
 			print("LIVE ",i," ",actor.global_position," ",actor.phase," ",actor.model.player.current_animation)
 			await _pair("live_%d"%i)
@@ -286,3 +291,29 @@ func _studio() -> void:
 		for frame in 8:
 			_pose(2,15 if clip in [&"death_a",&"stagger"] else 0,clip,actor.model.length(clip)*(frame+.5)/8)
 			await _pair("%s_%s" % [clip,frame])
+
+
+func _studies() -> void:
+	_pose(1)
+	lamp.show()
+	for yaw in [27,55,90,-90,148]:
+		_camera(CASE,15,yaw,3.2)
+		await _pair("side_%d"%yaw)
+	_camera(CASE,8,0)
+	for label in ["figure","bag","mouth"]:
+		var at:=actor.global_transform * Vector3(0,2.24,-1.976)
+		if label=="bag":
+			at=actor.global_transform * Vector3(.98,1.24,-1.431)
+		if label=="mouth":
+			_pose(1,0,&"roar",1.09)
+			await get_tree().process_frame
+			var bone:=actor.model.skeleton.find_bone("head")
+			var aim:=actor.model.skeleton.global_transform*actor.model.skeleton.get_bone_global_pose(bone)
+			at=aim*Vector3(0,.92,0)
+			camera.look_at_from_position(at+aim.basis.y.normalized()*3.0,at)
+		else:
+			camera.look_at_from_position(at-actor.global_basis.z*3.0,at)
+		await _pair(label)
+		lamp.hide()
+		await _pair(label+"_off")
+		lamp.show()
