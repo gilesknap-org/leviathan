@@ -2,29 +2,30 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cawc7o3fhlfox"
-path="res://.godot/imported/brood_brood3_normal.jpg-debe82815f7e9adde45bc6e00594620e.ctex"
+uid="uid://c7glahuklipbg"
+path.bptc="res://.godot/imported/brood_damson_albedo.jpg-9a87febf52003b46970476c0571de8f9.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "131abc9d96f1d06fe3b2a511692c1257"
+"md5": "1ad42d36bd71ae909021aa11bcecd3aa"
 }
 
 [deps]
 
-source_file="res://models/creatures/brood_brood3_normal.jpg"
-dest_files=["res://.godot/imported/brood_brood3_normal.jpg-debe82815f7e9adde45bc6e00594620e.ctex"]
+source_file="res://models/creatures/brood_damson_albedo.jpg"
+dest_files=["res://.godot/imported/brood_damson_albedo.jpg-9a87febf52003b46970476c0571de8f9.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

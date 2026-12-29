@@ -86,7 +86,7 @@ def layout(charts, v, n, dark, N, pad):
         c["tex"] = np.stack(np.meshgrid(c["u"], c["v"]), -1).reshape(-1, 2)
         c["ao"] = dark[rows]
     # Skyline packing. Four texel columns keep BC blocks off a neighbouring island.
-    for density in np.arange(N / 6, N / 26, -N / 260):
+    for density in np.arange(N / 6, N / 46, -N / 260):
         bins = np.zeros(N // 4, dtype=int)
         for c in sorted(charts, key=lambda c: -max(c["size"])):
             w, h = np.maximum(6, np.ceil(c["size"] * density).astype(int))

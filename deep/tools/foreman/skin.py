@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image
 
 
-def write(cache, charts, images):
-    src = (cache / "foreman.glb").read_bytes()
+def write(cache, charts, images, model="foreman", finish="dunmore", emission_size=1024):
+    src = (cache / f"{model}.glb").read_bytes()
     size = struct.unpack_from("<I", src, 12)[0]
     d = json.loads(src[20 : 20 + size])
     src = src[28 + size :]
@@ -88,17 +88,17 @@ def write(cache, charts, images):
         attrs = {k: attribute(k, np.concatenate(q)) for k, q in pieces.items()}
         mesh["primitives"] = [{"attributes": attrs, "indices": ind, "material": 0}]
     d["materials"] = d["materials"][:1]
-    d["materials"][0]["name"] = "dunmore"
+    d["materials"][0]["name"] = finish
     d["textures"] = d["textures"][:4]
     d["images"] = d["images"][:4]
     for im in d["images"]:
         key = im["name"].split("_")[-1]
-        im["name"] = "dunmore_" + key
+        im["name"] = finish + "_" + key
         out = io.BytesIO()
         image = Image.fromarray(images[key])
         # The masks and roughness vary more slowly than pigment. Leave the
         # original eight-texel chart padding around the high resolution colour.
-        cap = {"normal": 2048, "orm": 2048, "emit": 1024, "albedo": 4096}[key]
+        cap = {"normal": 2048, "orm": 2048, "emit": emission_size, "albedo": 4096}[key]
         if image.width > cap:
             image = image.resize((cap, cap), Image.Resampling.BOX)
         image.save(out, format="JPEG", quality=95, subsampling=0)
@@ -113,5 +113,5 @@ def write(cache, charts, images):
         + struct.pack("<I4s", len(data), b"BIN\0")
         + data
     )
-    (Path(__file__).resolve().parents[2] / "game/models/creatures/foreman.glb").write_bytes(out)
+    (Path(__file__).resolve().parents[2] / f"game/models/creatures/{model}.glb").write_bytes(out)
     print("Wrote", len(out), "bytes")
