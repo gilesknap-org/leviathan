@@ -10,7 +10,7 @@ const KINDS := {
 	needles = {n = 9, life = 0.26, v = [2.2, 5.8], spread = 26, g = -13, s = [0.012, 0.027], energy = 1.0, grow = 0.33, tex = "dot", a = "631315", b = "30070660", stretch = 4.2, lead = 0.026},
 	pale_needles = {n = 9, life = 0.26, v = [2.2, 5.8], spread = 26, g = -13, s = [0.012, 0.027], energy = 1.0, grow = 0.33, tex = "dot", a = "ccb692", b = "80776060", stretch = 4.2, lead = 0.026},
 	lint = {n = 5, life = 0.32, v = [0.55, 1.65], spread = 66, g = -0.45, s = [0.095, 0.18], grow = 1.37, tex = "smoke_0", a = "e9cc9eea", energy = 1.0, soft = 0.055, b = "8a705300", drag = 2.1, lead = 0.04},
-	flakes = {shard = true, n = 7, life = 0.32, v = [1.5, 3.7], spread = 62, g = -14.0, s = [0.016, 0.034], energy = 1.45, grow = 0.47, tex = "dot", a = "e7cbaa", b = "926c48c0", stretch = 1.8, lead = 0.035},
+	flakes = {shard = true, n = 7, life = 0.32, v = [1.5, 3.7], spread = 62, g = -14.0, s = [0.016, 0.034], energy = 0.5075, grow = 0.47, tex = "dot", a = "e7cbaa", b = "926c48c0", stretch = 1.8, lead = 0.035},
 	sparks = {n = 14, life = 0.45, v = [3.0, 9.0], spread = 55, g = -14, s = [0.02, 0.035], grow = 0.2, tex = "spark", a = "ffe2a0", b = "ff5a10", add = true, stretch = 7.0, energy = 5.0},
 	sparks_big = {n = 60, life = 0.9, v = [4.0, 16.0], spread = 80, g = -14, s = [0.025, 0.05], grow = 0.2, tex = "spark", a = "fff0c0", b = "ff4a08", add = true, stretch = 7.0, energy = 7.0},
 	dust = {n = 7, life = 0.9, v = [0.4, 1.8], spread = 45, g = -0.6, s = [0.18, 0.4], grow = 2.4, tex = "smoke_0", a = "8f8a8250", b = "8f8a8200", drag = 2.0},
