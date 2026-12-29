@@ -42,10 +42,51 @@ def assign():
     print(*labels)
 
 
+def salt_denim(kit):
+    """Sun-bleached canvas and oil drawn down the legs. Change only vertex dye."""
+    suit = kit.base["suit"]
+    x, y, z = suit["v"].T
+    # Leave the belt, the wound, and the boot tops in the original materials.
+    belt = ramp(.978, 1.022, z) * ramp(1.141, 1.088, z)
+    wound = np.exp(-((x+.085)/.07)**4-((z-1.255)/.094)**4) * ramp(.052, .079, y)
+    cloth = ramp(.147, .265, z) * ramp(1.605, 1.555, z) * (1-belt) * (1-wound)
+    # A slight change of blue along the warp. The surface shader divides
+    # by a minimum value of .14 in linear light. Keep the worn dye below it.
+    leg = ramp(1.04, .967, z)
+    warp = .007*np.sin(32*x+19*y) + .005*np.cos(28*z+83*x)
+    fade = .024*ramp(.041, .125, abs(x)) + .017*ramp(.041, .104, y)
+    dye = (.249 + fade + warp + .016*leg)[:, None] * [1., 1.025, 1.035]
+    # Fingers slide in from the outer seam. A longer, thinner dribble runs
+    # from each pocket, with one side rubbed further down than the other.
+    front = ramp(-.021, .067, y)
+    path = abs(x) - .125 - (.866-z)*.075 + .009*np.sin(13*z+23*y)
+    path += .012*np.sign(x) + .004*np.cos(17*z+36*y)
+    palm = np.exp(-(path/np.where(path>0, .024, .048))**2)
+    fingers = np.exp(-((path+.046)/.012)**2) + .81*np.exp(-((path-.038)/.014)**2)
+    trail = front*ramp(.976, .872, z)*ramp(.43, .717, z+.048*np.sign(x))
+    rub = trail*(.70*palm+.41*fingers)
+    hem = ramp(.425, .225, z+warp+.025*np.sin(73*x+3*z))
+    dye *= 1 - (.29*rub+.31*hem)[:, None]
+    dye += rub[:, None]*[.014, -.004, -.022]
+    suit["rgb"] += cloth[:, None]*(dye-suit["rgb"])
+    # The bottom four percent of retain grades the common soot texture.
+    # Wipe the thighs and leave the accumulation low around the hems.
+    retain = .014*(1-leg) + .29*hem
+    suit["retain"] += cloth*(retain-suit["retain"])
+    # The bib is a separate six by eleven panel on the first cloth swatch.
+    for panel in kit.parts["body"]:
+        uv = panel["uv"]
+        if len(uv) == 66 and uv[:, 0].min() > .965 and uv[:, 1].max() < .125:
+            rgb = panel["rgb"]
+            rgb[:] = rgb.mean(axis=1, keepdims=True)*[.93, .955, .97]
+
+
 def wear(kit,trade):
     # Artist weights are data on the existing vertices. There is no mesh
     # overlay. Both outfits use the original tongue, hooks, shell and clothes.
     sea=trade=="storm"
+    if sea:
+        salt_denim(kit)
     for group,pieces in kit.parts.items():
         for a in pieces:
             p=a["v"]

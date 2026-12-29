@@ -8,7 +8,7 @@ For another treatment, start with a fitted worker. Select the intended slots in 
 
 ## Build and check
 
-Use Bash and an isolated Godot data directory. Complete the close-light build in SHIFT.md and the ordinary crew retake in [READABILITY.md](READABILITY.md) first. The fourteen approved fits retain their earlier vertex dyes underneath the shared fabric shader. Reproduce them with the archived fitting scripts from this branch’s history. Using the current ordinary crew palette for these fits would recolour them. The script archive does not change the checkout. Running late.py with the same rows leaves the manifest unchanged.
+Use Bash and an isolated Godot data directory. Complete the close-light build in SHIFT.md and the ordinary crew retake in [READABILITY.md](READABILITY.md) first. Start all fourteen fits with the archived wardrobe palette. Copy the current late.py over the archived finish pass before generating the clothes. This keeps the mill crew unchanged and applies the washed grey denim to the six outdoor fits. The outdoor pass changes only body vertex colours. Its alpha suppresses the shared dirt pattern on the thighs and leaves heavier deposits at the cuffs. The script archive does not change the checkout. Running late.py with the same rows leaves the manifest unchanged.
 
 ```bash
 set -euo pipefail
@@ -18,6 +18,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
 export XDG_DATA_HOME="${CREATURE_CACHE:?set the prepared cache}/data"
 src=$(mktemp -d "$CREATURE_CACHE/late-XXXXXXXX")
 git archive a9b749506b95f1dbcfbdd3e58370d055c6d51e22 "$T" | tar -x -C "$src"
+cp "$T/late.py" "$src/$T/"
 read -ra group <<< "$(tools/run.sh python python3 "$T/late.py")"
 cp "$M/host.looks.json" "$CREATURE_CACHE/shift/"
 tools/run.sh python python3 "$T/crust.py"
