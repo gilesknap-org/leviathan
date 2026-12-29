@@ -288,7 +288,11 @@ func _induction() -> void:
 			guide = n
 		n.set_process(false)
 		for m: MeshInstance3D in n.find_children("*","MeshInstance3D",true,false):
-			var key := String(n._parts.pieces.find_key(m.mesh)).trim_prefix("h_")
+			# Damp growth is separate scenery attached to a few of the statues.
+			var part: Variant = n._parts.pieces.find_key(m.mesh)
+			if part == null:
+				continue
+			var key := str(part).trim_prefix("h_")
 			var old: MeshInstance3D = previous.get_node(key).duplicate()
 			old.visibility_range_end = 60.0
 			m.get_parent().add_child(old)
