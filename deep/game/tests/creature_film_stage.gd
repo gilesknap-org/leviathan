@@ -432,15 +432,25 @@ func _details(light: String, place: Vector3, angle: float) -> void:
 			print("ADDRESS ", label, " ", hit.part, " ", hit.position)
 			if kind == "impacts":
 				Fx.clear()
-				e.damaged.emit(hit)
+				if distance == 2.5:
+					e.damaged.emit(hit)
+				# A second player can see the forward fan that the target
+				# itself hides from a shooter looking down the shot axis.
+				camera.look_at_from_position(target + view.rotated(Vector3.UP, -0.65) * distance, target)
+				camera.reset_physics_interpolation()
 				e._bleed(hit)
+				print("IMPACT ", label, " ", Fx._particles.keys())
 				for frame in 43:
 					await get_tree().physics_frame
 					RenderingServer.force_draw(false, 1.0 / 60)
 					if frame in [3, 9]:
 						await _shot(label + "_%d" % frame)
-				var floor_at := place + Vector3.BACK.rotated(Vector3.UP, angle) * 0.2
-				camera.look_at_from_position(floor_at + (view + Vector3.UP * 0.68).normalized() * distance, floor_at)
+				var floor_at := place + Vector3.BACK.rotated(Vector3.UP, angle) * (-0.28 if small else 0.32)
+				var above := (view.rotated(Vector3.UP, 1.23) + Vector3.UP * 0.83).normalized()
+				camera.look_at_from_position(floor_at + above * distance, floor_at)
+				camera.reset_physics_interpolation()
+				for i in 3:
+					await get_tree().physics_frame
 				await _shot(label + "_floor")
 				Fx.clear()
 			else:

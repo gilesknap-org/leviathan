@@ -843,7 +843,15 @@ func _spare() -> float:
 func _bleed(hit: Hit) -> void:
 	if hit.kind in [&"acid", &"fire"]:
 		return
-	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9)
+	# A hitbox gives the part rather than a texture coordinate. Use the covered
+	# body pieces for workwear and the plates for pale shell fragments.
+	var finish := &"flesh"
+	if not hit.weak:
+		if id == &"host" and hit.part in [&"body", &"leg_l", &"leg_r", &"arm_r"]:
+			finish = &"lint"
+		elif id in [&"skitter", &"spitter", &"warden", &"stalker"] or hit.part in [&"armour", &"arm_l"]:
+			finish = &"flakes"
+	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9, finish)
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
 func _react(hit: Hit, damage: float) -> void:

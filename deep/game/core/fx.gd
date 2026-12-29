@@ -6,6 +6,9 @@ signal shaken(amount: float)
 ## An effect was asked for: the name of the function here, and its arguments.
 signal made(what: StringName, args: Array)
 
+const ImpactDrop := preload("res://core/fx/impact_drop.gd")
+const DROPS := 20
+const CONTACT_BURSTS := 4
 const DECALS := 90
 const GIBS := 48
 const LIGHTS := 10
@@ -18,6 +21,8 @@ var _inner := 0
 var _particles := {}
 var _decals: Array[Decal] = []
 var _decal_next := 0
+var _drops: Array[ImpactDrop] = []
+var _drop_next := 0
 var _gibs: Array[Gib] = []
 var _casings := {}
 var _gib_next := 0
@@ -61,6 +66,8 @@ func clear() -> void:
 		d.hide()
 	for g in _gibs:
 		g.retire()
+	for bead in _drops:
+		bead.retire()
 	for t in _tracers:
 		t.node.queue_free()
 	_tracers.clear()
@@ -114,6 +121,9 @@ func _hidden(what: StringName, args: Array) -> bool:
 func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) -> void:
 	if _hidden(&"burst", [kind, at, direction, size]):
 		return
+	var contact := kind in ParticleKit.CONTACT
+	if contact and not _show_contact(at):
+		return
 	if not _particles.has(kind):
 		_particles[kind] = []
 	var free: GPUParticles3D
@@ -122,7 +132,7 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 			free = p
 			break
 	if not free:
-		if _particles[kind].size() >= 8:
+		if _particles[kind].size() >= (CONTACT_BURSTS if contact else 8):
 			free = _particles[kind].pop_front()
 		else:
 			free = ParticleKit.build(kind)
@@ -253,13 +263,19 @@ func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := 
 	d.show()
 
 ## Blood on whatever is behind a body that was just hit.
-func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0) -> void:
-	burst(&"blood" if kind == &"blood" else &"ichor", at, direction, size)
-	if kind == &"blood":
-		burst(&"mist", at, direction, size)
-		burst(&"puff", at - direction * 0.05, -direction, size)
-	# And some of it back out of the wound, or the body hides all there is to see from whoever struck.
-	burst(&"splat" if kind == &"blood" else &"splat_pale", at - direction * 0.05, (Vector3.UP * 0.35 - direction).normalized(), size)
+func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surface := &"") -> void:
+	if surface:
+		# Send even on Low. The other player has their own camera and settings.
+		burst(&"needles" if kind == &"blood" else &"pale_needles", at, direction, size)
+		if surface in [&"lint", &"flakes"]:
+			burst(surface, at - direction * 0.06, (Vector3.UP * 0.36 - direction).normalized(), size)
+	else:
+		burst(&"blood" if kind == &"blood" else &"ichor", at, direction, size)
+		if kind == &"blood":
+			burst(&"mist", at, direction, size)
+			burst(&"puff", at - direction * 0.05, -direction, size)
+		# And some of it back out of the wound, or the body hides all there is to see from whoever struck.
+		burst(&"splat" if kind == &"blood" else &"splat_pale", at - direction * 0.05, (Vector3.UP * 0.35 - direction).normalized(), size)
 	if _off:
 		return
 	var space := get_world_3d().direct_space_state
@@ -267,7 +283,35 @@ func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0) -> vo
 		var query := PhysicsRayQueryParameters3D.create(at, at + dir * 3.2, Layers.WORLD)
 		var hit := space.intersect_ray(query)
 		if hit:
-			decal(kind, hit.position, hit.normal, randf_range(0.5, 1.1) * size)
+			var width := randf_range(0.5, 1.1) * size
+			if surface:
+				drop(kind, at, hit.position, hit.normal, width * 0.12)
+			else:
+				decal(kind, hit.position, hit.normal, width)
+
+func _show_contact(at: Vector3) -> bool:
+	var eye := get_viewport().get_camera_3d()
+	return Settings.values.quality > 0 and eye and eye.global_position.distance_squared_to(at) < 144.0
+
+func drop(kind: StringName, at: Vector3, to: Vector3, normal: Vector3, size: float) -> void:
+	if _hidden(&"drop", [kind, at, to, normal, size]):
+		return
+	# Keep the same choices and random draw count as decal(), even if culled.
+	var tex := {&"blood": "blood_%d" % (randi() % 4), &"ichor": "ichor_%d" % (randi() % 2)}
+	var turn := randf() * TAU
+	if not _show_contact(at):
+		return
+	var bead: ImpactDrop
+	if _drops.size() < DROPS:
+		bead = ImpactDrop.new()
+		add_child(bead)
+		_drops.append(bead)
+	else:
+		bead = _drops[_drop_next]
+		_drop_next = (_drop_next + 1) % DROPS
+	var basis_ := _facing(normal) * Basis(Vector3.RIGHT, -PI / 2) * Basis(Vector3.UP, turn)
+	var tint: Material = _materials[&"meat" if kind == &"blood" else &"ichor"]
+	bead.launch(at, Transform3D(basis_, to), size, tint, load(TEX % tex[kind]))
 
 # ---- debris ------------------------------------------------------------
 
