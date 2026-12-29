@@ -27,6 +27,14 @@ def dress(p):
         cross = np.flatnonzero(d < 0)
         return (x, float(v[cross[0]])+raised, z) if len(cross) else None
 
+    # Fold the collar around the neck. A small triangular opening over
+    # the slider keeps the two facing edges distinct.
+    for side in (-1,1):
+        samples = [(side*x,z) for x,z in ((.012,1.445),(.038,1.473),(.060,1.499),(.078,1.517))]
+        lapel = [surface(x,z,.005) for x,z in samples]
+        if all(lapel):
+            p.tube(lapel,[.007,.012,.016,.011],n=16,k=.005,mat="navy")
+            p.tube(np.asarray(lapel)+[0,.011,0],[.003,.004,.004,.003],n=16,k=.003,mat="leather")
     # One clean side remains. Sew a deep pocket with a slanted flap and
     # set the press studs on its outermost folds.
     patch(.096, 1.314, .054, .057, .0085, "cloth", -.10)
@@ -74,11 +82,11 @@ def dress(p):
                     (s*.136+k*.050,.125,.026),(s*.136+k*.043,.182,.028),
                     (s*.136,.219,.031)], [.005]*5,n=18,k=.003,mat="rubber")
             for j in range(4):
-                y, z = .024 + j*.021, .100-j*.013
+                y, z = .022 + j*.022, .121-j*.0115
                 a = (.128*s+k*.024,y,z)
-                p.ball(a,(.006,.006,.005),mat="metal",k=.002)
-                p.tube([a,(.128*s,y+.012,z+.005),(.128*s-k*.024,y+.019,z-.014)],
-                       [.003,.003,.003],n=7,mat="navy",k=.002)
+                p.ball(a,(.006,.006,.007),mat="metal",k=.002)
+                p.tube([a,(.128*s,y+.012,z+.007),(.128*s-k*.024,y+.021,z-.012)],
+                       [.0037,.0035,.0037],n=7,mat="leather",k=.003)
     return p
 
 

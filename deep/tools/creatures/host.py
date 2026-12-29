@@ -60,7 +60,7 @@ if __name__ == "__main__":
     if "drape" in stages:
         build.reset()
         U.suit_grid()
-    if {"preview", "inspect", "sculpt", "model"} & set(stages) or passes:
+    if {"preview", "inspect", "tailoring", "sculpt", "model"} & set(stages) or passes:
         build.reset()
         shell.install()
         miner.install()
@@ -79,6 +79,12 @@ if __name__ == "__main__":
                            (-25, 9, 1.68,(0,.11,1.255)), (165, 12, 2.05,(0,-.17,1.33)),
                            (-48, 10, 1.25,(-.115,.11,.175)), (28, 8, 1.25,(.12,.06,.77))],
                           res=(620,512), samples=5, cols=2, scale=1.6)
+        if "tailoring" in stages:
+            build.preview(ps, build.CACHE / "host_tailoring.jpg",
+                          [(5, -4, .53, (0,.076,1.675)), (52, 9, .82, (.015,.042,1.703)),
+                           (-16, 14, 1.30, (0,.105,1.32)), (13, 13, 1.33, (.0,.112,.18)),
+                           (-59, 7, 1.18, (-.50,.055,.925)), (45, -1, 1.56, (.36,.056,1.08))],
+                          res=(560,480), samples=7, cols=2, scale=1.6)
         if "preview" in stages:
             c = (0, 0, .98)
             build.preview(ps, build.CACHE / "host_hi.jpg", [(20, 6, 5.6, c), (90, 4, 5.6, c), (160, 10, 5.6, c), (-20, 4, 1.9, (0, 0, 1.68)), (28, 6, 2.6, (.05, 0, 1.35)), (200, 14, 2.6, (0, -.1, 1.4))],

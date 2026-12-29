@@ -99,7 +99,15 @@ def body_masks(o, n, w, cav):
 def dressed_relief(p, n, w):
     seam, stitch, teeth = miner.seams(p)
     woven = w["cloth"]+w["navy"]+w["strip"]
-    return (body_relief(p,n,w) + woven*(.00165*seam+.00095*stitch)
+    x,y,z = p.T
+    # Let the cloth simulation carry the long planes. Compressed drill
+    # buckles on the bias at the waistband, inner knee and ankle.
+    relax = (w["cloth"]+w["strip"])*(.67*U.creases(p))
+    gather = np.zeros(len(p), np.float32)
+    for h,slant,width in ((.185,-.12,.071),(.545,.38,.073),(.947,-.55,.066),(1.114,.40,.049)):
+        bias = z-h+slant*(np.abs(x)-.105)+y*.18+.019*nz.noise(p,.14,12)
+        gather += .0042*np.exp(-((z-h)/width)**2)*np.sin(134*bias+.65*np.sin(72*bias))
+    return (body_relief(p,n,w)-relax + woven*(.00165*seam+.00095*stitch+gather)
             + w["metal"]*teeth*.0011*np.cos(p[:,2]*951))
 
 
@@ -237,6 +245,16 @@ def head():
     p = Part("head", .00128, MATS_B)
     U.face(p, "skin", 19, peel)
     p.paint(lambda x: sm(.0, .012, (1.536 - x[:, 2]) + .010 * nz.fbm(x, .03, 3, seed=5)), "flesh")
+    # Lip pulled up by one mandible. Keep the tips clear of the lower
+    # lip even when the jaw bone closes during the run.
+    p.tube([(-.027,.096,1.633),(-.017,.103,1.636),(-.002,.108,1.637),
+            (.018,.104,1.636),(.027,.096,1.633)], [.004,.004,.004,.004,.003],
+           n=18,mat="gum",k=.002)
+    for j,x in enumerate((-.022,-.016,-.010,-.0035,.0035,.010,.016,.022)):
+        y = .109-20*x*x
+        h = (.005,.004,.0033,.005,.0052,.0042,.003,.0056)[j]
+        p.box((x,y,1.635-h),(.0031,.0032,h+.001),rot(6,(-1)**j*6,-x*2020),
+              rnd=.00155,mat="tooth",k=.0008,sharp=5)
     # What is left of the muscle over the bared jaw.
     for a, b, r in (((.066, .052, 1.682), (.052, .020, 1.606), .0062), ((.069, .040, 1.680), (.054, .008, 1.612), .0058), ((.060, .064, 1.680), (.050, .034, 1.604), .0046),
                     ((.056, .078, 1.676), (.034, .096, 1.634), .0032), ((.072, .024, 1.690), (.060, .000, 1.628), .0060), ((.071, .040, 1.735), (.070, .030, 1.690), .0070)):
@@ -336,9 +354,12 @@ def head_masks(o, n, w, cav):
     lip = np.exp(-((Z-1.637+.12*np.abs(X))/.005)**2-(X/.026)**4)*sm(.090,.109,Y)
     brow = np.exp(-((Z-1.733+9*(X+.037)**2)/.0038)**2-((X+.037)/.022)**4)*sm(.058,.087,Y)
     band = np.exp(-((Z-1.829+.23*X+.19*Y)/.0037)**2)
+    pupil = np.exp(-((n[:,0]-.28)/.16)**2-((n[:,2]-.16)/.51)**2)
+    sheen = sm(.17,.68,n[:,1]+n[:,0]*.35+n[:,2]*.22)
+    glow = w["amber"] + w["eye"]*(.085+sheen*(1-.90*pupil))
     return dict(band=band, socket=eye, brow=brow, lip=lip,
                 iris=sm(.0067,.0051,left_eye),pupil=sm(.0038,.0022,left_eye),
-                blood=b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .7), glow=w["amber"] + w["eye"], grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
+                blood=.87*b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .96), glow=glow, grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
                 flush=flush * keep, stubble=np.clip(1.45*stubble * keep,0,1))
 
 
