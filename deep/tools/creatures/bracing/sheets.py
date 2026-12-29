@@ -49,7 +49,7 @@ for version,title in [("plain","SPITTER     /     OIL LINE"),("prop_shoe","PROP 
         picture(part,"studio_2.5_40",x,162,1612,1074,2100)
         for i,yaw in enumerate([0,40,90,180]):
             picture(part,"studio_2.5_"+str(yaw),x+i*405,1324,397,410,2120)
-        picture(part,"yard_1.0_lit",x,1824,532,418,1080,1920,675)
+        picture(part,"yard_1.0_lit",x,1824,532,418,1080,1920,930)
         picture(part,"spit_0.88",x+540,1824,532,418,1420)
         picture(part,"burst",x+1080,1824,532,418,1400)
         for i,room in enumerate(["yard","timber","store"]):
