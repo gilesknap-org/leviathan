@@ -25,6 +25,11 @@ def replace(path, reference):
     original, source = read(reference)
     model, data = read(path)
     assert not model.get("animations")
+    assert len(model["meshes"]) == len(original["meshes"])
+    for material in model["materials"]:
+        assert "normalTexture" in material and "occlusionTexture" in material, material["name"]
+        assert "metallicRoughnessTexture" in material["pbrMetallicRoughness"]
+    assert sorted(i["name"] for i in model["images"]) == sorted(i["name"] for i in original["images"])
     assert [n["name"] for n in original["nodes"]] == [n["name"] for n in model["nodes"]]
     assert original["skins"][0]["joints"] == model["skins"][0]["joints"]
     for old, new in zip(original["nodes"], model["nodes"]):

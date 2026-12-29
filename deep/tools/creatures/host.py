@@ -103,6 +103,13 @@ if __name__ == "__main__":
         objs = {o.name: o for tag in sorted(set(ATLAS.values()))
                 for o in build.read_objects(build.CACHE / (tag + "_game.blend"))}
         assert objs.keys() == ATLAS.keys(), objs
+        # Library appends give the second atlas a suffixed duplicate of
+        # the node group the glTF exporter uses to find the AO socket.
+        import bpy
+        group = bpy.data.node_groups["glTF Material Output"]
+        for other in list(bpy.data.node_groups):
+            if other.name.startswith(group.name + "."):
+                other.user_remap(group)
         build.attach(objs, rig.build())
         print(build.tri_count(objs), sum(build.tri_count(objs).values()))
         build.save("host")
