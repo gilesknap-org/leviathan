@@ -1,0 +1,126 @@
+extends Node
+# Kettle on the third visit. Keep the actual residents in their own places.
+var folder: String
+var camera := Camera3D.new()
+var lamp: SpotLight3D
+var level: Level
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	folder = args[0]
+	DirAccess.make_dir_recursive_absolute(folder)
+	Settings.volatile = true
+	Settings.put(&"quality", 2)
+	Settings.put(&"resolution", 1.0)
+	Settings.put(&"vsync", false)
+	SaveFile.path = "user://portraits_only.json"
+	RenderingServer.render_loop_enabled = false
+	seed(180)
+	var chapter := args[1] if args.size() > 1 else "kettle"
+	var id := {"kettle": "kettle", "later": "l3_cisterns", "workings": "l2_workings"}[chapter] as String
+	Game.level_id = StringName(id)
+	Game.flags["kettle_scratch"] = true
+	Game.flags["saved_dobbs"] = true
+	Game.flags["saved_anselm"] = true
+	level = (load("res://levels/%s/%s.tscn" % [id, id]) as PackedScene).instantiate()
+	if chapter == "kettle":
+		level.set("chatter_stage", &"k3")
+	level.intro_cutscene = &""
+	get_tree().root.add_child(level)
+	get_tree().current_scene = level
+	if chapter == "kettle":
+		while not level.get("settled"):
+			await get_tree().process_frame
+	Quality.set_tier(Quality.HIGH, get_tree())
+	var player := level.player
+	player.invulnerable = true
+	player.set_control(false)
+	player.view.hands.hide()
+	player.view.lamp_on = false
+	level.hud.hide()
+	level.add_child(camera)
+	camera.fov = 48.0
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	lamp = player.view.lamp.duplicate() as SpotLight3D
+	camera.add_child(lamp)
+	lamp.spot_angle = 27.0
+	lamp.basis = Basis.IDENTITY
+	camera.make_current()
+	for layer: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		layer.hide()
+	for i in 45:
+		await get_tree().physics_frame
+		RenderingServer.force_draw(false, 1.0 / 60)
+	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " tier ", Quality.tier)
+	if chapter == "kettle":
+		for who: String in ["olwen", "kit", "lamb", "dobbs", "anselm", "tully"]:
+			if args.size() > 2 and who not in args:
+				continue
+			var actor := level.get_node("Play/" + who.capitalize()) as Survivor
+			actor.set_physics_process(false)
+			actor.set_process(false)
+			# Turn from the radio and the jukebox to a visitor, within each resident's turn arc.
+			if who in ["dobbs", "tully"]:
+				actor.rotate_y(deg_to_rad(-150 if who == "dobbs" else -142))
+			await _photo(who, actor.body, Vector3(1, 0, -0.12) if who == "dobbs" else -actor.global_basis.z)
+		for i in 2:
+			if args.size() > 2 and CoopSuit.WHO[i] not in args:
+				continue
+			var suit := CoopSuit.body(i)
+			var model := suit.model()
+			level.add_child(model)
+			model.position = Vector3(2.2, 0, 3.5)
+			suit.lit(false)
+			await _photo(CoopSuit.WHO[i], model, Vector3.FORWARD)
+			model.free()
+	elif chapter == "later":
+		await _photo("vance", level.get_node("Play/Vance"), Vector3(1.0, -0.02, -0.47))
+	else:
+		var model: Node3D = load("res://models/creatures/foreman.glb").instantiate()
+		level.add_child(model)
+		model.position = Vector3(1.55, -36, -13.4)
+		model.rotation.y = PI
+		await _photo("dunmore", model, Vector3.BACK)
+	level.queue_free()
+	await get_tree().process_frame
+
+func _photo(who: String, model: Node3D, front: Vector3) -> void:
+	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	for clips: AnimationPlayer in model.find_children("*", "AnimationPlayer", true, false):
+		if who == "dunmore":
+			clips.play(&"idle")
+		elif who in ["olwen", "kit", "lamb", "dobbs"] and clips.has_animation(&"listen"):
+			clips.play(&"listen", 0.0)
+		clips.seek(0.32, true)
+		clips.pause()
+	for i in 3:
+		await get_tree().physics_frame
+	var at := sk.global_position
+	if sk.find_bone("eye_l") >= 0:
+		at = sk.to_global((sk.get_bone_global_pose(sk.find_bone("eye_l")).origin + sk.get_bone_global_pose(sk.find_bone("eye_r")).origin) / 2)
+	elif who == "tully":
+		at = sk.to_global(sk.get_bone_global_pose(sk.find_bone("eye")).origin)
+	else:
+		var bone := sk.find_bone("miner_head" if who == "dunmore" else "head")
+		at = sk.to_global(sk.get_bone_global_pose(bone).origin) + Vector3.UP * 0.07
+	at.y -= 0.03
+	var view := (front + Vector3.UP * 0.04).normalized()
+	print("SUBJECT ", who, " ", at, " ", front)
+	for distance: int in [1, 2]:
+		camera.look_at_from_position(at + view * distance, at)
+		camera.reset_physics_interpolation()
+		# Steady value of PlayerView._light after adapting to the wall behind the subject.
+		var reach := PlayerView.LAMP_NEAR
+		var ray := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - view * reach, Layers.WORLD)
+		var wall := camera.get_world_3d().direct_space_state.intersect_ray(ray)
+		var near := camera.global_position.distance_to(wall.position) / reach if wall else 1.0
+		lamp.light_energy = 5.5 * lerpf(0.22, 1.0, near)
+		for on: bool in [false, true]:
+			lamp.visible = on
+			for t in 3:
+				await get_tree().process_frame
+				camera.make_current()
+			for i in 9:
+				RenderingServer.force_draw(false, 1.0 / 60)
+			var file := "%s_%d_%d.jpg" % [who, distance, int(on)]
+			get_tree().root.get_texture().get_image().save_jpg(folder.path_join(file), 0.97)
