@@ -46,6 +46,16 @@ Import as data, with mipmaps. R is soft skin, G is wet film, B is the solid mate
 over either hard or soft areas. Metal comes from ORM and suppresses soft shading. No alpha needed. Without a map the shader estimates
 these from colour, metal and roughness. Leave glass, cutouts and special shaders on their own materials.
 
+### Finishing the mask
+
+The second pass keeps the same files, channels, bone names and material names. There are no new inputs for the artist.
+The damage shader reads the same mask as the intact surface. Keep R high on soft tissue, B near zero on hard shell,
+near half on exposed fibres or bone and near one on fabric. Paint G only in wet creases and on exposed liquid.
+Keep the rest of the plate and the canvas dry. Use neutral, subdued diffuse colour on the underlying tissue.
+The shader adds weave, the wet thread under a puncture, fraying on cloth, chips on shell and scorch edges.
+Do not bake these into the colour map. Preserve the emissive footprint. Use a smooth falloff at the edge of the amber
+target and retain the existing colour and UV1 flow on cool targets. The shader shapes the highlight and pulse.
+
 ### Add a look in five steps
 
 1. Add a uniquely named row to `res://models/creatures/<id>.looks.json`. Omit `levels` to include all levels. Weight defaults to 1, zero means fixed placements only.
