@@ -35,6 +35,17 @@ def shell(g,p,f,a):
     return c, .43+.21*age-.21*edge+.09*pin, .015, None, h
 
 
+def packing(g,p,f,a):
+    edge=a["cav"].step(.53,.79)
+    flake=g.noise(p,.021,4,.64,seed=11)
+    age=g.noise(p,.109,4,.61,seed=9)
+    fret=g.noise(f,.004,2,seed=6)
+    c=g.mix((age+flake*.34).step(.40,.93),(.009,.008,.012),(.063,.018,.018))
+    c=g.mix(edge*(.38+.72*flake),c,(.36,.219,.112))
+    c=g.mix((age+flake*.41).step(.84,.94)*.31,c,(.145,.092,.081))
+    return c,.54+.12*age-.25*edge+.08*flake,0,None,.00044*fret+.00048*flake
+
+
 def calcite(g,p,f,a):
     lamina = g.noise(f,.004,3)
     wear = g.noise(p,.017,3)
@@ -175,7 +186,7 @@ def support(cage,at,geo,size):
 
 
 def project(at,ps,geo,size,channels):
-    look.LOOKS.update(chitin=shell,cloth=canvas,calcite=calcite,skin=drowned,
+    look.LOOKS.update(chitin=packing if at=="skitter" else shell,cloth=canvas,calcite=calcite,skin=drowned,
                       rubber=rubber,flesh=wet,amber=bladder)
     lo = bpy.data.objects["cage"]
     aux = support(lo,at,geo,size)
