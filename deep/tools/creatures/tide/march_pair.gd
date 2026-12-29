@@ -61,12 +61,14 @@ func run() -> void:
 		e.set_physics_process(false)
 		e.agent.avoidance_enabled = false
 	var began := Engine.get_physics_frames()
+	var mark_time := float(args[2]) if args.size() > 2 else 4.7
+	assert(mark_time > 0.0 and mark_time <= 7.7)
 	print("SHOT ", Engine.get_process_frames())
 	while true:
 		await get_tree().physics_frame
 		var t := (Engine.get_physics_frames() - began) / 60.0
 		_march(t, facing)
-		if t >= 4.70:
+		if t >= mark_time:
 			break
 	await get_tree().process_frame
 	await record_pair(args[1])
