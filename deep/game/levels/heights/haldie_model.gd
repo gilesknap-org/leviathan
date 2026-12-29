@@ -175,7 +175,8 @@ func _advance(delta: float) -> void:
 	var before := broken
 	broken = [0.0, 0.45, 1.0][him.phase - 1]
 	if before != broken:
-		(torso.get_child(0) as MeshInstance3D).set_instance_shader_parameter(&"damage", broken)
+		for part: Node3D in [torso, lids[1], jaw, drill]:
+			(part.get_child(0) as MeshInstance3D).set_instance_shader_parameter(&"damage", broken)
 	_t = _t + delta * _rate
 	var t := fposmod(_t, 1.0) if _held or _clip == &"idle" or _clip == &"dance" else minf(_t, 1.0)
 	var breath := sin(_clock * 2.1)

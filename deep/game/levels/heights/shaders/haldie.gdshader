@@ -3,6 +3,7 @@ shader_type spatial;
 
 // On the moving pieces UV holds roughness/metal, UV2 holds edge exposure/openness.
 // Paint and oil move with the pressings. Only the drum takes these two impacts.
+instance uniform float casting = 0.0;
 instance uniform float damage = 0.0;
 varying vec3 point;
 varying vec3 axis;
@@ -22,10 +23,16 @@ void vertex() {
 	point = VERTEX;
 	axis = NORMAL;
 	charred = 0.0;
-	if (damage > 0.0) {
+	if (damage > 0.0 && casting == 0.0) {
 		dent(VERTEX, NORMAL, charred, vec3(-0.77,0.63,-0.58), 0.27, 1.0);
 		dent(VERTEX, NORMAL, charred, vec3(0.91,1.46,-0.36), 0.29, step(0.8, damage));
 		dent(VERTEX, NORMAL, charred, vec3(-0.67,1.38,0.7), 0.36, damage);
+	} else if (damage > 0.0 && casting == 1.0) {
+		charred = (1.0 - smoothstep(0.05,0.38,distance(point,vec3(-0.195,0.19,-0.06)))) * (0.28 + 0.72*damage);
+	} else if (damage > 0.0 && casting == 2.0) {
+		dent(VERTEX, NORMAL, charred, vec3(-0.43,0.02,-0.9), 0.21, damage);
+	} else if (damage > 0.0 && casting == 3.0) {
+		charred = damage * (1.0 - smoothstep(0.1,0.72,point.y)) * (0.72+0.23*sin(point.x*9.0+point.z*4.0));
 	}
 }
 

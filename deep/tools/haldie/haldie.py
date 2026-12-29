@@ -8,7 +8,7 @@ from press import Press, paint, circle, rotate, polar, export, V, X, Y, Z
 butter = paint('ffca39', .32, 0, .38)
 cream = paint('fff2c4', .34, 0, .20)
 orange = paint('fa6917', .33, 0, .4)
-red = paint('da2621', .31, 0, .27)
+red = paint('da2621', .405, 0, .27)
 wine = paint('771b19', .44, 0, .18)
 rose = paint('ff6745', .32, 0, .24)
 ink = paint('201928', .45)
@@ -65,6 +65,28 @@ def barrel():
             rivet(p, polar(a+s*.046,y,.955+.022*sin((y-.2)*2.2)),polar(a+s*.046,0,1),.021,steel,8)
         p.lathe(iron, [(0,.295),(.06,.29),(.115,.245),(.14,.19)], (s*.895,1.35,0), 32, X*s)
         p.lathe(brass, [(.045,.285),(.05,.297),(.078,.297),(.09,.26)], (s*.895,1.35,0), 32, X*s)
+        # A seaside sunrise stamped above the cooling slots. All marks follow the drum.
+        def stripe(mat, lo, hi, y, h, curve=lambda t:0, radius=.981):
+            p.grid(mat,[-h*.5,h*.5],[lo+(hi-lo)*i/24 for i in range(25)],
+                   lambda dy,t:polar(s*1.42+t,y+dy+curve(t),radius),False)
+        for y in (.254,1.595):
+            stripe(wine,-.461,.458,y,.012,radius=.966 if y<1 else .967)
+            stripe(cream,-.461,.458,y+.021,.009,radius=.968 if y<1 else .969)
+        for i in range(3):
+            y = .393+i*.092
+            w = .246-i*.022
+            path = [s*1.42+w*t/10 for t in range(-10,11)]
+            p.grid(ink,[(y-.033,.974),(y+.034,.974)],path,lambda q,t:polar(t,*q),False)
+            p.grid(butter,[(-.01,.988),(.004,1.003),(.025,1.002),(.045,.973),(.052,.966)],path,
+                   lambda q,t:polar(t,y+q[0],q[1]-.025*((t-s*1.42)/w)**8),False,
+                   wear=lambda q,t:.58 if q[0]==.004 else .04)
+        for i in range(2):
+            stripe(iris,-.228,.228,.717+.044*i,.022,lambda t:.011*cos(t*48))
+        stripe(orange,-.131,.131,.782,.009,lambda t:sqrt(max(0,.131**2-t*t)))
+        for i in range(9):
+            a = pi*(i+.5)/9
+            p.grid(orange,[.15,.192+(i%2)*.015],[-.06,.06],
+                   lambda r,b:polar(s*1.42+r*cos(a+b),.778+r*sin(a+b),.98),False)
         # Rosy cheek discs with inset porcelain freckles.
         a = s*.817
         rot = rotate(-a)
@@ -170,7 +192,7 @@ def hatch():
     def heart(row, a):
         r,z = row
         return V((.421+sin(a)**3*r,.028+r*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16,z))
-    p.grid(red,[(.212,.067),(.216,.081),(.208,.092),(.175,.102),(.001,.109)],
+    p.grid(paint("bb271d",.53,0,.23),[(.212,.067),(.216,.081),(.208,.092),(.175,.102),(.001,.109)],
            circle(48),heart,flip=False,wear=lambda row,a: .8 if row[0]==.216 else .04)
     # Reinforcing cross on the inside face.
     for y in (-.31,.31):
@@ -185,23 +207,35 @@ def engine():
     core.lathe(brass,[(.092,0),(.094,.375),(.115,.397),(.148,.401),(.161,.39),(.161,.334),(.142,.316)],
                n=56,axis=Z)
     core.ball(hot,(0,0,.143),(.326,.34,.085),48,16)
+    # Insulated bridge and winding clamps. Keep the live disk clear.
+    core.plate(iron,(0,-.351,.189),(.58,.154,.043),.053,.012)
+    core.plate(void,(0,-.351,.208),(.43,.116,.028),.043,.008)
+    for a in circle(20):
+        if sin(a) > -.63:
+            core.plate(iron,(.371*cos(a),.371*sin(a),.151),(.032,.056,.035),.01,.004,rotate(a,Z),1)
+    for i in range(3):
+        core.pipe(steel,[(-.12,.369+i*.022,.169),(-.067,.385+i*.022,.175),(.055,.385+i*.022,.175),(.12,.369+i*.022,.169)],.009,6)
     for a in circle(10):
         rivet(core,(.367*cos(a),.367*sin(a),.16),Z,.02,steel,8)
     for s in (-1,1):
         core.pipe(red if s<0 else orange,[(s*x,y,z) for x,y,z in [(.22,.248,.144),(.276,.341,.148),
                           (.348,.366,.142),(.395,.309,.135),(.39,.005,.13)]],.019)
         # Empty fuse clips. Wiped porcelain on the left, old oil on the right.
-        core.plate(china if s<0 else paint('bb945d',.55),(s*.19,-.335,.182),(.127,.126,.066),.024,.009,corners=2)
-        core.lathe(brass,[(x,.046) for x in (-.041,.041)],(s*.19,-.334,.225),12,X)
+        core.plate(china if s<0 else paint('bb945d',.55),(s*.19,-.35,.231),(.139,.126,.066),.024,.009,corners=2)
+        core.lathe(iron,[(0,.042),(.012,.045),(.02,.031),(.02,0)],(s*.19,-.35,.261),12,Z)
         for side in (-1,1):
-            core.pipe(gold,[(s*.19,-.334+side*y,z) for y,z in [(.032,.22),(.044,.254),(.026,.292),(.051,.315)]],.012,8)
-        rivet(core,(s*.19,-.334,.267),Z,.017,iron)
+            # Each spring curls inwards, then opens back out at its free end.
+            core.grid(gold if s<0 else brass,[-.034,.034],
+                      [(.026,.273),(.047,.29),(.047,.327),(.032,.35),(.054,.37),
+                       (.062,.364),(.043,.35),(.057,.33),(.057,.284),(.028,.261),(.026,.273)],
+                      lambda x,q:V((s*.19+x,-.35+side*q[0],q[1])),False,side<0)
+        rivet(core,(s*.19,-.35,.282),Z,.017,steel)
     fan.lathe(iron,[(.208,.273),(.223,.307),(.241,.309),(.25,.294),(.25,.278),(.239,.269),(.208,.273)],n=48,axis=Z)
     for a in circle(5):
-        fan.pipe(brass,[(r*cos(a+b),r*sin(a+b),.238) for r,b in [(.04,0),(.145,.13),(.22,.28),(.281,.5)]],
-                 [.028,.017,.015,.023],8)
-    fan.lathe(steel,[(.213,0),(.215,.084),(.25,.085),(.271,.068),(.271,0)],n=24,axis=Z)
-    rivet(fan,(0,0,.27),Z,.053,gold,6)
+        fan.pipe(iron,[(r*cos(a+b),r*sin(a+b),.238) for r,b in [(.04,0),(.145,.13),(.22,.28),(.281,.5)]],
+                 [.026,.017,.013,.019],8)
+    fan.lathe(iron,[(.213,0),(.215,.084),(.25,.085),(.271,.068),(.271,0)],n=24,axis=Z)
+    rivet(fan,(0,0,.27),Z,.047,brass,6)
     return core,fan
 
 

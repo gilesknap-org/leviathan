@@ -20,5 +20,8 @@ func part(id: String, to: Node3D, at: Vector3, far := 0.0) -> Node3D:
 	m.mesh = pieces[id]
 	m.material_override = finish
 	m.visibility_range_end = far
+	var casting := ["h_body", "h_lid", "h_jaw", "h_drill"].find(id)
+	if casting > 0:
+		m.set_instance_shader_parameter(&"casting", float(casting))
 	joint.add_child(m)
 	return joint
