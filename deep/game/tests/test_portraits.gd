@@ -39,4 +39,26 @@ func run() -> Array[String]:
 					bad.append(who + " changed clip " + key)
 		model.free()
 		other.free()
+	for i in 2:
+		var suit := CoopSuit.body(i)
+		var actor := suit.model()
+		add_child(actor)
+		var who := CoopSuit.WHO[i]
+		var visor := actor.find_child(who + "_visor", true, false) as MeshInstance3D
+		var glass := visor.get_active_material(0) as ShaderMaterial
+		if not glass or not glass.get_shader_parameter(&"glass"):
+			bad.append("missing sealed visor " + who)
+		var lens := actor.find_child(who + "_lens", true, false) as MeshInstance3D
+		for on: bool in [true, false]:
+			suit.lit(on)
+			if suit.lamp.visible != on or (lens.material_override as StandardMaterial3D).emission_enabled != on:
+				bad.append(who + " lost the co-op lamp")
+		actor.free()
+	var robot := SurvivorBody.make(&"tully")
+	add_child(robot)
+	var body := robot.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var paint := body.get_active_material(0) as ShaderMaterial
+	if not paint or not paint.get_shader_parameter(&"glow") or paint.get_shader_parameter(&"energy") <= 0.0:
+		bad.append("Tully lost the camera eye")
+	robot.free()
 	return bad

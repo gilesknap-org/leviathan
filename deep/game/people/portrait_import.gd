@@ -29,6 +29,14 @@ func _post_import(scene: Node) -> Object:
 	return scene
 
 func _part(who: String, piece: String, atlas: String) -> String:
+	if who == "tully":
+		return "diving"
+	if who in ["marlow", "moss"]:
+		if piece.ends_with("_visor"):
+			return "visor"
+		if atlas == who:
+			return "wardrobe"
+		return "diving" if atlas == who + "_2" else ""
 	if atlas in [who + "_2", "vance_hands"]:
 		return "head" if piece.ends_with("_head") else "hands"
 	if atlas in [who, "vance_home"] or (piece.ends_with("_headgear") and atlas == who + "_3"):
@@ -48,10 +56,22 @@ func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMateri
 	var shader := "portrait" if part in ["hands", "head"] else part
 	if part in ["brows", "roots"]:
 		shader = "hair"
+	if part == "visor":
+		shader = "diving"
 	paint.shader = load("res://people/%s.gdshader" % shader)
 	if part == "brows":
 		paint.set_shader_parameter(&"brows", true)
 	paint.set_shader_parameter(&"pigment", base.albedo_texture)
+	if shader == "diving":
+		paint.set_shader_parameter(&"glass", part == "visor")
+		paint.set_shader_parameter(&"surface", base.roughness_texture)
+		if base.normal_enabled:
+			paint.set_shader_parameter(&"relief", base.normal_texture)
+		if base.emission_enabled:
+			paint.set_shader_parameter(&"glow", base.emission_texture)
+			paint.set_shader_parameter(&"bulb", base.emission)
+			paint.set_shader_parameter(&"energy", base.emission_energy_multiplier)
+		return paint
 	paint.set_shader_parameter(&"tint", base.albedo_color)
 	paint.set_shader_parameter(&"relief", base.normal_texture)
 	paint.set_shader_parameter(&"surface", base.roughness_texture)
