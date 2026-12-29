@@ -37,7 +37,7 @@ void fragment() {
 	vec3 gleam = vec3(0.0);
 	float close_up = 1.0 - smoothstep(3.0, 7.0, -VERTEX.z);
 	if (mapped && close_up > 0.0) {
-		vec3 detail = texture(anatomy, UV).rgb;
+		vec4 detail = texture(anatomy, UV);
 		if (detail.b > 0.90) {
 			vec2 ball = (detail.rg - 0.5) / 0.48;
 			float up = NORMAL.y;
@@ -59,6 +59,10 @@ void fragment() {
 				gleam = vec3(0.013,0.003,0.002) * close_up * max(NORMAL.y,0.0);
 			}
 		} else {
+			// Olwen alone carries this cheek mask in the alpha channel.
+			paint *= 1.0 + 0.025 * (1.0-detail.a);
+			vec3 up_axis = VIEW_MATRIX[1].xyz;
+			NORMAL = normalize(NORMAL - up_axis*dot(up_axis,NORMAL)*(1.0-detail.a)*0.62*close_up);
 			float flush = (detail.r-0.50)*close_up;
 			float lip = smoothstep(0.035,0.18,detail.b);
 			paint *= vec3(1.0) + flush * vec3(0.26,-0.10,-0.18);

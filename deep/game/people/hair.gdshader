@@ -6,21 +6,23 @@ uniform sampler2D surface : hint_default_white, filter_linear_mipmap_anisotropic
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float rough = 1.0;
+uniform bool brows = false;
 
 void fragment() {
-	vec4 hair = texture(pigment, UV);
+	vec4 hair = texture(pigment, UV, 0.85);
 	vec3 bump = texture(relief,UV).rgb;
 	vec3 orm = texture(surface, UV).rgb;
 	// The painter's atlas runs from the ends at V=0 to the roots at V=1.
 	// Stagger the break across each clump, keeping coverage at the scalp.
 	float fine = 1.0 - smoothstep(2.2, 5.5, -VERTEX.z);
 	float strand = sin(4153.0*UV.x + 7.0*UV.y) * 0.5 + sin(1862.0*UV.x+3.0*UV.y) * 0.5;
-	float edge = smoothstep(0.04,0.52,UV.y + strand * 0.235);
-	ALPHA = hair.a * mix(1.0, edge, fine);
+	strand *= 1.0 - smoothstep(0.00033,0.00086,fwidth(UV.x));
+	float edge = smoothstep(0.045,0.53,UV.y + strand * 0.16);
+	ALPHA = brows ? 0.36 : hair.a * mix(1.0, edge, fine);
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	to_lamp = normalize(vec3(0.16, -0.14, -0.05) - VERTEX);
 	dielectric = 0.025;
-	ALBEDO = hair.rgb * tint.rgb * (1.0 + 0.32 * strand * fine);
+	ALBEDO = hair.rgb * tint.rgb * (1.0 + 0.22 * strand * fine * (brows ? 0.0 : 1.0));
 	ROUGHNESS = clamp(orm.g*rough + 0.13,0.4,0.85);
 	NORMAL_MAP = bump;
 	AO = orm.r;

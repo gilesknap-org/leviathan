@@ -136,6 +136,16 @@ def head_map(who):
     distance, near = ndimage.distance_transform_edt(~good,return_indices=True)
     rim = (distance > 0)&(distance <= 8)
     image[rim] = image[near[0,rim],near[1,rim]]
+    if who == "olwen":
+        # A broad change of vertical normal across both raised cheeks turns
+        # into a dark shelf in raking light. Soften only that roll, not the jaw.
+        x,y,z = (coords-origin).transpose(2,0,1)
+        cheeks = np.exp(-((np.abs(x)-37)/32)**4-((y+29)/22)**4)
+        nose = .57*np.exp(-(x/20)**4-((y+28)/14)**4)
+        mask = np.maximum(cheeks,nose)*np.clip((38-z)/31,0,1)
+        mask *= good & (image[:,:,2]<.25)
+        mask[rim] = mask[near[0,rim],near[1,rim]]
+        image = np.dstack((image,1-.97*mask))
     out = ROOT / (who+"_detail.png")
     Image.fromarray(np.round(image.clip(0,1)*255).astype(np.uint8)).save(out)
     print(who, "eyes at", np.round(poles,2), "mm", out.stat().st_size, "bytes", flush=True)

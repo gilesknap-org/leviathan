@@ -11,6 +11,10 @@ func _post_import(scene: Node) -> Object:
 	var who := get_source_file().get_file().get_basename()
 	var materials := {}
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if who == "kit" and node.name.ends_with("_hair"):
+			# Shadow maps turn the subpixel strands into dots on the forehead.
+			# The head still casts its normal shadow.
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in node.mesh.get_surface_count():
 			var base := node.mesh.surface_get_material(i) as StandardMaterial3D
 			if not base:
@@ -29,6 +33,8 @@ func _part(who: String, piece: String, atlas: String) -> String:
 		return "head" if piece.ends_with("_head") else "hands"
 	if atlas in [who, "vance_home"] or (piece.ends_with("_headgear") and atlas == who + "_3"):
 		return "wardrobe"
+	if who == "kit" and piece.ends_with("_head") and atlas == who + "_3":
+		return "brows"
 	if who in ["olwen", "kit"] and atlas == who + "_4":
 		return "hair"
 	return ""
@@ -37,7 +43,11 @@ func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMateri
 	var paint := ShaderMaterial.new()
 	paint.resource_name = base.resource_name
 	var shader := "portrait" if part in ["hands", "head"] else part
+	if part == "brows":
+		shader = "hair"
 	paint.shader = load("res://people/%s.gdshader" % shader)
+	if part == "brows":
+		paint.set_shader_parameter(&"brows", true)
 	paint.set_shader_parameter(&"pigment", base.albedo_texture)
 	paint.set_shader_parameter(&"tint", base.albedo_color)
 	paint.set_shader_parameter(&"relief", base.normal_texture)
