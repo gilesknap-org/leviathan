@@ -1,4 +1,5 @@
 """Copy every rig and animation buffer verbatim. Replace only mesh primitives and their maps."""
+from pathlib import Path
 import io
 import json
 import struct
@@ -88,12 +89,18 @@ def write(cache, charts, images):
         key=im['name'].split('_')[-1]
         im['name']='dunmore_'+key
         out=io.BytesIO()
-        Image.fromarray(images[key]).save(out,format='JPEG',quality=95,subsampling=0)
+        image=Image.fromarray(images[key])
+        # The masks and roughness vary more slowly than pigment. Leave the
+        # original eight-texel chart padding around the high resolution colour.
+        cap={'normal':2048,'orm':2048,'emit':1024,'albedo':4096}[key]
+        if image.width>cap:
+            image=image.resize((cap,cap),Image.Resampling.BOX)
+        image.save(out,format='JPEG',quality=95,subsampling=0)
         im['bufferView']=chunk(out.getvalue())
     data.extend(bytes(-len(data)%4))
     d['buffers']=[dict(byteLength=len(data))]
     meta=json.dumps(d,separators=(',',':')).encode()
     meta+=b' '*(-len(meta)%4)
     out=struct.pack('<4sIII4s',b'glTF',2,28+len(meta)+len(data),len(meta),b'JSON')+meta+struct.pack('<I4s',len(data),b'BIN\0')+data
-    (cache/'game/models/creatures/foreman.glb').write_bytes(out)
+    (Path(__file__).resolve().parents[2]/'game/models/creatures/foreman.glb').write_bytes(out)
     print('Wrote',len(out),'bytes')

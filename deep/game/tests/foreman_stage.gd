@@ -13,7 +13,7 @@ var donor: PackedScene
 var mask := 0
 const MARK := Vector3(1.55,-35.96,-13.4)
 const WALL := Vector3(0,-35.96,-20.2)
-const PIT := Vector3(3.7,-35.96,-11.6)
+const PIT := Vector3(-1.8,-35.96,-9.9)
 
 func run() -> void:
 	await get_tree().process_frame

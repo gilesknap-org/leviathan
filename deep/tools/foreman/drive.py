@@ -35,6 +35,13 @@ def legs(s,side):
     p.box('ochre',mid+Y*.156+Z*.04,(.438,.108,.535),.036,R,
           lambda q: V((q.x*(1+.42*q.z),q.y-.87*q.x**2,q.z)),2)
     p.box('blue',mid+Y*.21+Z*.055,(.265,.046,.36),.021,R)
+    # A pale replacement strike plate on one thigh. Stamped nine in the shoe.
+    Rn=R@rot(X,pi/2)
+    plate=mid+Y*.249+Z*.058
+    p.box('ochre' if s<0 else 'yellow',plate,(.201,.222,.024),.01,Rn,corners=2)
+    nine=[(-.031,.006),(-.017,-.004),(.025,-.004),(.042,.018),(.042,.052),(.022,.073),(-.015,.073),(-.035,.056),(-.035,.008),(.012,-.071)]
+    for start,end in zip(nine,nine[1:]):
+        p.rod('ink',plate+Rn@V((*start,-.013)),plate+Rn@V((*end,-.013)),.011,6,.001)
     for j in [-1,1]:
         p.nut(mid+Y*.235+Z*.055+R@V((j*.095,0,.135)),Y,.019)
     jack(h+out*.175-Y*.025,k+out*.168+Y*.026,.063,T,S,'blue')
@@ -105,6 +112,8 @@ def arms(s,side):
         jack(b,c,.053,t,trim='ochre')
         p.bone(t)
         shaft(c,out,.052,.04,'iron',10)
+        p.rod('copper',b.lerp(c,.144),b.lerp(c,.181),.064,14)
+        p.rod('steel',b.lerp(c,.409),b.lerp(c,.436),.059,14)
         p.hose('rubber',[b,c*.48+b*.52+out*.065-Z*.084,c],.021,7,9)
         if key=='pb':
             p.bone((t,B,tuple(c),tuple(w)))
@@ -119,6 +128,12 @@ def drum():
         d=X*s
         p.box('ochre',(c+w)*.5+d*.213,(.063,.214,.78),.022,rot(X,.973),
               lambda q:V((q.x,q.y*(.87+2*q.z**2),q.z)))
+        mid=(c+w)*.5+d*.249
+        R=rot(X,.973)
+        p.box('blue',mid,(.024,.127,.53),.011,R)
+        p.box('yellow',mid,(.029,.072,.44),.012,R)
+        for j in [-1,1]:
+            p.nut(mid+d*.02+R@(Z*j*.192),d,.022)
         p.rod('iron',c+d*.152,c+d*.266,.125,20)
         p.nut(c+d*.266,d,.071,'steel')
     for mat,x in [('blue',.225),('ochre',.234)]:

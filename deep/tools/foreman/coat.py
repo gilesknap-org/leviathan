@@ -86,7 +86,7 @@ def portrait(u,v,grain,oil):
     c=mix(c,[104,56,44],.43*spot(.023+(1.674-z)*.43,1.654,.003,.024))
     beard=sm(1.664,1.631,z-.5*np.maximum(X-.037,0))*(1-spot(0,1.634,.024,.013))
     hair=sm(.07,.102,X)*sm(1.666,1.709,z)
-    stubble=np.maximum(.57*beard,hair)
+    stubble=np.maximum(.29*beard,hair)
     c=mix(c,[51,48,46],stubble*(.89+.4*grain))
     lips=spot(0,1.634-.003*(x/.034)**2,.03,.008)
     c=mix(c,[134,63,55],lips)
@@ -94,7 +94,28 @@ def portrait(u,v,grain,oil):
     c=mix(c,[41,40,36],.41*spot(.054,1.69,.018,.033)*sm(-.4,.31,oil+grain*.21))
     for i in range(3):
         c*=1-.18*spot(.017,1.751+.006*i+.002*np.sin(x*88+i),.038,.00096)[...,None]
-    return c*(1+.14*grain+.14*oil)[...,None]
+    # A greying moustache, clipped brows and crows' feet. The two sides differ.
+    a=sm(.006,.016,X)*sm(.064,.048,X)*sm(.006,.001,np.abs(z-1.733-.003*(x>0)-.005*np.cos((X-.036)*96)+.085*(X-.034)))
+    c=mix(c,[49,36,28],a*(.84+.35*grain+.32*oil))
+    beard=sm(1.66,1.636,z)*sm(1.582,1.61,z)*sm(.080,.053,X)
+    c=mix(c,[55,51,48],beard*(1-.8*lips)*(.39+.60*grain+.51*oil))
+    moustache=sm(.011,.004,abs(z-1.649+.013*(X/.04)**2))*sm(.044,.027,X)
+    fibres=.68*grain+.34*np.roll(grain,1,axis=0)+.14*np.roll(grain,2,axis=0)
+    c=mix(c,[65,53,43],moustache*(.72+.33*grain+.28*oil+.18*fibres))
+    c+=((grain+.37*fibres)*26*beard+fibres*21*moustache)[...,None]
+    c=mix(c,[43,39,39],.34*sm(.025,.069,X)*sm(1.64,1.72,z)*sm(-.25,.22,oil+grain*.29))
+    c=mix(c,[91,60,45],.39*spot(.024,1.693,.014,.014))
+    for i in range(3):
+        line=1.709+(.22*i-.29)*(X-.051)
+        c*=1-.29*spot(.06,line,.009,.00095)[...,None]
+    c*=1-.27*spot(.008,1.739,.0019,.013)[...,None]
+    c*=1-.29*sm(1.736,1.763,z)[...,None]
+    c=mix(c,[73,59,53],.59*spot(.077,1.704,.013,.053)*sm(-.35,.24,oil+grain*.7))
+    c=mix(c,[62,50,41],.51*spot(.049,1.741,.035,.008)*sm(-.37,.24,oil+grain*.41))
+    c=mix(c,[61,44,36],sm(1.735,1.761,z)*.51)
+    for i in [0,1]:
+        c*=1-.27*spot(.041,1.698+.003*i+9*(X-.038)**2,.019,.0014)[...,None]
+    return c*(1+.128*grain+.171*oil)[...,None]
 
 
 def make(cache,N):
@@ -144,8 +165,8 @@ def make(cache,N):
             relief=g*.058+b*.12
             r=r+o*.19+g*.095
             if mat in ('ochre','yellow','blue','iron','steel','ink'):
-                rust=sm(.36,.60,b+.66*edge+.27*o+.54*s)
-                chip=sm(.51,.69,b+.71*edge+.3*o+.7*s)
+                rust=sm(.42,.67,b+.60*edge+.27*o+.54*s)
+                chip=sm(.58,.75,b+.65*edge+.3*o+.7*s)
                 base=mix(base,[104,60,34],rust)
                 base=mix(base,mix(np.array([65,74,82]),[175,180,178],sm(-.28,.32,o+.65*g)),chip)
                 m=m+(.79-m)*chip
@@ -163,7 +184,7 @@ def make(cache,N):
             emission[:]=[104,91,74]
         if mat in ('honey','ember'):
             light=sm(-.48,.35,o+.6*b+.4*vv)
-            emission=mix(np.array([202,54,3]),[255,152,32],light)*(.51 if mat=='ember' else 1)
+            emission=mix(np.array([152,31,1]),[245,112,18],light)*(.23 if mat=='ember' else .91)
         dy,dx=np.gradient(relief)
         q=np.stack([-dx,dy,np.ones_like(dx)],-1)
         normal=q/np.linalg.norm(q,axis=2,keepdims=True)

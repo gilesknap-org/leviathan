@@ -76,6 +76,8 @@ def assemble():
     pairs(dest/'six_foreman.jpg','Six and fifteen metres','Player eye     /     Matched centre crops     /     3840 × 2160 High',rows,1,1320,923)
     rows=[(cut,'cut_'+t,s) for t,s in [('8.6','The turn'),('10.4','Headlamp'),('16.4','The last stride'),('18.1','Head down'),
                                        ('19.2','Back to work'),('20.7','Under the lamp'),('21.2','He looks away'),('22.4','Reverse angle')]]
+    rows[5:5]=[(cut,'cut_19.2','Detail    /    The operator',.415,(.5,.45)),
+                (cut,'cut_20.0','Detail    /    Collar extension',.45,(.5,.679))]
     pairs(dest/'cutscene_foreman.jpg','Somebody is still at work','cs_foreman     /     The original shot, lens and lighting     /     3840 × 2160 High',rows,1,1616,909)
     rows=[(final,k,n) for k,n in [('amber_6.0','Cutting floor'),('turn_45','Three-quarter'),('turn_90','Drum'),('turn_-90','Clamp'),
           ('turn_180','Radiator'),('open_180','Back core'),('open_90','Right socket'),('open_-90','Left socket'),
