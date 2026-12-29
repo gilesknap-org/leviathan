@@ -80,3 +80,29 @@ survivor records give the plain model. A standalone cutscene can call `EnemyMode
 For example `head__hair__crop` leaves with `head`. Split a sleeve guard at `arm_hook`. Use ordinary bone weights for a hidden left arm.
 Where practical bake an entire outfit down to the existing pieces. Costumes never supply the measurements in
 `enemies/body_sizes.json`. The reference and rig fixtures come from running `tests/creature_reference.gd` on the approved base meshes.
+
+## The people in conversation
+
+The cast uses the original Station Nine meshes, rigs, recordings and atlases. All additional maps come from this
+repository's own geometry and procedural painting. No new external sources or scans are required. See PEOPLE_RIG.md
+for the rest coordinates. Attach `res://people/portrait_import.gd` as the scene import script on the speaking models.
+It replaces materials once on the imported scene so that dialogue, a cutscene double and a network copy see the same
+paint. Keep the glTF material and piece names, UVs, eye bones, lashes and mouth shapes.
+
+From deep, with NumPy, SciPy and Pillow available, run
+
+```sh
+tools/run.sh python python3 tools/people/complexion_maps.py olwen kit
+tools/run.sh python python3 tools/people/tailoring.py olwen kit
+tools/run.sh import
+tools/run.sh test portraits lips
+```
+
+Each script accepts a list of model ids. Import the new PNGs first with mipmaps and high-quality VRAM compression,
+then reimport the affected GLBs after any changes to the import script. The input is the GLB exported by person.py.
+The linear `_detail` map follows the face's UVs, including the expression shapes. Red varies blood colour and green
+carries local relief, age marks and occlusion. Blue separates lips, tongue, enamel and the two corneas. On the eye
+islands red and green instead hold position across the eyeball. The iris colours come from heads.py and standins.py.
+If the eye tessellation changes, update the pole detection in complexion_maps.py. The `_tailoring` map records panel
+edges and stitches in red, yarn type in green and a garment mask in blue. The original normal and roughness maps
+still supply the cut and weave, the fingers and nails. The near-light response uses the lamp offset in PlayerView.

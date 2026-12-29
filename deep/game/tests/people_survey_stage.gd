@@ -4,10 +4,15 @@ var folder: String
 var camera := Camera3D.new()
 var lamp: SpotLight3D
 var level: Level
+var originals := ""
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	folder = args[0]
+	if args.size() > 2 and args[2].is_absolute_path():
+		originals = args[2]
+		args.remove_at(2)
+		DirAccess.make_dir_recursive_absolute(folder.path_join("before"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	Settings.volatile = true
 	Settings.put(&"quality", 2)
@@ -52,7 +57,12 @@ func run() -> void:
 		await get_tree().physics_frame
 		RenderingServer.force_draw(false, 1.0 / 60)
 	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " tier ", Quality.tier)
-	if chapter == "kettle":
+	if "line" in args:
+		await _line("olwen", &"ket_03")
+		await _line("kit", &"kit_03")
+	elif "cost" in args:
+		await _cost(originals)
+	elif chapter == "kettle":
 		for who: String in ["olwen", "kit", "lamb", "dobbs", "anselm", "tully"]:
 			if args.size() > 2 and who not in args:
 				continue
@@ -85,6 +95,10 @@ func run() -> void:
 	await get_tree().process_frame
 
 func _photo(who: String, model: Node3D, front: Vector3) -> void:
+	var lips := model.find_child("Lips", true, false) as Lips
+	var resting := lips._resting if lips else 0.0
+	if lips and originals:
+		lips._resting = 0.0
 	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 	for clips: AnimationPlayer in model.find_children("*", "AnimationPlayer", true, false):
 		if who == "dunmore":
@@ -95,6 +109,12 @@ func _photo(who: String, model: Node3D, front: Vector3) -> void:
 		clips.pause()
 	for i in 3:
 		await get_tree().physics_frame
+	var slots: Array = _compare(model, who, originals) if originals else []
+	var original_lids := PackedFloat32Array()
+	if lips and originals:
+		lips._resting = resting
+		for index in lips._blink:
+			original_lids.append(lips._eyelids.get_blend_shape_value(index))
 	var at := sk.global_position
 	if sk.find_bone("eye_l") >= 0:
 		at = sk.to_global((sk.get_bone_global_pose(sk.find_bone("eye_l")).origin + sk.get_bone_global_pose(sk.find_bone("eye_r")).origin) / 2)
@@ -120,7 +140,111 @@ func _photo(who: String, model: Node3D, front: Vector3) -> void:
 			for t in 3:
 				await get_tree().process_frame
 				camera.make_current()
-			for i in 9:
-				RenderingServer.force_draw(false, 1.0 / 60)
 			var file := "%s_%d_%d.jpg" % [who, distance, int(on)]
-			get_tree().root.get_texture().get_image().save_jpg(folder.path_join(file), 0.97)
+			for before in ([true, false] if originals else [false]):
+				_switch(slots, before)
+				if lips and originals:
+					for i in original_lids.size():
+						lips._eyelids.set_blend_shape_value(lips._blink[i], original_lids[i])
+					if not before:
+						lips._over()
+				for i in 12:
+					RenderingServer.force_draw(false, 1.0 / 60)
+				var target := folder.path_join("before") if before else folder
+				get_viewport().get_texture().get_image().save_jpg(target.path_join(file), 0.97)
+
+# Same instant of firelight and steam, with the original and relaxed eyelids respectively.
+func _compare(figure: Node3D, who: String, old: String) -> Array[Array]:
+	var slots: Array[Array] = []
+	var prior := (load(old.path_join(who + ".scn")) as PackedScene).instantiate()
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		var source := prior.find_child(mesh.name, true, false) as MeshInstance3D
+		if not source or mesh.material_override:
+			continue
+		for j in mesh.mesh.get_surface_count():
+			if mesh.mesh.surface_get_material(j) is ShaderMaterial:
+				var original := source.mesh.surface_get_material(j)
+				assert(original is StandardMaterial3D)
+				slots.append([mesh, j, original])
+	prior.free()
+	return slots
+
+func _switch(slots: Array, before: bool) -> void:
+	for row in slots:
+		row[0].set_surface_override_material(row[1], row[2] if before else null)
+
+# Measure material cost in interleaved blocks on exactly the same frozen scene.
+# Pass a directory of the original Godot imports, <who>.scn, as the last argument.
+func _cost(old: String) -> void:
+	var slots: Array[Array] = []
+	var port := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(port, true)
+	var names := ["olwen", "kit", "lamb", "dobbs", "anselm", "tully", "marlow", "moss"]
+	for i in names.size():
+		var who: String = names[i]
+		var figure: Node3D
+		if i < 6:
+			var person := level.get_node("Play/" + who.capitalize()) as Survivor
+			person.set_process(false)
+			figure = person.body
+			if not person.seated:
+				figure.play(&"listen")
+				figure.settle()
+		else:
+			figure = CoopSuit.body(i-6).model()
+			level.add_child(figure)
+		figure.global_rotation = Vector3.ZERO
+		figure.global_position = Vector3(4.8 + (float(i)-3.5)*0.71, 0.0, 4.8)
+		slots.append_array(_compare(figure, who, old))
+		figure.reset_physics_interpolation()
+	print("MATERIALS ", slots.size())
+	lamp.visible = true
+	lamp.light_energy = 3.8
+	for close in ["group", "face"]:
+		var at := Vector3(4.8,1.38,4.8) if close == "group" else Vector3(2.315,1.55,4.62)
+		camera.look_at_from_position(at + Vector3.FORWARD * (4.1 if close == "group" else 1.0),at)
+		for t in 4:
+			await get_tree().process_frame
+		for block in 16:
+			var before := block % 4 in [0,3]
+			_switch(slots, before)
+			for i in 8:
+				RenderingServer.force_draw(false, 1.0 / 60)
+			if block == 1:
+				get_viewport().get_texture().get_image().save_jpg(folder.path_join(close + ".jpg"), 0.94)
+			var gpu := PackedFloat32Array()
+			var cpu := PackedFloat32Array()
+			for i in 18:
+				RenderingServer.force_draw(false, 1.0 / 60)
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
+				cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(port) + RenderingServer.get_frame_setup_time_cpu())
+			gpu.sort()
+			cpu.sort()
+			print("COST ", close, " ", block, " ", "old" if before else "new", " ", gpu[9], " ", cpu[9], " ", gpu[16])
+
+func _line(who: String, line: StringName) -> void:
+	var person := level.get_node("Play/" + who.capitalize()) as Survivor
+	person.set_process(false)
+	person.body.play(&"talk_a")
+	person.body.settle()
+	var sk: Skeleton3D = person.body.find_children("*", "Skeleton3D", true, false)[0]
+	var lips := person.body.find_child("Lips", true, false) as Lips
+	var face: MeshInstance3D = person.body.find_child(who + "_head", true, false)
+	var mouth := face.find_blend_shape_by_name(&"mouth_open")
+	lamp.visible = true
+	lamp.light_energy = 2.65
+	Story.line_started.emit(line)
+	# Two seconds at 60 fps. Centre on the speaking actor, without changing pose.
+	var index := 0
+	for frame in 120:
+		await get_tree().process_frame
+		var at := sk.to_global((sk.get_bone_global_pose(sk.find_bone("eye_l")).origin + sk.get_bone_global_pose(sk.find_bone("eye_r")).origin) * 0.5)
+		at.y -= 0.04
+		camera.look_at_from_position(at - person.global_basis.z*0.88, at)
+		if frame % 15 == 6:
+			for i in 9:
+				RenderingServer.force_draw(false, 1.0/60)
+			var file := "%s_%02d.jpg" % [line,index]
+			get_viewport().get_texture().get_image().save_jpg(folder.path_join(file), 0.97)
+			print("LINE ", line," ",frame, " ",lips._clock, " ",face.get_blend_shape_value(mouth))
+			index += 1

@@ -1,6 +1,12 @@
 @tool
 extends EditorScenePostImport
 # Apply to the shared model once, including actors instantiated directly by a cutscene.
+const IRIS := {
+	"olwen": Vector3(0.090, 0.070, 0.034), "kit": Vector3(0.070, 0.045, 0.024),
+	"lamb": Vector3(0.075, 0.105, 0.125), "dobbs": Vector3(0.052, 0.036, 0.022),
+	"anselm": Vector3(0.060, 0.085, 0.060), "vance": Vector3(0.065, 0.048, 0.026),
+}
+
 func _post_import(scene: Node) -> Object:
 	var who := get_source_file().get_file().get_basename()
 	var materials := {}
@@ -9,18 +15,42 @@ func _post_import(scene: Node) -> Object:
 			var base := node.mesh.surface_get_material(i) as StandardMaterial3D
 			if not base:
 				continue
-			var cloth := base.resource_name in [who, "vance_home"] or (node.name.ends_with("_headgear") and base.resource_name == who + "_3")
-			if not cloth and base.resource_name not in [who + "_2", "vance_hands"]:
+			var kind := _part(who, node.name, base.resource_name)
+			if kind.is_empty():
 				continue
-			if not materials.has([base, cloth]):
-				var paint := ShaderMaterial.new()
-				paint.resource_name = base.resource_name
-				paint.shader = load("res://people/wardrobe.gdshader" if cloth else "res://people/portrait.gdshader")
-				paint.set_shader_parameter(&"pigment", base.albedo_texture)
-				paint.set_shader_parameter(&"tint", base.albedo_color)
-				paint.set_shader_parameter(&"relief", base.normal_texture)
-				paint.set_shader_parameter(&"surface", base.roughness_texture)
-				paint.set_shader_parameter(&"rough", base.roughness)
-				materials[[base, cloth]] = paint
-			node.mesh.surface_set_material(i, materials[[base, cloth]])
+			var key := [base, kind]
+			if not materials.has(key):
+				materials[key] = _paint(who, kind, base)
+			node.mesh.surface_set_material(i, materials[key])
 	return scene
+
+func _part(who: String, piece: String, atlas: String) -> String:
+	if atlas in [who + "_2", "vance_hands"]:
+		return "head" if piece.ends_with("_head") else "hands"
+	if atlas in [who, "vance_home"] or (piece.ends_with("_headgear") and atlas == who + "_3"):
+		return "wardrobe"
+	if who in ["olwen", "kit"] and atlas == who + "_4":
+		return "hair"
+	return ""
+
+func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.resource_name = base.resource_name
+	var shader := "portrait" if part in ["hands", "head"] else part
+	paint.shader = load("res://people/%s.gdshader" % shader)
+	paint.set_shader_parameter(&"pigment", base.albedo_texture)
+	paint.set_shader_parameter(&"tint", base.albedo_color)
+	paint.set_shader_parameter(&"relief", base.normal_texture)
+	paint.set_shader_parameter(&"surface", base.roughness_texture)
+	paint.set_shader_parameter(&"rough", base.roughness)
+	if who in ["olwen", "kit"]:
+		if part == "wardrobe" and base.resource_name == who:
+			paint.set_shader_parameter(&"tailoring", load("res://models/people/%s_tailoring.png" % who))
+			paint.set_shader_parameter(&"tailored", true)
+		if part == "head":
+			paint.set_shader_parameter(&"anatomy", load("res://models/people/%s_detail.png" % who))
+			paint.set_shader_parameter(&"iris", IRIS[who])
+			paint.set_shader_parameter(&"mapped", true)
+		if part == "hands":
+			paint.set_shader_parameter(&"hands", true)
+	return paint
