@@ -202,6 +202,8 @@ func _impact(e: Enemy, point: Vector3, cause: StringName) -> Hit:
 	var found := e.get_world_3d().direct_space_state.intersect_ray(ray)
 	var hit := Hit.make(22, cause, null, found.position if found else point, dir, 3.0)
 	if found and found.collider is Hitbox:
+		if kind == "impacts":
+			return hit.scaled(found.collider.multiplier, found.collider.part)
 		hit.part = found.collider.part
 	return hit
 

@@ -846,7 +846,8 @@ func _bleed(hit: Hit) -> void:
 	# A hitbox gives the part rather than a texture coordinate. Use the covered
 	# body pieces for workwear and the plates for pale shell fragments.
 	var finish := &"flesh"
-	if not hit.weak:
+	# A skitter's head has a damage bonus but still wears a hard cap.
+	if not hit.weak or (id == &"skitter" and hit.part == &"head"):
 		if id == &"host" and hit.part in [&"body", &"leg_l", &"leg_r", &"arm_r"]:
 			finish = &"lint"
 		elif id in [&"skitter", &"spitter", &"warden", &"stalker"] or hit.part in [&"armour", &"arm_l"]:
