@@ -68,15 +68,24 @@ def trunk():
             y = -.231+.104*j
             tube([(s*.209,y,.733),(s*.275,y-.009,.826),(s*.295,y-.016,.89)],
                  [(.012,.006),(.035,.016),(.011,.006)],"salt",K.rib_weights,8,8,Y,group=CHALK)
-    for j in range(3):
-        y=.5-j*.105
+    for j in range(2):
+        y=.5-j*.115
         tube([(0,y+.102,.764),(0,y,.858),(0,y-.1,.945),(0,y-.125,.98+.039*j)],
-             [(.028,.031),(.08,.056),(.049,.027),(.002,.002)],"plate",K.body_weights,9,14,X,keel=.14)
+             [(.028,.031),(.05,.043),(.03,.016),(.002,.002)],"plate",K.body_weights,9,14,X,keel=.14)
+
+
+def funnel(points,radii,material,weight,rows,sides,density):
+    # A fixed axis lets the lip turn back into a hollow bore without twisting the chart.
+    c = mesh.spline(points,rows)
+    r = mesh.spline(np.array(radii).reshape(len(radii),-1),rows)
+    a = np.linspace(0,2*np.pi,sides+1)[None,:]
+    q = np.stack([r[:,0,None]*np.cos(a),r[:,0,None]*0*a,-r[:,-1,None]*np.sin(a)],2)
+    surface(c[:,None]+q,material,weight,density=density)
 
 
 def face():
     # The brow, cheek and siphon all aim down the same line.
-    tube([(0,.416,.72),(0,.57,.715),(0,.689,.702),(0,.754,.675),(0,.788,.656),
+    funnel([(0,.416,.72),(0,.57,.715),(0,.689,.702),(0,.754,.675),(0,.788,.656),
           (0,.775,.656),(0,.736,.656),(0,.67,.656)],
          [(.116,.11),(.145,.113),(.121,.087),(.092,.073),(.078,.069),(.062,.049),(.045,.041),(.022,.02)],
          "mouth",K.head_weights,21,24,density=1.45)
@@ -84,24 +93,26 @@ def face():
     for j in [-1,0,1]:
         tube([(j*.071,.681,.604),(j*.099,.653,.506),(j*.075,.548,.43),(j*.059,.429,.504)],
              [.009,.017,.011,.002],"cord",K.head_weights,11,8,Y)
-    tube([(0,.438,.774),(0,.548,.787),(0,.665,.766),(0,.726,.772),(0,.776,.739)],
-         [(.07,.03),(.137,.068),(.129,.057),(.102,.036),(.019,.008)],
+    tube([(0,.438,.774),(0,.548,.787),(0,.665,.766),(0,.726,.772),(0,.779,.756)],
+         [(.07,.03),(.137,.068),(.129,.057),(.102,.036),(.023,.009)],
          "brow",K.head_weights,12,20,X,keel=.09,density=1.6)
     for s,side in K.SIDES:
         tube([(s*.056,.751,.753),(s*.101,.67,.767),(s*.134,.577,.794),(s*.171,.466,.855),(s*.195,.414,.906)],
-             [(.009,.011),(.035,.025),(.059,.033),(.036,.017),(.001,.001)],
+             [(.009,.011),(.035,.025),(.047,.027),(.036,.017),(.001,.001)],
              "plate","head",15,12,Z,keel=.28,density=1.5)
         tube([(s*.083,.707,.706),(s*.128,.615,.722),(s*.191,.506,.76)],
              [.018,.033,.001],"plate","head",8,10,Z,flat=.63)
-        for x,y,z,r in [(.049,.772,.752,.021),(.085,.743,.749,.014),(.027,.782,.734,.009),(.073,.76,.723,.008)]:
+        for x,y,z,r in [(.049,.772,.744,.016),(.085,.743,.749,.011),(.027,.782,.727,.007),(.073,.76,.72,.007)]:
             bulb((s*x,y-.006,z),(r*1.4,r*1.05,r*1.4),"socket","head",6,10,density=1.45)
             bulb((s*x,y+.004,z+.002),(r,r*.87,r),"eye","head",7,10,density=2.)
         # Opposing serrated mandibles with a raised cutting edge and a gum channel.
         jaw = "jaw_"+side
         tube([(s*.08,.625,.665),(s*.109,.69,.661),(s*.143,.791,.666),(s*.136,.883,.649),
               (s*.099,.957,.621),(s*.018,1.004,.61)],
-             [(.024,.016),(.063,.043),(.065,.035),(.053,.027),(.026,.016),(.001,.001)],
+             [(.024,.016),(.06,.042),(.052,.032),(.039,.022),(.02,.012),(.001,.001)],
              "jaw",jaw,19,15,Z,keel=.15,density=1.7)
+        tube([(s*.082,.64,.674),(s*.138,.711,.69),(s*.162,.79,.693),(s*.146,.874,.664),(s*.133,.895,.654)],
+             [.014,.034,.029,.015,.001],"shell",jaw,11,12,Y,flat=.53,keel=.23,density=1.5)
         tube([(s*.10,.676,.649),(s*.118,.799,.675),(s*.117,.865,.65),(s*.078,.953,.619)],
              [.016,.023,.024,.003],"gum",jaw,10,9,Z,flat=.48,density=1.45)
         for j in range(6):
@@ -113,7 +124,7 @@ def face():
                  [.013,.011,.00055],"tooth",jaw,6,7,Y,density=1.45)
         tube([(s*.068,.53,.594),(s*.121,.595,.619),(s*.139,.674,.65)],
              [.023,.033,.013],"gum",K.head_weights,8,10)
-    tube([(0,.635,.655),(0,.719,.655),(0,.777,.653),(0,.805,.652),(0,.827,.652),
+    funnel([(0,.635,.655),(0,.719,.655),(0,.777,.653),(0,.805,.652),(0,.827,.652),
           (0,.829,.652),(0,.82,.652),(0,.786,.652)],
          [.037,.033,.024,.028,.034,.026,.018,.006],"nozzle","nozzle",18,18,density=1.65)
     for j in range(9):
@@ -130,7 +141,7 @@ def legs(s,side):
     sh,el,wr,hip,knee,ank = [M.M(p,s) for p in (M.SHOULDER,M.ELBOW,M.WRIST,M.HIP,M.KNEE,M.ANKLE)]
     tube([(.08*s,.176,.775),sh,(.348*s,.222,.705),el,(.432*s,.174,.443)],
          [.118,.146,.117,.078,.038],"muscle",K.body_weights,16,15,Z,grain=.057)
-    tube(P((.083,.258,.852),(.216,.371,.814),(.319,.319,.753),(.406,.228,.577),(.415,.185,.475)),
+    tube(P((.083,.258,.852),(.216,.351,.814),(.303,.297,.753),(.406,.228,.577),(.415,.185,.475)),
          [.029,.051,.042,.024,.009],"cord",K.body_weights,12,9,Z)
     tube(P((.103,.066,.862),(.24,.16,.899),(.354,.205,.792),(.404,.16,.644)),
          [.029,.063,.049,.009],"cord",K.body_weights,10,8,Y)
@@ -170,16 +181,20 @@ def legs(s,side):
             toe = [digit(.014,.047*j,base-.05),digit(.021,.057*j,base),
                    digit(.098,.083*j,base+.067*k),digit(.142,.104*j,base+.147*k),
                    digit(.167,.131*j,base+far*k)]
-            tube(toe,k*np.array([.018,.039,.029,.017,.001]),"talon",foot,12,10,pivot[:3,0],flat=.76,keel=.21)
+            tube(toe,k*np.array([.014,.033,.025,.013,.001]),"talon",foot,12,10,pivot[:3,0],flat=.76,keel=.21)
     # A high loaded shoulder with two overlapping lips and one lower, worn wing.
     for j in range(2 if s>0 else 1):
-        h = .17 if s>0 else .088
-        pts = P((.117,.33,.824),(.252,.285,.88),(.339,.245,.935),(.398,.171,.963+h*.57),(.422,.065,.947+h))
+        h = .185 if s>0 else .038
+        pts = P((.117,.33,.824),(.252,.285,.88),(.339,.245,.935),(.424,.214,.959+h*.57),(.431,.192,.935+h))
         pts += j*V(.061*s,.015,-.111)
         tube(pts, np.array([[.032,.047],[.103,.137],[.092,.13],[.043,.078],[.003,.008]])*(1-.24*j),
-             "mantle",K.body_weights,16,18,Z,group=LEAF,keel=.22,grain=.062,density=1.23)
-    tube(P((.245,.391,.799),(.325,.364,.76),(.381,.274,.698),(.448,.183,.551)),
-         [(.025,.021),(.086,.059),(.093,.06),(.011,.003)],"shell",K.body_weights,12,14,Y,keel=.17)
+             "mantle",K.body_weights,16,18,Z,group=LEAF,keel=.46,grain=.087,density=1.23)
+        # Splintered outer margin sweeps forward over the load face.
+        lip = pts + P((.01,.008,.019),(.006,.105,.035),(.006,.088,.053),(.018,.036,.012),(.016,.01,.006))
+        tube(lip,[(.006,.01),(.019,.037),(.026,.033),(.016,.026),(.001,.001)],
+             "rim",K.body_weights,17,12,Z,group=LEAF,keel=.24,grain=.09,density=1.48)
+    tube(P((.245,.35,.799),(.325,.324,.76),(.381,.257,.698),(.448,.183,.551)),
+         [(.025,.021),(.086,.059),(.093,.06),(.011,.003)],"shell",K.body_weights,12,14,Y,keel=.17,group=LEAF)
     tube(P((.313,.398,.785),(.374,.364,.762),(.413,.305,.706),(.43,.241,.66)),
          [.004,.013,.017,.001],"salt",K.body_weights,12,9,Y,group=CHALK)
 
@@ -188,16 +203,16 @@ def brace(s,side,lower):
     # Swing a 170 mm timber round a vertical axis, and grow the lip out of its impression.
     # A shallow return folds under the edge. The twin rolled ends turn down 35 mm.
     bone = "forearm_"+side if lower else K.body_weights
-    base = V(.453*s,.326,.361) if lower else V(.333*s,.365,.865)
+    base = V(.466*s,.293,.341) if lower else V(.319*s,.357,.865)
     d = unit(V(.59*s,1,0))
     across = unit(V(1,-.59*s,0))
-    h = .113 if lower else .144 if s>0 else .12
+    h = .095 if lower else .132 if s>0 else .106
     def at(u,v,r=.17):
-        angle = u*(.788 if lower else .992)*(.98-.19*v*v)
+        angle = u*(.62 if lower else .797)*(1-.24*v*v+.044*np.sin(5*v+2*s*u))
         shell = base+(.17-r*np.cos(angle))[...,None]*d+(r*np.sin(angle))[...,None]*across
-        shell[...,2] += h*v-.035*u**4-.025*s*u+.006*np.cos(4*u+v)
-        shell[...,0] -= s*(.008 if lower else .047)*v
-        shell[...,1] -= (.054 if lower else .019)*v
+        shell[...,2] += h*v-.019*u**4-.017*s*u+.01*np.cos(4*u+v)+.011*np.sin(7*u+s*v)
+        shell[...,0] -= s*(.008 if lower else .025)*v
+        shell[...,1] -= (.041 if lower else -.024)*v
         return shell
     u,v = np.meshgrid(np.linspace(-1,1,21),np.linspace(-1,1,13))
     surface(at(u,v),"pad",bone,SHOE,1.43,False,True)
@@ -206,7 +221,7 @@ def brace(s,side,lower):
     for j in [-1,1]:
         t = np.linspace(-1,1,9)
         p = at(j*np.ones_like(t),t)
-        p = np.vstack([p[0]+.015*d-.035*Z,p[0]+.028*d-.012*Z,p])
+        p = np.vstack([p[0]-.011*d-.035*Z,p[0]+.01*d-.012*Z,p])
         tube(p,[.001,.015,.024,.021,.018,.026,.009],"hook",bone,16,10,d,group=SHOE,keel=.21)
         tube(at(t,j*np.ones_like(t)),[.017,.026,.021,.026,.013],"edge",bone,13,10,d,group=SHOE)
     for i,(x,y,l) in enumerate([(-.58,-.67,.86),(-.5,-.57,.35),(.32,-.31,.94),(.41,-.14,.58)]):
@@ -222,6 +237,22 @@ def main():
         legs(s,side)
         brace(s,side,True)
         brace(s,side,False)
+    # Compress the soft folds where the prop bears. Keep the relaxed outer
+    # sleeve on the ordinary animal, and seat both costume meshes on this core.
+    for p in mesh.patches:
+        if p["group"]!=BODY or p["finish"] not in ("muscle","cord","shell"):
+            continue
+        q = p["points"]
+        x,y,z = q.transpose(2,0,1)
+        from lib.noise import smooth
+        reach = smooth(.19,.286,abs(x))*smooth(.06,.17,y)
+        load = smooth(.5,.424,z)*smooth(.145,.211,z)
+        shoulder = smooth(.58,.707,z)*smooth(1.06,.944,z)
+        depth = np.maximum(0,y-.248+.44*(z-.341))*load + np.maximum(0,y-.303)*shoulder
+        q[:,:,1] -= depth*reach*.88
+        dv,du = np.gradient(q,axis=(0,1))
+        du[:,0] = du[:,-1] = q[:,1]-q[:,-2]
+        p["normals"] = mesh.normal(np.cross(du,dv))
     doc,_ = read(S/"spitter.glb")
     names = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
     for p in mesh.patches:

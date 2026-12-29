@@ -94,8 +94,11 @@ def run():
     labels = np.array([a["nodes"][i]["name"] for i in a["skins"][0]["joints"]])
     dominant = labels[skin[2][np.arange(len(skin[2])),skin[3].argmax(axis=1)]]
     masks = {name:skin[4]==name for name in np.unique(skin[4])}
-    masks.update({name:(dominant==name)&(skin[4]=="body") for name in np.unique(dominant)})
+    masks.update({"joint "+name:(dominant==name)&(skin[4]=="body") for name in np.unique(dominant)})
     worst = {}
+    exterior = {}
+    directions = np.array(list(np.ndindex(3,3,3)),float)-1
+    directions = directions[np.any(directions,axis=1)]
     for frame,bones in poses(a):
         before,after = pose(donor,bones),pose(skin,bones)
         tree = BVHTree.FromPolygons(before.tolist(),donor[1].tolist(),all_triangles=True)
@@ -105,6 +108,15 @@ def run():
                 k = np.argmax(d*mask)
                 if d[k]>worst.get(name,(0,))[0]:
                     worst[name] = round(d[k],2),frame,np.round(skin[0][k]*[1,1,-1],4)
+        # Reject buried overlaps. A point with a clear ray through the old
+        # assembly in any sampled direction is a candidate exterior change.
+        for group in ("body","sac","mantle","body__brace__timber","body__deposit__chalk","joint head"):
+            limit = max(45,exterior.get(group,(0,))[0])
+            ids = np.where(masks[group]&(d>limit))[0]
+            for i in ids[np.argsort(-d[ids])]:
+                if any(tree.ray_cast(after[i],v)[0] is None for v in directions):
+                    exterior[group] = round(d[i],2),frame,np.round(skin[0][i]*[1,1,-1],4)
+                    break
         if frame=="bind":
             print("New to old bind distances in mm, by mesh and dominant bone",flush=True)
             for name,row in worst.items():
@@ -116,6 +128,7 @@ def run():
                 reverse = np.array([tree.find_nearest(v)[3] for v in before])*1000
                 print("Excluding",omit,"new to old, old to new p50 p95 p99 max mm",
                       np.percentile(d[include],[50,95,99,100]),np.percentile(reverse,[50,95,99,100]),flush=True)
+    print("Exposed above 45 mm",exterior)
     print("Peaks in mm, bind and sampled animation, rest x/z/y")
     for name,row in worst.items():
         print(name,*row)

@@ -29,14 +29,14 @@ def amber(x,y,z,big,mid,fine):
     t = (z-1.103)/.297
     theta = np.arctan2((y+.109)/.339,(x-.008)/.291)
     shade = np.zeros_like(t)
-    for origin,depth,w,h,tilt in [(1.3,.31,.31,.235,.65),(-.26,.11,.27,.18,-.81),
+    for origin,depth,w,h,tilt in [(1.35,.42,.4,.34,.65),(-.21,.24,.32,.28,-.81),
                                   (-1.8,.29,.42,.19,-.4),(2.84,.17,.215,.17,.28)]:
         a,b = sin(theta-origin),t-depth
         i,j = (a*cos(tilt)+b*sin(tilt))/w, (b*cos(tilt)-a*sin(tilt))/h
         d = hypot(i,j)
-        arc = exp(-((d-.69)/.29)**2)*ramp(.45,-.3,i+.35*j)
-        yolk = exp(-((i+.41)/.58)**2-((j-.32)/.53)**2)
-        shade += (.68*arc+.82*yolk)*ramp(.5,.9,cos(theta-origin))
+        arc = exp(-((d-.69)/.18)**2)*ramp(.45,-.3,i+.35*j)
+        yolk = exp(-((i+.41)/.43)**2-((j-.32)/.4)**2)
+        shade += (.82*arc+.95*yolk)*ramp(.5,.9,cos(theta-origin))
     veins = np.zeros_like(t)
     for k,root in enumerate([.62,2.18,-2.77,-1.23,-.21]):
         # Branches grow out of the same root, becoming finer toward the crown.
@@ -47,12 +47,19 @@ def amber(x,y,z,big,mid,fine):
             branch = axis+j*(t-start)*(.37+.085*sin(15*t+k))
             dist = abs(sin((theta-branch)*.5))*2
             fade = ramp(start-.03,start+.06,t)*ramp(tip+.06,tip-.34,t)
-            thick = (.016+.023*ramp(.44,-.27,t))/(1+abs(j))
+            thick = (.022+.027*ramp(.44,-.27,t))/(1+abs(j))
             veins += fade*(.64*exp(-(dist/thick)**2)+.28*exp(-(dist/(thick*3))**2))
-    rim = ramp(-.55,.11,t)*(1-.27*ramp(.69,1.,t))
-    light = (.37+.63*rim)*(1-.41*shade-.43*veins+.025*big+.009*mid)
+    # Hairlike terminal branches inside the lit part of the wall.
+    for k,root in enumerate([1.28,1.95,-1.86,2.82,.12,-.73]):
+        axis = root-.39*t+.052*sin(12*t+k)+.033*mid+.013*fine
+        for j in [-1,0,1]:
+            branch = axis+j*ramp(.04,.84,t)*(.28+.052*cos(7*t+k))
+            d = abs(sin((theta-branch)*.5))*2
+            veins += .45*ramp(.02,.28,t)*ramp(.95,.55,t)*exp(-(d/.011)**2)
+    rim = ramp(-.55,.11,t)*(1-.27*ramp(.61,1.,t))
+    light = (.26+.74*rim)*(1-.7*shade-.56*veins+.044*big+.018*mid)
     light = light.clip(.045,1.12)
-    emit = np.stack([243*light,146*light**1.45,38*light**1.6],2)
+    emit = np.stack([207*light,109*light**1.4,19*light**1.6],2)
     colour = mix(np.array([148,63,21],'f'),[91,32,18],shade*.72+veins*.88)
     return colour,emit,veins
 
@@ -93,7 +100,7 @@ def bake(p,w,h):
     elif mat=="eye":
         soft, wet, rough = zero+.58,zero+.92,zero+.16
         pigment = np.array([142,76,21],'f')
-        emit[:] = [248,161,43]
+        emit[:] = [199,100,22]
         relief *= .04
     elif mat in ("belly","mouth","throat","muscle","hide","cup","socket","gum","nozzle","cord"):
         soft = zero+.93
@@ -119,9 +126,9 @@ def bake(p,w,h):
             pigment = mix(pigment,[166,108,63],.46*exp(-(d/.008)**2)*oil)
         elif mat=="throat":
             pigment = mix(pigment,[144,68,33],.6)
-            emit = ramp(.62,.465,z)[...,None]*np.array([158,71,13])*(.85+.05*big[...,None])
+            emit = ramp(.62,.465,z)[...,None]*np.array([116,49,10])*(.85+.05*big[...,None])
         elif mat in ("mouth","nozzle"):
-            pigment *= (1-.85*ramp(.6,.95,v))[...,None]
+            pigment *= (1-.86*ramp(.57,.81,v))[...,None]
         elif mat=="cord":
             pigment = mix(pigment,[173,93,64],.24+.16*fiber)
         else:
@@ -130,7 +137,7 @@ def bake(p,w,h):
         bone = zero+.43
         if mat=="pad":
             grain = noise(130*u+.21*mid,4*v)
-            pigment = mix(np.array([63,33,23],'f'),[139,77,41],ramp(-1.1,2.,big+.42*grain))
+            pigment = mix(np.array([43,22,21],'f'),[100,53,32],ramp(-1.1,2.,big+.42*grain))
             splinters = ramp(1.53,2.15,grain+.14*fine)*ramp(.11,.25,v)*ramp(.98,.81,v)
             pigment = mix(pigment,[226,187,118],splinters)
             relief += .08*grain+.17*splinters
@@ -143,18 +150,29 @@ def bake(p,w,h):
         t = v+.042*big+.022*mid+.015*fine+.008*grit
         edge = ramp(.63,.88,t)
         if mat in ("talon","jaw","rib"):
-            edge = ramp(.25,.5,t)
+            edge = ramp(.32,.72,t)
+        if mat=="rim":
+            edge = .28+.66*ramp(.22,.81,t)
         if mat=="tooth":
             edge = ramp(-.1,.22,t)
         if mat in ("edge","hook"):
-            edge = .28+.45*ramp(-1.,1.,big)
+            edge = .16+.48*ramp(-1.,1.,big)
         if mat in ("brow","shell"):
             edge = ramp(.84,.99,t)*.62
-        horn = mix(np.array([147,98,62],'f'),[235,205,150],ramp(.24,.96,t))
-        pigment = mix(mix(np.array([58,31,40],'f'),[118,70,58],ramp(-1.8,1.4,big+.36*mid)),horn,edge)
-        bone = .09+.4*edge
-        relief += .054*fiber-.27*split
-        pigment *= (1+.071*fiber-.28*split)[...,None]
+        horn = mix(np.array([108,67,42],'f'),[204,166,116],ramp(.24,.96,t))
+        pigment = mix(mix(np.array([42,23,31],'f'),[97,57,47],ramp(-1.8,1.4,big+.36*mid)),horn,edge)
+        bone = .14+.35*edge
+        relief += .09*fiber-.38*split+.08*mid
+        pigment *= (1+.095*fiber-.35*split)[...,None]
+        if mat in ("shell","mantle","plate","brow"):
+            wear = ramp(.36,1.1,mid+.81*fine+.65*cells)*ramp(.41,.97,v)
+            pigment = mix(pigment,[184,124,80],wear*.34)
+            relief += wear*.18
+        if mat in ("mantle","shell","brow","rib"):
+            # Abrasion streaks break up in the wet valleys, with an ivory cut surface.
+            scuffs = ramp(1.3,2.35,.85*mid+.36*big+fine+.46*grit)*ramp(.26,.85,v)
+            pigment = mix(pigment,[191,148,103],scuffs*.49)
+            relief += .21*scuffs
         if mat=="jaw":
             pigment *= (1-.39*ramp(.84,1,t))[...,None]
         if mat=="rib":
