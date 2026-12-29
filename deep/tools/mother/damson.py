@@ -97,6 +97,11 @@ def sac(num, s, c, r):
         p.pipe(
             "gum", [branch(0.47 + 0.35 * u, u * 0.24) for u in np.linspace(0, 1, 7)], list(r * np.linspace(0.027, 0.004, 7)), 5
         )
+    if num < 3:
+        # A tapered return vein picks out the rim in front of the rear bag.
+        axis = np.linspace(-1.17, 1.42, 20)
+        trace = [shell(t, 1.092 + 0.122 * sin(4 * t + num) + 0.126 * cos(t)) for t in axis]
+        p.pipe("clot", trace, [0.043 + 0.009 * sin(5 * t + num) - 0.011 * t * t for t in axis], 6)
     # The sling stays with the body, outside the removable mesh and clear of the target.
     p.bone("body" if num < 3 else "belly", density=1.1)
 
@@ -359,13 +364,17 @@ def throat():
             )
     for i, (y, z) in enumerate([(1.72, 4.05), (1.70, 4.80), (1.86, 5.36)]):
         p.bone("gul" + str(i + 1))
-        center = V((0, y + 0.083, z))
-        p.ball("crop", center, (0.281 - 0.025 * i, 0.243, 0.352 - i * 0.023), 20, 13)
+        center = V((0, y + 0.073, z))
+        p.ball("crop", center, (0.189 - 0.012 * i, 0.143, 0.197 - i * 0.009), 16, 11)
         for s, _ in sides:
             spine(
                 "clot",
-                [center + V((s * 0.10, 0.09, 0.275)), center + V((s * 0.192, 0.16, 0)), center + V((s * 0.061, 0.12, -0.26))],
-                [0.026, 0.034, 0.012],
+                [
+                    center + V((s * 0.134, 0.059, 0.173)),
+                    center + V((s * 0.025, 0.147, 0.029)),
+                    center + V((-s * 0.129, 0.064, -0.165)),
+                ],
+                [0.021, 0.029, 0.012],
                 7,
                 10,
             )
@@ -835,14 +844,14 @@ def jaws():
 
     # An interrupted gum edge with a raw fold behind each row of needles.
     def lip(a, depth):
-        r = 0.335 - 0.183 * depth + 0.023 * cos(5 * a + 3 * depth) + 0.017 * sin(8 * a - 5 * depth)
-        return O + H @ V((sin(a) * r, 0.54 - 0.453 * depth + 0.047 * cos(4 * a) + 0.027 * cos(9 * a - depth), cos(a) * r))
+        r = 0.364 - 0.252 * depth + 0.023 * cos(5 * a + 3 * depth) + 0.017 * sin(8 * a - 5 * depth)
+        return O + H @ V((sin(a) * r, 0.529 - 0.324 * depth + 0.039 * cos(4 * a) + 0.027 * cos(9 * a - depth), cos(a) * r))
 
-    p.grid("gullet", np.linspace(-0.12, 1, 10), arc(38), lambda t, a: lip(a, t))
+    p.grid("gullet", np.linspace(-0.104, 1, 10), arc(38), lambda t, a: lip(a, t), flip=True)
     p.pipe(
         "gum",
         [lip(a, 0.074) for a in arc(47)],
-        [0.065 + 0.022 * sin(6 * a + 0.42) + 0.011 * cos(13 * a) for a in arc(47)],
+        [0.043 + 0.014 * sin(6 * a + 0.42) + 0.008 * cos(13 * a) for a in arc(47)],
         7,
         True,
     )
@@ -852,11 +861,11 @@ def jaws():
             if (i + row * 3) % 11 in (2, 9):
                 continue
             a = tau * (i + 0.3 * row + 0.106 * cos(i * 3.45)) / count
-            d = 0.137 + row * 0.336 + 0.052 * cos(7 * a)
+            d = 0.080 + row * 0.274 + 0.045 * cos(7 * a)
             u = H @ V((sin(a), 0, cos(a)))
             tangent = H @ V((cos(a), 0, -sin(a)))
             root = lip(a, d)
-            l = (0.202 + 0.049 * cos(i * 4.3) - 0.041 * row) * (0.48 if (i + row) % 7 == 0 else 1.0)
+            l = (0.188 + 0.048 * cos(i * 4.3) - 0.042 * row) * (0.48 if (i + row) % 7 == 0 else 1.0)
             spine(
                 "needle",
                 [
@@ -865,7 +874,7 @@ def jaws():
                     root - u * l * 0.75 + tangent * 0.035,
                     root - u * l + tangent * 0.051 - H @ Y * (0.026 + 0.017 * cos(i)),
                 ],
-                [0.031, 0.022, 0.011, 0.001],
+                [0.027, 0.020, 0.009, 0.001],
                 7,
                 6,
                 0.84,
@@ -877,9 +886,9 @@ def jaws():
 
         def pleat(t, a=a):
             angle = a + 0.73 * t + 0.074 * sin(8 * t + a)
-            return O + H @ V(((0.115 + 0.134 * t) * sin(angle), 0.183 + t * 0.218, (0.115 + 0.134 * t) * cos(angle)))
+            return O + H @ V(((0.105 + 0.154 * t) * sin(angle), 0.218 + t * 0.196, (0.105 + 0.154 * t) * cos(angle)))
 
-        spine("resin", [pleat(t) for t in np.linspace(0, 1, 7)], [0.041, 0.052, 0.031, 0.05, 0.008], 7, 9, 0.73, H @ Y, 0.17)
+        spine("resin", [pleat(t) for t in np.linspace(0, 1, 7)], [0.032, 0.031, 0.026, 0.039, 0.008], 7, 9, 0.73, H @ Y, 0.17)
     for key, ang, L in [
         ("u", 0, 1.02),
         ("a_r", 58, 1.10),
@@ -931,11 +940,11 @@ def jaws():
                 0.26,
             )
         for i in range(5):
-            root = spline([q, k, end], 0.08 + i * 0.157) - out * (0.154 - 0.018 * i)
-            p.ball("pulp", root, (0.135 - i * 0.012, 0.066, 0.092), 9, 5, H @ rot(Y, a) @ rot(X, 1.57))
+            root = spline([q, k, end], 0.08 + i * 0.157) - out * (0.119 - 0.013 * i)
+            p.ball("pulp", root, (0.119 - i * 0.012, 0.061, 0.076), 9, 5, H @ rot(Y, a) @ rot(X, 1.57))
 
-        spine("spur", [q - along * 0.097, q, k, end], [0.228, 0.214, 0.161, 0.04], 16, 15, 0.64, tangent, 0.23)
-        spine("flex", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.164, 0.126, 0.032], 12, 12, 0.61, tangent, 0.08)
+        spine("spur", [q - along * 0.097, q, k, end], [0.213, 0.196, 0.145, 0.04], 16, 15, 0.64, tangent, 0.23)
+        spine("flex", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.138, 0.107, 0.032], 12, 12, 0.55, tangent, 0.08)
         point = (end - k).normalized()
         spine(
             "obsidian",
@@ -969,11 +978,11 @@ def jaws():
             for j in range(5):
                 u = 0.07 + j * 0.148
                 root = spline([q, k, end], u) - out * 0.058 + side * tangent * (0.132 - u * 0.077)
-                length = 0.247 - 0.133 * u + 0.045 * sin(j * 4 + side)
+                length = 0.189 - 0.096 * u + 0.037 * sin(j * 4 + side)
                 spine(
                     "tip",
                     [root, root - out * length * 0.58, root - out * length - along * 0.086],
-                    [0.038, 0.032, 0.001],
+                    [0.03, 0.022, 0.001],
                     6,
                     5,
                     0.71,

@@ -80,3 +80,56 @@ for i, (name, label, parts) in enumerate(scenes):
 sheet.save(out / "targets_brood.jpg", quality=95, subsampling=0)
 sheet.thumbnail((1030, 2430))
 sheet.save(out / "raw" / "targets_brood.jpg", quality=94)
+
+
+def focus(clip):
+    return {
+        key: np.array([float(x), float(y)])
+        for key, x, y in (line.split() for line in (root / (clip + ".tsv")).read_text().splitlines())
+    }
+
+
+details = Image.new("RGB", (2 * w + 60, 3 * (h + 73) + 127), "#101620")
+pen = ImageDraw.Draw(details)
+pen.text((20, 16), "LATER    /    BROOD MOTHER    /    FIFTEEN METRES", "#f2c675", font(25))
+pen.text((20, 54), "Three cues in the fight", "#e6e2dd", font(40))
+for i, (clip, title, span) in enumerate(
+    [("roar", "Throat gland during the roar", 549), ("stagger", "Last bag gone", 484), ("idle", "Two per side", 718)]
+):
+    # Camera3D returns logical coordinates in the 1920 × 1080 project viewport.
+    points = {name: pos * 2 for name, pos in focus(clip).items()}
+    centre = points["gul1"] if i == 0 else points["head"] if i == 1 else (points["sac_1"] + points["sac_2"]) / 2
+    x, y = centre
+    y -= [63, 0, 4][i]
+    k = span * h / w
+    box = (x - span / 2, y - k / 2, x + span / 2, y + k / 2)
+    top = 114 + (h + 73) * i
+    for j, ver in enumerate(["old", "new"]):
+        image = Image.open(root / f"lit_{clip}_0_{ver}.jpg")
+        left = 20 + j * (w + 20)
+        pen.text((left, top + 4), ("REBUILT" if j else "ORIGINAL") + "   /   " + title, "#f2c675" if j else "#e6e2dd", font(26))
+        details.paste(image.crop(box).resize((w, h), Image.Resampling.LANCZOS), (left, top + 48))
+        if i < 2:
+            radius = [48, 74][i]
+            cx, cy = centre.round().astype(int)
+            patch = image.crop((cx - radius, cy - radius, cx + radius, cy + radius))
+            r, g, b = np.asarray(patch).astype("i2").transpose(2, 0, 1)
+            yy, xx = np.ogrid[-radius:radius, -radius:radius]
+            disk = xx * xx + yy * yy < radius**2
+            amber = disk & (r >= 122) & (g >= 42) & (r >= b * 1.6) & (r >= g * 1.2)
+            luma = 0.213 * r + 0.715 * g + 0.072 * b
+            print(
+                "core_" + clip,
+                ver,
+                "radius",
+                radius,
+                "area",
+                amber.sum(),
+                "mean luma",
+                round(luma[disk].mean(), 1),
+                "lit luma",
+                round(luma[amber].mean(), 1) if amber.any() else 0,
+            )
+details.save(out / "three_brood.jpg", quality=95, subsampling=0)
+details.thumbnail((1240, 1780))
+details.save(out / "raw" / "three_brood.jpg", quality=95)

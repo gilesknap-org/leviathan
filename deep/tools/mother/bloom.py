@@ -122,8 +122,9 @@ def coat(cache, N):
                 relief -= 0.7 * valley
                 r += 0.04 * valley
             if m == "gullet":
-                light = sm(0.11, 0.55, t + s * 0.21) * (1 - 0.6 * fold)
-                emit = mix(np.array([29, 6, 1]), [112, 43, 10], light)
+                light = sm(0.012, 0.245, t + s * 0.17) * (1 - 0.52 * fold)
+                light *= 1 - sm(0.56, 0.91, t + 0.066 * a + 0.087 * s)
+                emit = mix(np.array([50, 10, 2]), [121, 48, 7], light)
             if m == "film":
                 vessels = sm(0.89, 0.99, np.cos(17 * u + 3 * np.sin(7 * t + u * 5) + 2 * f + 1.8 * s))
                 base = mix(base, [75, 17, 23], vessels)
@@ -136,7 +137,7 @@ def coat(cache, N):
             base = mix(base, [81, 23, 15], vessels)
             relief += 0.39 * vessels + 0.35 * f + 0.1 * g
         if m == "resin":
-            emit[:] = [150, 66, 9]
+            emit = mix(np.array([34, 6, 1]), [92, 31, 3], sm(0.25, 0.72, t + 0.12 * s))
         if m in ("plate", "ridge", "edge", "black", "horn", "tip", "spur", "scale", "obsidian"):
             flakes = sm(0.13, 0.33, s + 0.71 * f + 0.3 * g - 0.17 * b)
             ridges = sm(0.68, 0.99, np.sin(90 * u + 2.25 * np.sin(t * 7) + 2.4 * s) + 0.76 * f)
@@ -159,7 +160,7 @@ def coat(cache, N):
             relief += 0.4 * cord + 0.08 * b
             if m == "crop":
                 corona = sm(0.67, 0.96, np.cos(26 * u + 6 * np.sin(t * 6) + s))
-                emit = mix(np.array([127, 55, 10]), [56, 11, 1], corona + 0.14 * a + 0.23 * s)
+                emit = mix(np.array([99, 40, 8]), [32, 5, 0], np.clip(corona + 0.33 * a + 0.76 * s, 0, 1))
                 r -= 0.07
             relief += 0.25 * g + 0.36 * f
             base *= (0.81 + 0.43 * f + 0.6 * s)[..., None]
@@ -258,6 +259,16 @@ def coat(cache, N):
                 mix(np.array([94, 27, 2]), [172, 88, 19], sm(-0.44, 0.44, s + 0.14 * Z + 0.16 * np.sin(ht * 6 + theta * 3)))
                 * glow[..., None]
             )
+            # The packed front sacs shade their neighbours. Keep a dark
+            # rolled edge against the more distant layer when seen head-on.
+            facing = np.cos(a0) * np.cos(ht)
+            if number <= 2:
+                flank = sm(0.11, 0.63, np.sin(a0) * np.cos(ht) + 0.40 * np.sin(ht))
+                shadow_edge = flank * (1 - sm(0.098, 0.293, np.abs(facing - 0.206 + 0.091 * s + 0.053 * np.sin(9 * ht))))
+            else:
+                shadow_edge = 0.81 * sm(0.012, 0.52, -np.sin(a0)) * sm(0.24, 0.77, facing)
+            emit *= (1 - 0.92 * shadow_edge)[..., None]
+            shade += 0.81 * shadow_edge
             base = mix(base, [62, 18, 19], np.clip(shade, 0, 1))
             relief += 0.47 * blood - 0.051 * leg + 0.47 * thick
             r -= 0.11 * (1 - thick)

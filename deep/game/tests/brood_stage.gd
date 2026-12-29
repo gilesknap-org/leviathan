@@ -264,7 +264,7 @@ func _bench() -> void:
 		_camera(CASE, view[1], view[2])
 		_pose(2, view[3])
 		await get_tree().process_frame
-		for current: bool in [false, true, true, false]:
+		for current: bool in [false, true, false, true]:
 			_switch(current)
 			var samples: Array[float] = []
 			for i in 165:
@@ -409,3 +409,9 @@ func _targets() -> void:
 			_pose(1, 15 if clip == &"stagger" else 0, clip, setting[2])
 			_camera(CASE, 15.0, setting[0], 3.2)
 			await _pair("%s_%s_%s" % [prefix, clip, setting[0]])
+			if prefix == "lit" and setting[0] == 0:
+				var focal := FileAccess.open(folder.path_join("%s.tsv" % clip), FileAccess.WRITE)
+				for item: Array in [["head", 0.825], ["gul1", 0.25], ["sac_1", 0.42], ["sac_2", 0.42]]:
+					var pixel := camera.unproject_position(actor.model.bone_position(item[0], item[1]))
+					focal.store_line("%s\t%f\t%f" % [item[0], pixel.x, pixel.y])
+				focal.close()

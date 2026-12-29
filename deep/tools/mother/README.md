@@ -52,6 +52,8 @@ tools/run.sh python python3 tools/mother/proofs.py "$O" all details
 tools/run.sh python python3 tools/mother/targets.py "$O" targets
 ```
 
-Use first for a shorter take of the wake, the six and fifteen metre views, both sides, the rear and the empty slings. The benchmark measures two 71-frame medians per view after warming each costume. Both models remain resident for the test. After timing it compares visible primitive counts for both models at 10 to 180 m under neutral light.
+Use first for a shorter take of the wake, the six and fifteen metre views, both sides, the rear and the empty slings. The benchmark alternates old and new in one run and measures two 71-frame medians per view after warming each costume. Both models remain resident for the test. After timing it compares visible primitive counts for both models at 10 to 180 m under neutral light.
 
 The targets take pairs each lamp view with a second rendering of the same pose, flat-coloured by dominant skin bind. Occluding legs stay in front. The mask measures projected flesh, including its dark plates. It is independent of the saved collision boxes. Read the counts at native resolution. The amber test counts pixels with red at least 122 and green at least 42, red also at least 1.6 times blue and 1.2 times green. It includes warm reflections. For comparison the script reports mean display luma over the whole region. Both tests use the actual lit picture, with the mask used only to select pixels. The sheet crops both images to their joint extent.
+
+The three-row comparison uses the head and gland bones as reference points. At 15 m the script counts amber pixels and averages brightness inside identical circles centred on the projected gullet (74 px radius during stagger) and first gland (48 px during the roar). The third pair shows the front and rear sacs together. This extra measurement distinguishes a clear line of sight into the open throat from highlights anywhere on the jaws.
