@@ -7,7 +7,9 @@ func _init() -> void:
 
 func _run() -> void:
 	await process_frame
-	var script: GDScript = load("res://tests/creature_film_stage.gd")
+	var args := OS.get_cmdline_user_args()
+	var arena := args.size() > 1 and args[1] == "arena"
+	var script: GDScript = load("res://tests/creature_arena.gd" if arena else "res://tests/creature_film_stage.gd")
 	if not script.can_instantiate():
 		quit(1)
 		return
