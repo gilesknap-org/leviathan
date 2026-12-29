@@ -32,6 +32,17 @@ def rivet(p, at, direction, r=.03, mat=brass, n=10):
     p.lathe(mat, [(-.012, r), (0, r), (r*.45, r*.78), (r*.6, r*.34), (r*.6, 0)], at, n, direction)
 
 
+def tooth(p, center, size, radius, turn, root):
+    first = len(p.points)
+    p.plate(china, center, size, radius, .016, turn, 2)
+    for i in range(first, len(p.points)):
+        x, z, y = p.points[i]
+        local = turn.transposed() @ (V((x, y, -z)) - center)
+        # A thin tea stain where the enamel meets the red rubber.
+        t = max(0, root * local.y * 2 / size[1]) ** 3
+        p.data[i] = ((.805 - .24*t, .732 - .30*t, .565 - .28*t), .45 + .16*t, 0, 0)
+
+
 def barrel():
     p = Press('h_body')
     # Rolled drum. The mouth and the service hatch are openings through the sheet.
@@ -105,7 +116,7 @@ def barrel():
     p.pipe(wine,[polar(t,smile(t),.98) for t in arc],.031)
     for i in range(8):
         a = (i-3.5)*.142
-        p.plate(china,polar(a,smile(a)-.069,.975),(.134,.153,.112),.033,.016,rotate(-a)@rotate(a*.53,Z),2)
+        tooth(p,polar(a,smile(a)-.069,.975),(.134,.153,.112),.033,rotate(-a)@rotate(a*.53,Z),1)
     engine_frame(p)
     return p
 
@@ -120,7 +131,7 @@ def jaw():
     p.pipe(wine,[polar(a,.074+.124*(a/.713)**2,.991) for a in arc],.022)
     for i in range(7):
         a = (i-3)*.14
-        p.plate(china,polar(a,.103+.124*(a/.713)**2,.973),(.133,.097,.09),.028,.016,rotate(-a)@rotate(a*.49,Z),2)
+        tooth(p,polar(a,.103+.124*(a/.713)**2,.973),(.133,.097,.09),.028,rotate(-a)@rotate(a*.49,Z),-1)
     for s in (-1,1):
         p.ball(brass,polar(s*.70,.093,.976),(.061,.131,.057),14,8)
     return p
