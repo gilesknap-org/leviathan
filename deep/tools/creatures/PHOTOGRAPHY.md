@@ -75,3 +75,25 @@ uses the chosen clip pose. Use the live motion strips to judge foot placement.
 After capturing the canteen with `lamp` into `new_lamp`, `packing_lamp` and
 `half_lamp`, run `tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" working`
 for a three-column contact sheet at 1 and 6 m.
+
+### LATER · Mixed skitter wave
+
+The `silhouette` mode takes only the 6 m views, including plan. Pass the names
+of the desired columns to `case_sheet.py` after its `silhouette` argument.
+For comparison at identical points on the canteen floor, set `old_game` to the
+absolute path of a second, imported game folder with the original assets and
+scripts. Set `later` to the output directory for late-game pictures.
+
+```sh
+GAME="$old_game" tools/creatures/portrait.sh skitter "$later" old_wave wave
+tools/creatures/portrait.sh skitter "$later" new_wave wave
+```
+
+Check `wave.jpg` in each folder for occlusion before accepting times. The lamp
+is on. Ten complete enemies run in place in three staggered rows. The new
+build uses two of each shell. On the original build the ten animals are plain.
+Animation, bone followers and skinning run every frame. The test holds the
+level still and disables the actors' AI to keep the shot repeatable. The WAVE
+line reports GPU time over 240 frames after 60 warmups, and the renderer's
+texture and total video memory counters. Window presentation and active
+combat logic are outside this measurement.

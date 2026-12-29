@@ -9,7 +9,18 @@ root = Path(sys.argv[1])
 name = sys.argv[2]
 labels = {"new":"Plain", "packing":"Packing louse", "half":"Half return",
           "bellows":"Bellows tick", "kiln":"Kiln print"}
-if name == "working":
+if name == "silhouette":
+    looks = sys.argv[3:]
+    w = 850
+    sheet = Image.new("RGB",(len(looks)*(w+24)+48,1650),BG)
+    text(sheet,(36,51),"LATER    /    SKITTER    •    6 M    /    FRONT, SIDE AND PLAN",30,GOLD,True)
+    for i,look in enumerate(looks):
+        x = 36+i*(w+24)
+        text(sheet,(x,115),labels[look].upper(),28,bold=True)
+        for row,angle in enumerate(("000","090","top")):
+            detail(sheet,root/"skitter"/look/f"studio_6_{angle}.jpg",x,145+row*491,w,482,6.65)
+    sheet.save(root/"silhouette.jpg",quality=95,subsampling=0)
+elif name == "working":
     w = 1112
     sheet = Image.new("RGB",(3*(w+24)+48,3438),BG)
     text(sheet,(36,44),"STATION NINE    /    CANTEEN    •    PLAYER LAMP    /    4K HIGH",32,GOLD,True)

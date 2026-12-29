@@ -11,10 +11,24 @@
 			"Play/FightArcade/wave/1/*": "half",
 			"Play/FightArcade/wave/2/*": "half",
 			"Play/FightParade/extra/skitter/*": "half"
+		},
+		"l4_fever": {
+			"Play/Welcome/wave/1/*": "bellows",
+			"Play/Welcome/wave/2/*": "bellows",
+			"Play/Hold/wave/1/*": "bellows",
+			"Play/Hold/wave/2/*": "bellows",
+			"Play/Hold/wave/3/*": "bellows"
+		},
+		"garden": {
+			"Play/Defend/wave/1/*": "kiln",
+			"Play/Defend/wave/2/*": "kiln",
+			"Play/Defend/wave/3/*": "kiln"
 		}
 	},
 	"looks": [
 		{"name":"packing", "weight":0, "model":"skitter_packing"},
-		{"name":"half", "weight":0, "model":"skitter_half"}
+		{"name":"half", "weight":0, "model":"skitter_half"},
+		{"name":"bellows", "weight":0, "model":"skitter_bellows"},
+		{"name":"kiln", "weight":0, "model":"skitter_kiln"}
 	]
 }

@@ -1,6 +1,6 @@
 extends SceneTree
 # SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync \
-#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|sheet|quick|bench|studio|field|lamp|case] [locations.json]
+#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|sheet|quick|bench|studio|field|lamp|case|silhouette|wave] [locations.json]
 # Each location is [name, floor x, y, z, camera yaw, facing offset]. Camera looks down -Z at yaw zero.
 
 const STATION := [["canteen", 4.8, 0, -37.5, 0, -25], ["shop", 31.8, 0, -27.6, 90, 40],
@@ -60,13 +60,13 @@ func _run() -> void:
 		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
 	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())
-	if mode not in ["field","six","lamp"]:
+	if mode not in ["field","six","lamp","wave"]:
 		await _studio()
-	if mode in ["all", "sheet", "bench", "field", "six", "lamp"]:
+	if mode in ["all", "sheet", "bench", "field", "six", "lamp", "wave"]:
 		var layout: Dictionary = {"level": "l1_station", "sites": STATION}
 		if args.size() > 3:
 			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
-		await _location(layout.level, layout.sites.slice(0,1) if mode in ["six", "lamp"] else layout.sites)
+		await _location(layout.level, layout.sites.slice(0,1) if mode in ["six", "lamp", "wave"] else layout.sites)
 	actor.queue_free()
 	cam.queue_free()
 	await load("res://tests/tidy.gd").up(self)
@@ -156,6 +156,8 @@ func _studio() -> void:
 		studio.add_child(light)
 	await process_frame
 	for dist: float in [1., 2.5, 6., 10., 15., 25.]:
+		if mode == "silhouette" and dist != 6.:
+			continue
 		if mode == "quick" and dist > 2.5:
 			continue
 		var tag := str(int(dist)) if dist == floorf(dist) else str(dist)
@@ -167,7 +169,7 @@ func _studio() -> void:
 				await _measure("lod_" + tag, false)
 			if mode != "bench" and dist not in [10.,25.]:
 				await _save("studio_%s_%03d" % [tag, yaw])
-		if dist in [1., 6.] and (mode == "case" or (mode == "all" and creature == "skitter")):
+		if dist in [1., 6.] and (mode in ["case", "silhouette"] or (mode == "all" and creature == "skitter")):
 			actor.rotation_degrees.y = 180
 			cam.look_at_from_position(focus + Vector3.UP * dist, focus, Vector3.FORWARD)
 			await _save("studio_%s_top" % tag)
@@ -257,6 +259,10 @@ func _location(level_id: String, sites: Array) -> void:
 		for i in 75:
 			await process_frame
 		level.process_mode = Node.PROCESS_MODE_DISABLED
+		if mode == "wave":
+			lamp.visible = true
+			await _wave(facing)
+			break
 		if mode == "lamp":
 			for d: float in [1., 2.5, 6.]:
 				var lift := minf(d*.62, 1.55-.52*height)
@@ -298,3 +304,61 @@ func _location(level_id: String, sites: Array) -> void:
 		await _measure("%s_%dx" % [site[0], count], true)
 		group.queue_free()
 		level.process_mode = Node.PROCESS_MODE_INHERIT
+
+# Ten full enemy instances, two per shell. On the original build the same
+# positions use the base mesh. Suppress AI and translation for repeatability.
+func _wave(facing: Basis) -> void:
+	var start := actor.position
+	actor.hide()
+	var parent := Node3D.new()
+	root.add_child(parent)
+	var rows := [Vector2(-.81,1.23),Vector2(.81,1.23),
+		Vector2(-2.10,0.),Vector2(-.70,0.),Vector2(.70,0.),Vector2(2.10,0.),
+		Vector2(-2.58,-1.34),Vector2(-1.13,-1.34),Vector2(1.13,-1.34),Vector2(2.58,-1.34)]
+	var wardrobe := "res://enemies/creature_looks.gd"
+	var looks: Script = load(wardrobe) if ResourceLoader.exists(wardrobe) else null
+	var names := ["","packing","half","bellows","kiln"]
+	var crowd := []
+	var enemy: PackedScene = load("res://enemies/skitter.tscn")
+	cam.look_at_from_position(start + facing * Vector3(0,1.64,3.35), start + Vector3.UP*.29)
+	for i in rows.size():
+		var offset: Vector2 = rows[i]
+		var e = enemy.instantiate()
+		var model: Object = e.model
+		if looks:
+			var label: String = names[i % names.size()]
+			var choice: int = looks.named(&"skitter",label) if label else -1
+			if label and choice == -1:
+				push_error("Missing shell " + label)
+				quit(1)
+				return
+			model.set("look",choice)
+		e.position = start + facing * Vector3(offset.x,0.,offset.y)
+		e.rotation.y = facing.get_euler().y+PI+deg_to_rad((-1 if i%2 else 1)*(14+8*(i%4)))
+		parent.add_child(e)
+		e.set_physics_process(false)
+		e.agent.avoidance_enabled = false
+		e.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		e.model.player.play("run")
+		e.model.player.seek(e.model.length("run")*float(i)/rows.size(),true)
+		crowd.append(e)
+	for i in 24:
+		await physics_frame
+	await _save("wave")
+	RenderingServer.render_loop_enabled = false
+	var times: Array[float] = []
+	for i in 300:
+		await physics_frame
+		for e in crowd:
+			e.model.move(3.2,1./60)
+		RenderingServer.force_draw(false,1./60)
+		if i >= 60:
+			times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+	times.sort()
+	print("WAVE 10 median %.3f p95 %.3f max %.3f ms | %d draws | texture %.2f MiB | video %.2f MiB" %
+		[times[120],times[228],times.back(),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)/1048576.,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)/1048576.])
+	RenderingServer.render_loop_enabled = true
+	parent.queue_free()

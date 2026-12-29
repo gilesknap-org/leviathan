@@ -24,7 +24,7 @@ TAU = 2*np.pi
 # roll over into the lining. Leave a chamfer on the exposed corners.
 CROSS = [(0,-.34),(.035,.03),(.24,.19),(.54,.26),(.84,.16),(.97,.09),
          (1.,0.),(1.,-.40),(.969,-.68),(.68,-.82),(.29,-.81),(.047,-.75)]
-PANELS = {"packing":(0,0), "half":(1,0)}
+PANELS = {"packing":(0,0), "half":(1,0), "bellows":(0,1), "kiln":(1,1)}
 
 
 def atlas():
@@ -78,6 +78,42 @@ def atlas():
                 c = mix(c,(.043,.243,.414),sm(1.08,.78,cut+grit*.34))
             relief = .20*wave(5*v+2*u)-.13*nick+.35*curl+.23*growth
             rough = .76-.215*curl
+        elif look == "bellows":
+            # Scrubbed raised edge, wind-blown fines on the lee of each roll.
+            edge = .26*np.exp(-((u-.028+.004*grit)/.010)**2)
+            curl = v+.048*wave(.47*u)+.009*grit
+            grain = vein(10*curl+1.7*u+.087*dust,.29)
+            wear = sm(.202,.018,u+.014*dust)*(.18+.15*grit+.11*grain)
+            coat = .44+.17*grit+.26*grain+.16*wave(2.7*curl+u)
+            c = mix((.003,.002,.003),(.027,.017,.014),coat)
+            c = mix(c,(.133,.062,.039),wear)
+            silt = sm(.64,.94,u+.047*dust+.053*grit)*sm(.69,.40,v)
+            c = mix(c,(.208,.129,.072),silt*(.54+.19*grit))
+            lining = sm(.50,.66,v)*sm(1.,.92,v)
+            c = mix(c,(.081,.008,.010),lining)
+            relief = .18*grain+.21*wear+.16*silt*grit
+            rough = .54+.21*silt-.11*wear
+        elif look == "kiln":
+            # A reach, a swollen knee, then a tapering shin. The brush of
+            # ash follows the actual seat on each side of the pinched shell.
+            edge = rim*.055
+            seat = np.zeros_like(u)
+            leg = np.zeros_like(u)
+            for idx,centre in enumerate((.204,.485,.760)):
+                shank = v-.258
+                middle = centre+.037*(idx-1)*shank+.15*abs(shank)
+                dist = (u-middle)+.002*grit
+                knee = np.hypot((u-centre)/.040,shank/.054)
+                radius = .023-.011*sm(.04,.21,abs(shank))
+                stamp = sm(radius+.005,radius-.004,abs(dist))*sm(.24,.135,abs(shank))
+                leg = np.maximum(leg,np.maximum(stamp,sm(1.06,.86,knee)))
+                chalk = sm(.073,.032,abs(dist)+.016*grit+.005*dust)*sm(.234,.118,abs(shank))
+                seat = np.maximum(seat,chalk)
+            c = mix((.004,.003,.004),(.031,.017,.010),.42+.22*dust+.17*grit)
+            c = mix(c,(.262,.185,.128),seat*(.61+.34*grit+.061*dust))
+            c = mix(c,(.003,.002,.003),leg)
+            relief = -.63*seat-.37*leg+.36*seat*grit+.12*vein(8*v+.3*dust,.18)
+            rough = .54+.19*seat+.18*leg
         c = mix(c,(.048,.005,.009),lining*.64)
         c = mix(c,horn,edge*.55)
         c *= (1+.24*grit)[:,:,None]
@@ -116,9 +152,14 @@ class Skin:
         tri,uv = np.array(tri), np.array(uv)
         # A cap needs area in UV space as well as geometry. Pull its inside
         # off the last texel column so the lining catches its own highlights.
-        if self.look == 'packing' and m == len(CROSS):
+        if self.look in ('packing','bellows','kiln') and m == len(CROSS):
             for i in range(2*m*(n-1),len(tri)):
                 col = tri[i]%m
+                if self.look in ("bellows","kiln"):
+                    width,height = np.asarray(CROSS)[col].T
+                    uv[i,:,0] = .28+.40*width+.012*height
+                    uv[i,:,1] = .69-.080*(height+.3)
+                    continue
                 inside = vspan[0]+.5*(vspan[1]-vspan[0])
                 uv[i,:,0] += np.where(uv[i,:,0]>.5,-1.,1.)*.032*(np.asarray(CROSS)[col,1]+.82)
                 uv[i,:,1] = inside+.34*(np.asarray(CROSS)[col,0]-.5)
@@ -192,12 +233,68 @@ class Skin:
                 return s*x,y,z-(.083-.069*sm(.73,1.,u))*(1-v)**3
             self.shell(wing,np.linspace(0,1,43),.030)
 
+    def bellows(self):
+        # A single blunt forward roof on a compressed, red-lined pleat.
+        # Work across the centre line rather than gluing two halves there.
+        sections = [0,.034,.11,.24,.41,.61,.78,.91,.972,1]
+        def roof(u,v):
+            x = 2*v-1
+            rim = abs(x)**3
+            span = .177+.020*np.sin(np.pi*u)-.029*u
+            y = .144-.222*u-.017*rim-.014*u*rim
+            z = .461-.065*u**1.48-.032*rim+.007*np.sin(v*9+u*3)*u
+            return span*x,y,z
+        self.shell(roof,sections,.034)
+        self.start_lip = len(self.vertices)
+        def reed(u,v):
+            x = 2*v-1
+            return x*(.161-.026*u),.167-.187*u-.018*x*x,.374-.030*u-.032*abs(x)**3
+        self.shell(reed,sections,.045)
+        self.end_lip = len(self.vertices)
+        for n in range(3):
+            def fold(u,v):
+                x = 2*v-1
+                outer = abs(x)
+                width = .185-.024*n+.008*np.sin(3.14*u)-.022*u
+                y = -.038-.091*n-.133*u-.026*outer**2+.016*v*n
+                z = .438-.017*n-.060*u**1.36-.036*outer**3+.014*np.sin(np.pi*u)
+                return x*width,y,z
+            self.shell(fold,sections,.047)
+
+    def kiln(self):
+        for side in (-1,1):
+            def back(u,v):
+                # The vents run diagonally into the hide. Leave a compressed
+                # ridge of black shell in the centre between each pair.
+                d = min(abs(u-k) for k in (.204,.485,.760))
+                seat = np.exp(-(d/.063)**2)
+                end = sm(.03,.22,u)*sm(1.,.85,u)
+                cleft = np.exp(-((u-.49)/.175)**2)
+                span = .197-.103*cleft-.038*seat-.031*(1-end)
+                x = side*(v*span-.015*(1-v)**2)
+                y = .233-.507*u-.089*v**1.23+.033*cleft*v
+                z = .397+.033*end+.025*np.sin(np.pi*v)-.065*seat*sm(0,.66,v)
+                z -= .036*v**3+.047*(1-end)+.041*cleft*(1-v)**2
+                return x,y,z
+            self.shell(back,np.linspace(0,1,49),.061)
+
+    def weights(self,v):
+        w = body_weights(v)
+        if self.look == "bellows":
+            # Relative to the chest the abdomen raises the lip by 64 mm
+            # on crouch, then retracts it. Transfer just enough to close it.
+            lip = slice(self.start_lip,self.end_lip)
+            lift = .67*sm(-.012,.095,v[lip,1])
+            w["body"][lip] -= lift
+            w["abdomen"][lip] += lift
+        return w
+
     def to_mesh(self):
         v,f = np.asarray(self.vertices,np.float32),np.asarray(self.faces,np.int32)
         ob = mesh.new_object("case",v,f)
         layer = ob.data.uv_layers.new(name="UVMap")
         layer.data.foreach_set("uv",np.asarray(self.uv,np.float32).ravel())
-        build.skin(ob,[(v,f,None,body_weights(v))],[0,len(v)])
+        build.skin(ob,[(v,f,None,self.weights(v))],[0,len(v)])
         imgs = {}
         for ch in ("albedo","orm","normal"):
             im = bpy.data.images.load(str(OUT/("case_shared_"+ch+".jpg")))
@@ -251,6 +348,10 @@ def make(look):
     fade = sm(.27,.156,y)*sm(-.403,-.29,y)*sm(.29,.37,z)
     v[core,2] -= .81*fade*np.maximum(z-.334,0)
     v[core,0] *= 1-.26*fade*sm(.116,.195,np.abs(x))
+    if look == "kiln":
+        # Tuck the remnant dorsal leaves into the waist, above the sac.
+        waist = np.exp(-((y+.084)/.083)**2)*sm(.255,.323,z)
+        v[core,0] *= 1.-.29*waist*sm(.065,.155,abs(x))
     base.data.vertices.foreach_set("co",v.ravel())
     base.data.update()
     subject = Skin(look)

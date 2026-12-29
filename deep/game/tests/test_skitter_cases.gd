@@ -12,7 +12,15 @@ func run() -> Array[String]:
 			["l1_station", "PumpFight", 3, 2, "packing"],
 			["l1_station", "PumpFight", 4, 5, "packing"],
 			["heights", "FightArcade", 1, 5, "half"],
-			["heights", "FightArcade", 2, 3, "half"]]:
+			["heights", "FightArcade", 2, 3, "half"],
+			["l4_fever", "Welcome", 1, 5, "bellows"],
+			["l4_fever", "Welcome", 2, 5, "bellows"],
+			["l4_fever", "Hold", 1, 7, "bellows"],
+			["l4_fever", "Hold", 2, 6, "bellows"],
+			["l4_fever", "Hold", 3, 7, "bellows"],
+			["garden", "Defend", 1, 5, "kiln"],
+			["garden", "Defend", 2, 4, "kiln"],
+			["garden", "Defend", 3, 6, "kiln"]]:
 		for n in range(1, row[3] + 1):
 			var path := "Play/%s/wave/%d/%d" % [row[1], row[2], n]
 			if Looks.label(&"skitter", Looks.choose(&"skitter", row[0], path)) != row[4]:
