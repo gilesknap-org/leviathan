@@ -6,6 +6,7 @@ func _init() -> void:
 func _run() -> void:
 	await process_frame
 	var looks: Script = load("res://enemies/creature_looks.gd")
+	var living: Script = load("res://enemies/living_material.gd")
 	var files := {}
 	var seen := {}
 	var textures := {}
@@ -67,7 +68,7 @@ func _run() -> void:
 		# Detached pieces must be recognised by the wound reset even when
 		# the close lamp variant has its own compiled shader.
 		for paint: ShaderMaterial in model.wounds.surfaces:
-			if not EnemyModel.LivingMaterial.owns_shader(paint.shader):
+			if not living.owns_shader(paint.shader):
 				errors+=1
 			if paint.resource_name=="host_body" and not paint.get_shader_parameter(&"twill"):
 				errors+=1
