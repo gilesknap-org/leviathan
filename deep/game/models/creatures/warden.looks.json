@@ -1,0 +1,10 @@
+{
+  "fixed": {
+    "l3_cisterns": {"Play/Ribs/Warden0": "window"}
+  },
+  "looks": [
+    {"name": "pearl", "show": ["skirt"]},
+    {"name": "window", "weight": 0, "hide": ["skirt"], "parts": {"wear": "ground"},
+      "materials": {"warden_shell": "res://models/creatures/warden_window.tres"}}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "fixed": {
+    "l3_cisterns": {
+      "Play/Nave/Stalker0": "fifth",
+      "Play/LoftFight/Stalker0": "fifth_loft"
+    }
+  },
+  "looks": [
+    {"name": "plain", "show": ["folds"]},
+    {"name": "fifth", "weight": 0, "hide": ["folds"], "parts": {"ear": "choir", "sand": "right"}},
+    {"name": "fifth_loft", "weight": 0, "hide": ["folds"], "parts": {"ear": "choir", "sand": "left"}}
+  ]
+}
