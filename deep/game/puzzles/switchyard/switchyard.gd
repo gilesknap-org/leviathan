@@ -405,9 +405,9 @@ func _ends(m: Mold) -> void:
 		m.solid_box(Vector3(size.z + Shell.THICK * 2.0, size.y, Shell.THICK), face * Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5, -Shell.THICK * 0.5)))
 
 func _roof(m: Mold) -> void:
-	# Timber frames across, big enough to have been a ship.
+	# Timber frames across, big enough to have been a ship. The third stands clear of the rails and of both mouths.
 	m.grime = 0.3
-	for z: float in [-2.4, -6.4, -10.4, -14.4]:
+	for z: float in [-2.4, -6.4, -12.0, -14.4]:
 		for s: float in [-1.0, 1.0]:
 			m.block("wood_dark", Vector3(0.34, 6.4, 0.34), Vector3(s * 11.75, 3.2, z), 0.03, true, &"wood")
 			m.tube("wood_dark", [Vector3(s * 11.7, 4.2, z), Vector3(s * 8.6, 6.6, z)], 0.13, 6)

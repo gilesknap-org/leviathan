@@ -1,7 +1,10 @@
 extends Node
 # The bores behind the Switchyard's end walls (puzzles/switchyard/yard_bore.gd), in the Workings as they are put together: nobody gets
 # into them, nothing of the level hangs in them, and they come near no other room. The ground is whole in both mouths, and what is solid in
-# the yard is what was solid before there were bores (yard_solids.txt: middle and size of each box, for one and for two).
+# the yard is what was solid before there were bores (yard_solids.txt: middle and size of each box, for one and for two), but for two posts.
+
+## The only two that moved: they stood in what are now the mouths.
+const MOVED := {"(-11.75, 3.20, -10.40)": "(-11.75, 3.20, -12.00)", "(11.75, 3.20, -10.40)": "(11.75, 3.20, -12.00)"}
 
 var bad: Array[String] = []
 
@@ -19,7 +22,10 @@ func run() -> Array[String]:
 	var solid := PackedStringArray()
 	for two: bool in [false, true]:
 		solid.append_array(await _solids(two))
-	var was := FileAccess.get_file_as_string("res://tests/yard_solids.txt").strip_edges().split("\n")
+	var list := FileAccess.get_file_as_string("res://tests/yard_solids.txt").strip_edges()
+	for post: String in MOVED:
+		list = list.replace(post, MOVED[post])
+	var was := list.split("\n")
 	for line in was:
 		if line not in solid:
 			bad.append("no longer solid: " + line)
