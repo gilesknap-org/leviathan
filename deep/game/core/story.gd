@@ -111,6 +111,10 @@ func cancel(id: StringName) -> void:
 func speaking() -> bool:
 	return _speaking or _recording != &""
 
+## The number of the line now spoken: whoever began one can tell by it whether it is still theirs that is heard.
+func turn() -> int:
+	return _token
+
 func pending() -> StringName:
 	return _pending
 

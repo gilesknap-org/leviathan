@@ -346,6 +346,28 @@ func _cut() -> void:
 		await _secs(1.5)
 		_before_him(man)
 		await _secs(0.5)
+	# What somebody has started meanwhile goes on, for both
+	if host:
+		Game.set_flag(&"chat_anselm_store", 0)
+	await _secs(0.5)
+	await _meet("before a recording")
+	if host:
+		talk.use(_player)
+	_good(await _ticks_until(func() -> bool: return man._figure.speaking() or Chat.busy() and Chat.current.speaking(), 5.0), "he speaks")
+	var tape := _level.find_children("*", "LogEntry", true, false).filter(func(l: LogEntry) -> bool: return Story.voice_length(l.recording, "") > 6.0)[0] as LogEntry
+	if host:
+		Story.recording(tape.recording)
+	await _secs(1.0)
+	if host:
+		_put(Vector3(to.x, 0.3, to.z - 9.0))
+	await _secs(1.5)
+	_good(not Chat.busy() and Story._voice.playing and Story.playing_recording() == tape.recording, "%s goes on for both when one walks off" % tape.recording)
+	if host:
+		Story.stop_recording()
+		Game.set_flag(&"chat_anselm_store", 1)
+	else:
+		Story.stop()
+	_before_him(man)
 	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 15.0), "then he can be told")
 	var given := _count_drops()
 	heard.clear()

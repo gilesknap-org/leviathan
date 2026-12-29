@@ -26,6 +26,7 @@ var _left := 0.0
 var _speaking := false
 var _clock := 0.0
 var _voiced := false
+var _turn := 0
 
 static func busy() -> bool:
 	return is_instance_valid(current)
@@ -56,7 +57,7 @@ func _on_cutscene(_id: StringName) -> void:
 ## Cut the present line short and go to the next.
 func next() -> void:
 	if _speaking and _clock > 0.25:
-		Story.hush()
+		_hush()
 		_left = 0.0
 
 func stop() -> void:
@@ -100,16 +101,22 @@ func _step() -> void:
 	_voiced = ResourceLoader.exists("res://audio/voice/%s.ogg" % id)
 	speaker = People.find(get_tree(), StringName(line.get("who", "")))
 	Story.say_line(line)
+	_turn = Story.turn()
 
 func _finish(cut: bool) -> void:
 	if is_queued_for_deletion():
 		return
 	if cut and _speaking:
-		Story.hush()
+		_hush()
 	speaker = null
 	current = null
 	queue_free()
 	ended.emit()
+
+## Not when a recording that somebody has started meanwhile is heard instead.
+func _hush() -> void:
+	if Story.turn() == _turn:
+		Story.hush()
 
 func _loudness(delta: float) -> float:
 	return follow(loudness, level(_voiced, _clock, _left) if _speaking else 0.0, delta)
