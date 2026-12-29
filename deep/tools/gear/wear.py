@@ -349,17 +349,31 @@ def canvas(p, n, c, orm):
     elbow = smooth(130, 245, length)
     dust = sat(.45*elbow + .72*edge - .26*fold + .23*small + .18*large) * patch
     # Dirt held in the troughs makes the folds readable across the room.
-    dust *= .78
-    shade = 1 + .12*large + .08*small + .038*fuzz + .036*fibre + .025*diag - .16*fold
-    col = mix(c, [164, 116, 47], patch * .6)
+    dust *= .27
+    # Smears of graphite on the outside of the elbow. Narrow offshoots
+    # run down the warp from a dark tide of oil at the cuff.
+    fold_ao = smooth(.91, .56, orm[:, 0])
+    gully = sat(.71*fold_ao + .36*fold)
+    gather = (1 - .31*elbow) * smooth(225, 90, length)
+    trail = 0.0
+    for start, along, size, width, skew in [(67, 275, 32, 10, .28), (119, 180, 19, 12, -.36),
+                                            (22, 193, 27, 9, .47), (174, 308, 34, 16, -.12)]:
+        dist = length - along
+        rr = np.hypot((u-start + skew*dist)/width, dist/size)
+        trail = np.maximum(trail, smooth(1.38, .49, rr+.32*large+.25*small+.08*fuzz))
+    greasy = sat(.46*trail + .55*smooth(.20,.75, stain)*gather + .22*gully)
+    oil = sat(oil + .42*greasy)
+    orm[:, 0] *= 1 - .21*gully
+    shade = 1 + .054*large + .045*small + .047*fuzz + .091*fibre + .065*diag - .095*fold
+    col = mix(c, [139, 96, 34], patch * .54)
     col = mix(col, [191, 160, 109], sat(dust * (.35 + .35*elbow)))
-    col = mix(col, [39, 27, 18], sat(.82*oil + .19*tide_edge + .24*hole))
+    col = mix(col, [27, 23, 15], sat(.69*oil + .19*tide_edge + .24*hole + .46*greasy + .16*gully))
     col *= (1 - .34*gaussian(d/2.1) - .18*fold)[:, None]
     col = mix(col, [202, 166, 105], .93 * thread)
-    col *= shade[:, None]
-    orm[:, 1] = sat(.77 - .42*oil + .074*small + .07*dust - .07*edge)
+    col *= (shade * (.895+.095*oil))[:, None]
+    orm[:, 1] = sat(.74 - .31*oil + .065*small + .07*dust - .04*edge)
     orm[:, 2] = 0
-    relief = (.135*fibre + .12*diag + .076*fuzz + .24*small) * (1-.46*oil) + .93*hem*seam
+    relief = (.18*fibre + .16*diag + .075*fuzz + .08*small) * (1-.46*oil) + .93*hem*seam
     return col, orm, relief
 
 
@@ -617,6 +631,12 @@ def forged(name, p, n, c, orm, edge, valley, light, type_faces):
     # The primer survives around the chipped rim. Leave each large flat
     # alone except where it is rubbed by the player's palm or the rack.
     wear = pressure + .19*patch + .17*tooth + .14*dust + .15*broad
+    if name in ('spanner', 'breacher'):
+        # Break up adjacent chips in groups. The forged head remains intact.
+        receiver = smooth(249, 218, y) if name == 'spanner' else 1.
+        left_on = smooth(-.03, -.37, volume(.13*x, .077*y, .105*z, 64))*receiver
+        wear -= .62 * left_on
+        scars *= 1 - left_on
     polish = smooth(.22, .56, wear)
     bare = smooth(.55, .76, wear)
     rubbed = sat((.32 * polish + .74 * bare + .85 * scars) * (.29+.71*dry))
@@ -627,12 +647,9 @@ def forged(name, p, n, c, orm, edge, valley, light, type_faces):
     clean = mix(clean, [143, 148, 149], .29 * (steel - brass) * (1 - black))
     clean = mix(clean, [182, 126, 60], .40 * brass)
     clean = mix(clean, [20, 78, 77], .75 * teal * coat)
-    if name in ('rivet', 'breacher', 'spanner'):
+    if name != 'grapple':
         clean = mix(clean, [144, 22, 13] if name == 'spanner' else [106, 22, 15], .65 * red * coat)
-    elif name in ('flare', 'grapple'):
-        # Keep the striker and winch ochre, separate from the red canister.
-        ochre = sat(g / np.maximum(r, 1)) * smooth(.36, .56, g / np.maximum(r, 1))
-        clean = mix(clean, [171, 103, 22], .44*ochre*coat)
+    # Leave the grapple's ochre housing and red canister at their original hue.
     # An oxide border between surviving enamel and the bright steel.
     oxide = sat(polish - bare) * coat
     clean = mix(clean, [155, 79, 35], oxide * .88)
@@ -708,6 +725,15 @@ def forged(name, p, n, c, orm, edge, valley, light, type_faces):
         roughness = mix(roughness, .49 + .06*patch + .03*grain, head * .80)
         roughness = mix(roughness, .46 + .04*patch, raw * .71)
         metallic *= (1 - .18 * bite)
+    if name in ('spanner', 'breacher'):
+        # Mute the rails and raised stamp under the lamp. Preserve the two
+        # jaw flats above the neck of the spanner and the breacher's brass.
+        worn = sat(raw + .59*rim*steel) * (1-brass)
+        if name == 'spanner':
+            worn = np.maximum(worn, steel*.74) * smooth(249, 224, y)
+        clean = mix(clean, [84, 89, 88], worn*.67)
+        roughness = mix(roughness, .61 + .045*patch, worn*.9)
+        metallic *= 1 - .19*worn
     new = np.stack([ao * (1 - .16*valley), roughness, metallic*(1-.74*powder)], 1)
     relief = ((.092*grain*alloy + .08*tooth + .065*dust - .56*scars + .20*lip
                - .43*pits - .57*raw - .27*valley - .39*stamp) * material * (1 - protect))
@@ -768,6 +794,10 @@ def bake(name):
     pad(active, [relief], 1)
     dy, dx = np.gradient(relief)
     base = normal[active].astype('f')/127.5 - 1
+    if name == 'arms':
+        # Keep the old fold lines but flatten their broad rubbery highlights.
+        # The smoother cotton twill and the seam relief are then added on top.
+        base[np.nonzero(active)[0] >= size*.736, :2] *= .61
     # glTF is +Y up. The atlas is held with its first row at the top.
     base[:, 0] -= dx[active]
     base[:, 1] += dy[active]
