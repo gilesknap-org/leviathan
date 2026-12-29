@@ -39,12 +39,15 @@ for i,title in enumerate(["pearl","window"]):
         page.paste(source.resize((1616,960),Image.Resampling.LANCZOS,box=(102,0,3738,2160)),(x,152))
 page.save(root/"insert.jpg",quality=95,subsampling=0)
 
-page=Image.new("RGB",(2076,2888),"#10161a")
-label(25,18,"LATER      /      RIB STAIR      /      6 m     ·     PLAYER LAMP     ·     4K HIGH     ·     NATIVE PIXELS")
+page=Image.new("RGB",(2076,3090),"#10161a")
+label(25,18,"LATER      /      RIB STAIR      /      6 m     ·     4K HIGH     ·     NATIVE PIXELS")
 for i,(folder,title) in enumerate([("w_final","PEARL"),("w_window","WINDOW")]):
     x=24+i*1020
     label(x,84,title)
-    for j,angle in enumerate(["0.19","0.42","0.65","0.95"]):
-        with Image.open(root/folder/("window_6_"+angle+".jpg")) as source:
-            page.paste(source.crop((1416,742,2424,1418)),(x,140+j*686))
+    for j,(angle,dark) in enumerate([("0.19",False),("0.19",True),("0.65",False),("0.65",True)]):
+        y=140+j*735
+        label(x,y,"LAMP OFF" if dark else "LAMP ON")
+        stem="window_dark_6_" if dark else "window_6_"
+        with Image.open(root/folder/(stem+angle+".jpg")) as source:
+            page.paste(source.crop((1416,751,2424,1427)),(x,y+47))
 page.save(root/"six_window.jpg",quality=96,subsampling=0)

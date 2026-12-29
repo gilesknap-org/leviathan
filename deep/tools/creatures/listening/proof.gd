@@ -254,7 +254,7 @@ func _field() -> void:
 			fx._share_shadows()
 		if mode=="turn":
 			lamp.show()
-			await _turn(centre,dir)
+			await _turn(centre,dir,lamp)
 			continue
 		if mode=="contrast":
 			await _contrast(view[0],centre,dir,lamp)
@@ -286,14 +286,14 @@ func _field() -> void:
 				cam.look_at_from_position(centre-_axis(view[0],dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*1.33)
 				await _snap("%s_%s_%s"%[view[0],clip,dist],10)
 			if mode in ["all","field"] and kind=="warden" and view[0]=="stair":
-				await _turn(centre,dir)
+				await _turn(centre,dir,lamp)
 			if mode in ["all","field"] and kind=="stalker":
 				for mark in [["attack_a",.44],["attack_a",.82],["attack_b",1.14]]:
 					_pose(mark[0],mark[1]/(1.467 if mark[0]=="attack_a" else 2.0))
 					await _snap("%s_cut_%s"%[view[0],mark[1]],10)
 			_pose("idle",0.0)
 
-func _turn(centre: Vector3,dir: Vector3) -> void:
+func _turn(centre: Vector3,dir: Vector3,lamp: SpotLight3D) -> void:
 	_pose("idle",0.0)
 	var here := centre-dir*6.
 	model.look_at(here)
@@ -305,7 +305,11 @@ func _turn(centre: Vector3,dir: Vector3) -> void:
 	for angle in [.19,.42,.65,.95]:
 		model.look_at(here)
 		model.rotate_y(angle)
+		lamp.show()
 		await _snap("window_6_%s" % angle,12)
+		lamp.hide()
+		await _snap("window_dark_6_%s" % angle,12)
+	lamp.show()
 
 
 # Count the model alone, excluding shadow passes, with the game's own LOD threshold.

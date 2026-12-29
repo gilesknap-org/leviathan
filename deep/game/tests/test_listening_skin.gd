@@ -1,5 +1,5 @@
 extends Node
-# LATER. The host chooses exactly two listening leaves and one worn edge.
+# LATER. The host chooses exactly two listening leaves and one capiz shield.
 const Looks := preload("res://enemies/creature_looks.gd")
 
 func run() -> Array[String]:
@@ -51,6 +51,13 @@ func run() -> Array[String]:
 	else:
 		if not edge.visible or ground.visible:
 			bad.append("unnamed warden has a filed edge")
+		# Exercise the same material swap in the headless runner.
+		if keeper._silent:
+			keeper._silent = false
+			keeper._own_light()
+		var vault := keeper.skin_mesh("vault")
+		var source := vault.get_active_material(0) as ShaderMaterial
+		var glow := (gland.get_active_material(0) as ShaderMaterial).get_shader_parameter(&"glowing") as Texture2D
 		for pair in [["Play/Ribs/Warden0","window"], ["Play/Keeper/Warden0","pearl"],
 				["Play/Ribs/Warden1","pearl"], ["Play/Finale/InEast","pearl"]]:
 			var label := Looks.label(warden.id, Looks.choose(warden.id, "l3_cisterns", pair[0]))
@@ -58,5 +65,15 @@ func run() -> Array[String]:
 			if label != pair[1] or edge.visible == ground.visible or ground.visible != (label=="window") \
 					or gland != keeper.skin_mesh("glands") or not keeper.info.flow_uv2:
 				bad.append("wrong warden shield or gland at " + pair[0])
+			var shield := vault.get_active_material(0) as ShaderMaterial
+			var rear := gland.get_active_material(0) as ShaderMaterial
+			var expected := "warden_window" if label=="window" else "warden_shell"
+			if not shield or shield.resource_name!=expected or not shield.get_shader_parameter(&"mapped") \
+					or shield.shader!=source.shader or shield.get_shader_parameter(&"normal_map")!=source.get_shader_parameter(&"normal_map") \
+					or shield.get_shader_parameter(&"energy")!=source.get_shader_parameter(&"energy") \
+					or not shield.next_pass or (ground if label=="window" else edge).get_active_material(0)!=shield:
+				bad.append("wrong shell material at " + pair[0])
+			if rear.get_shader_parameter(&"glowing")!=glow or keeper.skin_mesh("body").get_active_material(0)!=rear:
+				bad.append("face or gland light changed at " + pair[0])
 	warden.free()
 	return bad

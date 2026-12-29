@@ -11,6 +11,7 @@ for kind in stalker warden; do
     git show "93f6239e:deep/game/models/creatures/$kind.glb" >"$CREATURE_CACHE/$kind.glb"
     tools/run.sh blender "$T/forge.py" "$kind"
     tools/run.sh python python3 "$T/inlay.py" "$kind"
+    if [ "$kind" = warden ]; then tools/run.sh python python3 "$T/capiz.py"; fi
     tools/run.sh blender "$T/check.py" "$kind"
     rm "$CREATURE_CACHE/$kind.pkl"
 done
@@ -69,3 +70,5 @@ unlink game/listening_donor
 Distances use the floor mark at the root, except the metre close-ups which allow for the protruding shell. The stair and choir cameras move around obstructions at 15 m. The proof script holds poses under the living shader in a loaded level. The player's spotlight settings match the gameplay lamp. The spot checks do not simulate a complete combat encounter.
 
 The shield uses an emission chart just for the new plates. Its branching vessels share the donor's turquoise hue and linear root, edge and vessel light levels. Both the existing pulse pass and fixed rear light stay in place. Nacre is simulated by shallow stepped normals, shifts in reflected light across a partly polished glaze and local colour. The paired bands are in physical units on the filed lower plate. The extra six-metre sheet turns the two looks through the same four angles on the rib stair.
+
+Window substitutes a StandardMaterial3D on warden_shell through the existing looks table. capiz.py uses the face rectangles in the finished GLB and the same Blender cache as the main bake. Rebuild it before discarding the warden cache. The normal and roughness maps and the two living and flow shaders are shared. A thinner scattering mask makes the edges pick up backlight without alpha sorting or a third draw pass. The recoloured shield light is checked against the original peak and luminance per texel before filtering. The face and gland stay on their own original material. Inspect the lamp pairs in six_window.jpg.
