@@ -110,15 +110,26 @@ def optics():
                          (ink,[(.034,.295),(.086,.315),(.099,.307),(.086,.281)])]:
         eye.lathe(mat,profile,n=48,axis=-Z,scale=(.97,1,1.09))
     eye.ball(china,(0,0,-.03),(.294,.332,.134),40,20)
-    pupil.ball(ink,(0,0,-.005),(.149,.175,.048),32,12)
-    pupil.ball(iris,(0,0,-.026),(.136,.162,.043),32,12)
-    pupil.ball(glass,(0,-.006,-.047),(.109,.14,.039),32,14)
+    pupil.ball(ink,(0,0,-.005),(.138,.165,.048),32,12)
+    pupil.ball(iris,(0,0,-.026),(.126,.153,.043),32,12)
+    pupil.ball(glass,(0,-.006,-.047),(.102,.132,.039),32,14)
     for x,y,r in [(-.045,.059,.039),(.052,-.069,.016)]:
         pupil.ball(china,(x,y,-.079),(r,r,.012),14,8)
-    def arch(p):
-        return V((p.x, p.y-.115*(p.x/.35)**2, p.z+.123*(p.x/.35)**2))
-    lid.plate(orange,(0,.126,-.045),(.698,.287,.135),.112,.028,warp=arch,corners=7)
-    lid.pipe(wine,[arch(V((x,-.004,-.118))) for x in [i*.02 for i in range(-14,15)]],.022)
+    # A continuous curved visor. Flat pressed caps would fold across the corners.
+    def arch(t,v):
+        h,depth = v
+        x = .35*sin(t)
+        y = -.019-.069*(x/.35)**2 + h*(.298*cos(t)+.012)
+        z = -.107 + .139*(x/.35)**2 + depth + .035*h*h
+        return V((x,y,z))
+    arc = [pi*(i/40-.5) for i in range(41)]
+    section = [(0,.098),(0,.022),(.045,.005),(.119,0),(.32,-.012),(.64,-.014),
+               (.89,0),(.98,.016),(1,.035),(1,.097),(.85,.13),(.16,.13),(0,.098)]
+    lid.grid(orange,section,arc,lambda v,t:arch(t,v),False,
+             wear=lambda v,t:.77 if v[0] in (.045,.98) else .035)
+    lid.pipe(wine,[arch(t,(.035,.001)) for t in arc],.021)
+    for s in (-1,1):
+        rivet(lid,arch(s*1.05,(.52,-.015)), -Z,.022,gold)
     return eye,pupil,lid
 
 
@@ -160,7 +171,7 @@ def hatch():
         r,z = row
         return V((.421+sin(a)**3*r,.028+r*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16,z))
     p.grid(red,[(.212,.067),(.216,.081),(.208,.092),(.175,.102),(.001,.109)],
-           circle(48),heart,flip=True,wear=lambda row,a: .8 if row[0]==.216 else .04)
+           circle(48),heart,flip=False,wear=lambda row,a: .8 if row[0]==.216 else .04)
     # Reinforcing cross on the inside face.
     for y in (-.31,.31):
         p.plate(iron,(.428,y,-.054),(.72,.062,.067),.025,.012,corners=2)
@@ -202,12 +213,12 @@ def bit():
     p.lathe(silver,[(-.052,.963),(-.048,.972),(-.03,.972),(-.027,.963)],n=80)
     def rad(u):
         return .86*(1-u)**.8+.02
-    p.lathe(iron,[(u*1.75,rad(u)*.818) for u in [i/24 for i in range(25)]],n=42)
+    p.lathe(iron,[(u*1.75,rad(u)*.806) for u in [i/24 for i in range(25)]],n=42)
     # Three swept cutting lands, double-ground with the leading face worn bright.
     for a in circle(3):
         def point(row,u):
             slope,k,w = row
-            return polar(a+tau*2.4*u,1.75*u+slope*(.111-.099*u),rad(u)*k)
+            return polar(a+tau*2.4*u,1.75*u+slope*(.131-.113*u),rad(u)*k)
         path = [i/128 for i in range(129)]
         for mat,profile in [(orange,[(-1,.755,0),(-.65,.923,.07),(-.37,1.039,.65)]),
                             (silver,[(-.37,1.039,0),(-.127,1.111,0),(.014,1.116,0),(.23,1.065,0)]),
@@ -223,16 +234,22 @@ def bit():
 def tie():
     p = Press('h_bow')
     for s in (-1,1):
-        def fold(q):
-            u = (.29+s*q.x)/.562
-            v = q.y/.27
-            return V((q.x,q.y*(.319+.695*u)+.018*u,
-                      q.z-.025-.06*sin(u*pi)+.049*cos(v*pi*2)*(1-u)))
-        turn = rotate(-s*.09,Z)
-        p.plate(red,(s*.29,0,-.055),(.545,.546,.143),.086,.027,turn,7,fold)
-        for x,y in [(.19,.14),(.246,-.138),(.344,.043),(.455,-.151),(.445,.185)]:
-            at = V((s*.29,0,-.055))+turn@fold(V((s*(x-.29),y,-.071)))
-            p.ball(cream,at,(.04,.04,.014),12,6)
+        def fold(u,t):
+            x = .075+.446*u
+            height = .114+.15*u
+            y = height*cos(t)+.02*u
+            z = -.135 + (.074+.045*u)*sin(t) - .027*sin(pi*u)
+            z += .032*cos(2*pi*cos(t))*(1-u)
+            end = max(0,(u-.902)/.098)
+            return V((s*x,y*(1-.18*end**2),z+.038*end**2))
+        rows = [i/16 for i in range(17)]
+        p.grid(red,rows,circle(36),fold,flip=s>0,wear=lambda u,t:.54 if u>.97 else .019)
+        end = V((s*.55,.011,-.121))
+        p.grid(wine,[0,.2,.86,.99],circle(36),
+               lambda v,t:fold(1,t).lerp(end,v),flip=s>0)
+        for u,v in [(.24,.50),(.34,-.52),(.53,.075),(.76,-.58),(.84,.56)]:
+            at = fold(u,pi*1.5+v)
+            p.ball(cream,at,(.042,.042,.016),16,8,rotate(-v*.45,X))
     p.plate(wine,(0,0,-.145),(.25,.26,.19),.08,.05)
     p.plate(red,(0,0,-.161),(.223,.246,.211),.091,.064)
     return p
@@ -243,7 +260,7 @@ def joint(leg=False):
     rings, r, step = (5,.191,.089) if leg else (6,.153,.071)
     p.ball(brass,(0,0,0),(r*1.07,r*1.07,r*1.07),20,10)
     p.lathe(steel,[(-.682,.105),(-.08,.105)],n=18)
-    p.lathe(iron,[(-.59,r*.91),(-.518,r),(-.51,r*.92),(-.118,r*.92),(-.11,r)],n=20)
+    p.lathe(iron,[(-.59,r*.91),(-.564,r*.89),(-.551,r*.659),(-.118,r*.659),(-.11,r)],n=20)
     profile = []
     for i in range(rings):
         y = -.545+i*step
