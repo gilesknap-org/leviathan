@@ -165,6 +165,8 @@ class Kit:
         edge=ramp(.09,.05,abs(x))*ramp(1.578,1.597,z)*ramp(1.630,1.606,z)
         a["v"][:,2]+=.003*edge
         a["rgb"]*=1-ramp(1.617,1.56,z)[:,None]*[.44,.44,.40]
+        from scutes import relief
+        relief(self.base["leaves"])
         # Scallop only the exposed growth edge. Both sides of the seam agree.
         a=self.base["leaves"]
         q=a["v"]
@@ -290,8 +292,11 @@ if __name__=="__main__":
         kit.close()
         if number!="plain":
             from crew import dress
-            dress(kit,number)
+            row=dress(kit,number)
         from load_fit import correct
         correct(kit.base,cache,names)
+        if number!="plain" and row.get("rider"):
+            from colony import alter
+            alter(kit,row["rider"])
         path=cache/("host.glb" if number=="plain" else "miner_%s.glb"%number)
         kit.save(path,number!="plain")

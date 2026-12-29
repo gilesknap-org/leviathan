@@ -53,7 +53,8 @@ for row in looks:
     assert inspect(mesh,True)==(rig,bind,names,[],surfaces,paints)
     fitted.append(mesh)
 textures=list(m.glob("host_host_*.jpg"))+list(m.glob("host_*_living.png"))
-assert len(textures)==9
+textures.append(m/"miner_twill.png")
+assert len(textures)==10
 print("SOURCE AND IMPORTED BYTES")
 print("base",cost([source]))
 print("shared textures",cost(textures))

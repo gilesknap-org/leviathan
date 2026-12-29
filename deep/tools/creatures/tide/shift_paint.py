@@ -7,6 +7,7 @@ from PIL import Image, ImageFilter
 from tailor import array, ramp, chart, dye
 from transfer import read
 import pallor
+import scutes
 
 root=Path(os.environ["CREATURE_CACHE"])/"shift"
 
@@ -47,31 +48,6 @@ def hands(c, xyz, basis, channel):
     dye(c,nails*(1-nails)*2.8,[38,23,20])
 
 
-def leaves(channel):
-    j,i=np.indices((256,755),dtype="f")
-    u=(i-16)/704
-    v=1-(j-16)/224
-    s=np.sin(6.283185*v)
-    grain=np.random.default_rng(33).standard_normal(u.shape).astype("f")
-    damage=.14*np.sin(102*u+18*v)+.22*np.cos(45*u+8*np.sin(62*v))+.20*grain
-    wear=ramp(.32,.045,abs(s)+.07*damage)+.73*ramp(.91,.999,u+.024*damage)
-    rings=0.
-    for k,d in enumerate((.23,.455,.60,.824)):
-        dx=u-d-.084*np.cos(2*np.pi*v+.38*k)-.012*np.sin(v*15+1.6*k)
-        rings=rings+np.exp(-((dx+.002*grain)/.008)**2)*ramp(-.4,.51,np.sin(29*v+k*1.7)+.5*damage)
-    wear=np.clip(wear+.32*rings,0,1)
-    wet=ramp(-.08,-.42,s)
-    if channel=="albedo":
-        colour=np.stack([63-18*u+8*s,33-11*u+4*s,32-6*u+6*s],2)+3.4*grain[:,:,None]
-        colour+=wet[:,:,None]*[11,-13,-8]
-        colour+=(np.array([159,116,73])-colour)*wear[:,:,None]
-        return colour
-    if channel=="orm":
-        return np.stack([155+82*ramp(.01,.32,u),163+21*wear-96*wet,0*u],2)
-    a,b=np.gradient(rings*1.03+wear*.44+.016*grain)
-    return np.stack([128+b*52,128+a*55,254+0*a],2)
-
-
 def swatches(a,at,ch):
     # Body uses an empty right margin. Hair and root strips share the scute gutter.
     for k in range(8):
@@ -89,6 +65,22 @@ def swatches(a,at,ch):
             relief=.32*grain+.29*np.sin(38*v+5*np.cos(6*u))
             if k==4:
                 relief+=np.sin((u+v)*96)*.92
+            if k in (4,7):
+                # Salt crust on the folded hem and two irregular bands of
+                # oil wicked up the webbing from the keeper and torn sleeve.
+                grain_line=.021*np.sin(41*u+13*v)+.013*np.sin(66*v+9*u)+.005*grain
+                pool=ramp(.14,.026,abs(v-.218-.062*np.sin(5*u)-grain_line))
+                oil=ramp(.26,.052,np.hypot(.55*(u-.27),v-.72)+grain_line)
+                rubbed=ramp(.23,.065,np.minimum(u,1-u)+grain_line)
+                dark=.44*pool+.47*oil+.20*rubbed+.15*ramp(.48,.86,np.sin(42*u+3*grain_line))
+                value=value*(.93-.75*dark)
+                rough=rough-52*dark
+                relief+=.53*dark+.45*np.sin(224*u+1.75*np.sin(22*v))
+            if k==1:
+                border=ramp(.26,.07,np.minimum(u,1-u))
+                cracks=border*ramp(.83,.994,np.sin(154*v+8*u+1.4*np.cos(33*u+18*v)+.23*grain))
+                value=value+26*border-72*cracks
+                relief+=border*.61-1.82*cracks
             if k in (0,5,7):
                 hem=ramp(.11,.03,np.minimum(u,1-u))
                 relief+=.78*hem+np.sin(v*172)*hem*.39
@@ -138,7 +130,7 @@ def bake():
                 soft=src.filter(ImageFilter.GaussianBlur(1.55 if channel=="normal" else 1.24))
                 a=np.array(Image.composite(soft,src,mask))
         else:
-            a[-256:,:755]=np.clip(leaves(channel),0,255)
+            a[-256:,:755]=np.clip(scutes.chart(channel),0,255)
         if channel!="normal":
             name,part,count=("body","left",3400) if at=="host_body" else ("arm_hook","right",2350)
             basis=dict(np.load(root/(part+"_basis.npz")))
@@ -162,6 +154,8 @@ def bake():
             for i in (0,4,5,7):
                 a[i*128:(i+1)*128,988:]=[0,0,244 if i!=5 else 153]
         else:
+            mask=Image.fromarray(np.clip(scutes.chart("mask"),0,255).astype("uint8"))
+            a[-64:,:189]=np.array(mask.resize((189,64),Image.Resampling.LANCZOS))
             a[-64:,200:301]=[170,174,0]
         pallor.apply(doc,binary,a,at=="host_body","living")
         Image.fromarray(a).save(root/(at+"_shift.png"))

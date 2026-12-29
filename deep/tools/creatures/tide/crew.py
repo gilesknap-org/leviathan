@@ -294,11 +294,15 @@ def bib(kit,cloth,trim):
     depth=np.tile(np.linspace(-1,1,11),6)
     side=np.repeat(np.arange(6),11)
     wear=.46+.13*side/5+.117*np.cos(depth*8+side/5)-.05*depth
+    wear*=1-.32*np.exp(-((depth-.38)/.35)**2-((side-4)/1.85)**2)
     kit.add("body",colour(cloth)*wear[:,None],0,"chest",v,t,[(u/10,s/5) for s in range(6) for u in range(11)])
     kit.cord("body","chest",rings[-1],.004,trim,4,5,.75)
     for side in (-1,1):
         start=rings[-1][1 if side<0 else -2]
         kit.cord("body","chest",[start-[0,0,.032],start+[0,.006,.01],(.116*side,.072,1.488),(.125*side,-.002,1.533),(.126*side,-.106,1.475)],[.018,.021,.022,.024,.020],trim,1,7,.35)
+        strap=kit.parts["body"][-1]
+        height=strap["v"][:,2]
+        strap["rgb"]*=(.85-.37*np.exp(-((height-1.482+.019*side)/.043)**2))[:,None]
         kit.bar("body","chest",start+[0,.011,0],(.017,.005,.011),.005,"ab9168",6)
 
 
@@ -395,3 +399,4 @@ def dress(kit,number):
     row=look["parts"]
     head(kit,row,people[number],number)
     fit(kit,row,people[number],number)
+    return row

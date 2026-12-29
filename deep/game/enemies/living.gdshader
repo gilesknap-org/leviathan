@@ -11,6 +11,7 @@ uniform vec3 pbr = vec3(1.0, 1.0, 0.0);
 uniform float energy = 1.0;
 uniform float normal_depth = 1.0;
 uniform bool ichor = false;
+uniform sampler2D twill : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
 uniform bool mapped = false;
 uniform bool workwear = false;
@@ -30,7 +31,14 @@ void vertex() {
 	posed = VERTEX;
 }
 
+#ifdef MINER_LAMP
+#include "res://people/lamp.gdshaderinc"
+#endif
+
 void fragment() {
+#ifdef MINER_LAMP
+	float lamp_mask = 0.0;
+#endif
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
 	if (garment_dye) {
@@ -81,34 +89,51 @@ void fragment() {
 			float red = smoothstep(0.04, 0.115, pigment.r - max(pigment.b, pigment.g * 1.4));
 			float pale = smoothstep(0.17, 0.37, min(pigment.r, pigment.g));
 			float fabric = workwear ? smoothstep(0.49, 0.63, ROUGHNESS) : 0.0;
-			float tissue = red * smoothstep(0.055, 0.145, pigment.r);
+			float muscle = red * smoothstep(0.055, 0.145, pigment.r);
 			float fold = 1.0 - smoothstep(0.52, 0.94, AO);
 			float fresh = 1.0 - smoothstep(0.17, 0.36, ROUGHNESS);
 			float damp = fresh * mix(0.08, 1.0, fold) * (1.0 - fabric);
-			mask = vec3(tissue * (1.0 - fabric), damp, mix(0.5 * pale, 1.0, fabric));
+			mask = vec3(muscle * (1.0 - fabric), damp, mix(0.5 * pale, 1.0, fabric));
 		}
-		float dielectric = (1.0 - METALLIC) * close;
-		float skin = mask.r * dielectric;
-		float wetness = mask.g * dielectric;
-		float solid = (1.0 - mask.r) * dielectric;
+		float tissue = (1.0 - METALLIC) * close;
+		float skin = mask.r * tissue;
+		float wetness = mask.g * tissue;
+		float solid = (1.0 - mask.r) * tissue;
 		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
-		// Two crossing yarns, alternating which one catches the light. Remove
-		// the pattern at grazing angles and before it can alias at distance.
-		vec2 yarn = UV * (garment_dye ? 3000.0 : 338.0);
+#ifdef MINER_LAMP
+		// The bindings share a narrow chart at the right of the cloth map.
+		// Carry the shoulder across both faces and the rolled edges. Limit
+		// metal only in the nearest view, leaving glints at ordinary range.
+		float trim = workwear ? max(mask.b, step(0.9648, UV.x)) : shell;
+		float brass = 1.0 - smoothstep(1.0, 1.45, length(VERTEX));
+		lamp_mask = max(skin, trim * mix(1.0, brass, METALLIC));
+#endif
+		vec2 yarn = UV * (garment_dye ? 570.0 : 338.0);
 		vec2 footprint = fwidth(yarn);
 		if (cloth > 0.01) {
-			vec2 weave = sin(yarn * 6.283185) * (1.0 - smoothstep(vec2(0.20), vec2(0.46), footprint));
-			if (garment_dye) {
-				// Cut to a larger body, and gone before its bands can be seen from across a room.
-				weave *= 0.62 * (1.0 - smoothstep(0.85, 2.1, length(VERTEX)));
-				NORMAL_MAP.xy += weave * cloth * 0.048;
-				ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
+			if (workwear) {
+				// The miners share one small tile. Mip filtering resolves the
+				// yarns before the near fade removes the residual diagonal beat.
+				float weave = cloth * (1.0 - smoothstep(0.93, 2.1, length(VERTEX)));
+				if (weave > 0.0) {
+					vec3 fibre = texture(twill, UV * 84.0).rgb - 0.5;
+					NORMAL_MAP.xy += fibre.xy * weave * 0.62;
+					ALBEDO *= 1.0 + fibre.z * weave * 1.28;
+				}
 			} else {
-				float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
-				NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
-				ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
+				// Two crossing yarns, alternating which one catches the light. Remove
+				// the pattern at grazing angles and before it can alias at distance.
+				vec2 weave = sin(yarn * 6.283185) * (1.0 - smoothstep(vec2(0.20), vec2(0.46), footprint));
+				if (garment_dye) {
+					NORMAL_MAP.xy += weave * cloth * 0.048;
+					ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
+				} else {
+					float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
+					NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
+					ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
+				}
 			}
 		}
 		float red = smoothstep(0.015, 0.095, base.r - max(base.g, base.b) * 1.55);
@@ -207,4 +232,10 @@ void fragment() {
 			EMISSION += vec3(1.42, 0.16, 0.007) * embers;
 		}
 	}
+#ifdef MINER_LAMP
+	// Same lamp and soft shoulder as the human cast. Zero direction leaves
+	// this pixel outside the beam test in the shared lighting function.
+	to_lamp = step(0.3, lamp_mask) * normalize(vec3(0.16, -0.14, -0.05) - VERTEX);
+	dielectric = 0.04;
+#endif
 }

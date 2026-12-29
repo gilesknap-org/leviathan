@@ -13,14 +13,19 @@ def apply(doc,binary,a,body,channel):
     t=array(doc,binary,p["indices"])[:18400 if body else 12800]
     xyz=v[t].mean(1)
     if body:
-        t=t[(xyz[:,2]<1.08)&(xyz[:,2]>.13)&(abs(xyz[:,0])<.32)]
+        t=t[(xyz[:,2]<1.56)&(xyz[:,2]>.13)&((abs(xyz[:,0])<.32)|(xyz[:,2]>.975))]
     else:
         t=t[(xyz[:,2]>1.55)&(xyz[:,2]<1.795)&(xyz[:,1]>.002)]
     readings=[]
     for ij,points in chart(v,uv,t,len(a)):
         c=a[ij].astype("f")
         if body:
-            fabric(c,*points,channel)
+            legs=points[2]<1.08
+            f=c[legs]
+            fabric(f,*(b[legs] for b in points),channel)
+            c[legs]=f
+            if channel in ("albedo","orm"):
+                soak(c,*points,channel)
         else:
             face(c,*points,channel,readings)
         a[ij]=np.clip(c+.5,0,255)
@@ -92,3 +97,24 @@ def fabric(c,x,y,z,channel):
         worn=np.exp(-((z-.472)/.073)**2)*ramp(.044,.098,y)
         dye(c,k,lift)
         dye(c,k*worn*(.17+.32*stain),[119,105,92])
+
+
+def soak(c,x,y,z,channel):
+    # A sweat tide below the collar and dark oil sunk into the loading side.
+    front=ramp(.015,.068,y)*ramp(.19,.126,abs(x))*ramp(1.15,1.24,z)*ramp(1.56,1.49,z)
+    wick=.004*np.sin(x*247+z*98)+.003*np.cos(z*514-x*179)+.001*np.cos(x*996+z*1311)
+    neck=np.hypot(x*1.37,z-1.518)+wick
+    sweat=ramp(.149,.056,neck)+.22*np.exp(-((neck-.139)/.006)**2)
+    oil=np.zeros_like(x)
+    for cx,cz,w,h in [(.059,1.409,.052,.055),(.041,1.351,.013,.039),(-.065,1.293,.024,.017),(-.032,1.318,.008,.012),(.054,1.271,.009,.012)]:
+        q=np.hypot((x-cx+wick*.72)/w,(z-cz+wick)/h)
+        oil+=ramp(1.02,.43,q)+.27*np.exp(-((q-1.01)/.132)**2)
+    # Preserve breaks in the reflective tape where the sleeve rubbed
+    # through, with a darker edge on the underside of the arm.
+    wrap=ramp(.28,.36,abs(x))*ramp(1.227,1.162,z)*ramp(.98,1.075,z)
+    stain=wrap*(.27+.28*np.sin(38*x+z*42+4*np.sin(57*y))+.12*np.cos(91*x+112*z)+.1*wick*90)
+    amount=np.clip(front*(sweat*.54+oil*.39)+stain,0,.75)
+    if channel=="albedo":
+        c*=1-amount[:,None]*[.93,1.,1.04]
+    else:
+        c[:,1]*=1-.56*amount
