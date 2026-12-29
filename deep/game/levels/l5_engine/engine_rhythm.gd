@@ -25,7 +25,7 @@ var _glow: Array[StandardMaterial3D] = []
 var _touch: Interactable
 
 func _ready() -> void:
-	collision_layer = Layers.WORLD | Layers.FRAGILE
+	collision_layer = Layers.WORLD
 	collision_mask = 0
 	set_meta(&"surface", &"metal")
 	var shape := CollisionShape3D.new()

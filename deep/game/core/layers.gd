@@ -10,7 +10,7 @@ const TRIGGER := 32
 const DEBRIS := 64
 ## Something asleep on the floor: in nobody's way, but not out of harm's.
 const SLEEPER := 128
-## Part of the world that a blast can hurt: barrels, crates, props. They are WORLD as well.
+## Part of the world that the blast of a barrel can hurt: barrels, crates, props. They are WORLD as well.
 const FRAGILE := 256
 
 const SHOOTABLE := WORLD | HITBOX

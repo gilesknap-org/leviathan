@@ -349,8 +349,9 @@ func _make_gib_parts() -> void:
 
 # ---- bigger things -----------------------------------------------------
 
-## Damage everything hurtable in a sphere, falling off to the edge, blocked by walls.
-func explosion(at: Vector3, radius: float, damage: float, source: Node = null, kind := &"blast", acid := false) -> void:
+## Damage everything hurtable in a sphere, falling off to the edge, blocked by walls. It looks at 48 things within reach, and pieces of
+## floor and wall count: among many of them it misses whoever stands there. `sure` asks only for what can be hurt, and misses nobody.
+func explosion(at: Vector3, radius: float, damage: float, source: Node = null, kind := &"blast", acid := false, sure := false) -> void:
 	if acid:
 		burst(&"acid", at, Vector3.UP, 1.6)
 		burst(&"acid_haze", at, Vector3.UP, 1.2)
@@ -372,8 +373,7 @@ func explosion(at: Vector3, radius: float, damage: float, source: Node = null, k
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = Transform3D(Basis.IDENTITY, at)
-	# Not WORLD: there may be hundreds of pieces of it within reach, and only so many are found.
-	query.collision_mask = Layers.FRAGILE | Layers.BODIES
+	query.collision_mask = (Layers.FRAGILE if sure else Layers.WORLD) | Layers.BODIES
 	for found in space.intersect_shape(query, 48):
 		var body: Node3D = found.collider
 		if not body.has_method("take_hit") or body == source:

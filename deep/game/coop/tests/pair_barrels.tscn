@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://coop/tests/pair_level.tscn" id="base"]
+[ext_resource type="Script" path="res://core/level/explosive_barrel.gd" id="barrel"]
+
+[node name="PairLevel" instance=ExtResource("base")]
+
+[node name="First" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.03, 10)
+script = ExtResource("barrel")
+
+[node name="Second" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.03, 10)
+script = ExtResource("barrel")
