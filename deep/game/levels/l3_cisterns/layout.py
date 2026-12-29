@@ -200,7 +200,7 @@ def rock(L):
 VEIL = (26.8, 31.9, 47.7)      # x, z, yaw of the opening between the laboratory and her corner of it
 POOLS = [
     ("LowerPool", 0.0, -1.7, (0, -4), (26, 28), (-22, -26, 22, 20)),
-    ("DipPool", 0.0, -1.2, (-6.5, 36), (9, 10), (-14, 30, 1, 46)),
+    ("DipPool", 0.0, -1.2, (-6.5, 36), (9, 10), (-14, 26.5, 1, 46)),
     ("MiddlePool", 16.4, 14.8, (4, -26.5), (13, 9.5), (-7, -34, 17, -18.0)),
     ("StairPool", 2.2, 0.2, (-35.5, 6), (7, 7), (-41.6, 0, -29.4, 12)),
     ("WellPool", 8.3, 5.8, (-51, -12.5), (14, 9), (-60, -20.4, -39.5, -6.8)),
@@ -214,10 +214,7 @@ def water(L):
         if name == "MiddlePool":        # its sheet stops at the rock, but for the spillway: past that it would hang over the bell
             L.water(-1.5, -19.8, 6, z1, y, "tidal", wade=False)
             L.water(x0, z0, x1, -19.8, y, "tidal", wade=False)
-        # These two are seen further than they are deep to anybody: the sheet runs on to the rock, the pool ends where it did
-        elif name == "DipPool":
-            L.water(x0, 26.5, x1, z1, y, "tidal", wade=False)
-        elif name == "WellPool":
+        elif name == "WellPool":        # its sheet runs on to the rock, the pool ends where it did: ankle to waist deep at high water
             L.water(-63.6, z0, x1, z1, y, "tidal", wade=False)
         else:
             L.water(x0, z0, x1, z1, y, "tidal", wade=False)

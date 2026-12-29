@@ -9,7 +9,7 @@ const POOLS := {
 	},
 	l3_cisterns = {
 		LowerPool = [Vector3(0, 0, -3), Vector3(44, 3.6, 46)],
-		DipPool = [Vector3(-6.5, 0, 38), Vector3(15, 3.6, 16)],
+		DipPool = [Vector3(-6.5, 0, 36.25), Vector3(15, 3.6, 19.5)],		# as long as its sheet: at high water one is out of one's depth there
 		MiddlePool = [Vector3(5, 16.4, -26), Vector3(24, 3.6, 16)],
 		StairPool = [Vector3(-35.5, 2.2, 6), Vector3(12.2, 3.6, 12)],
 		WellPool = [Vector3(-49.75, 8.3, -13.6), Vector3(20.5, 3.6, 13.6)],
