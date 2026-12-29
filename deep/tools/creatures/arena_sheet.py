@@ -21,7 +21,7 @@ def timings(folder):
 before, after, out = map(Path, sys.argv[1:4])
 w, h = 1344, 756
 im = Image.new("RGB", (2 * w + 6, 92 + 5 * (h + 52)), "#12171b")
-font = ImageFont.truetype("DejaVuSans.ttf", 24)
+font = ImageFont.truetype("DejaVuSans.ttf", 22)
 heading = ImageFont.truetype("DejaVuSans.ttf", 32)
 draw = ImageDraw.Draw(im)
 draw.text((12, 6), "LATER    /    Station Nine     ·     Largest final wave with two survivors     ·     4K High",
@@ -36,8 +36,9 @@ for col, folder in enumerate([before, after]):
         name = key.replace("studio_", "Studio  ").replace("room_", "Hall + lamp  ") + " m"
         if key == "live":
             name = "Hall + lamp   /   AI active"
-        caption = (f"{name}      GPU {gpu:.2f} ms    render CPU {cpu:.2f} ms    "
-                   f"update {update:.2f} ms    frame {frame:.2f} ms    pose {pose:.1f} µs per body")
+        caption = (f"{name}    GPU {gpu:.2f} ms   render CPU {cpu:.2f} ms    "
+                   f"update {update:.2f} ms   frame {frame:.2f} ms   pose {pose:.1f} µs each")
+        assert draw.textlength(caption, font=font) <= w - 24, caption
         draw.text((x + 12, y + 10), caption, font=font, fill="#e7ebef")
         with Image.open(folder / (key + ".jpg")) as src:
             im.paste(src.resize((w, h), Image.Resampling.LANCZOS), (x, y + 49))

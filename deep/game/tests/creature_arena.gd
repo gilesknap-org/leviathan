@@ -43,9 +43,9 @@ func run() -> void:
 	probes.clear()
 	setting = "room"
 	# The hall has no floor in the middle. Keep the entire sweep on the
-	# south approach, including the back row at the start of the 6 m take.
-	eye.z = 19.25
-	focus.z = eye.z - 7.0
+	# southeast side, including the back row at the start of the 6 m take.
+	eye = Vector3(11, 1.58, 22)
+	focus = eye + forward * 7.0 - Vector3.UP * eye.y
 	seed(127)
 	room.intro_cutscene = &""
 	get_tree().root.add_child(room)
@@ -119,7 +119,7 @@ func _position(distance: float, tick: int) -> void:
 		var x := column * minf(1.95, 0.43 * gap) + (0.39 if row == 1 else 0.0)
 		var p := eye + forward * gap + Vector3.RIGHT * x
 		e.position = Vector3(p.x, 0.0, p.z)
-		e.rotation.y = PI + atan2(-p.x, gap)
+		e.rotation.y = PI + atan2(-x, gap)
 		e.model.move(0.7, 1.0 / 60)
 
 func _sample(distance: float, live: bool) -> void:
@@ -129,7 +129,7 @@ func _sample(distance: float, live: bool) -> void:
 	var elapsed := PackedFloat32Array()
 	var update := PackedFloat32Array()
 	var active := 0
-	var drawn := 0
+	var clear := 0
 	var begin := Time.get_ticks_usec()
 	var offsets := PackedInt32Array()
 	for tick in 240:
@@ -160,7 +160,8 @@ func _sample(distance: float, live: bool) -> void:
 	await get_tree().physics_frame
 	for e in crowd:
 		active += int(camera.is_position_in_frustum(e.aim_point()))
-		drawn += int(e.model.is_visible_in_tree())
+		var ray := PhysicsRayQueryParameters3D.create(eye, e.aim_point(), Layers.WORLD)
+		clear += int(e.get_world_3d().direct_space_state.intersect_ray(ray).is_empty())
 	var total := 0
 	var frames := 0
 	for i in probes.size():
@@ -168,7 +169,7 @@ func _sample(distance: float, live: bool) -> void:
 		frames += samples.size()
 		for cost in samples:
 			total += cost
-	print("SAMPLE ", label, " in frustum ", active, " visible ", drawn, " samples ", frames, " pose us per creature ", float(total) / maxi(1, frames))
+	print("SAMPLE ", label, " in frustum ", active, " clear of level geometry ", clear, " samples ", frames, " pose us per creature ", float(total) / maxi(1, frames))
 	for times in [gpu, cpu, elapsed, update]:
 		times.sort()
 		print("MS median ", times[90], " p95 ", times[171], " max ", times[-1])

@@ -125,11 +125,14 @@ func _process_modification_with_delta(delta: float) -> void:
 	solved_delta = delta
 	_elapsed = 0.0
 	_next = 0.001
-	if range_sq > 42.25 or (_legs.size() > 4 and range_sq > 16.0):
+	# Six contacts on dense terrain dominate a close pack. Keep full rate
+	# inside 2.5 m. Behind the camera maintain the distant pose for shadows.
+	var many := _legs.size() > 4
+	if range_sq > 42.25 or (many and range_sq > 16.0) or camera.is_position_behind(body.global_position):
 		_next = 1.0 / 15.0
-	elif range_sq > 16.0 or (_legs.size() > 4 and range_sq > 10.24):
+	elif range_sq > 16.0 or (many and range_sq > 9.0):
 		_next = 1.0 / 20.0
-	elif range_sq > 9.0:
+	elif range_sq > 9.0 or (many and range_sq > 6.25):
 		_next = 1.0 / 30.0
 	_share = minf(_share + delta * 8.0, 1.0 - smoothstep(reach * reach * 0.46, reach * reach, range_sq))
 	var sk := get_skeleton()

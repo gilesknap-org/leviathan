@@ -9,7 +9,7 @@ func run() -> Array[String]:
 	add_child(target)
 	target.set_physics_process(false)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1, -3)
+	cam.position = Vector3(0, 1, 3)
 	add_child(cam)
 	cam.make_current()
 	var floor_body := StaticBody3D.new()
@@ -50,6 +50,17 @@ func run() -> Array[String]:
 		for i in 14:
 			await get_tree().physics_frame
 			_compare(m, plain.model, bad)
+		if e.id == &"skitter":
+			for spec_at: Array in [[2.3, 0.001], [2.8, 1.0 / 30], [3.1, 1.0 / 20], [-2.3, 1.0 / 15]]:
+				cam.position = Vector3(0, 0, spec_at[0])
+				pose._next = 0.0
+				await get_tree().physics_frame
+				_compare(m, plain.model, bad)
+				# A physics tick can span several render frames.
+				var interval: float = pose._next + pose._elapsed
+				if not is_equal_approx(interval, spec_at[1]):
+					bad.append("skitter at %s m solved at %s" % [spec_at[0], interval])
+			cam.position = Vector3(0, 1, 3)
 		if pose._up.x > -0.07:
 			bad.append("%s ignored the slope" % e.id)
 		if pose._head >= 0 and (pose._gaze.x > -0.04 or pose._gaze.x < -0.481 or absf(pose._gaze.y) > 0.321):
