@@ -1,7 +1,7 @@
 """One fictional operator. Work on the original CC0 head in human.py coordinates before fitting."""
 
 from growth import tether
-from works import V, X, Y, Z, bpy, np, p, pi, rot, sin, sqrt
+from works import V, X, Y, Z, bpy, np, p, pi, rot, sin
 
 
 def head(cache, limit=22000):
@@ -39,14 +39,32 @@ def head(cache, limit=22000):
     x -= np.sign(x) * (
         0.011 * zone(0.069, 0.055, 1.645, 0.018, 0.043, 0.022) + 0.007 * zone(0.077, 0.043, 1.721, 0.023, 0.041, 0.026)
     )
-    jaw = np.clip((1.643 - z - 0.04 * x) / 0.014, 0, 1) * np.clip((y - 0.006) / 0.057, 0, 1)
-    cheek = np.clip((0.061 - face) / 0.026, 0, 1)
-    stretch = jaw * cheek
-    hollow = zone(0, 0.104, 1.636, 0.028, 0.048, 0.004)
-    z += 0.007 * cheek * (1 - jaw) * zone(0, 0.10, 1.64, 0.035, 0.04, 0.008)
-    z -= jaw * (0.011 + 0.018 * cheek) * np.clip((z - 1.548) / 0.052, 0, 1)
-    x += 0.006 * stretch
-    y -= 0.010 * stretch + 0.032 * hollow
+    # Flatten the temples, hollow the cheeks and the supranasal recess.
+    x -= np.sign(x) * (
+        0.007 * zone(0.071, 0.03, 1.722, 0.023, 0.06, 0.029)
+        + 0.011 * zone(0.061, 0.054, 1.64, 0.024, 0.041, 0.031)
+        + 0.007 * zone(0.051, 0.068, 1.61, 0.025, 0.048, 0.031)
+    )
+    y -= 0.011 * zone(0.042, 0.079, 1.649, 0.024, 0.049, 0.017)
+    y += 0.005 * zone(0.047, 0.086, 1.686, 0.018, 0.038, 0.009)
+    y += 0.004 * zone(0.035, 0.089, 1.728, 0.021, 0.038, 0.007)
+    x -= 0.0034 * np.sign(x) * zone(0.009, 0.114, 1.68, 0.007, 0.019, 0.022)
+    y -= 0.0046 * zone(0.01, 0.122, 1.684, 0.014, 0.024, 0.014)
+    z -= 0.0032 * (x < 0) * zone(0.035, 0.095, 1.718, 0.015, 0.01, 0.005)
+    jaw = np.clip((1.645 - z - 0.05 * x) / 0.018, 0, 1) * np.clip((y - 0.004) / 0.05, 0, 1) * np.clip((z - 1.541) / 0.046, 0, 1)
+    stretch = jaw * np.clip((0.062 - face) / 0.036, 0, 1)
+    z += 0.0075 * (1 - jaw) * zone(0, 0.107, 1.644, 0.028, 0.05, 0.008)
+    z -= 0.013 * jaw + 0.028 * stretch
+    x += 0.008 * stretch
+    y -= 0.009 * stretch
+    # Hollow behind two shrunken gum ridges, with one corner dragged down.
+    h = (z - 1.618) / 0.026
+    u = (x - 0.004 + 0.004 * h) / 0.0218
+    gap = (abs(u) ** 2.72 + abs(h + 0.081 * u) ** 3.1) ** 0.345
+    y -= 0.032 * np.clip((1.147 - gap) / 0.33, 0, 1) * np.clip((y - 0.02) / 0.064, 0, 1)
+    x += np.sign(x) * 0.007 * zone(0.022, 0.093, 1.579, 0.018, 0.058, 0.017)
+    z += 0.009 * zone(0.004, 0.089, 1.564, 0.026, 0.06, 0.017)
+    y -= 0.003 * zone(0.004, 0.094, 1.564, 0.026, 0.06, 0.017)
     # End his neck within the open collar. Leave the coat carrying both shoulders.
     v[:, 0] *= 1 - 0.48 * np.clip((1.581 - z) / 0.055, 0, 1)
     v[:, 1] *= 1 - 0.24 * np.clip((1.58 - z) / 0.04, 0, 1)
@@ -140,6 +158,12 @@ def head(cache, limit=22000):
         )
     at = V((0, 0.046, 2.745))
     R = rot(X, 0.074) @ rot(Y, -0.039)
+
+    def dent(q):
+        # The lamp escaped the crease. The adjacent brim folded down over one ear.
+        a = np.exp(-(((q.x - 0.071) / 0.034) ** 2) - ((q.y - 0.054) / 0.068) ** 2)
+        return q + V((-0.006 * a, -0.008 * a, -0.021 * a - 0.004 * abs(sin(q.x * 52)) * a))
+
     p.lathe(
         "yellow",
         [(-0.002, 0.101), (0.032, 0.101, 0.24), (0.07, 0.09), (0.088, 0.071), (0.101, 0.045), (0.104, 0)],
@@ -147,21 +171,23 @@ def head(cache, limit=22000):
         26,
         scales=(1, 1.2, 1),
         turn=R,
+        warp=dent,
     )
     p.lathe(
         "ochre",
         [(-0.004, 0.094), (-0.004, 0.122, 0.7), (0.003, 0.124, 1), (0.009, 0.098)],
         at,
-        30,
+        44,
         scales=(1, 1.21, 1),
         turn=R,
+        warp=dent,
     )
-    p.lathe("leather", [(0.009, 0.102), (0.031, 0.102)], at, 26, scales=(1, 1.204, 1), turn=R)
+    p.lathe("leather", [(0.009, 0.102), (0.031, 0.102)], at, 26, scales=(1, 1.204, 1), turn=R, warp=dent)
     p.hose(
         "ochre", [(0, -0.067, 2.776), (0, -0.017, 2.841), (0, 0.053, 2.858), (0, 0.118, 2.837), (0, 0.158, 2.79)], 0.011, 9, 14
     )
     for sign in [-1, 1]:
-        p.nut((sign * 0.055, 0.146, 2.78), Y, 0.007, "brass", 10)
+        p.nut((sign * 0.055, 0.143, 2.775 - 0.006 * sign), Y, 0.007, "brass", 10)
     at = V((0, 0.17, 2.792))
     p.rod("ink", at - Y * 0.027, at + Y * 0.021, 0.031, 28)
     p.lathe("silver", [(0.018, 0.031), (0.025, 0.03), (0.025, 0.022)], at, 20, Y)
@@ -290,53 +316,43 @@ def eyes(origin):
                 origin + V((0.051 - i * 0.009, 0.089, 1.693)),
                 origin + V((0.054 - i * 0.011, 0.083, 1.68)),
             ],
-            list(np.linspace(0.0027, 0.00024, 8)),
+            list(np.linspace(0.0024, 0.00007, 8)),
             6,
             8,
         )
 
 
 def mouth(origin):
-    # The mandible trails the nod slightly. No extra animation or jaw bone.
-    lag = ("miner", "miner_head", (0, 0, 2.491), (0, 0, 2.628))
-    p.bone("miner_head", density=4.1)
-    p.ball(
-        "throat",
-        origin + V((0.003, 0.100, 1.622)),
-        (0.031, 0.010, 0.021),
-        22,
-        10,
-        rot(Y, 0.09),
+    # The mandible trails the nod. The heavy upper teeth are still fixed to the skull.
+    lag = ("miner", "miner_head", (0, 0, 2.43), (0, 0, 2.608))
+    p.bone("miner_head", density=4.5)
+    p.ball("throat", origin + V((0.004, 0.081, 1.618)), (0.024, 0.009, 0.028), 18, 11, rot(Y, 0.154))
+    p.hose(
+        "vein",
+        [origin + V((-0.012, 0.103, 1.639)), origin + V((-0.010, 0.094, 1.621)), origin + V((-0.006, 0.093, 1.594))],
+        0.00085,
+        6,
+        8,
     )
-    for sign in [1, -1]:
-        if sign < 0:
+    for top in [True, False]:
+        if not top:
             p.bone(lag, density=4.1)
-        points = []
-        for t in np.linspace(-1, 1, 21):
-            x = 0.031 * t + (0.007 if sign < 0 else 0.001) * (1 - t * t)
-            z = 1.629 - 0.002 * t + (0.014 if sign > 0 else -0.024) * np.sqrt(max(0, 1 - t * t))
-            points.append(
-                origin
-                + V(
-                    (
-                        x,
-                        0.116 - 0.015 * t * t - (0.008 if sign < 0 else 0) * (1 - t * t),
-                        z,
-                    )
-                )
-            )
-        p.pipe("lip", points, [0.0031 + 0.0008 * sin(i * 0.42) for i in range(21)], 7)
-        for j in range(8):
-            f = (j - 3.5) / 4
-            w = 0.0078 - 0.0013 * abs(f)
-            h = (0.0104 if sign > 0 else 0.0078) - 0.0022 * abs(f) + 0.0011 * sin(j * 6.8 + sign)
-            x = 0.029 * f + (0.006 if sign < 0 else 0.0007) * (1 - f * f)
-            y = 0.114 - 0.0135 * (f * f) - (0.007 if sign < 0 else 0) * (1 - f * f)
-            z = 1.629 - 0.002 * f + sign * ((0.014 if sign > 0 else 0.023) * sqrt(1 - f * f) - h * 0.42)
-            p.box(
+            p.ball("tongue", origin + V((0.009, 0.089, 1.600)), (0.013, 0.0068, 0.0068), 12, 7, rot(Y, 0.22))
+        for j in range(6):
+            if (top and j == 1) or (not top and j == 4):
+                continue
+            f = (j - 2.5) / 3
+            w = (0.0037 if top else 0.0031) * (1 - 0.22 * abs(f))
+            h = (0.0126 if top else 0.0116) - 0.0034 * abs(f) + 0.0021 * sin(j * 2.73 + int(top))
+            x = 0.019 * f + 0.0008 if top else 0.0167 * f + 0.0076
+            y = (0.11 if top else 0.104) - 0.009 * f * f
+            z = (1.644 - 0.004 * f * f if top else 1.593 + 0.003 * f * f) - 0.0016 * f
+            R = rot(Z, -0.5 * f) @ rot(Y, 0.117 * sin(4 * j) - 0.141 * f) @ rot(X, pi if top else 0)
+            p.lathe(
                 "ivory",
+                [(-0.002, w * 0.64), (0, w * 0.93), (0.57 * h, w), (0.88 * h, w * 0.89), (h, w * 0.68), (h, 0.0001)],
                 origin + V((x, y, z)),
-                (w, 0.006, h),
-                0.0015,
-                rot(Z, -0.79 * f) @ rot(Y, 0.084 * sin(4 * j) - sign * 0.2 * f),
+                9,
+                scales=(1, 0.82, 1),
+                turn=R,
             )

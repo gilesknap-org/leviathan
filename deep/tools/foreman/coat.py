@@ -2,6 +2,7 @@
 
 import pickle
 import sys
+from math import sin
 from pathlib import Path
 
 import numpy as np
@@ -12,10 +13,12 @@ palette = {
     "cord": ("832638", 0.295, 0.01),
     "vein": ("5d1d26", 0.34, 0.018),
     "sinew": ("b56151", 0.34, 0.00),
+    "web": ("66252a", 0.52, 0.0),
     "dry": ("643735", 0.68, 0.0),
-    "throat": ("160f19", 0.84, 0),
+    "tongue": ("492e37", 0.7, 0),
+    "throat": ("09070b", 0.84, 0),
     "lip": ("613d42", 0.58, 0),
-    "ivory": ("bdaf8e", 0.51, 0),
+    "ivory": ("a2875b", 0.51, 0),
     "wisp": ("e79b38", 0.23, 0),
     "ochre": ("d38a32", 0.47, 0.10),
     "yellow": ("f6bf54", 0.43, 0.09),
@@ -191,6 +194,33 @@ def portrait(u, v, grain, oil):
     c = mix(c, [58, 54, 55], 0.82 * spot(0.039, 1.616, 0.024, 0.025))
     c = mix(c, [73, 64, 68], 0.74 * spot(0.04, 1.571, 0.035, 0.03))
     c = mix(c, [36, 29, 36], 0.58 * sm(-0.14, 0.31, oil + 0.31 * grain) * sm(0.012, 0.07, X))
+    h = (z - 1.618) / 0.026
+    u = (x - 0.004 + 0.004 * h) / 0.0218
+    gap = (abs(u) ** 2.72 + abs(h + 0.081 * u) ** 3.1) ** 0.345 + 0.12 * oil + 0.08 * grain
+    c = mix(c, [63, 45, 45], sm(1.51, 1.08, gap))
+    c = mix(c, [16, 12, 17], sm(1.13, 0.87, gap))
+    # Cracks in the desiccated cheek, lips and forehead.
+    for side in [-1, 1]:
+        for i in range(6):
+            zz = [1.643, 1.633, 1.611, 1.601, 1.726, 1.741][i]
+            dx = side * x - (0.018 + 0.006 * (i > 3))
+            scar = (
+                z
+                - zz
+                + (0.21 + 0.41 * sin(i + side)) * dx
+                + 0.0013 * np.sin(x * 441 + i)
+                + 0.0019 * np.sin(x * 193 + i)
+                + 0.002 * oil
+            )
+            slit = sm(0.0016, 0.00015, np.abs(scar)) * sm(-0.005, 0.005, dx) * sm(0.04, 0.011, dx)
+            c = mix(c, [43, 32, 38], slit * 0.91)
+    c = mix(c, [73, 66, 68], 0.63 * spot(0.042, 1.646, 0.013, 0.02))
+    c = mix(c, [104, 90, 80], 0.49 * sm(0.08, 0.31, oil + 0.45 * grain) * sm(0.014, 0.051, X))
+    peel = sm(0.095, 0.35, oil + 0.55 * grain) * sm(0.056, 0.009, X) * sm(1.676, 1.725, z)
+    c = mix(c, [191, 177, 154], 0.53 * peel)
+    dust = sm(-0.16, 0.32, oil + 0.54 * grain) * sm(0.015, 0.04, X) * sm(1.71, 1.626, z)
+    c = mix(c, [55, 45, 49], dust * 0.74)
+    c = mix(c, [89, 68, 65], 0.32 * sm(-0.04, 0.22, oil + 0.61 * grain))
     return c * (1 + 0.157 * grain + 0.34 * oil)[..., None]
 
 
@@ -268,6 +298,8 @@ def make(cache, N):
                 base *= 1 - 0.31 * sm(0.27, 0.6, shadow + 0.6 * o)[..., None]
             if mat in ("canvas", "patch", "thread", "navy"):
                 relief += 0.036 * np.cos((u * w + vv * h) * 2.4)
+            if mat == "ivory":
+                base *= (0.44 + 0.66 * sm(0.04, 0.71, vv) + 0.18 * g)[..., None]
             if mat in ("navy", "patch", "canvas", "leather"):
                 rot = sm(-0.15, 0.19, o + 0.61 * b + 0.24 * g + 0.45 * shadow)
                 wet = sm(-0.2, 0.31, b + o * 0.68 + shadow)
@@ -275,8 +307,22 @@ def make(cache, N):
                 base *= (1 + 0.14 * g - 0.21 * wet)[..., None]
                 relief += 0.31 * rot + 0.12 * b
                 r -= 0.33 * wet
+            if mat == "web":
+                string = np.sin(vv * 126 + np.sin(5 * u + vv * 9) * 1.65 + 2.4 * o)
+                root = np.abs(2 * u - 1) ** 2
+                base = mix(base, [171, 109, 82], (0.45 + 0.22 * string + 0.14 * b) * (1 - root))
+                relief += 0.17 * string + 0.21 * b + 0.24 * root
+                r -= 0.14 * root
+            if mat in ("vein", "cord", "sinew", "dry"):
+                fibre = np.cos(57 * u + 5 * np.sin(21 * vv + 3 * u) + 4 * b + 5 * o)
+                wet = sm(-0.045, 0.26, o + 0.72 * b + 0.13 * fibre)
+                base = mix(base, [74, 47, 45], 0.54 * (1 - wet))
+                base = mix(base, [118, 87, 66], sm(0.58, 1, fibre) * 0.45)
+                base *= (0.89 + 0.48 * o + 0.19 * fibre + 0.35 * b)[..., None]
+                r = 0.66 - 0.50 * wet + 0.12 * g
+                relief += 0.27 * fibre + 0.47 * b + 0.31 * g
             if mat in ("cord", "vein", "sinew", "dry", "honey"):
-                flutes = np.sin(u * 37 + np.sin(vv * 13) * 1.6 + 4 * o)
+                flutes = np.sin(u * 37 + np.sin(vv * 13) * 3.9 + 9 * o + 2.7 * b)
                 rib = sm(0.51, 0.97, flutes + 0.36 * b)
                 base *= (1 + 0.31 * o + 0.19 * b + 0.18 * flutes + 0.32 * edge)[..., None]
                 relief += 0.22 * rib + 0.24 * o
@@ -293,7 +339,11 @@ def make(cache, N):
         if mat in ("honey", "ember"):
             light = sm(-0.48, 0.35, o + 0.6 * b + 0.4 * vv)
             density = sm(0.07, 0.63, vv) * (0.91 + 0.12 * flutes + 0.24 * o + 0.07 * b)
-            emission = mix(np.array([110, 29, 0]), [214, 99, 18], light) * (0.28 + 0.58 * density)[..., None]
+            emission = mix(np.array([110, 29, 0]), [214, 99, 18], light) * (0.26 + 0.55 * density)[..., None]
+            if mat == "honey":
+                pleats = sm(-0.91, -0.23, np.sin(18 * u + 7 * vv + 1.9 * np.cos(14 * vv + 9 * u) + 2 * o))
+                emission *= (0.56 + 0.44 * pleats)[..., None]
+                relief += 0.52 * pleats
         dy, dx = np.gradient(relief)
         q = np.stack([-dx, dy, np.ones_like(dx)], -1)
         normal = q / np.linalg.norm(q, axis=2, keepdims=True)

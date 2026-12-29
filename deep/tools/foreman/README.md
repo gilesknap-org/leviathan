@@ -46,7 +46,7 @@ mkdir -p game/tests/foreman_donor
 cp "$S/foreman.glb" game/tests/foreman_donor/foreman.glb
 tools/run.sh import
 export SIZE=3840x2160
-for take in "foundry comparison" "portrait cut" "combat live" "cost bench"; do
+for take in "foundry comparison" "portrait round" "combat live" "cost bench"; do
     while pgrep -x StationNine.x86; do sleep 10; done
     tools/run.sh render --fixed-fps 30 --disable-vsync --script res://tests/foreman_film.gd -- "$S/${take% *}" "${take#* }" res://tests/foreman_donor/foreman.glb
 done
@@ -54,3 +54,5 @@ tools/run.sh python python3 tools/foreman/sheets.py "$S" "$S/plates" 20 155 246 
 ```
 
 The last four arguments pick frames from the live run. Select them after reading the phase and clip log. Use `round` for short takes under both lamps and the scene's own camera. The photo script alternates meshes on a shared skeleton without a simulation step. The staged poses use the existing AnimationPlayer. The live test uses the cutting floor encounter with an invulnerable player, scripted damage and hook inputs. The GPU benchmark takes two warmed 71-frame medians per costume and viewpoint.
+
+The dead operator uses the same CC0 head, hollowed at the temples and pulled off centre at the mandible. The lower teeth use a small fraction of the operator bone so they trail the existing head nod. The cords, dry web, eye cluster and veined amber sockets are all part of this one skin. The existing living shader supplies the pulse. For the optional three-way studies, also mount the clean pass from `c8d25041` and record its `round` in `$S/healthy` before the production capture.

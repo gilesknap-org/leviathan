@@ -174,5 +174,30 @@ def assemble():
     masks.save(dest / "plates_foreman.jpg", quality=92)
 
 
+def studies(healthy):
+    """Optional middle frame from c8d25041. The left and right use the production take."""
+    take = scratch / "portrait"
+    for label, size, header, rows in [
+        ("operator", 980, 66, [("cut_19.2", (0.5, 0.45), 0.50), ("cut_20.0", (0.5, 0.58), 0.65)]),
+        ("cores", 810, 56, [("red_2.0", (0.5, 0.49), 0.45), ("open_0", (0.5, 0.596), 0.27), ("open_180", (0.5, 0.44), 0.32)]),
+    ]:
+        step = 970 if label == "operator" else size
+        page = Image.new("RGB", (size * 3, step * len(rows)), black)
+        for j, (key, center, zoom) in enumerate(rows):
+            for i, (name, source, revision) in enumerate(
+                [("ORIGINAL", take, False), ("FIRST PASS", healthy, True), ("REBUILT", take, True)]
+            ):
+                page.paste(crop(source, key, revision, size, step - header, zoom, center), (size * i, step * j + header))
+                ImageDraw.Draw(page).text((size * i + 24, step * j + header // 4), name, gold, font(28, True))
+        page.save(dest / (label + "_foreman.jpg"), quality=96, subsampling=0)
+        if label == "operator":
+            pair = Image.new("RGB", (2 * size, page.height))
+            pair.paste(page.crop((0, 0, size, page.height)))
+            pair.paste(page.crop((2 * size, 0, 3 * size, page.height)), (size, 0))
+            pair.save(dest / "operator_final.jpg", quality=96, subsampling=0)
+
+
 if __name__ == "__main__":
     assemble()
+    if (scratch / "healthy").is_dir():
+        studies(scratch / "healthy")
