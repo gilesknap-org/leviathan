@@ -44,7 +44,7 @@ def inspect(path, verify=False):
     rig = [d["nodes"][i] for i in skin["joints"]]
     bind = samples(d,data,skin["inverseBindMatrices"])
     names = sorted(n["name"] for n in d["nodes"] if "mesh" in n)
-    clips = d["animations"]
+    clips = d.get("animations", [])
     for clip in clips:
         for s in clip["samplers"]:
             for k in ("input","output"):

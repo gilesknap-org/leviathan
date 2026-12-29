@@ -31,7 +31,10 @@ void fragment() {
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
 	if (garment_dye) {
-		base *= COLOR.rgb;
+		// Vertex alpha holds the fraction of the original canvas dye to keep.
+		// Retain the luminance of worn folds when the cloth changes colour.
+		float luma = dot(pigment, vec3(0.34, 0.54, 0.12));
+		base = mix(vec3(luma * 1.24) * tint.rgb, base, COLOR.a) * COLOR.rgb;
 	}
 	if (workwear && !mapped) {
 		// The old overall and both reflective strips share an atlas. Dye the

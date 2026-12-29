@@ -180,6 +180,7 @@ class Kit:
         v,uv,w,c=[np.vstack([a[key] for a in pieces]) for key in ("v","uv","w","rgb")]
         shifts=np.cumsum([0]+[len(a["v"]) for a in pieces])
         t=np.vstack([a["t"]+k for a,k in zip(pieces,shifts)])
+        retain=np.concatenate([a.get("retain",np.ones(len(a["v"]))) for a in pieces])
         # Give end caps an independent non-degenerate chart inside their swatch.
         q=uv[t]
         ab,ac=q[:,1]-q[:,0],q[:,2]-q[:,0]
@@ -188,6 +189,7 @@ class Kit:
             ind=t[flat].ravel()
             t[flat]=np.arange(len(v),len(v)+len(ind)).reshape(-1,3)
             v,w,c=[np.vstack([d,d[ind]]) for d in (v,w,c)]
+            retain=np.r_[retain,retain[ind]]
             extra=uv[ind].copy().reshape(-1,3,2)
             extra[:]=extra.mean(axis=1,keepdims=True)+np.array([[0,0],[.00008,0],[0,.00008]])
             uv=np.vstack([uv,extra.reshape(-1,2)])
@@ -209,7 +211,7 @@ class Kit:
         rgb=np.clip(c,0,1)**2.2
         return dict(POSITION=to_gltf(v),NORMAL=to_gltf(normals),TEXCOORD_0=uv.astype("<f4"),
                     WEIGHTS_0=w.astype("<f4"),JOINTS_0=j.astype("u1"),indices=t.astype("<u2"),
-                    COLOR_0=np.round(np.column_stack([rgb,np.ones(len(v))])*255).astype("u1"))
+                    COLOR_0=np.round(np.column_stack([rgb,retain])*255).astype("u1"))
 
     def save(self,path,variant):
         doc,old=read(cache/"blank.glb")
@@ -238,12 +240,16 @@ class Kit:
         for im in doc["images"]:
             i=im["bufferView"]
             if variant:
-                im.pop("bufferView")
-                im["uri"]="host_"+im["name"]+".jpg"
                 skip.add(i)
             elif not im["name"].endswith("_emit"):
                 blocks[i]=(cache/(im["name"]+".jpg")).read_bytes()
         if variant:
+            # This mesh is a skin for the base Host scene. Even external file URIs
+            # cause Godot to recompress the same seven images per modified outfit.
+            # Inherit those exact materials at dress time instead.
+            for field in ("images","samplers","textures"):
+                doc.pop(field,None)
+            doc["materials"]=[dict(name=m["name"],doubleSided=True) for m in doc["materials"]]
             # The live model supplies its own clips. Drop animation keys from a costume.
             doc.pop("animations")
             keep={doc["skins"][0]["inverseBindMatrices"]}

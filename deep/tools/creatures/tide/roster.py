@@ -38,7 +38,7 @@ for row,start in enumerate(range(0,len(ids),5)):
         x=30+j*w
         width=w-14
         h=810
-        crop(label_id+"_face_0",(1920-width//2,1080-h//2,1920+width//2,1080+h//2),(x+7,y+1814,width,h))
+        crop(label_id+"_face_0",(1920-int(width*.83),1220-int(h*.83),1920+int(width*.83),1220+int(h*.83)),(x+7,y+1814,width,h))
         label(x+12,y+2638,("%02d     "%code)+jobs[code].upper(),32,bold=True)
         label(x+w-154,y+2639,"AGE  "+str(ages[code]),29,"#dcaa71")
 paper.save(output,quality=95,subsampling=0)

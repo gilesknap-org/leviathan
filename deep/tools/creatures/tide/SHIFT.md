@@ -12,3 +12,41 @@ The work shift uses the existing skeleton, body, head and arm_hook splits. A sea
 * 8 · Shaft crew, 24. A young woman with a narrower jaw on the long face, a short crop, plain smoke canvas under a rubbed keeper, two bright rail marks. A lighter harness and a clean black third-stage seam.
 
 Make the long and round pairs distinguishable even with the same cap and under a single warm source. Judge outline and coat at 6 m before inspecting the mouths.
+
+## Near finish
+
+The shoulder plates have four arcs of accretion. Each has its own centre and worn sections. Use the exposed edge and the underside to set the higher gloss and vary the edge itself in the fitted mesh. The face is reweighted locally below the lower lip. Pull the old sliver of chin on the collar back inside the neck. Keep the upper incisors on the skull. The two hands receive about 9,300 triangles between them, up from 5,750. Subdivision and reduction preserve UV seams. Joint warmth, cooler veins, paler nail beds and the grime along each nail follow anatomical landmarks from the original hand grid.
+
+The two painted areas share the base Host UVs. The first contains skin, canvas, hide, nickel, rubber, rope, oilskin, fittings and binding. The second carries the rider, face and new hair strips. All outfits use one set of maps. Dedicated cutters in crew.py consume each row's parts at build time. The live game only selects a three-surface mesh with a vertex dye layer. The base Host remains the source of clips, materials, hitboxes, split points and the two living masks. The inherited geometry in isolation has no texture images. Look at it through CreatureLooks.actor or the actual enemy.
+
+## Rebuild
+
+Run in deep/ in a checkout with the original trial in its history. Use the same CC0 body.npz prepared by base_extract.py as in README.md. NumPy and Pillow are needed for the Python stage. On the build machine use an isolated cache. Only the Blender pass and paint pass depend on the plain trial. To change a pattern or hair, rerun the wardrobe stage and install only the changed rows.
+
+```sh
+T=tools/creatures/tide
+export CREATURE_CACHE="$HOME/.cache/lev-scratch/new_skin/B"
+export XDG_DATA_HOME="$CREATURE_CACHE/data"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
+"$T/shift.sh" prepare
+"$T/shift.sh" base
+"$T/shift.sh" wardrobe 7 4 3 8
+tools/run.sh blender "$T/pressure.py"
+```
+
+For a separate render machine, copy the resulting shift directory to the corresponding cache. Install the fitted assets and import before looking at the new costumes. Use the game with no player session running.
+
+```sh
+"$T/shift.sh" install 7 4 3 8
+tools/run.sh import
+tools/run.sh python python3 "$T/verify_shift.py"
+tools/run.sh headless --script "$PWD/$T/check_shift.gd" -- plain 7 4 3 8
+D="$CREATURE_CACHE/proof"
+"$T/canteen.sh" "$D/close" common plain
+"$T/canteen.sh" "$D/four" 7 4 3 8
+tools/run.sh python python3 "$T/roster.py" "$D/four" "$D/four.jpg" 7 4 3 8
+```
+
+The first comparison uses the CommonFight camera. The group uses the actual canteen aisle. Each person faces the same direction in the group. Six metres is the depth of the row, so the distance along the diagonal to the outermost people is a little longer. The individual portraits all use the centre mark. There is no exposure adjustment between subjects. The face crops and labels come from roster.py.
+
+The three pose checks in pressure.py apply the resting miner's torso angles, left reach and leg targets to each fitted skin using the host rig. This is a numerical stress test for stretching. Dressing scenery still uses the separate, uninfected corpse_miner asset. These checks do not replace a floor contact test or fit a hook to a human wrist.

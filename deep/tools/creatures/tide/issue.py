@@ -15,6 +15,7 @@ for row in rows:
     stem="miner_"+number
     assert path.with_name(stem+".glb").is_file()
     row["model"]=stem
+    row["inherit_materials"]=True
     # Let the baked panel dye dominate. A small overall wash keeps the original look tint.
     tint=row["tints"]["host_body"]
     if min(bytes.fromhex(tint))<236:

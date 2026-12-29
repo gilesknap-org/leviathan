@@ -27,7 +27,7 @@ func _run() -> void:
 			for tex: Texture2D in [mat.albedo_texture,mat.roughness_texture,mat.normal_texture,mat.emission_texture]:
 				if not tex:
 					continue
-				textures[tex.get_rid()]=tex.resource_path
+				textures[tex.get_rid()]=tex
 				if not tex.resource_path.begins_with("res://models/creatures/host_host_"):
 					errors+=1
 			count+=mesh.mesh.surface_get_array_index_len(0)/3
@@ -49,7 +49,36 @@ func _run() -> void:
 		print("SHIFT ",id," triangles ",count," meshes ",parts)
 		total+=1
 		actor.free()
+		# Exercise the runtime path separately from the static actor used above.
+		var host: Variant = load("res://enemies/host.tscn").instantiate()
+		host.model.look = looks.named(&"host",id)
+		root.add_child(host)
+		host.set_physics_process(false)
+		var model: Variant = host.model
+		if not model.part_node(&"weak") or not model.part_node(&"head"):
+			errors+=1
+		for part: StringName in [&"arm_r", &"head"]:
+			var piece: MeshInstance3D = model.skin_mesh(host.loose_parts[part])
+			model.detach(part,Vector3.UP)
+			if not piece or piece.visible or not model.skin_mesh("body").visible:
+				errors+=1
+			model.restore(part)
+			if not piece.visible:
+				errors+=1
+		model.detach(&"arm_l",Vector3.UP)
+		host.lost[&"arm_r"] = true
+		if host._allowed(host._swing):
+			errors+=1
+		var doll: Variant = load("res://enemies/ragdoll.gd").start(model,load("res://core/hit.gd").new())
+		if not doll or doll.get_child_count()==0:
+			errors+=1
+		else:
+			await physics_frame
+			doll.physical_bones_stop_simulation()
+		host.free()
+	await process_frame
 	print("COSTUMES ",total," distinct bodies ",seen.size()," texture RIDs ",textures.size()," scenes ",files.size()," errors ",errors)
+	await load("res://tests/tidy.gd").up(self)
 	if seen.size()!=total or textures.size()!=7 or errors!=0:
 		quit(1)
 		return
