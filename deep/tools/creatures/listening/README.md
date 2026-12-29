@@ -45,6 +45,10 @@ capture_listening_scene fifth t_fifth all stalker
 capture_listening_scene old w_orig all warden
 capture_listening_scene pearl w_final all warden
 capture_listening_scene window w_window all warden
+for scene in court garden; do
+    capture_listening_scene old "old_$scene" "$scene" warden
+    capture_listening_scene pearl "new_$scene" "$scene" warden
+done
 capture_listening_scene fifth t_quality contrast stalker
 capture_listening_scene plain t_shade contrast stalker
 capture_listening_scene fifth t_bench paired stalker

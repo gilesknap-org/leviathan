@@ -139,10 +139,12 @@ def run():
             print("New to old bind distances in mm, by mesh and dominant bone",flush=True)
             for name,row in worst.items():
                 print(name,*row)
-    print("Exposed above 45 mm",exterior)
+    print("Exposed above 45 mm",exterior,flush=True)
     print("Peaks in mm, bind and sampled animation, rest x/z/y")
     for name,row in worst.items():
         print(name,*row)
+
+    assert all(row[0]<=120 for row in exterior.values()),"thin edge beyond 12 cm"
 
 
 if __name__=="__main__":

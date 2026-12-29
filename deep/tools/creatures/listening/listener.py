@@ -30,6 +30,12 @@ def leaves(s,side,upper,tuned):
             z += h*(.016*curl*u+.014*envelope)
         else:
             z += h*.049*envelope*u
+        if not upper:
+            # The return lip sits close to the jaw. Leave room for the lower
+            # pair to turn apart at full gape without widening the silhouette.
+            tuck = envelope*np.exp(-(v/.31)**2)
+            x += s*.017*tuck
+            z += .038*tuck
         return np.stack([x,y,z],axis=-1)
     u,v = np.meshgrid(np.linspace(0,1,25),np.linspace(0,1,14),indexing="ij")
     q = leaf(u,v)
@@ -100,7 +106,7 @@ def limbs(s,side):
         draw([(.316+i*.021,.402,.307),(.333+i*.031,.457,.273),(.339+i*.044,.511,.224),
               (.344+i*.055,.551,.194)], [.006,.012,.009,.004],"plate","hand",X,10,9)
     draw([(.11,-.53,1.012),(.186,-.382,.907),(.253,-.267,.763),(.27,-.20,.653)],
-         [.072,.095,.061,.034],"muscle","thigh",X,14,14)
+         [.061,.091,.059,.034],"muscle","thigh",X,14,14)
     draw([(.249,-.235,.687),(.23,-.366,.833),(.174,-.491,.961),(.141,-.55,1.037),(.141,-.602,1.059)],
          [(.018,.025),(.065,.063),(.063,.061),(.031,.044),(.002,.004)],"mantle","thigh",X,17,14,keel=.47)
     draw([(.267,-.191,.664),(.277,-.298,.583),(.25,-.52,.456),(.233,-.689,.378)],

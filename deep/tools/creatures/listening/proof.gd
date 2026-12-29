@@ -42,6 +42,8 @@ func _run() -> void:
 		await _studio()
 	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair", "contrast"]:
 		await _field()
+	if mode in ["court","garden"]:
+		await _peaceful()
 	quit()
 
 func _load_model() -> Node3D:
@@ -49,9 +51,13 @@ func _load_model() -> Node3D:
 	var donor := "res://listening_donor/%s.glb" % kind
 	if choice == "old":
 		item = (load(donor) as PackedScene).instantiate()
-		_living(item)
+	elif mode=="garden":
+		item = (load("res://models/creatures/warden.glb") as PackedScene).instantiate()
 	else:
 		item = load("res://enemies/creature_looks.gd").actor(kind,choice)
+	if mode=="garden":
+		GardenLife.lift(item,.75)
+	else:
 		_living(item)
 	root.add_child(item)
 	item.process_mode = Node.PROCESS_MODE_DISABLED
@@ -383,3 +389,54 @@ func _contrast(place: String, centre: Vector3, dir: Vector3, lamp: SpotLight3D) 
 	Quality.set_tier(Quality.HIGH,self)
 	current_scene.process_mode = last
 	donor.free()
+
+# In the court use the nearest adult's bow mark. The meadow loads the bare
+# model with the same material lift as GardenGrazer, without enemy equipment.
+func _peaceful() -> void:
+	var garden := mode=="garden"
+	var level_id := "garden" if garden else "l4_fever"
+	var level := (load("res://levels/%s/%s.tscn" % [level_id,level_id]) as PackedScene).instantiate()
+	level.set("intro_cutscene",&"")
+	root.add_child(level)
+	current_scene = level
+	await process_frame
+	cam.make_current()
+	for layer: CanvasLayer in root.find_children("*","CanvasLayer",true,false):
+		layer.hide()
+	for e in level.find_children("*","Enemy",true,false):
+		e.hide()
+	var spot := Vector3(-2.2,9.55,70.6)
+	if garden:
+		await physics_frame
+		spot = GardenLife.HERD[0][0]
+		var hit := GardenLife.floor_under(level,spot,12.)
+		if hit:
+			spot = hit.position
+		for g: GardenGrazer in level.find_children("*","GardenGrazer",true,false):
+			g.hide()
+		model.global_position = spot
+		model.look_at(spot+Vector3(.77,0,.65))
+		cam.fov = 60
+		cam.look_at_from_position(spot+Vector3(.15,1.59,3.8),spot+1.29*Vector3.UP)
+	else:
+		model.global_position = spot
+		model.look_at(Vector3(0,9.55,74))
+		cam.fov = 46
+		cam.look_at_from_position(Vector3(1.05,11.21,74.42),Vector3(-1.7,10.9,70.9))
+		var bounce := OmniLight3D.new()
+		level.add_child(bounce)
+		bounce.global_position = Vector3(-2,10.45,73)
+		bounce.light_color = Color("bfe6ff")
+		bounce.light_energy = .6
+		bounce.omni_range = 4.
+	for fx: WorldFx in level.find_children("*","WorldFx",true,false):
+		fx._scan = 0
+		for i in 100:
+			await process_frame
+			if i>3 and fx._fade>=1:
+				break
+			fx._fade_time = minf(fx._fade_time,.05)
+		fx._share_shadows()
+	await _snap(mode+"_idle",15)
+	_pose("bow",.45)
+	await _snap(mode+"_bow",15)
