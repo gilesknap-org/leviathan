@@ -52,7 +52,13 @@ def unpack(doc,buf,key):
 
 
 poses={name:pose(name) for name in ("sit","prone","supine")}
-for path in sorted(cache.glob("miner_*.glb")):
+if "prepare" in sys.argv:
+    # Save design-space transforms, in named order. No baked pose enters the game.
+    frames=[]
+    for q in poses.values():
+        frames.append([np.column_stack((q.D[b],q.H[b]-q.D[b]@rig.b[b]["head"])) for b in rig.order])
+    np.savez(cache/"pressure.npz",bones=rig.order,frames=frames)
+for path in ([] if "prepare" in sys.argv else sorted(cache.glob("miner_*.glb"))):
     doc,buf=read(path)
     index=np.array([rig.order.index(doc["nodes"][j]["name"]) for j in doc["skins"][0]["joints"]])
     skin=Skin.__new__(Skin)
@@ -73,6 +79,12 @@ for path in sorted(cache.glob("miner_*.glb")):
         for name,q in poses.items():
             v=skin.at(q)
             assert np.isfinite(v).all()
-            peak[name]=max(peak[name],float(np.max(np.linalg.norm(v[a]-v[b],axis=1)-old)))
+            delta=np.linalg.norm(v[a]-v[b],axis=1)-old
+            if np.max(delta)>.080:
+                i=delta.argmax()
+                print(name,m["name"],"bad",int((delta>.08).sum()),"of",len(a),"coords",skin.v[[a[i],b[i]]].round(3))
+                for j in [a[i],b[i]]:
+                    print("weights",[(rig.order[n],round(float(w),3)) for n,w in enumerate(skin.w[j]) if w>0])
+            peak[name]=max(peak[name],float(np.max(delta)))
     print(path.name,"max edge extension mm", {k:round(x*1000,2) for k,x in peak.items()})
     assert max(peak.values())<.080

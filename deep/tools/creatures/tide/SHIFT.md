@@ -83,3 +83,20 @@ tools/run.sh python python3 "$T/roster.py" "$D/ten" "$D/back.jpg" back "$@"
 ```
 
 The encounter harness sets up two test groups in an instantiated unmodified Station. The player is invulnerable. AI, animation, navigation, the weapon and the lamp run in game. The benchmark instead holds ten poses still and measures ten copies of the single host, then all ten looks, then the reverse order. It reports Godot's GPU time and memory counters. Use these as a comparison of the two wardrobes under the same lighting. The benchmark excludes weapon effects, an active encounter and the cost of AI.
+
+Build details for verification
+
+During base, pressure.py prepare records the three design-space pose transforms in the scratch cache. load_fit.py identifies the hanging sleeve by tracing its connected vertices below the armpit. It then smooths weights across strained edges at UV seams, keeping the four strongest influences. The fitted mesh pressure check reads back the exported GLB. It calculates the largest increase in edge length across each of the three poses. It fails if any edge lengthens by 80 mm. This is a local diagnostic limit for this suit, independent of the gameplay hitboxes.
+
+For the contact sheet choose two captured ticks in each encounter. These are the two pairs used here. The timing samples start after 20 frames and run to frame 219. The two scenes can overlap with other GPU users on a shared machine. Check concurrent utilisation when interpreting them.
+
+```sh
+tools/run.sh python python3 "$T/fights.py" "$D/fights" "$D/fights.jpg" 48 124 48 94
+SHEETS="$D" tools/run.sh blender tools/creatures/verify.py host turn
+tools/run.sh check
+tools/run.sh test creature_looks creature_rigs creature_weight creature_skins creature_wounds ground_pose smoke lost_enemy lost_target skitter_wall tells backs ambush spit tokens_released hunting quiet_hunted rules coop encounter_reload shut_doors allies far_side pad sleepers whom encounter_doors dead_checkpoint
+tools/run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
+taskset -c 4 "$T/check.sh" balance shift
+```
+
+For the original bot control use the donor procedure in README.md. Pin both runs to the same available core. A clean rebuild from the first four through all ten uses the same original skeleton template.

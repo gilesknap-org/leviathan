@@ -20,6 +20,7 @@ prepare)
 base)
     test -f "$CREATURE_CACHE/base/body.npz"
     tools/run.sh blender "$dir/fitting.py"
+    tools/run.sh blender "$dir/pressure.py" prepare
     tools/run.sh python python3 "$dir/shift_paint.py"
     tools/run.sh python python3 "$dir/shift.py" plain
     python3 "$dir/validate.py" "$folder/blank.glb" "$folder/host.glb"
