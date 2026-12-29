@@ -15,6 +15,7 @@ func throw() -> bool:
 		Sfx.play(&"ui_deny")
 		return false
 	Game.loadout.flares -= 1
+	Game.loadout.learn([&"threw_flare"])
 	Game.loadout.changed.emit()
 	arsenal.gesture(&"flare")
 	Sfx.play(&"flare_strike")

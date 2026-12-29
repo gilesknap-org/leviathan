@@ -128,6 +128,9 @@ func _symbol(n: int, c: Vector2, s: float) -> void:
 
 func _dpad(which: int, c: Vector2, r: float) -> void:
 	var w := r * 0.36
+	# Dark behind it, as behind the other buttons: on a pale floor the cross cannot be seen without
+	for reach: Vector2 in [Vector2(r, w), Vector2(w, r)]:
+		draw_rect(Rect2(c - reach, reach * 2.0).grow(1.0), Color("14181b"))
 	for i in 4:
 		var dir: Vector2 = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][i]
 		var side := Vector2(absf(dir.y), absf(dir.x)) * w

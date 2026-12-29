@@ -3,6 +3,7 @@ shader_type spatial;
 // Vertex colour: R edge wear, G grime and occlusion, B wetness, A where water has run (fittings.py: 0 to 0.9). At 1 chance decides.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "age.gdshaderinc"
+#include "rest.gdshaderinc"
 global uniform vec3 gloom;
 
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -28,10 +29,10 @@ varying flat float own;
 varying flat vec2 shift;
 
 void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	wpos = rest_place(VERTEX, MODEL_MATRIX);
+	wnormal = rest_normal(NORMAL, MODEL_NORMAL_MATRIX);
 	// Each piece was painted on its own day
-	own = fract(sin(dot(floor(MODEL_MATRIX[3].xyz * 2.0 + 0.5), vec3(12.99, 78.23, 37.72))) * 43758.5);
+	own = fract(sin(dot(floor((moves() ? rest_at : MODEL_MATRIX[3].xyz) * 2.0 + 0.5), vec3(12.99, 78.23, 37.72))) * 43758.5);
 	// and wears its own part of the maps, some of them mirrored, or every bay would show the same stain in the same place
 	shift = vec2(own * 7.13, own * 3.37);
 }

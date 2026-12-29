@@ -285,6 +285,8 @@ func _first_words() -> void:
 	Input.action_release(&"fire")
 	check(hints._left > 14.0, "the first press cut the instruction short")
 	check(level.hud._kept.modulate.a > 0.5, "nothing says where it can be read again")
+	# Once more, for somebody who has not done it yet
+	hints._say(&"hint_swing", HowTo.text("swing"), [&"fire"])
 	var foe := Node.new()
 	add_child(foe)
 	Game.enter_combat(foe)

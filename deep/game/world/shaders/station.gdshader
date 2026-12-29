@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "biplanar.gdshaderinc"
 #include "age.gdshaderinc"
+#include "rest.gdshaderinc"
 // What the eye makes out in the dark, set by the level's look. Global illumination replaces ambient light, so shaders add it.
 global uniform vec3 gloom;
 
@@ -39,7 +40,8 @@ void vertex() {
 	if (local_space) {
 		spos = VERTEX; snormal = NORMAL; back = MODEL_NORMAL_MATRIX;
 	} else {
-		spos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; snormal = normalize(MODEL_NORMAL_MATRIX * NORMAL); back = mat3(1.0);
+		spos = rest_place(VERTEX, MODEL_MATRIX); snormal = rest_normal(NORMAL, MODEL_NORMAL_MATRIX); back = mat3(1.0);
+		if (moves()) for (int i = 0; i < 3; i++) back[i] = rest_to_now(back[i], MODEL_NORMAL_MATRIX);
 	}
 }
 
