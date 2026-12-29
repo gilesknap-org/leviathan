@@ -2,6 +2,7 @@ class_name HeightsFireworks extends ExplosiveBarrel
 # Saved for the parade. Goes off as intended, only sooner.
 
 func _ready() -> void:
+	sure = false
 	radius = 5.5
 	damage = 95.0
 	add_child(HeightsParts.part(self, "crate"))

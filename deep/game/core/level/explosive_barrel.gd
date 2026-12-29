@@ -9,6 +9,8 @@ signal exploded
 ## Acid instead of fire.
 @export var acid := false
 
+## Its blast misses nobody within reach. See Fx.explosion.
+var sure := true
 var _health := 14.0
 var _lit := -1.0
 var _light: OmniLight3D
@@ -16,7 +18,7 @@ var _light: OmniLight3D
 func _ready() -> void:
 	add_to_group(&"persistent")
 	add_to_group(&"scenery")
-	collision_layer = Layers.WORLD
+	collision_layer = Layers.WORLD | Layers.FRAGILE
 	collision_mask = 0
 	set_meta(&"surface", &"metal")
 	if find_children("*", "CollisionShape3D", true, false).is_empty():
@@ -75,6 +77,6 @@ func _physics_process(delta: float) -> void:
 		Persistent.remember(self, true)
 		exploded.emit()
 		queue_free()
-		Fx.explosion(at, radius, damage, null, &"blast", acid)
+		Fx.explosion(at, radius, damage, null, &"blast", acid, sure)
 		if acid:
 			AcidPool.spill(parent, at, 2.2, 9.0)
