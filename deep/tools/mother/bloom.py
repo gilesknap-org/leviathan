@@ -14,6 +14,7 @@ from skin import write
 palette = {
     "palate": ("642031", 0.485),
     "needle": ("e5c299", 0.35),
+    "flex": ("851529", 0.23),
     "pulp": ("731c29", 0.24),
     "veil": ("bb5d3b", 0.32),
     "film": ("793033", 0.37),
@@ -107,23 +108,28 @@ def coat(cache, N):
         if m == "needle":
             base = mix(np.array([68, 20, 23]), base, sm(0.05, 0.41, t + s * 0.139))
             relief *= 0.27
-        if m in ("pulp", "film"):
-            fold = sm(0.49, 0.95, np.sin(42 * t + 2.6 * np.sin(11 * u) + s * 1.13 + f * 1.14))
+        if m in ("pulp", "film", "flex"):
+            fold = sm(0.45, 0.94, np.sin(38 * t + 2.6 * np.sin(11 * u) + s * 1.13 + f * 1.14))
             base = mix(base, [59, 11, 26], fold * 0.5)
             base *= (0.79 + 0.4 * g + 0.39 * f + 0.53 * s)[..., None]
             relief += fold * 0.52 + 0.38 * f + 0.22 * g
             r = 0.21 + 0.12 * s + 0.081 * f
+            if m == "flex":
+                valley = sm(0.28, 0.99, -np.sin(23 * t + 0.82 * np.cos(6 * np.pi * u + t) + 0.67 * s))
+                base *= (1.12 - 0.64 * valley)[..., None]
+                relief -= 0.7 * valley
+                r += 0.04 * valley
             if m == "film":
-                vessels = sm(0.89, 0.99, np.cos(51 * u + 3 * np.sin(9 * t) + 2 * f))
+                vessels = sm(0.89, 0.99, np.cos(17 * u + 3 * np.sin(7 * t + u * 5) + 2 * f + 1.8 * s))
                 base = mix(base, [75, 17, 23], vessels)
                 emit = mix(np.array([40, 9, 1]), [101, 43, 9], sm(-0.3, 0.3, s + 0.18 * b)) * (1 - vessels)[..., None]
         if m == "veil":
             vessels = sm(0.75, 0.99, np.cos(19 * u + 2 * np.sin(8 * t + u * 6) + 2.6 * s + 0.52 * f))
             rim = sm(0.7, 0.965, t)
-            emit = mix(np.array([119, 41, 3]), [189, 89, 19], sm(-0.26, 0.37, f * 0.5 + s + 0.21 * a))
-            emit *= (1 - 0.54 * vessels - 0.33 * rim)[..., None]
+            emit = mix(np.array([89, 26, 2]), [139, 63, 12], sm(-0.26, 0.37, f * 0.5 + s + 0.21 * a))
+            emit *= (1 - 0.46 * vessels - 0.42 * rim)[..., None]
             base = mix(base, [81, 23, 15], vessels)
-            relief += 0.39 * vessels
+            relief += 0.39 * vessels + 0.35 * f + 0.1 * g
         if m == "resin":
             emit[:] = [125, 55, 9]
         if m in ("plate", "ridge", "edge", "black", "horn", "tip", "spur", "scale", "obsidian"):
@@ -210,14 +216,14 @@ def coat(cache, N):
                 near = j == number % 3
                 leg = np.maximum(
                     leg,
-                    (0.75 if near else 0.54)
+                    (0.79 if near else 0.50)
                     * shadow(path, [0.021, 0.042, 0.076 if near else 0.045, 0.023, 0.008], 0.038 if near else 0.113),
                 )
             blood = sm(0.92, 0.993, np.cos(7 * a0 + 1.36 * np.sin(8 * ht + a0) + 2.22 * s)) * sm(0.13, 0.96, Z + 0.29)
             edge = sm(0.69, 1.1, radius + 0.32 * s)
             thick = sm(-0.28, 0.29, s + 0.36 * f + 0.31 * np.cos(a0 * 4 + ht * 6))
-            shade = np.maximum(0.76 * trunk, leg) + 0.51 * blood + 0.21 * edge + 0.14 * thick
-            glow = np.clip(1 - shade, 0.12, 1) * (1.05 + 0.49 * s + 0.26 * f - 0.15 * thick)
+            shade = np.maximum(0.74 * trunk, leg) + 0.51 * blood + 0.21 * edge + 0.14 * thick
+            glow = np.clip(1 - shade, 0.12, 1) * (1.05 + 0.55 * s + 0.28 * f - 0.15 * thick)
             emit = (
                 mix(np.array([94, 27, 2]), [172, 88, 19], sm(-0.44, 0.44, s + 0.14 * Z + 0.16 * np.sin(ht * 6 + theta * 3)))
                 * glow[..., None]

@@ -48,7 +48,11 @@ def spine(m, points, widths, n=10, k=10, flat=1, axis=None, flute=0):
 
     def at(row, a):
         c, x, y, t = row
-        return c + (x * cos(a) + y * sin(a)) * (
+        # Compress transverse folds at the throat and inside each elbow.
+        roll = 1
+        if m == "flex":
+            roll += sin(pi * t) * (0.124 * sin(23 * t + 0.79 * cos(3 * a + t)) + 0.043 * sin(14 * t - a))
+        return c + roll * (x * cos(a) + y * sin(a)) * (
             1 + flute * (0.57 * cos(4 * a + 1.3 * t) + 0.26 * sin(21 * t + 2 * a) + 0.26 * cos(7 * a))
         )
 
@@ -83,13 +87,13 @@ def sac(num, s, c, r):
         "yolk", np.linspace(-pi / 2 + 0.001, pi / 2 - 0.001, 27), np.linspace(-pi, pi, 44, endpoint=False), shell, flip=s < 0
     )
     for i in range(5):
-        theta = -pi + tau * (i + 0.09 * sin(i + num)) / 5
+        theta = -pi + tau * (i + 0.11 * sin(i + num)) / 5 + 0.62
 
         def branch(t, delta=0, theta=theta, i=i):
-            a = theta + 0.21 * sin(t * 3 + i * 1.5) + delta
-            return shell(1.36 - (1.14 + i % 3 * 0.51) * t, a)
+            a = theta + 0.31 * sin(t * 3 + i * 1.5) + delta + 0.064 * sin(13 * t + i + num)
+            return shell(1.36 - (1.18 + i % 3 * 0.59) * t, a)
 
-        p.pipe("clot", [branch(t) for t in np.linspace(0, 1, 14)], list(r * np.linspace(0.056, 0.007, 14)), 6)
+        p.pipe("clot", [branch(t) for t in np.linspace(0, 1, 14)], list(r * np.linspace(0.070, 0.009, 14)), 6)
         p.pipe(
             "gum", [branch(0.47 + 0.35 * u, u * 0.24) for u in np.linspace(0, 1, 7)], list(r * np.linspace(0.027, 0.004, 7)), 5
         )
@@ -97,16 +101,16 @@ def sac(num, s, c, r):
     p.bone("body" if num < 3 else "belly", density=1.1)
 
     def rim(a):
-        return c + r * V((s * 0.97 * cos(a), 0.92 * sin(a), 0.31 + 0.38 * s * cos(a) + 0.18 * sin(2 * a + num)))
+        return c + r * V((s * 0.97 * cos(a), 0.92 * sin(a), 0.28 + 0.42 * s * cos(a) + 0.18 * sin(2 * a + num)))
 
     p.pipe(
         "gum",
         [rim(t) for t in arc(40)],
-        [r * (0.116 + 0.044 * sin(3 * t + num) + 0.014 * sin(9 * t)) for t in arc(40)],
+        [r * (0.091 + 0.034 * sin(3 * t + num) + 0.014 * sin(9 * t)) for t in arc(40)],
         10,
         True,
     )
-    p.pipe("silk", [rim(t) + Z * (r * 0.11) for t in arc(36)], r * 0.043, 7, True)
+    p.pipe("silk", [rim(t) + Z * (r * 0.11) for t in arc(36)], r * 0.032, 7, True)
     for i in range(4):
         a = pi * 0.25 + i * pi / 2
         low = rim(a)
@@ -541,9 +545,9 @@ def relic():
 def larva():
     p.bone("host", density=1.9)
     spine(
-        "film",
-        [(0, 1.08, 1.08), (0, 1.38, 1.44), (0, 1.51, 1.77), (0, 1.66, 2.028), (0, 1.83, 2.234)],
-        [0.21, 0.208, 0.211, 0.22, 0.078],
+        "pulp",
+        [(0, 0.814, 0.981), (0, 1.38, 1.44), (0, 1.51, 1.77), (0, 1.66, 2.028), (0, 1.83, 2.234)],
+        [0.072, 0.219, 0.234, 0.22, 0.078],
         16,
         13,
         0.79,
@@ -581,9 +585,9 @@ def larva():
         c = V((0.36 * s, 1.02, 2.62))
         k = V((0.80 * s, 1.42, 2.20))
         end = V((0.42 * s, 1.92, 2.34))
-        spine("pulp", [c, c.lerp(k, 0.45) + Z * 0.075, k], [0.143, 0.128, 0.085], 12, 10, 0.81, Y, 0.14)
+        spine("flex", [c, c.lerp(k, 0.45) + Z * 0.075, k], [0.143, 0.128, 0.085], 12, 14, 0.81, Y, 0.14)
         p.bone("arm2" + side, density=1.44)
-        spine("pulp", [k, k.lerp(end, 0.53) - Z * 0.043, end], [0.09, 0.064, 0.045], 11, 9)
+        spine("flex", [k, k.lerp(end, 0.53) - Z * 0.043, end], [0.09, 0.064, 0.045], 11, 13)
         for i in range(4):
             a = end + V((s * (i - 0.5) * 0.026, 0.03, -i * 0.019))
             spine(
@@ -594,7 +598,7 @@ def larva():
                 8,
             )
     p.bone("host", density=2.1)
-    p.ball("film", (0.017, 1.667, 1.766), (0.14, 0.116, 0.261), 16, 12, rot(X, -0.284))
+    p.ball("film", (0.017, 1.715, 1.758), (0.117, 0.098, 0.225), 16, 12, rot(X, -0.284))
     for s in [-1, 1]:
         spine(
             "pulp",
@@ -750,15 +754,15 @@ def cheeks():
             a = (j + u * (k - j)) * pi / 180
             pull = sin(pi * u)
             fray = max(0, sin(12 * u + i)) ** 8
-            depth = t * (0.725 - 0.216 * pull - 0.057 * fray)
-            r = 0.236 + 0.302 * t - 0.062 * t * pull + 0.017 * cos(16 * u + i + 3 * t)
+            depth = t * (0.675 - 0.249 * pull - 0.061 * fray)
+            r = 0.244 + 0.275 * t - 0.082 * t * pull + 0.017 * cos(16 * u + i + 3 * t)
             return O + H @ V((sin(a) * r, 0.19 + depth, cos(a) * r))
 
         p.bone(bend("jaw_" + name, "jaw_" + other, web(0.66, 0), web(0.66, 1)), density=1.76)
-        p.grid("veil", np.linspace(0, 1, 8), np.linspace(0, 1, 13), web, False, wear=lambda t, u: t)
+        p.grid("veil", np.linspace(0, 1, 10), np.linspace(0, 1, 16), web, False, wear=lambda t, u: t)
         chart = p.charts[-1]
-        ii, jj = np.divmod(chart["tri"], 13)
-        tear = (ii.mean(1) - 5.84) ** 2 + (jj.mean(1) - 4.8 - 2 * sin(i)) ** 2 < 0.88
+        ii, jj = np.divmod(chart["tri"], 16)
+        tear = (ii.mean(1) - 7.34) ** 2 + (jj.mean(1) - 6.1 - 2.7 * sin(i)) ** 2 * 0.61 < 0.61
         chart["tri"] = chart["tri"][~tear]
         for u in [0.29, 0.64]:
             p.pipe(
@@ -868,7 +872,7 @@ def jaws():
         end = O + out * 0.13 + along * (0.30 + 1.38 * L)
         p.bone("jaw_" + key, density=1.46)
         spine("black", [start - along * 0.27, start + out * 0.118, q], [0.19, 0.252, 0.192], 14, 10, 0.68, tangent, 0.18)
-        spine("pulp", [start - out * 0.07, q - out * 0.092], [0.095, 0.147], 10, 7, 0.55, tangent, 0.14)
+        spine("flex", [start - out * 0.07, q - out * 0.092], [0.105, 0.156], 10, 7, 0.55, tangent, 0.14)
         spine(
             "obsidian",
             [
@@ -901,11 +905,11 @@ def jaws():
                 0.26,
             )
         for i in range(5):
-            root = spline([q, k, end], 0.08 + i * 0.157) - out * (0.127 - 0.012 * i)
+            root = spline([q, k, end], 0.08 + i * 0.157) - out * (0.154 - 0.018 * i)
             p.ball("pulp", root, (0.135 - i * 0.012, 0.066, 0.092), 9, 5, H @ rot(Y, a) @ rot(X, 1.57))
 
         spine("spur", [q - along * 0.097, q, k, end], [0.228, 0.214, 0.161, 0.04], 16, 15, 0.64, tangent, 0.23)
-        spine("pulp", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.164, 0.126, 0.032], 12, 10, 0.54, tangent, 0.08)
+        spine("flex", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.164, 0.126, 0.032], 12, 12, 0.61, tangent, 0.08)
         point = (end - k).normalized()
         spine(
             "obsidian",

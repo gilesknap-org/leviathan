@@ -39,7 +39,7 @@ Use the graphics machine when the game is closed. For the donor, import a tempor
 
 ```sh
 export SIZE=3840x2160
-O="$(git rev-parse --show-toplevel)/_claude/new_skin/LATER/D"
+O="$(git rev-parse --path-format=absolute --git-common-dir)/../_claude/new_skin/LATER/D"
 mkdir -p "$O/raw"
 for take in all heart live bench; do
     while pgrep -x StationNine.x86; do sleep 10; done
