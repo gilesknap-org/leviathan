@@ -52,3 +52,24 @@ done
 For a third creature, implement a recipe with its existing rig and a list of lib.build.Piece entries in atlas order. Keep each removable mesh in its own object. Give each piece a local SDF, relief, material masks, density and an attachment transform with weights. Put instances sharing UVs in the same piece. Budget the triangles **after** instancing. Register the atlas in forge.recipe, channels and build.sh. Use a few centimetres of overlap under moving joints. Check against the original with fit.py. This measures vertex to nearest triangle in both directions on each mesh in bind pose. It does not measure the whole animated envelope. Inspect the moving silhouette in verify.py and proof.gd, especially the contact frame and floor clearance.
 
 The mesh recipe smooths and reduces the base before the last fine carving pass. Sculpt attributes supply signed curvature and material blends. The cage and sources move apart for projection, then the restored assembly supplies 40 occlusion rays and one inward thickness ray per unique vertex. The auxiliary channels modulate ambient occlusion, colour and emission. These are texture bakes, with no extra runtime shader, surface or sampler.
+
+## Review and timing
+
+Keep the reference images and reference.json in the cache when swapping assets. Run the two balance samples on opposite sides of the swap with the same game version. From a checkout with the replacement skins, make a fresh set of original reference files in a separate worktree at 6e9fbf4b, copying the tide scripts into deep/tools/creatures/.
+
+```sh
+# Before changing the imported skins
+"$T/check.sh" balance old
+# After the replacement
+"$T/check.sh" all
+# Optional comparison with both generations loaded for interleaved GPU timing
+"$T/paired.sh" prepare
+tools/run.sh import
+"$T/paired.sh" run host
+"$T/paired.sh" run skitter
+"$T/paired.sh" clean
+```
+
+The final photo suite uses the game imports. For a faster look during iteration, pass a draft GLB as the last argument of proof.gd after `quick`. That preview loads at runtime and skips the LOD import. Use the full imports for all timing and LOD checks. The six-metre reference at the end uses the raw donor in CREATURE_CACHE. Every other original frame comes from the original imported scene.
+
+For a new animal, add its material corrections to tailor.py and check whether mirrored charts can share the pattern. Allow for symmetry when using world coordinates on a chart repeated on several limbs. Extra geometry in the host finish pass is defined in rider.py. finishes.py draws the matching channel strip. Keep the border size and UV remap together. If the appearance of a limb changes across a seam, look first at the local mask and second at island coverage. Inspect the mouth and the bases of claws before committing any new atlas.

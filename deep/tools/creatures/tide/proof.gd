@@ -10,6 +10,7 @@ var player: AnimationPlayer
 var human := false
 var mode: String
 var pack: Array[Node3D] = []
+var originals: Array[Node3D] = []
 
 func _init() -> void:
 	_run.call_deferred()
@@ -41,7 +42,7 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
-	if mode in ["all", "field", "bench", "quick"]:
+	if mode in ["all", "field", "bench", "quick", "paired"]:
 		await _field()
 	quit()
 
@@ -218,12 +219,15 @@ func _field() -> void:
 			fx._share_shadows()
 		for lit in [false,true]:
 			lamp.visible = lit
-			if mode != "bench":
+			if mode not in ["bench","paired"]:
 				await _snap(view[0]+("_lit" if lit else "_unlit"),30)
 		if mode!="quick":
 			for m in pack:
 				m.visible = true
-			await _bench(view[0])
+			if mode=="paired":
+				await _paired(view[0])
+			else:
+				await _bench(view[0])
 	# Compare the two riders at the same place in the yard under the same lamp.
 	var donor := OS.get_environment("CREATURE_CACHE").path_join(kind+".glb")
 	if mode in ["quick","all"] and FileAccess.file_exists(donor):
@@ -257,3 +261,36 @@ func _lod() -> void:
 				await process_frame
 			counts.append(RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
 		print("LOD ",kind," ",dist,"m full/high ",counts)
+
+# Interleave full packs at fixed transforms, after level streaming and shader warmup.
+func _paired(place: String) -> void:
+	var current := [model]+pack
+	if originals.is_empty():
+		var source: PackedScene = load("res://tide_donors/%s.glb" % kind)
+		for j in current.size():
+			var m := source.instantiate() as Node3D
+			root.add_child(m)
+			m.process_mode = Node.PROCESS_MODE_DISABLED
+			m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+			var ap: AnimationPlayer = m.find_children("*","AnimationPlayer",true,false)[0]
+			ap.play("idle" if j==0 else "run")
+			ap.seek(ap.current_animation_length*j/7.,true)
+			ap.advance(0)
+			ap.pause()
+			m.hide()
+			originals.append(m)
+	for j in current.size():
+		originals[j].global_transform = current[j].global_transform
+	await process_frame
+	var last := current_scene.process_mode
+	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	# Both batches remain resident for this timing comparison.
+	for flip in [false,true,true,false]:
+		for j in current.size():
+			originals[j].visible = not flip
+			current[j].visible = flip
+		await _bench(place+("_new" if flip else "_old"))
+	for j in current.size():
+		originals[j].hide()
+		current[j].show()
+	current_scene.process_mode = last

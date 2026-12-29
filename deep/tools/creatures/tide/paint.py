@@ -204,7 +204,10 @@ def project(at,ps,geo,size,channels):
         high = [mesh.join(high, "projection")]
     for ch in channels:
         start = time.monotonic()
-        px = mesh.bake(lo,high,mats,size,cache,at,.004,only=[ch],samples=1,retry=False)[ch]
+        # The large, smoothly curved sac can sit beyond a four-millimetre
+        # extrusion where the last plate turns under. Keep jaws separated.
+        gap = .009 if at=="skitter" else .004
+        px = mesh.bake(lo,high,mats,size,cache,at,gap,only=[ch],samples=1,retry=False)[ch]
         if ch=="orm":
             px[:,:,0] *= .27+.73*aux[:,:,0]
         if ch=="albedo":
