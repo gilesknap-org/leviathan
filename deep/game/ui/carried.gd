@@ -24,6 +24,7 @@ const POINTS := 22
 const NEWS := 5.0
 const QUIET := 0.65
 const COIN := Color("ffd27a")
+const FLARE := Color("ff6a3c")
 const DARK := Color("1b1f24")
 
 ## How often anything was drawn, here or on the map: for the tests.
@@ -60,6 +61,10 @@ static func here() -> Dictionary:
 		if Game.level_id in kind.on and kind.found.any(func(id: StringName) -> bool: return bool(Game.flag(id))):
 			return kind
 	return {}
+
+## How bright it is now, for what is shown along with it.
+func strength() -> float:
+	return _alpha
 
 static func over(kind: Dictionary) -> bool:
 	return kind.over != &"" and bool(Game.flag(kind.over))
@@ -168,6 +173,16 @@ static func _parts(id: StringName) -> Array:
 			&"rope":
 				_drawn[id] = [[_oval(7.5, 11), COIN.lerp(Look.BONE, 0.5), 3.0], [_oval(3.2, 7), COIN.lerp(Look.BONE, 0.5), 2.2],
 					[_form([-9, -16, 9, -16, 9, -10.5, -9, -10.5]), Look.AMBER, 0.0]]
+			# The player's own, drawn by Vitals
+			&"injector":
+				_drawn[id] = [[_lean(_form([-0.9, -27, 0.9, -27, 0.9, -21, 3, -21, 3, -18.5, 5.5, -18.5, 5.5, -6, 8, -6, 8, -3.6, 2, -3.6, 2, -1.8, 5.5, -1.8, 5.5, 1,
+					-5.5, 1, -5.5, -1.8, -2, -1.8, -2, -3.6, -8, -3.6, -8, -6, -5.5, -6, -5.5, -18.5, -3, -18.5, -3, -21, -0.9, -21]), 38.0), Look.BONE, 0.0],
+					[_lean(_form([-3.4, -16.5, 3.4, -16.5, 3.4, -8, -3.4, -8]), 38.0), Look.AMBER, 0.0]]
+			&"flare":
+				_drawn[id] = [[_lean(_form([-3, -15, 3, -15, 3, 1, -3, 1]), 24.0), FLARE.darkened(0.25), 0.0],
+					[_lean(_form([-3.4, -4, 3.4, -4, 3.4, -1.5, -3.4, -1.5]), 24.0), Look.BONE, 0.0],
+					[_lean(_form([-3.6, -15, -5.2, -19, -2.6, -21.5, -2.8, -25, 0.6, -28, 2.2, -23.5, 5, -21, 3.8, -15]), 24.0), FLARE, 0.0],
+					[_lean(_form([-1.6, -15.5, -2, -18.5, 0.4, -22.5, 2.2, -18.5, 1.8, -15.5]), 24.0), COIN, 0.0]]
 	return _drawn[id]
 
 static var _drawn := {}
@@ -177,6 +192,9 @@ static func _form(numbers: Array) -> PackedVector2Array:
 	for i in range(0, numbers.size(), 2):
 		out.append(Vector2(numbers[i], numbers[i + 1]))
 	return out
+
+static func _lean(points: PackedVector2Array, degrees: float) -> PackedVector2Array:
+	return Transform2D(deg_to_rad(degrees), Vector2(0, -TALL * 0.5)) * (Transform2D(0.0, Vector2(0, TALL * 0.5)) * points)
 
 static func _oval(across: float, up: float) -> PackedVector2Array:
 	var out := PackedVector2Array()

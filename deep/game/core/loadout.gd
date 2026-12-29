@@ -5,6 +5,9 @@ signal changed
 
 const MAX_INJECTORS := 3
 const MAX_FLARES := 6
+## What this one player has had and been told, for as long as the game lasts: that they once had an injector or a flare, threw one, and
+## what Hints said of flares. It goes with them, whoever hosts, and dying does not undo it.
+const LESSONS: Array[StringName] = [&"had_injector", &"had_flare", &"threw_flare", &"hint_flare", &"hint_flare_again"]
 const MAX_RESERVE := {rivets = 60, shells = 16}
 
 var weapons: Array[StringName] = []
@@ -19,6 +22,22 @@ var upgrades := {}
 var health := 100.0
 ## While a shooting gallery lends ammunition: how much of that kind is their own, {loaded, reserve}. Saves and the other's game are told of this.
 var own := {}
+## Which of LESSONS.
+var known: Array[StringName] = []
+
+func knows(id: StringName) -> bool:
+	return id in known
+
+func learn(ids: Array) -> void:
+	for id: Variant in ids:
+		if StringName(str(id)) in LESSONS and StringName(str(id)) not in known:
+			known.append(StringName(str(id)))
+
+## The same things for somebody new, who has been told nothing.
+func for_another() -> Loadout:
+	var out := from_dict(to_dict())
+	out.known.clear()
+	return out
 
 func has_weapon(id: StringName) -> bool:
 	return id in weapons
@@ -86,7 +105,7 @@ func to_dict() -> Dictionary:
 		weapons = weapons.map(func(w: StringName) -> String: return w), current = String(current),
 		loaded = own_loaded(), reserve = own_reserve(), injectors = injectors, flares = flares,
 		amber = amber, keys = keys.map(func(k: StringName) -> String: return k),
-		upgrades = upgrades.duplicate(true), health = health,
+		upgrades = upgrades.duplicate(true), health = health, known = known.map(func(id: StringName) -> String: return id),
 	}
 
 static func from_dict(data: Dictionary) -> Loadout:
@@ -109,4 +128,5 @@ static func from_dict(data: Dictionary) -> Loadout:
 	out.flares = int(data.get("flares", 0))
 	out.amber = int(data.get("amber", 0))
 	out.health = float(data.get("health", 100.0))
+	out.learn(data.get("known", []))
 	return out

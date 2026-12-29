@@ -60,6 +60,7 @@ or while moving in another direction, to dash. Changing layout resets your contr
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
 - Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
+- Throw a flare when the little ones come. Stay close while it burns and they won’t attack. Each flare burns for about 20 seconds, or 30 with the Long burn upgrade. You can carry six.
 - Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
 - Look around. Hidden places hold useful things, and benches turn red amber into better gear.
 

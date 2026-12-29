@@ -1,24 +1,51 @@
 class_name Vitals extends Control
-# Health, injectors, ammunition and flares: thin, in the corners, gone when nothing changes.
+# Health, injectors, ammunition and flares: thin, in the corners, gone when nothing changes. Injectors and flares have a drawing, a number
+# and their button, and are also there for as long as anything is carried for a purpose, and when the player asks for the objective.
+
+## A drawing beside those of Carried is this big, and what comes after it begins so far on.
+const SMALL := 0.85
+const WIDE := 25.0
+const POINTS := 20
+const ASKED := 5.0
+## How long one that has just changed stands out.
+const NEWS := 1.6
 
 var player: Player
 var carried := Carried.new()
+var injector_key := Glyph.new(&"heal", 20.0)
+var flare_key := Glyph.new(&"flare", 20.0)
 
 var _health_seen := 0.0
 var _ammo_seen := 0.0
 var _shown_health := 100.0
 var _lost := 100.0
 var _pulse := 0.0
-var _last := ""
+# How all of it looked when it was last drawn.
+var _last := []
+# While both are there without the rest of their corner.
+var _asked := 0.0
+var _count := {}
+var _lit := {injectors = 0.0, flares = 0.0}
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(carried)
+	add_child(injector_key)
+	add_child(flare_key)
+
+func _ready() -> void:
+	Settings.changed.connect(_draw_anew.unbind(1))
+	Settings.device_changed.connect(_draw_anew)
+	get_viewport().size_changed.connect(_draw_anew)
+
+func _draw_anew() -> void:
+	_last = []
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
 	carried.setup(player)
+	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _asked = ASKED)
 	_shown_health = player.health
 	_lost = player.health
 	player.health_changed.connect(func(_v: float) -> void: _health_seen = 5.0)
@@ -44,9 +71,41 @@ func _process(delta: float) -> void:
 	_health_seen = 3.0 if busy or player.health < 60.0 else maxf(_health_seen - delta, 0.0)
 	_shown_health = player.health
 	_lost = move_toward(_lost, _shown_health, delta * 32.0) if _lost > _shown_health else _shown_health
-	queue_redraw()
+	_asked = maxf(_asked - delta, 0.0)
+	_mind(&"injectors", &"had_injector", delta)
+	_mind(&"flares", &"had_flare", delta)
+	# Most of the time nothing moves here
+	var now := _looks()
+	if now != _last:
+		_last = now
+		queue_redraw()
+
+## Everything that _draw goes by, but for settings and the window.
+func _looks() -> Array:
+	if not player.alive:
+		return [false]
+	var arsenal := player.arsenal
+	var load_ := Game.loadout
+	return [clampf(_health_seen, 0.0, 1.0), clampf(_ammo_seen, 0.0, 1.0), _with(), _shown_health, _lost, _pulse, _lit.injectors, _lit.flares,
+		load_.injectors, load_.flares, load_.amber, load_.known.size(), arsenal.data, arsenal.loaded() if arsenal.data else 0,
+		arsenal.reserve() if arsenal.data else 0, arsenal.venting > 0.0, Time.get_ticks_msec() if _shown_health < 30.0 else 0]
+
+## How strong injectors and flares are by themselves: as what is carried, or because the player asked.
+func _with() -> float:
+	return maxf(clampf(_asked, 0.0, 1.0), carried.strength())
+
+func _mind(what: StringName, had: StringName, delta: float) -> void:
+	var now: int = Game.loadout.get(what)
+	if now != _count.get(what, now):
+		_lit[what] = 1.0
+	_count[what] = now
+	_lit[what] = maxf(_lit[what] - delta / NEWS, 0.0)
+	if now > 0:
+		Game.loadout.learn([had])
 
 func _draw() -> void:
+	injector_key.modulate.a = 0.0
+	flare_key.modulate.a = 0.0
 	if not player or not player.alive:
 		return
 	var h := clampf(_health_seen, 0.0, 1.0)
@@ -59,6 +118,38 @@ func _draw() -> void:
 	if a > 0.0 and player.arsenal.data:
 		draw_set_transform(Vector2(size.x - 64, size.y - 66), 0.0, Vector2.ONE * big)
 		_ammo(Vector2.ZERO, a)
+	var with := _with()
+	var load_ := Game.loadout
+	if load_.knows(&"had_flare"):
+		_kit(&"flare", load_.flares, _lit.flares, flare_key, Vector2(size.x - 64, size.y - 66 - 50 * big), big, maxf(a, with), true)
+	var wide := 0.0
+	if load_.knows(&"had_injector"):
+		wide = _kit(&"injector", load_.injectors, _lit.injectors, injector_key, Vector2(64, size.y - 66 + 29 * big), big, maxf(h, with), false)
+	if h > 0.0 and load_.amber > 0:
+		draw_set_transform(Vector2(64, size.y - 66), 0.0, Vector2.ONE * big)
+		draw_string(Look.font(&"SemiBold"), Vector2(maxf(66.0, wide + 16.0), 23), "◆ %d" % load_.amber, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(Color("ff6a3a"), h * 0.9))
+
+## A drawing, how many there are and the button, from `at` to the right, or up to it from the left. Returns how wide it is at size 1.
+func _kit(id: StringName, count: int, lit: float, key: Glyph, at: Vector2, big: float, a: float, from_right: bool) -> float:
+	var face := Look.font(&"SemiBold")
+	var text := str(count)
+	var after := WIDE + face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, POINTS).x + 8.0
+	var has_key := key.code() != null
+	var wide := after + (key.custom_minimum_size.x if has_key else -8.0)
+	if a <= 0.0:
+		return wide
+	if from_right:
+		at.x -= wide * big
+	# None left: there, but no more than that
+	var strong := a if count > 0 else a * 0.4
+	Carried.paint(self, {id = id}, [Carried.HELD], at, big * SMALL, strong, [lit])
+	draw_set_transform(at, 0.0, Vector2.ONE * big)
+	_text(face, Vector2(WIDE, -4), text, POINTS, Color(Look.BONE.lerp(Look.AMBER, lit), strong))
+	key.size = key.custom_minimum_size
+	key.scale = Vector2.ONE * big
+	key.position = at + Vector2(after, -21) * big
+	key.modulate.a = strong * 0.65 if has_key else 0.0
+	return wide
 
 func _health(at: Vector2, a: float) -> void:
 	# A strip of gauge ticks, like a pressure scale.
@@ -76,13 +167,6 @@ func _health(at: Vector2, a: float) -> void:
 			color = Color(Look.AMBER, a)
 		draw_rect(Rect2(x, at.y - tall + 1, 4, tall), Color(0, 0, 0, 0.35 * a))
 		draw_rect(Rect2(x, at.y - tall, 3, tall), color)
-	var load_ := Game.loadout
-	for i in Loadout.MAX_INJECTORS:
-		var x := at.x + i * 17.0
-		var have := i < load_.injectors
-		draw_rect(Rect2(x, at.y + 10, 12, 6), Color(Look.AMBER, a) if have else Color(1, 1, 1, 0.14 * a))
-	if load_.amber > 0:
-		draw_string(Look.font(&"SemiBold"), at + Vector2(66, 20), "◆ %d" % load_.amber, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(Color("ff6a3a"), a * 0.9))
 
 func _ammo(at: Vector2, a: float) -> void:
 	var arsenal := player.arsenal
@@ -107,8 +191,6 @@ func _ammo(at: Vector2, a: float) -> void:
 			draw_rect(mark, Color(Look.BONE, a * 0.9) if i < loaded else Color(1, 1, 1, 0.14 * a))
 	elif data.kind == WeaponData.Kind.BEAM and arsenal.venting > 0.0:
 		_text(heavy, at - Vector2(heavy.get_string_size("VENTING", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, 0), "VENTING", 24, Color(Look.RED, a))
-	for i in Game.loadout.flares:
-		draw_rect(Rect2(at.x - 5 - i * 9.0, at.y - 72, 4, 14), Color(Color("ff6a3c"), a * 0.95))
 
 func _text(face: Font, at: Vector2, text: String, points: int, color: Color) -> void:
 	draw_string(face, at + Vector2(1, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, Color(0, 0, 0, color.a * 0.6))

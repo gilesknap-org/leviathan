@@ -51,7 +51,7 @@ func recall() -> void:
 	partner = null
 	_over = 0.0
 	var saved: Dictionary = Game.level_states.get("coop", {})
-	theirs = Loadout.from_dict(saved) if saved else Loadout.from_dict(Game.loadout.to_dict())
+	theirs = Loadout.from_dict(saved) if saved else Game.loadout.for_another()
 	Meals.share_out()
 	_same_finds()
 	_keep()
@@ -90,7 +90,7 @@ func arrive(level: Level) -> void:
 	heard_at = Coop.link.clock()
 	if Coop.host:
 		if _new_here and not Game.level_states.has("coop"):
-			theirs = Loadout.from_dict(Game.loadout.to_dict())
+			theirs = Game.loadout.for_another()
 		partner.health_changed.connect(_note_health)
 		_new_here = false
 		_shared = {}
@@ -483,7 +483,7 @@ func _found(at: int, weapons: Array, upgrades: Dictionary, amber: int, keys: Arr
 	mine.changed.emit()
 
 func _pockets(of: Loadout) -> Dictionary:
-	return {loaded = of.own_loaded(), reserve = of.own_reserve(), injectors = of.injectors, flares = of.flares, current = of.current}
+	return {loaded = of.own_loaded(), reserve = of.own_reserve(), injectors = of.injectors, flares = of.flares, current = of.current, known = of.known.duplicate()}
 
 ## Guest: how much is left, so that the host knows what there is room for and can save it.
 func _report() -> void:
@@ -491,10 +491,10 @@ func _report() -> void:
 	now.current = _me().arsenal.current
 	if now != _carried:
 		_carried = now
-		_left.rpc_id(1, Coop.tale.epoch, now.loaded, now.reserve, now.injectors, now.flares, now.current)
+		_left.rpc_id(1, Coop.tale.epoch, now.loaded, now.reserve, now.injectors, now.flares, now.current, now.known)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, flares: int, current: StringName) -> void:
+func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, flares: int, current: StringName, known: Array) -> void:
 	if not Coop.link.heard() or Coop.guest or not Coop.tale.here(at) or not Coop.link.allow(&"left", 30):
 		return
 	for id in WeaponData.ALL:
@@ -506,6 +506,7 @@ func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, fla
 	theirs.injectors = clampi(injectors, 0, maxi(theirs.injectors, Loadout.MAX_INJECTORS + maxi(1, Meals.pockets(1))))
 	theirs.flares = clampi(flares, 0, Loadout.MAX_FLARES)
 	theirs.current = current if theirs.has_weapon(current) else &""
+	theirs.learn(known)
 	_keep()
 
 ## Host: for the next save. Whoever lies down is helped up or goes back; nobody carries on with nothing.

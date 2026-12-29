@@ -303,11 +303,15 @@ func replay_level(id: StringName) -> void:
 		chapter_failed.emit(UNAVAILABLE)
 		return
 	var start: Dictionary = level_starts.get(String(id), {})
+	var known := _known()
 	loadout = Loadout.from_dict(start.get("loadout", {}))
 	# The other player's things, in a game for two. Without any they get a copy of these
 	level_states.erase("coop")
 	if start.get("other"):
 		level_states["coop"] = start.other.duplicate(true)
+	elif known[1]:
+		level_states["coop"] = loadout.for_another().to_dict()
+	_still_know(known)
 	_put_rooms_back(start)
 	openings.erase(String(id))
 	var seen := knows(flags)
@@ -363,6 +367,7 @@ func retry(died := true) -> void:
 		return
 	var deaths: int = stats.deaths
 	var heard := clues
+	var known := _known()
 	var data := SaveFile.read()
 	if StringName(data.level) == level_id and data.level:
 		restore(data)
@@ -374,8 +379,20 @@ func retry(died := true) -> void:
 		if start:
 			loadout = Loadout.from_dict(start.get("loadout", {}))
 		level_states.erase(String(level_id))
+	_still_know(known)
 	_revive()
 	await _enter(level_id, 0.25)
+
+## What the two players have been told (Loadout.known), this one's first. Going back to an earlier time does not undo it.
+func _known() -> Array[Array]:
+	return [loadout.known.duplicate(), level_states.get("coop", {}).get("known", []).duplicate()]
+
+func _still_know(known: Array[Array]) -> void:
+	loadout.learn(known[0])
+	if level_states.has("coop"):
+		var theirs := Loadout.from_dict(level_states.coop)
+		theirs.learn(known[1])
+		level_states.coop = theirs.to_dict()
 
 func retry_floor() -> Dictionary:
 	return RETRY_NIGHTMARE if difficulty == Tuning.NIGHTMARE else RETRY
