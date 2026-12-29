@@ -63,7 +63,7 @@ static func select(model: EnemyModel) -> Dictionary:
 
 ## A costume supplies only meshes. Keep the original scene's skeleton and clips,
 ## even if the artist accidentally exports other animations with the new skin.
-static func _costume(sk: Skeleton3D, stem: String) -> void:
+static func _costume(sk: Skeleton3D, stem: String, inherit_materials: bool = false) -> void:
 	var path := "%s%s.glb" % [EnemyModel.DIR, stem]
 	if not ResourceLoader.exists(path):
 		return
@@ -85,10 +85,23 @@ static func _costume(sk: Skeleton3D, stem: String) -> void:
 		for i in source.get_bone_count():
 			if sk.find_bone(source.get_bone_name(i)) < 0:
 				valid = false
+		# Some wardrobes are shaped and dyed geometry cut to the base UV atlas.
+		# Reuse its paints before releasing the old meshes. Keep donor resources
+		# untouched so appearances can coexist and be reloaded in either order.
+		if valid and inherit_materials:
+			for mesh: MeshInstance3D in meshes:
+				var original := sk.find_child(mesh.name, true, false) as MeshInstance3D
+				if not original or not original.mesh or original.mesh.get_surface_count() != mesh.mesh.get_surface_count():
+					valid = false
+					break
+				mesh.set_meta(&"original_skin", [original.mesh, original.skin])
+				for i in mesh.mesh.get_surface_count():
+					mesh.set_surface_override_material(i, original.mesh.surface_get_material(i))
 		if valid:
 			for old in sk.find_children("*", "MeshInstance3D", true, false):
 				old.free()
 			for mesh: MeshInstance3D in meshes:
+				mesh.owner = null
 				mesh.get_parent().remove_child(mesh)
 				sk.add_child(mesh)
 				mesh.skeleton = mesh.get_path_to(sk)
@@ -104,8 +117,18 @@ static func actor(id: StringName, choice: String) -> Node3D:
 	return scene
 
 static func dress(skeleton: Skeleton3D, look: Dictionary) -> void:
+	# A later network choice can follow an already dressed resident. Restore
+	# the original source before resolving the next costume or the plain look.
+	for child in skeleton.get_children():
+		if child is ScaleSkin:
+			child.free()
+		elif child is MeshInstance3D and child.has_meta(&"original_skin"):
+			var original: Array = child.get_meta(&"original_skin")
+			child.mesh = original[0]
+			child.skin = original[1]
+			child.remove_meta(&"original_skin")
 	if look.get("model"):
-		_costume(skeleton, look.model)
+		_costume(skeleton, look.model, look.get("inherit_materials", false))
 	var parts: Dictionary = look.get("parts", {})
 	var tints: Dictionary = look.get("tints", {})
 	var materials: Dictionary = look.get("materials", {})

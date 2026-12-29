@@ -14,6 +14,7 @@ uniform bool ichor = false;
 uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
 uniform bool mapped = false;
 uniform bool workwear = false;
+uniform bool garment_dye = false;
 uniform float detail = 1.0;
 uniform float pulse_amount = 0.12;
 uniform int count = 0;
@@ -32,6 +33,12 @@ void vertex() {
 void fragment() {
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
+	if (garment_dye) {
+		// Vertex alpha holds the fraction of the original canvas dye to keep.
+		// Retain the luminance of worn folds when the cloth changes colour.
+		float luma = dot(pigment, vec3(0.34, 0.54, 0.12));
+		base = mix(vec3(luma * 1.24) * tint.rgb, base, COLOR.a) * COLOR.rgb;
+	}
 	if (workwear && !mapped) {
 		// The old overall and both reflective strips share an atlas. Dye the
 		// fabric without turning the silver tape brown under a warm lamp.
@@ -82,16 +89,22 @@ void fragment() {
 		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
-
 		// Two crossing yarns, alternating which one catches the light. Remove
 		// the pattern at grazing angles and before it can alias at distance.
-		vec2 yarn = UV * 338.0;
+		vec2 yarn = UV * (garment_dye ? 3000.0 : 338.0);
 		vec2 footprint = fwidth(yarn);
 		if (cloth > 0.01) {
 			vec2 weave = sin(yarn * 6.283185) * (1.0 - smoothstep(vec2(0.20), vec2(0.46), footprint));
-			float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
-			NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
-			ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
+			if (garment_dye) {
+				// Cut to a larger body, and gone before its bands can be seen from across a room.
+				weave *= 0.62 * (1.0 - smoothstep(0.85, 2.1, length(VERTEX)));
+				NORMAL_MAP.xy += weave * cloth * 0.048;
+				ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
+			} else {
+				float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
+				NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
+				ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
+			}
 		}
 		float red = smoothstep(0.015, 0.095, base.r - max(base.g, base.b) * 1.55);
 		float value = dot(ALBEDO, vec3(0.29, 0.56, 0.15));
@@ -106,6 +119,13 @@ void fragment() {
 		BACKLIGHT = ALBEDO * (ichor ? vec3(0.36, 0.73, 0.80) : vec3(0.71, 0.45, 0.30)) * skin;
 		CLEARCOAT = wetness * (1.0 - cloth) * 0.68;
 		CLEARCOAT_ROUGHNESS = 0.12;
+		if (garment_dye) {
+			float dry_skin = skin * (1.0 - smoothstep(0.1, 0.5, mask.g));
+			SPECULAR = mix(SPECULAR, 0.23, dry_skin);
+			ROUGHNESS = mix(ROUGHNESS, 0.74 + 0.1 * (packed.g - 0.5), dry_skin);
+			CLEARCOAT *= 1.0 - dry_skin;
+			BACKLIGHT *= 1.0 - 0.68 * dry_skin;
+		}
 		// Let light from below the membrane spread into the veins without
 		// changing the footprint or the cool, travelling UV2 pulse.
 		if (amber > 0.0) {
