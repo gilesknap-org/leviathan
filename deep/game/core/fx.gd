@@ -131,6 +131,9 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 		_wake(at, size)
 	if kind == &"wake":
 		return
+	var amber := kind in [&"amber", &"pale_amber"]
+	if amber:
+		kind = &"needles" if kind == &"amber" else &"pale_needles"
 	var shell := ParticleKit.SHELL.has(kind)
 	var powder := kind == &"powder"
 	var tint: Color = ParticleKit.SHELL.get(kind, Color("bc8f5d"))
@@ -163,8 +166,11 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 		free.set_instance_shader_parameter(&"grain", powder)
 		free.set_instance_shader_parameter(&"floor_y", -1e6 if powder or size < 0.1 else _floor_y(at, direction))
 	elif kind in [&"needles", &"pale_needles"]:
-		direction = -direction
-		at += direction * 0.035
+		free.set_instance_shader_parameter(&"amber", 1.0 if amber else 0.0)
+		# Break out towards the shooter, with a sideways fan clear of the wound.
+		var side := direction.cross(Vector3.UP).normalized()
+		at -= direction * 0.072
+		direction = (-direction + 0.67 * side + Vector3.UP * 0.38).normalized()
 	free.global_transform = Transform3D(_facing(direction), at).scaled_local(Vector3.ONE * size)
 	free.restart()
 
@@ -345,10 +351,13 @@ func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := 
 	d.show()
 
 ## Blood on whatever is behind a body that was just hit.
-func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surface := &"") -> void:
+func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surface := &"", weak := false) -> void:
 	if surface:
 		# Send even on Low. The other player has their own camera and settings.
-		burst(&"needles" if kind == &"blood" else &"pale_needles", at, direction, size)
+		var spray_kind := &"needles" if kind == &"blood" else &"pale_needles"
+		if weak:
+			spray_kind = &"amber" if kind == &"blood" else &"pale_amber"
+		burst(spray_kind, at, direction, size)
 		if surface in [&"lint", &"flakes"] or ParticleKit.SHELL.has(surface):
 			burst(surface, at - direction * 0.06, (Vector3.UP * 0.36 - direction).normalized(), size)
 	else:
@@ -367,7 +376,7 @@ func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surfa
 		if hit:
 			var width := randf_range(0.5, 1.1) * size
 			if surface:
-				drop(kind, at, hit.position, hit.normal, width * 0.12)
+				drop(&"ichor" if weak else kind, at, hit.position, hit.normal, width * 0.12)
 			else:
 				decal(kind, hit.position, hit.normal, width * 0.34)
 

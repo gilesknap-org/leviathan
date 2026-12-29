@@ -854,7 +854,7 @@ func _bleed(hit: Hit) -> void:
 			finish = StringName("flake_" + String(id))
 			if not ParticleKit.SHELL.has(finish):
 				finish = &"flakes"
-	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9, finish)
+	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9, finish, hit.weak)
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
 func _react(hit: Hit, damage: float) -> void:

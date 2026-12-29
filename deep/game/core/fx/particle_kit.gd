@@ -14,8 +14,8 @@ const SHELL := {
 }
 const CONTACT := [&"needles", &"pale_needles", &"lint", &"flakes"]
 const KINDS := {
-	needles = {n = 9, life = 0.26, visible = 0.167, v = [0.42, 2.35], spread = 49, g = -10, s = [0.008, 0.019], energy = 0.87, grow = 0.4, tex = "dot", a = "8d1010", b = "41090b90", stretch = 3.8, lead = 0.017, mist = "811013"},
-	pale_needles = {n = 9, life = 0.26, visible = 0.167, v = [0.42, 2.35], spread = 49, g = -10, s = [0.008, 0.019], energy = 0.83, grow = 0.4, tex = "dot", a = "c0a66a", b = "82633b90", stretch = 3.8, lead = 0.017, mist = "80723e"},
+	needles = {n = 9, life = 0.26, visible = 0.167, v = [0.58, 2.42], spread = 50, g = -9, s = [0.008, 0.022], energy = 0.87, grow = 0.4, tex = "dot", a = "8d1010", b = "41090b90", stretch = 2.54, lead = 0.023, mist = "811013"},
+	pale_needles = {n = 9, life = 0.26, visible = 0.167, v = [0.58, 2.42], spread = 50, g = -9, s = [0.008, 0.022], energy = 0.83, grow = 0.4, tex = "dot", a = "c0a66a", b = "82633b90", stretch = 2.54, lead = 0.023, mist = "80723e"},
 	lint = {n = 5, life = 0.32, v = [0.55, 1.65], spread = 66, g = -0.45, s = [0.095, 0.18], grow = 1.37, tex = "smoke_0", a = "e9cc9eea", energy = 1.0, soft = 0.055, b = "8a705300", drag = 2.1, lead = 0.04},
 	flakes = {shard = Vector3(1.0, 1.6, 0.48), gloss = 0.49, n = 7, life = 0.32, v = [1.5, 3.7], spread = 62, g = -14.0, s = [0.013, 0.031], grow = 0.47, a = "bd8e52", b = "926c48", lead = 0.035},
 	sparks = {filing = true, n = 21, life = 0.45, v = [2.1, 8.1], spread = 71, g = -18, s = [0.009, 0.019], grow = 0.13, tex = "spark", a = "fff6d9", b = "7c0903b0", add = true, stretch = 12.4, energy = 2.4, lead = 0.023, drag = 4.0},
@@ -38,7 +38,7 @@ const KINDS := {
 	acid = {n = 30, life = 0.7, v = [1.5, 6.0], spread = 75, g = -13, s = [0.04, 0.12], grow = 0.4, tex = "dot", a = "c8f53c", b = "6f9a10a0", stretch = 2.0, energy = 1.6},
 	acid_haze = {n = 8, life = 1.6, v = [0.3, 1.0], spread = 70, g = 0.4, s = [0.4, 0.9], grow = 2.2, tex = "smoke_1", a = "a8d83050", b = "a8d83000", drag = 1.5},
 	steam = {n = 10, life = 1.4, v = [0.8, 2.4], spread = 26, g = 1.0, s = [0.3, 0.7], grow = 2.4, tex = "smoke_0", a = "e8eef060", b = "e8eef000", drag = 1.5},
-	muzzle_smoke = {n = 6, life = 0.7, visible = 0.59, v = [0.54, 2.1], spread = 16, g = 1.31, s = [0.062, 0.129], grow = 2.86, tex = "smoke_0", a = "adb3b6", b = "88979a00", drag = 1.4, lead = 0.021, drift = 0.72, opacity = 0.46, warmth = 1.0},
+	muzzle_smoke = {n = 6, life = 0.7, visible = 0.59, v = [0.54, 2.1], spread = 16, g = 1.31, s = [0.062, 0.129], grow = 2.86, tex = "smoke_0", a = "adb3b6", b = "88979a00", drag = 1.4, lead = 0.021, drift = 0.72, opacity = 0.21, warmth = 1.0},
 	fireball = {n = 26, life = 0.65, v = [1.5, 7.0], spread = 180, g = 1.5, s = [0.7, 1.5], grow = 1.8, tex = "smoke_1", a = "ffc060e0", b = "b0280800", add = true, drag = 4.0, energy = 3.5},
 	black_smoke = {n = 20, life = 2.6, v = [0.8, 3.5], spread = 180, g = 1.3, s = [0.8, 1.6], grow = 2.6, tex = "smoke_0", a = "1a171590", b = "2a262300", drag = 2.0},
 	embers = {n = 34, life = 1.8, v = [1.0, 6.0], spread = 180, g = -2.5, s = [0.015, 0.035], grow = 0.3, tex = "dot", a = "ffd080", b = "ff3a0000", add = true, drag = 1.0, energy = 5.0},
@@ -70,7 +70,7 @@ static func build(kind: StringName) -> GPUParticles3D:
 	p.draw_pass_1 = _materials[kind][1]
 	if k.has("mist"):
 		if _materials[kind].size() == 2:
-			_materials[kind].append(_vapour("smoke_1", k.mist, 0.56, 0.0, 7.7))
+			_materials[kind].append(_vapour("smoke_1", k.mist, 0.92, -1.0, 9.6))
 		p.draw_passes = 2
 		p.draw_pass_2 = _materials[kind][2]
 	return p
@@ -123,6 +123,12 @@ static func _mesh(k: Dictionary) -> Mesh:
 		return _vapour(k.tex, k.a, k.opacity, k.get("warmth", 0.0), 1.0)
 	var q := QuadMesh.new()
 	q.size = Vector2(1, k.get("stretch", 1.0))
+	if k.has("mist"):
+		var drop := ShaderMaterial.new()
+		drop.shader = preload("res://core/fx/droplet.gdshader")
+		drop.set_shader_parameter(&"liquid", Color(k.mist))
+		q.material = drop
+		return q
 	if k.has("filing"):
 		var glint := ShaderMaterial.new()
 		glint.shader = preload("res://core/fx/spark.gdshader")

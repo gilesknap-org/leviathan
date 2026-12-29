@@ -1,5 +1,5 @@
 extends SceneTree
-# SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/powder.gd -- <out> [cost]
+# SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/powder.gd -- <out> [detail|last|distance|cases|shells|volley|trace|cost]
 func _init() -> void:
 	take.call_deferred()
 

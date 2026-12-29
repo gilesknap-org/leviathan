@@ -5,8 +5,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 old, new, output = map(Path, sys.argv[1:4])
-detail = "detail" in sys.argv[4:]
-w, h = (768, 432) if detail else (416, 234)
+last = "last" in sys.argv[4:]
+detail = last or "detail" in sys.argv[4:]
+w, h = (1024, 576) if last else (768, 432) if detail else (416, 234)
 margin, header = 96, 96
 step = 2 * h + 62
 items = [("metal", "01   Steel"), ("stone", "02   Concrete"), ("wood", "03   Timber"),
@@ -15,6 +16,9 @@ items = [("metal", "01   Steel"), ("stone", "02   Concrete"), ("wood", "03   Tim
 if detail:
     items[4:] = [("host", "05   Miner"), ("skitter", "06   Skitter"), ("spitter", "07   Spitter"),
                  ("rivet_gun", "08   Rivet gun"), ("breacher", "09   Breacher")]
+if last:
+    items = items[3:7] + [("rivet_gun", "08   Smoke   /   five aimed rivets"),
+                          ("breacher", "09   Smoke   /   two aimed shells")]
 columns = 4 if detail else 8
 sheet = Image.new("RGB", (margin + columns * (w + 3) + 12, header + step * len(items) + 12), "#10171d")
 draw = ImageDraw.Draw(sheet)
@@ -30,7 +34,10 @@ for row, (name, display) in enumerate(items):
         frames = (0, 2, 5, 15)
     for i, frame in enumerate(frames):
         x = margin + (w + 3) * i
-        draw.text((x + w - 12, y + 23), f"{round(frame / 0.06)} ms", fill="#a5b6bd", font=time, anchor="rm")
+        moment = f"{round(frame / 0.06)} ms"
+        if last and row >= 4:
+            moment = ("First shot", "First + 83 ms", "Last + 83 ms", "Last + 200 ms")[i]
+        draw.text((x + w - 12, y + 23), moment, fill="#a5b6bd", font=time, anchor="rm")
         for j, folder in enumerate((old, new)):
             top = y + 47 + (h + 3) * j
             if i == 0:

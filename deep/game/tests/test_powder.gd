@@ -34,11 +34,35 @@ func run() -> Array[String]:
 	if _made:
 		bad.append("splash outside water or through solid wall")
 	Fx.made.disconnect(_record)
+	var eye := Camera3D.new()
+	add_child(eye)
+	eye.global_position = at + Vector3.UP
+	eye.make_current()
+	var fx := preload("res://core/fx.gd").new()
+	add_child(fx)
+	fx._off = false
+	var tier: int = Settings.values.quality
+	Settings.values.quality = 2
+	seed(908)
+	var reference := randi()
+	seed(908)
+	fx.cross_water(at + Vector3.UP, at + Vector3.DOWN, 0.75)
+	if fx._waves.size() != 1 or randi() != reference:
+		bad.append("crossing burst consumed a gameplay random number")
+	for i in 12:
+		fx.cross_water(at + Vector3.UP, at + Vector3.DOWN, 0.75)
+	if fx._waves.size() != 8:
+		bad.append("water pool grew beyond eight splashes")
+	fx.clear()
+	for wave in fx._waves:
+		if wave.visible:
+			bad.append("wave survived clear")
+	Settings.values.quality = tier
 	Fx.muted = old
 	water.free()
 
 	var effects := ParticleKit.SHELL.keys()
-	effects.append_array([&"wake", &"powder"])
+	effects.append_array([&"wake", &"powder", &"amber", &"pale_amber"])
 	for name_: StringName in effects:
 		if not CoopEcho._fits(&"burst", [name_, at, Vector3.UP, 1.0]):
 			bad.append("co-op rejects %s" % name_)
@@ -53,6 +77,14 @@ func run() -> Array[String]:
 	Settings.values.reduce_motion = false
 	flash.fire(0.123, 1.0)
 	var full := flash._shot
+	if fx._lights.is_empty():
+		for i in 2:
+			var lamp := OmniLight3D.new()
+			fx.add_child(lamp)
+			fx._lights.append(lamp)
+	fx.flash(at, Color.WHITE, 3.0, 10.0, 0.07)
+	if fx._lights[0].light_energy != 3.0 or fx._lights[0].omni_range != 10.0:
+		bad.append("full flash lost power or range")
 	flash.advance(0.043)
 	if not flash.visible or flash._shot.z <= 0.9:
 		bad.append("flash did not cool")
@@ -63,6 +95,11 @@ func run() -> Array[String]:
 	flash.fire(0.715, 1.0)
 	if flash._shot.x == full.x or flash._shot.w >= full.w * 0.25:
 		bad.append("stuck plume or bright flash with reduced motion")
+	fx.flash(at, Color.WHITE, 3.0, 10.0, 0.07)
+	if fx._lights[1].light_energy >= 0.75 or fx._lights[1].omni_range != 10.0:
+		bad.append("reduced flash too bright or changed reach")
+	fx.free()
+	eye.free()
 	Settings.values.reduce_motion = reduce
 	flash.free()
 	for shell in [true, false]:

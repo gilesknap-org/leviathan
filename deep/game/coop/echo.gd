@@ -89,7 +89,7 @@ static func _fits(what: StringName, args: Array) -> bool:
 		if wants[i] == TYPE_FLOAT and (args[i] < 0.0 or args[i] > 400.0) or wants[i] == TYPE_INT and (args[i] < 0 or args[i] > 24):
 			return false
 	if what == &"burst":
-		return args[3] <= 6.0 and (ParticleKit.KINDS.has(args[0]) or ParticleKit.SHELL.has(args[0]) or args[0] in [&"wake", &"powder"])
+		return args[3] <= 6.0 and (ParticleKit.KINDS.has(args[0]) or ParticleKit.SHELL.has(args[0]) or args[0] in [&"wake", &"powder", &"amber", &"pale_amber"])
 	if what == &"drop":
 		return args[0] in [&"blood", &"ichor"] and args[4] <= 0.18 and args[1].distance_squared_to(args[2]) <= 10.25 and args[3].is_normalized()
 	if what == &"decal":

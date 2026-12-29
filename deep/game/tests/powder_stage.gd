@@ -6,6 +6,7 @@ const IMPACT := [0, 1, 2, 4, 7, 11, 16, 25]
 const FIRE := [0, 1, 2, 3, 5, 9, 15, 24]
 const DETAIL := [0, 2, 5, 15]
 var detail := false
+var last := false
 var out: String
 var level: Level
 var player: Player
@@ -19,13 +20,16 @@ func _begin_frame() -> void:
 	_start_us = Time.get_ticks_usec()
 
 func _process(_delta: float) -> void:
+	if lens:
+		_track_lens()
 	if _start_us:
 		_nodes_us = Time.get_ticks_usec() - _start_us
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
-	detail = "detail" in args
+	last = "last" in args
+	detail = last or "detail" in args
 	DirAccess.make_dir_recursive_absolute(out)
 	Settings.volatile = true
 	Settings.put(&"quality", 2)
@@ -54,7 +58,11 @@ func run() -> void:
 	player.arsenal._equip(&"rivet_gun")
 	await _wait(40)
 	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " tier ", Quality.tier)
-	if "shells" in args:
+	if "distance" in args:
+		await _distance()
+	elif "aimed" in args:
+		await _aimed()
+	elif "shells" in args:
 		await _shells()
 	elif "trace" in args:
 		await _trace()
@@ -76,7 +84,7 @@ func _film() -> void:
 	level.add_child(key)
 	key.global_position = center + Vector3(-1.4, 1.1, 1.3)
 	for kind: StringName in MATERIALS:
-		if detail and kind == &"flesh":
+		if (last and kind != &"water") or (detail and kind == &"flesh"):
 			continue
 		var water := kind == &"water"
 		var at := center - Vector3.UP * (0.65 if water else 0.0)
@@ -98,6 +106,9 @@ func _film() -> void:
 	if detail:
 		await _creatures(key)
 	key.hide()
+	if last:
+		await _aimed()
+		return
 	player.view.camera.make_current()
 	player.view.hands.show()
 	player.view.lamp_on = true
@@ -224,7 +235,7 @@ func _cases() -> void:
 		for frame in 420:
 			await get_tree().physics_frame
 			if frame in [0, 32, 50, 72, 108, 150, 220, 380]:
-				var at := body.global_position
+				var at := body.mesh.global_position
 				print("CASE ", kind, " ", frame, " ", at, " ", body.linear_velocity, " asleep ", body.sleeping, " axis ", body.mesh.global_basis.y, " hits ", body._hits, " showing ", body.visible)
 				if body.visible:
 					camera.look_at_from_position(at + Vector3(0.06, 0.067, 0.113), at)
@@ -319,3 +330,105 @@ func _shells() -> void:
 		actor.free()
 		Fx.clear()
 		Fx.warmed()
+
+# A transparent viewport sharing the main camera and world. Render only
+# muzzle smoke here to measure opacity even on a moving sight picture.
+const SMOKE_LAYER := 1 << 18
+var meter: SubViewport
+var lens: Camera3D
+
+func _track_lens() -> void:
+	lens.global_transform = player.view.camera.global_transform
+	lens.fov = player.view.camera.fov
+
+func _aimed() -> void:
+	player.view.camera.make_current()
+	player.view.hands.show()
+	player.view.lamp_on = true
+	meter = SubViewport.new()
+	meter.size = Vector2i(384, 216)
+	meter.transparent_bg = true
+	meter.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(meter)
+	lens = Camera3D.new()
+	lens.cull_mask = SMOKE_LAYER
+	lens.environment = Environment.new()
+	lens.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	meter.add_child(lens)
+	lens.make_current()
+	process_priority = 100000
+	Settings.values.toggle_aim = false
+	player.set_control(true)
+	for id: StringName in [&"rivet_gun", &"breacher"]:
+		player.view.set_facing(0.0)
+		player.arsenal._equip(id)
+		await _wait(48)
+		Input.action_press(&"aim")
+		await _wait(26)
+		var gap := 11 if id == &"rivet_gun" else 20
+		var count := 5 if id == &"rivet_gun" else 2
+		var end := (count - 1) * gap
+		var peak := 0.0
+		var outside := 0.0
+		var after := 0.0
+		var captures := [0, 5, end + 5, end + 12]
+		seed(751)
+		player.arsenal.gun._rng.seed = 471
+		for frame in end + 17:
+			if frame <= end and frame % gap == 0:
+				player.arsenal.gun.fire(1)
+				for puff: GPUParticles3D in Fx._particles[&"muzzle_smoke"]:
+					puff.layers = SMOKE_LAYER
+			await RenderingServer.frame_post_draw
+			var img := meter.get_texture().get_image()
+			var center_alpha := 0.0
+			for x in range(190, 194):
+				for y in range(106, 110):
+					center_alpha = maxf(center_alpha, img.get_pixel(x, y).a)
+			peak = maxf(peak, center_alpha)
+			if frame >= end + 12:
+				after = maxf(after, center_alpha)
+			if frame in captures:
+				for y in range(0, 216, 3):
+					for x in range(0, 384, 3):
+						outside = maxf(outside, img.get_pixel(x, y).a)
+				var label := "%s_%d" % [id, captures.find(frame)]
+				get_viewport().get_texture().get_image().save_jpg(out.path_join(label + ".jpg"), 0.96)
+				img.save_png(out.path_join(label + "_alpha.png"))
+		print("COVER ", id, " rounds ", count, " aim ", player.arsenal.aim_amount, " peak ", peak, " after ", after, " off axis ", outside)
+		Input.action_release(&"aim")
+		Fx.clear()
+		Fx.warmed()
+	lens = null
+	meter.queue_free()
+
+# The same impacts at gameplay distance and field of view. Capture an
+# ordinary hit and a weak point on each, including the real reactions.
+func _distance() -> void:
+	player.view.camera.make_current()
+	player.view.hands.show()
+	player.view.lamp_on = true
+	player.view.set_process(false)
+	var eye := player.view.aim_origin()
+	for id: StringName in [&"host", &"skitter", &"spitter"]:
+		for high: int in 2:
+			seed(180)
+			var actor: Enemy = load("res://enemies/%s.tscn" % id).instantiate()
+			actor.name = "Target"
+			actor.position = Vector3(0, 0, 8)
+			level.add_child(actor)
+			actor.look_at(player.global_position)
+			actor.set_physics_process(false)
+			actor.damaged.connect(func(hit: Hit) -> void: print("RANGE ", id, " ", hit.part, " ", hit.position))
+			var aim := actor.position + Vector3.UP * float({host = [1.03, 1.26], skitter = [0.2, 0.37], spitter = [0.52, 1.02]}[id][high])
+			if id == &"skitter" and high == 0:
+				aim.x += 0.23
+			player.view.camera.look_at(aim)
+			await _wait(12)
+			seed(331)
+			player.arsenal.gun._trace(eye, eye.direction_to(aim), player.arsenal.data, player.arsenal.hands.muzzle_position(), 0)
+			print("SEQUENCE ", id, " ", Fx._particles.keys(), " ", randi())
+			await _take("%s_%d" % [id, high], [2, 5, 13])
+			actor.free()
+			Fx.clear()
+			Fx.warmed()

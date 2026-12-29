@@ -31,7 +31,7 @@ static func _build() -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# 0 is the crown, 1 and 2 are the ripples, 3 is a drop with a tail.
 	for layer in 4:
-		var count := 48 if layer < 3 else 29
+		var count := 96 if layer < 3 else 38
 		for i in count:
 			for corner: int in [0, 1, 2, 2, 1, 3]:
 				var side := corner % 2
