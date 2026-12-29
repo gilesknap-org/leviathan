@@ -8,18 +8,24 @@ For another treatment, start with a fitted worker. Select the intended slots in 
 
 ## Build and check
 
-Use an isolated Godot data directory. Complete the close-light build in SHIFT.md first. The commands below update the existing manifest and cache. Running late.py again with the same rows leaves the manifest unchanged.
+Use Bash and an isolated Godot data directory. Complete the close-light build in SHIFT.md and the ordinary crew retake in [READABILITY.md](READABILITY.md) first. The fourteen approved fits retain their earlier vertex dyes underneath the shared fabric shader. Reproduce them with the archived fitting scripts from this branch’s history. Using the current ordinary crew palette for these fits would recolour them. The script archive does not change the checkout. Running late.py with the same rows leaves the manifest unchanged.
 
-```sh
+```bash
+set -euo pipefail
 T=tools/creatures/tide
 M=game/models/creatures
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
 export XDG_DATA_HOME="${CREATURE_CACHE:?set the prepared cache}/data"
-read -ra group <<< "$(python3 "$T/late.py")"
+src=$(mktemp -d "$CREATURE_CACHE/late-XXXXXXXX")
+git archive a9b749506b95f1dbcfbdd3e58370d055c6d51e22 "$T" | tar -x -C "$src"
+read -ra group <<< "$(tools/run.sh python python3 "$T/late.py")"
 cp "$M/host.looks.json" "$CREATURE_CACHE/shift/"
 tools/run.sh python python3 "$T/crust.py"
-"$T/shift.sh" wardrobe "${group[@]}"
-"$T/shift.sh" install "${group[@]}"
+tools/run.sh python python3 "$src/$T/shift.py" "${group[@]}"
+for id in "${group[@]}"; do
+    cmp "$CREATURE_CACHE/shift/miner_$id.glb" "$M/miner_$id.glb"
+done
+cp "$M"/miner_*.glb "$CREATURE_CACHE/shift/"
 while pgrep -x StationNine.x86; do sleep 5; done
 tools/run.sh import
 tools/run.sh python python3 "$T/verify_late.py"
