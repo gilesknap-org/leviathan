@@ -14,7 +14,7 @@ people={
  "2":(27,"F","825447","271f1c","db892d","466ebd","5586d7","f49f26"),
  "5":(32,"M","735040","231e1e","514646","c79535","ce9c45","ffac42"),
  "6":(38,"M","c38666","592c1f","eb9341","ef6327","ff8d31","edbd60"),
- "9":(46,"F","d6b798","68483c","cd8836","547359","5a785b","516844"),
+ "9":(46,"F","d6b798","68483c","cd8836","547359","b6d989","516844"),
  "10":(36,"M","be9e80","261f1e","bf8149","cb673a","d57b49","dc9839"),
 }
 
@@ -236,6 +236,12 @@ def fit(kit,row,profile,id):
         grime*=1-(.54 if id=="2" else .32)*ramp(1.09,1.19,z)
     a["retain"]=1-canvas*(.96-.81*grime)
     mix(a["rgb"],canvas,cloth)
+    if id=="9":
+        # Sun-faded olive cloth stops at the belt. The rust trousers retain
+        # their original underdye, even along the edge of the waistband.
+        jacket=canvas*ramp(1.073,1.121,z)
+        mix(a["rgb"],jacket,"abce7e")
+        a["retain"]*=1-.99*jacket
     mix(a["rgb"],canvas*ramp(1.145,1.260,z),yoke)
     # The faded denim and bottle-green jackets stop at the belt.
     if id in ("2","9"):
@@ -310,7 +316,7 @@ def fit(kit,row,profile,id):
     elif row["upper"]=="bib":
         bib(kit,cloth,trim)
     else:
-        zip_front(kit,trim,full,id)
+        zip_front(kit,"92ad66" if id=="9" else trim,full,id)
     cuff_and_boot(kit,row,"d99035" if id=="2" else trim)
     sewn(kit,row,id,trim)
     roots(kit,row["growth"])
