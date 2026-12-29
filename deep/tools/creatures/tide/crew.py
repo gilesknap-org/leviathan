@@ -6,16 +6,16 @@ from hats import hats,cut
 
 # age, face shaping, skin, hair, hat, main canvas, yoke, bindings
 people={
- "7":(51,"F","947267","3e2e25","666253","8391a0","b6b7b0","d2b878"),
- "4":(59,"M","c0b29f","8b847d","cb7934","f9b767","d89354","a68152"),
- "3":(43,"M","887e67","332623","628579","78b593","87b295","bea46b"),
- "8":(24,"F","dfc5b4","693a24","95a1ae","a8bcc9","d7e0de","e9ebdd"),
- "1":(54,"F","a38c73","6f6663","685950","c38e53","dec386","e2cba2"),
- "2":(27,"F","825447","271f1c","8d4c36","485980","5e77a1","b79c7c"),
- "5":(32,"M","735040","231e1e","514646","688093","abb2ab","845525"),
- "6":(38,"M","c38666","592c1f","bc6140","e48363","ba7157","ddb888"),
- "9":(46,"F","d6b798","68483c","6c5953","60a4aa","7eabb7","deb05f"),
- "10":(36,"M","be9e80","261f1e","6f5142","81442e","9b6753","ba8c59"),
+ "7":(51,"F","947267","3e2e25","c88c42","e7a870","efa36c","ffac38"),
+ "4":(59,"M","c0b29f","8b847d","cb7934","ff9e48","f4ba69","dccca6"),
+ "3":(43,"M","887e67","332623","628579","e59e21","fbaa21","ff9b2b"),
+ "8":(24,"F","dfc5b4","693a24","e6a335","ffd131","ffab21","dba058"),
+ "1":(54,"F","a38c73","6f6663","b98c51","db963d","e7ab5a","efce84"),
+ "2":(27,"F","825447","271f1c","db892d","466ebd","5586d7","f49f26"),
+ "5":(32,"M","735040","231e1e","514646","c79535","ce9c45","ffac42"),
+ "6":(38,"M","c38666","592c1f","eb9341","ef6327","ff8d31","edbd60"),
+ "9":(46,"F","d6b798","68483c","cd8836","547359","b6d989","516844"),
+ "10":(36,"M","be9e80","261f1e","bf8149","cb673a","d57b49","dc9839"),
 }
 
 
@@ -89,7 +89,14 @@ def head(kit,row,profile,number):
     below_ear=ramp(1.79,1.75,z)*ramp(.035,-.004,y)*ramp(.065,.093,abs(x))
     mandible=ramp(.068,.090,abs(x))*ramp(.024,.061,y)*ramp(1.76,1.71,z)
     a["rgb"]*=1-.36*np.maximum(below_ear,mandible)[:,None]
+    # Dust on the cheekbones, keeping the hollows under the eye.
+    chalk={"2":.31,"3":.49,"5":.49,"9":.18,"10":.20}.get(number,.10)
+    mix(a["rgb"],complexion*chalk*(.53+.47*cheek),"d5bf9d")
     hats(kit,number,hat,hair,skin,template)
+    for cap in kit.parts["head"][4:]:
+        cx,cy,cz=cap["v"].T
+        fall=ramp(.014,.088,cy)*ramp(1.732,1.791,cz)
+        mix(cap["rgb"],fall*(.62 if number in ("2","3","5") else .41 if number=="9" else .22),"efbc6d")
     # Individual cant from the shared collar. Keep the crown inside the target.
     tilt=np.deg2rad({"7":-5,"4":5,"8":-2,"6":6,"9":-6,"1":4,"10":-3}.get(number,0))
     for piece in [a,*kit.parts["head"][4:]]:
@@ -101,6 +108,11 @@ def head(kit,row,profile,number):
     for name in ("claws","swing"):
         piece=kit.base[name]
         piece["rgb"]*=[.82,.79,.72]
+    # The shaded side of the moult stays dark underneath the bright rim.
+    carapace=kit.base["back"]
+    cx,cy,cz=carapace["v"].T
+    crest=ramp(1.49,1.63,cz)*ramp(-.04,-.15,cy)
+    carapace["rgb"]*=1-.34*crest[:,None]
     growth(kit,row["growth"])
 
 
@@ -209,32 +221,103 @@ def fit(kit,row,profile,id):
     cuff=ramp(.36,.29,abs(x))
     metal=ramp(.987,1.024,z)*ramp(1.13,1.086,z)
     canvas=ramp(.136,.277,z)*ramp(1.606,1.547,z)*(1-.95*blood)*(1-.87*metal)
-    # In the shader, remove the tobacco cast under the cloth dye only.
-    strength={"8":.98,"7":.72,"3":.66,"4":.23,"1":.14,"6":.43,"10":.19,"9":.91,"2":.88}.get(id,.80)
-    a["retain"]=1-canvas*strength
+    # Keep the old ochre in the oil and shadow where the new dye
+    # takes poorly. Harder deposits follow the wet knee and front hem.
+    tide=.017*np.sin(38*x+12*y)+.008*np.sin(86*y-55*z)+.005*np.cos(74*x+33*z)
+    front=ramp(-.01,.075,y)
+    pit=ramp(.128,.207,abs(x))*np.exp(-((z-1.319+tide)/.105)**2)
+    belly=front*np.exp(-((z-1.151+tide)/.053)**2-((x-.041)/.109)**2)
+    hem=ramp(.414,.286,z+tide)
+    hollow=np.exp(-((z-.529+tide)/.084)**2)*ramp(.028,-.046,y)
+    tear=np.exp(-((x+.115+tide*.28)/.064)**4-((z-.495+tide*.55)/.079)**4)*front
+    spill=front*np.exp(-((x-.079+tide)/.071)**2-((z-.832)/.101)**2)
+    grime=np.maximum.reduce([.85*pit,.76*belly,.71*hem,.83*hollow,tear,.70*spill])
+    if id in ("2","3","6"):
+        grime*=1-(.54 if id=="2" else .32)*ramp(1.09,1.19,z)
+    a["retain"]=1-canvas*(.96-.81*grime)
     mix(a["rgb"],canvas,cloth)
+    if id=="9":
+        # Sun-faded olive cloth stops at the belt. The rust trousers retain
+        # their original underdye, even along the edge of the waistband.
+        jacket=canvas*ramp(1.073,1.121,z)
+        mix(a["rgb"],jacket,"abce7e")
+        a["retain"]*=1-.99*jacket
     mix(a["rgb"],canvas*ramp(1.145,1.260,z),yoke)
+    # The faded denim and bottle-green jackets stop at the belt.
+    if id in ("2","9"):
+        mix(a["rgb"],canvas*ramp(1.087,1.016,z),"f86521" if id=="2" else "c96526")
     # Dust catches at raised creases and the faded outside of each knee.
-    worn=ramp(.13,.21,abs(x))*.24+.23*ramp(.062,.108,y)*np.exp(-((z-.52)/.18)**2)
-    mix(a["rgb"],canvas*worn,"b5a48c")
+    knee=ramp(.018,.085,y)*np.exp(-((z-.51-.016*np.sin(45*x))/.127)**2)
+    shoulder=ramp(.074,.186,abs(x))*np.exp(-((z-1.458)/.097)**2)
+    grit=.77+.12*np.sin(68*y+31*x)+.11*np.cos(104*z+55*x)
+    worn=(.10*ramp(.13,.21,abs(x))+.47*knee+.61*shoulder)*grit
+    if id in ("2","9"):
+        worn*=1-.64*ramp(1.1,1.28,z)
+    mix(a["rgb"],canvas*worn,"e6d6b5")
+    # Pale, dirty belt. Two broad waxed tapes running up the shoulder,
+    # and a broken band about the calf for the underground crews.
+    mix(a["rgb"],metal*.86,"e4cd9d")
+    tape=ramp(.042,.016,abs(abs(x)-.121+.031*(z-1.3)))*ramp(1.05,1.21,z)*ramp(1.54,1.46,z)
+    if id in ("1","4","6","8"):
+        tape=np.maximum(tape,np.exp(-((z-.358+.008*np.sin(x*34))/.031)**4))
+    if id not in ("2","9"):
+        mix(a["rgb"],canvas*tape*(.72+.22*grit),"ff9a2c" if id=="3" else "ffdda0")
     a["rgb"]*=1-canvas[:,None]*(.042+.033*np.sin(y*33+z*14+1.9*np.cos(32*x)))[:,None]
+    # Ground-in black coal. A crescent on each kneecap, seat rubbed
+    # at the sit bones, and streaks from the boot lip up the hem.
+    grit=.5+.19*np.sin(83*z+51*y)+.18*np.cos(117*x-37*z)+.13*np.sin(133*y+67*x)
+    bent=z+.59*tide+.014*np.sin(31*x)
+    kneel=front*np.exp(-((bent-.474)/.057)**2)*ramp(.083,.041,abs(abs(x)-.113))
+    seat=ramp(-.032,-.105,y)*np.exp(-((bent-.894-.17*x)/.101)**2-((abs(x)-.082)/.103)**4)
+    seat*=.76+.14*np.sin(31*x+23*z)
+    if id!="9":
+        seat+=.34*ramp(-.022,-.096,y)*np.exp(-((bent-.793-.09*x)/.093)**2)
+        seat=np.minimum(1.,seat)
+    cuff_dirt=ramp(.36,.244,z+tide)*(.74+.26*np.sin(39*x+23*y))
+    coal=canvas*np.maximum.reduce([kneel,seat,cuff_dirt])*(.44+.58*grit)
+    mix(a["rgb"],coal,"242422")
+    a["retain"]+=.71*coal*(1-a["retain"])
+    # A hand follows the outside seam down and in. A shoulder of oil
+    # fades more slowly on the inside edge. The rest of the thigh gets
+    # a wiped finish, specified in the lowest four percent of dye alpha.
+    if id in ("1","3","5","6","7","8","10"):
+        bias=-1 if id in ("1","3","8","10") else 1
+        drag=abs(x)-(.113+.012*bias)-(.866-z)*.085+.009*np.sin(11*z+int(id)*1.7)
+        drag+=.27*tide
+        thigh=front*ramp(1.01,.877,bent)*ramp(.389,.599,bent)
+        wiped=thigh*(.90 if id=="1" else .43)
+        uptake=np.exp(-(drag/np.where(drag>0,.041,.082))**2)
+        uptake*=.79+.19*np.sin(13*z+26*x+bias)+.11*grit
+        a["retain"]*=1-wiped
+        smear=thigh*uptake*(.96 if id=="1" else .60)
+        mix(a["rgb"],smear,"362419")
+        # Carry a film of oil from the heel of the palm down the leg.
+        # The inside of this curved mark is wider and loses its edge first.
+        mark=thigh*np.exp(-(drag/.053)**2)*(.78+.22*grit)
+        a["rgb"]*=1.-((.34 if id=="1" else .19)*mark)[:,None]
+    if id in ("2","3","8"):
+        # Some of the grease has rubbed off the high faces of the
+        # loaded thigh. Keep the soaked lower legs and seat.
+        high=ramp(.39,.65,z)*ramp(1.025,.94,z)*ramp(-.10,.03,y)
+        a["retain"]*=1-(.85 if id=="2" else .34)*high
+    mix(a["rgb"],tear*.89,"a04a38")
     cloth_pocket=ramp(.065,.048,abs(x-.096))*ramp(.11,.077,abs(z-1.362))*ramp(.069,.098,y)
     if row["sewn"]!="pocket":
         # Flatten the insulated pocket back into the yoke, including its three repairs.
         v[:,1]-=.014*cloth_pocket
-        a["rgb"]*=1-cloth_pocket[:,None]*.44
+        a["rgb"]*=1-cloth_pocket[:,None]*.18
         kit.parts["body"]=kit.parts["body"][:5]
     else:
         kit.parts["body"][5]["rgb"]*=colour(yoke)
     if id=="5":
-        mix(a["rgb"],canvas*ramp(.11,.24,abs(x))*ramp(.80,1.26,z),"889ab1")
+        mix(a["rgb"],canvas*ramp(.11,.24,abs(x))*ramp(.80,1.26,z),"e79f56")
     if row["upper"]=="oilskin":
         oilskin(kit,trim,id)
     elif row["upper"]=="bib":
         bib(kit,cloth,trim)
     else:
-        zip_front(kit,trim,full,id)
-    cuff_and_boot(kit,row,trim)
+        zip_front(kit,"92ad66" if id=="9" else trim,full,id)
+    cuff_and_boot(kit,row,"d99035" if id=="2" else trim)
     sewn(kit,row,id,trim)
     roots(kit,row["growth"])
 
