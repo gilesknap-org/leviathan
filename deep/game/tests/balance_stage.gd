@@ -6,6 +6,7 @@ const LIMIT := 240.0
 
 var _result := {}
 var _fight := 0
+var _gun_seed := -1
 var _starts := {}
 var _bot: Bot
 var _recent: Array[Dictionary] = []
@@ -15,6 +16,7 @@ func report(args: PackedStringArray) -> void:
 	for a in args:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	_gun_seed = int(opt.get("gun_seed", -1))
 	Settings.volatile = true
 	SaveFile.path = "user://balance.json"
 	var all: Array[Dictionary] = []
@@ -57,6 +59,10 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 		await get_tree().physics_frame
 	var arena: Node = Game.level
 	var player: Player = arena.player
+	# Gun uses a private generator for spread and recoil, independent of seed().
+	# Opt in for paired regression runs. Ordinary tests keep their usual spread.
+	if _gun_seed >= 0:
+		player.arsenal.gun._rng.seed = _gun_seed + number * 77
 	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}, tries = {},
 		landed = {}, injectors = 0, unseen = false, last_second = 0.0, blow = 0.0,
 		boss_loss = {}, boss_open = 0.0, boss_phases = []}
