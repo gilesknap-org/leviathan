@@ -7,11 +7,14 @@ var model: EnemyModel
 var surfaces: Array[ShaderMaterial] = []
 var history: Array = []
 var _indices := PackedInt32Array()
+var _offsets := PackedVector3Array()
+var _radii := PackedFloat32Array()
 var _centres := PackedVector4Array()
 var _born := PackedFloat32Array()
 var _clock := 0.0
 var _frame := -1
-var _shown := false
+var _shown := 0
+var _sent_clock := -1.0
 var _cooldown := 0.0
 
 func bind(to: EnemyModel) -> void:
@@ -61,11 +64,16 @@ func add_mark(mark: Array, age := 0.0) -> void:
 	if history.size() == LIMIT:
 		history.pop_front()
 		_indices.remove_at(0)
+		_offsets.remove_at(0)
+		_radii.remove_at(0)
 		_born.remove_at(0)
 		_born.append(0.0)
 	_born[history.size()] = _clock / DRY - age
 	history.append(mark)
 	_indices.append(bone)
+	# Keep the original address for replay. The inset never changes in bone space.
+	_offsets.append((mark[1] as Vector3) + (mark[3] as Vector3))
+	_radii.append(mark[2])
 	active = not surfaces.is_empty()
 	_cooldown = 0.0
 	for paint in surfaces:
@@ -87,17 +95,24 @@ func _process_modification_with_delta(delta: float) -> void:
 		if _shown:
 			for paint in surfaces:
 				paint.set_shader_parameter(&"count", 0)
-			_shown = false
+			_shown = 0
 		return
 	if _shown and _cooldown > 0.0:
 		return
-	_cooldown = 0.05 if dist > 42.25 else (0.033 if dist > 16.0 else 0.0)
+	_cooldown = 0.05 if dist > 25.0 else (0.033 if dist > 9.0 else 0.0)
 	var sk := get_skeleton()
 	for i in history.size():
-		var point: Vector3 = sk.get_bone_global_pose(_indices[i]) * ((history[i][1] as Vector3) + (history[i][3] as Vector3))
-		_centres[i] = Vector4(point.x, point.y, point.z, history[i][2])
+		var point: Vector3 = sk.get_bone_global_pose(_indices[i]) * _offsets[i]
+		_centres[i] = Vector4(point.x, point.y, point.z, _radii[i])
+	# Wetness changes over 24 seconds. Upload ten times a second until the
+	# newest mark has dried, without resending an unchanged stamp count.
+	var drying := _clock - _sent_clock >= 0.1 and _sent_clock / DRY < _born[history.size() - 1] + 1.0
+	if drying:
+		_sent_clock = _clock
 	for paint in surfaces:
 		paint.set_shader_parameter(&"centres", _centres)
-		paint.set_shader_parameter(&"count", history.size())
-		paint.set_shader_parameter(&"clock", _clock / DRY)
-	_shown = true
+		if _shown != history.size():
+			paint.set_shader_parameter(&"count", history.size())
+		if drying:
+			paint.set_shader_parameter(&"clock", _clock / DRY)
+	_shown = history.size()

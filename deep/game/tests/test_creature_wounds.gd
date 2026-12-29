@@ -13,6 +13,10 @@ func run() -> Array[String]:
 	if marks.history.size() != 12 or marks._indices.size() != 12:
 		bad.append("wound budget lost")
 	else:
+		for i in marks.history.size():
+			var row: Array = marks.history[i]
+			if not marks._offsets[i].is_equal_approx(row[1] + row[3]) or not is_equal_approx(marks._radii[i], row[2]):
+				bad.append("inset lost alignment with the oldest retained wound")
 		var sk := e.model.skeleton
 		var place: Vector3 = sk.global_transform * sk.get_bone_global_pose(marks._indices[0]) * (marks.history[0][1] as Vector3)
 		if place.distance_to(arm.global_position + Vector3.UP * 0.003) > 0.0001:
