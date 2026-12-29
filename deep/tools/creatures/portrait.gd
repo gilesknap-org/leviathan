@@ -1,6 +1,6 @@
 extends SceneTree
 # SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync \
-#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|quick|bench|studio|field] [locations.json]
+#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|sheet|quick|bench|studio|field] [locations.json]
 # Each location is [name, floor x, y, z, camera yaw, facing offset]. Camera looks down -Z at yaw zero.
 
 const STATION := [["canteen", 4.8, 0, -37.5, 0, -25], ["shop", 31.8, 0, -27.6, 90, 40],
@@ -62,7 +62,7 @@ func _run() -> void:
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())
 	if mode not in ["field","six"]:
 		await _studio()
-	if mode in ["all", "bench", "field", "six"]:
+	if mode in ["all", "sheet", "bench", "field", "six"]:
 		var layout: Dictionary = {"level": "l1_station", "sites": STATION}
 		if args.size() > 3:
 			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
@@ -153,11 +153,11 @@ func _studio() -> void:
 		cam.look_at_from_position(focus + Vector3(0, .28 if height < .85 else .105, 1).normalized() * dist, focus)
 		for yaw: int in [0, 40, 90, 180]:
 			actor.rotation_degrees.y = 180 + yaw
-			if yaw == 40:
+			if yaw == 40 and mode != "sheet":
 				await _measure("lod_" + tag, false)
 			if mode != "bench" and dist not in [10.,25.]:
 				await _save("studio_%s_%03d" % [tag, yaw])
-	if mode in ["all", "studio"]:
+	if mode in ["all", "sheet", "studio"]:
 		for clip: String in ["walk", "run", "attack_a", "hit", "death_a"]:
 			if not player.has_animation(clip):
 				push_warning("Missing " + clip)
@@ -239,6 +239,9 @@ func _location(level_id: String, sites: Array) -> void:
 				await _save(site[0] + ("_lit" if on else "_dark"))
 		if mode == "six":
 			break
+		if mode == "sheet":
+			level.process_mode = Node.PROCESS_MODE_INHERIT
+			continue
 		var group := Node3D.new()
 		root.add_child(group)
 		var count := 5 if height < .85 else 3
