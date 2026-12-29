@@ -29,6 +29,8 @@ var _left := 0.0
 var _gap := 7.0
 var _walked := 0.0
 var _about: Array[StringName] = []
+# Since it came up they have done what it says. Broken into, it does not come back.
+var _done := false
 ## What a fight broke into: [text, about, seconds left].
 var _put_by := []
 var _aim := ""
@@ -63,6 +65,11 @@ func _process(delta: float) -> void:
 		return
 	var healing := _left > 0.0 and &"heal" in _about
 	var away := not player.alive or not player.controlled or not healing and _elsewhere()
+	_done = _done or _settled(_about)
+	if away and _done:
+		_left = 0.0
+	if _put_by and _settled(_put_by[1]):
+		_put_by = []
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 and not away else 0.0, delta * 4.0)
 	if _left > 0.0:
 		if not away:
@@ -113,6 +120,11 @@ func _process(delta: float) -> void:
 ## There is a fight, or it is only just over, or somebody is talking.
 func _elsewhere() -> bool:
 	return Game.calm_for() < Story.AFTER_COMBAT or Chat.busy() or Story.speaking()
+
+## They are doing just now what a hint is about, or have nothing left to do it with.
+func _settled(about: Array[StringName]) -> bool:
+	return player.controlled and about.any(func(action: StringName) -> bool: return Input.is_action_just_pressed(action)) \
+		or &"flare" in about and Game.loadout.flares <= 0 or &"heal" in about and Game.loadout.injectors <= 0
 
 func _needs_healing() -> bool:
 	return player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal")
@@ -206,5 +218,6 @@ func _begin(text: String, about: Array[StringName], time: float) -> void:
 	offset_left = 0
 	offset_right = 0
 	_about = about
+	_done = false
 	_left = time
 	_gap = 4.0

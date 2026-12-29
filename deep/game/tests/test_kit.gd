@@ -267,6 +267,28 @@ func _elsewhere(first: String) -> void:
 	await get_tree().create_timer(0.5).timeout
 	check(hints().modulate.a > 0.9, "it does not come back after a fight")
 	await close_arena()
+	# Thrown, or none left, while somebody speaks: it is not said again
+	for thrown: bool in [true, false]:
+		await open_arena({flares = 2})
+		check(await then() == first, "it is not said")
+		Story.say_line({who = "olwen", text = "Come on in. Here is a nice hot cup of tea, before you get to work."})
+		await frames(5)
+		if thrown:
+			# With the weapon drawn
+			while arena.player.arsenal._busy > 0.0:
+				await get_tree().physics_frame
+			Input.action_press(&"flare")
+			for i in 3:
+				await get_tree().physics_frame
+			Input.action_release(&"flare")
+			check(Game.loadout.knows(&"threw_flare"), "none was thrown")
+		else:
+			Game.loadout.flares = 0
+			await frames(3)
+		Story.hush()
+		await get_tree().create_timer(0.5).timeout
+		check(says() == "" and hints().modulate.a < 0.05, "it comes back %s" % ("though one was thrown" if thrown else "though none is left"))
+		await close_arena()
 	await _pack(3, ["hint_flare"])
 	await frames(2)
 	hints()._gap = 0.0
