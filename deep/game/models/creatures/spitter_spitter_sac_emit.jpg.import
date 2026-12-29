@@ -3,28 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfunqjh2cm4r5"
-path="res://.godot/imported/spitter_spitter_sac_emit.jpg-50437079b856e6e6b156dbb04052f18a.ctex"
+path.bptc="res://.godot/imported/spitter_spitter_sac_emit.jpg-50437079b856e6e6b156dbb04052f18a.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "327ebdb18d0a723a1fc3465b3d702da3"
+"md5": "6e26348e8134f8ada4b2379ea89d0208"
 }
 
 [deps]
 
 source_file="res://models/creatures/spitter_spitter_sac_emit.jpg"
-dest_files=["res://.godot/imported/spitter_spitter_sac_emit.jpg-50437079b856e6e6b156dbb04052f18a.ctex"]
+dest_files=["res://.godot/imported/spitter_spitter_sac_emit.jpg-50437079b856e6e6b156dbb04052f18a.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
