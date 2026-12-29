@@ -66,3 +66,12 @@ for look in packing half; do
 done
 tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" early_shells new packing half
 ```
+
+On sloping terrain an optional seventh site value, `true`, places the actor on
+the first world surface found from 1.8 m above to 3 m below the stated point.
+The actual coordinates are printed in the capture log. The actor in this setup
+uses the chosen clip pose. Use the live motion strips to judge foot placement.
+
+After capturing the canteen with `lamp` into `new_lamp`, `packing_lamp` and
+`half_lamp`, run `tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" working`
+for a three-column contact sheet at 1 and 6 m.

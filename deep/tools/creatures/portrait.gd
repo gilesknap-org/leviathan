@@ -236,6 +236,16 @@ func _location(level_id: String, sites: Array) -> void:
 	cam.add_child(lamp)
 	for site: Array in sites:
 		actor.position = Vector3(site[1],site[2],site[3])
+		if site.size() > 6 and site[6]:
+			await physics_frame
+			var probe := PhysicsRayQueryParameters3D.create(actor.position + 1.8*Vector3.UP, actor.position + 3.0*Vector3.DOWN, Layers.WORLD)
+			var floor_hit := actor.get_world_3d().direct_space_state.intersect_ray(probe)
+			if floor_hit.is_empty():
+				push_error("No floor at " + str(site))
+				quit(1)
+				return
+			actor.position = floor_hit.position
+			print("FLOOR ", site[0], " ", actor.position)
 		actor.rotation_degrees.y = 180 + site[4] + site[5]
 		var facing := Basis(Vector3.UP, deg_to_rad(site[4]))
 		var focus := actor.position + Vector3.UP * .52 * height

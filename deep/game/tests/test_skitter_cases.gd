@@ -26,8 +26,7 @@ func run() -> Array[String]:
 	for key: String in ["Play/CommonFight/wave/1/1", "Play/PumpFight/Skitter0", "Play/TunnelFight/wave/2/1/release"]:
 		if Looks.choose(&"skitter", &"l1_station", key) >= 0:
 			bad.append("changed plain animal " + key)
-	var shared: Texture2D
-	var cases: Texture2D
+	var images := {}
 	for index in range(-1, Looks.rows(&"skitter").size()):
 		var e: Enemy = load("res://enemies/skitter.tscn").instantiate()
 		e.model.look = index
@@ -42,20 +41,20 @@ func run() -> Array[String]:
 		else:
 			for slot in mesh.mesh.get_surface_count():
 				var mat := mesh.get_active_material(slot) as ShaderMaterial
-				var image: Texture2D = mat.get_shader_parameter(&"base_map") if mat else null
-				if not image:
-					bad.append("missing albedo " + e.model.look_name())
-				elif mat.resource_name == "skitter":
-					if shared and shared != image:
-						bad.append("copied base paint")
-					shared = image
-				elif mat.resource_name == "case_shared":
-					if cases and cases != image:
-						bad.append("copied case paint")
-					cases = image
-				else:
-					bad.append("unexpected paint " + mat.resource_name)
+				if not mat or mat.resource_name not in ["skitter", "case_shared"]:
+					bad.append("unexpected material on " + e.model.look_name())
+					continue
+				var maps := [&"base_map", &"normal_map", &"orm"]
+				if mat.resource_name == "skitter":
+					maps.append_array([&"living", &"glowing"])
+				for channel: StringName in maps:
+					var key := "%s/%s" % [mat.resource_name, channel]
+					var image := mat.get_shader_parameter(channel) as Texture2D
+					if not image:
+						bad.append("missing %s on %s" % [key, e.model.look_name()])
+					elif images.get_or_add(key, image) != image:
+						bad.append("copied " + key)
 		e.free()
-	if not shared or not cases:
+	if images.size() != 8:
 		bad.append("incomplete shell catalogue")
 	return bad

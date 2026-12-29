@@ -9,7 +9,25 @@ root = Path(sys.argv[1])
 name = sys.argv[2]
 labels = {"new":"Plain", "packing":"Packing louse", "half":"Half return",
           "bellows":"Bellows tick", "kiln":"Kiln print"}
-if name == "lamp":
+if name == "working":
+    w = 1112
+    sheet = Image.new("RGB",(3*(w+24)+48,3438),BG)
+    text(sheet,(36,44),"STATION NINE    /    CANTEEN    •    PLAYER LAMP    /    4K HIGH",32,GOLD,True)
+    for i,look in enumerate(("new","packing","half")):
+        x = 36+i*(w+24)
+        base = root/"skitter"/(look+"_lamp")
+        text(sheet,(x,108),labels[look].upper(),29,bold=True)
+        y = 148
+        for d,angle,tag,h,zoom,cy in [("1.0","040","APPROACH",800,1.10,.56),
+                                      ("1.0","180","REAR WINDOW",860,1.32,.52),
+                                      ("6.0","000","FRONT",465,5.85,.5),
+                                      ("6.0","090","SIDE",465,5.85,.5),
+                                      ("6.0","180","REAR",465,5.85,.5)]:
+            text(sheet,(x,y),d+" M     /     "+tag,22,GOLD)
+            detail(sheet,base/f"lamp_{d}_{angle}_1.jpg",x,y+24,w,h,zoom,cy)
+            y += h+47
+    sheet.save(root/"working_shells.jpg",quality=96,subsampling=0)
+elif name == "lamp":
     w, h = 1180, 720
     sheet = Image.new("RGB", (2*w+112,6*(h+48)+125),BG)
     text(sheet, (40,54), "STATION NINE    /    CANTEEN    /    PLAYER LAMP", 35, GOLD, True)

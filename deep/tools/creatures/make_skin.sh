@@ -7,16 +7,22 @@ run=$here/../run.sh
 id=${1:?supply the creature id}
 : "${CREATURE_CACHE:?choose a fresh directory for the sculpt and bakes}"
 export SHEETS=${SHEETS:-"$CREATURE_CACHE"}
-export OPENBLAS_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1 CREATURE_CUDA=${CREATURE_CUDA:-1}
 mkdir -p "$CREATURE_CACHE"
 bake() {
     while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
-    time CREATURE_CUDA=1 "$run" blender "$here/$id.py" cache "$@"
+    time "$run" blender "$here/$id.py" cache "$@"
 }
 case $id in
     skitter)
         time "$run" blender "$here/$id.py" cache sculpt
-        bake uv normal albedo orm emit finish
+        if [[ $CREATURE_CUDA == 1 ]]; then
+            bake uv normal albedo orm emit finish
+        else
+            bake uv normal
+            bake albedo
+            bake orm emit finish
+        fi
         ;;
     host)
         if [[ ! -s "$CREATURE_CACHE/base/skull.npz" || ! -s "$CREATURE_CACHE/base/body.npz" ]]; then
@@ -36,7 +42,7 @@ case $id in
     *) echo "No recipe for $id" >&2; exit 2 ;;
 esac
 while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
-time CREATURE_CUDA=1 "$run" blender "$here/living.py" "$id"
+time "$run" blender "$here/living.py" "$id"
 if [[ $id == skitter ]]; then
     time "$run" blender "$here/skitter_finish.py"
 fi
