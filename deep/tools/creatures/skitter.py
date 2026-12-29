@@ -36,9 +36,9 @@ def pieces(rig):
     JL = np.diag([-1., 1, 1, 1]) @ J
     parts = [
         Piece("body", M.body, 9380, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
-              M.relief, M.body_masks, chart=.12, keep=lambda v: np.maximum(
-                  .46 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2]),
-                  .66 * smoothstep(.39, .435, v[:, 2]))),
+              M.relief, M.body_masks, chart=.12, presmooth=3, keep=lambda v: np.maximum(
+                  .50 * smoothstep(.184, .30, v[:, 1]),
+                  .51 * smoothstep(.34, .435, v[:, 2]))),
         Piece("jaw", M.mandible, 1360, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
         Piece("coxa", M.coxa, 108, legs("coxa"), .8, half),
         Piece("femur", M.femur, 572, legs("femur"), 1.0, half),
@@ -50,7 +50,7 @@ def pieces(rig):
     ]
     for piece in parts[2:]:
         piece.fibre = mesh.axis_grain((0,0,0), (0,0,1), .17)
-        piece.detail, piece.masks = shell.fluting, shell.leg_masks
+        piece.detail, piece.masks = shell.fluting, M.armour_masks
         piece.presmooth = 3
     parts[1].fibre = mesh.axis_grain((0,0,0), (0,1,0), .2)
     parts.append(Piece("bladder", M.bladder, 1590, [(np.eye(4), "skitter", body_weights)],
@@ -86,6 +86,17 @@ if __name__ == "__main__":
             objs = build.assemble(ps, hm, 2048, build.CACHE / "tex", "skitter", quality=96, extrude=.004, chart_margin=.0018, stages=passes)
             if not objs:
                 sys.exit(0)
+            # The upper vane folds towards the polished channel as it dries.
+            # Fit the thin distal lip after projection. Leave every joint
+            # and the volume of the sac alone, even at full leap extension.
+            skin = objs["skitter"].data
+            v = mesh.coords(skin)
+            x,y,z = v.T
+            high = smoothstep(.446,.568,z)*smoothstep(.235,.155,np.abs(x))*smoothstep(.20,.12,y)
+            v[:,2] -= .031*high
+            v[:,0] *= 1-.073*high
+            skin.vertices.foreach_set("co",v.ravel())
+            skin.update()
             arm = rig.build()
             build.attach(objs, arm)
             print(build.tri_count(objs))

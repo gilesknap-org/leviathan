@@ -188,7 +188,13 @@ def body_masks(o, n, w, cav):
     growth = y - .055 * np.cos(16 * a) + .09 * (z - .32)
     fan = np.exp(-(np.sin(39 * growth) / .27)**2) * nz.smooth(.27, .35, z)
     edge = nz.smooth(.12, .166, a) * nz.smooth(.39,.32,z)
-    return dict(glow=np.clip(glow, 0, 1), blood=blood*.62, band=.57*fan + edge*.75)
+    # A worn chevron runs off the lip of the head shield and two more
+    # marks follow the ridge above each eye. Keep the centre dark.
+    groove = y-.255+.52*a
+    arch = np.exp(-((groove-.025)/.024)**2)*nz.smooth(.303,.353,z)
+    rail = np.exp(-((a-.064-.15*(.21-y))/.021)**2)*nz.smooth(.4,.51,z)
+    return dict(glow=np.clip(glow,0,1),blood=blood*.62,band=.57*fan+edge*.75,
+                scuff=np.clip(arch+.89*rail,0,1))
 
 
 def mandible():
@@ -251,7 +257,15 @@ def arm_upper():
 
 
 def arm_fore():
-    return shell.joint("arm2", .20, .025, .041, .024, .018, 13, .045, 2)
+    p = shell.joint("arm2", .20, .025, .041, .024, .018, 13, .045, 2)
+    # A backward-facing spur on each raised sickle gives the folding limb
+    # a counterweight. The buff knife edge stops short of the worn tip.
+    p.tube([(.034,0,.171),(.062,0,.139),(.084,0,.073),(.100,0,.022),
+            (.094,0,-.021)], [.020,.038,.033,.021,.0025],n=19,
+           flat=((0,1,0),.62),k=.005,mat="chitin")
+    p.tube([(.055,0,.166),(.093,0,.135),(.110,0,.076),(.114,0,.034),(.095,0,-.020)],
+           [.006,.015,.016,.011,.0025],n=17,flat=((0,1,0),.81),k=.004,mat="bone")
+    return p
 
 
 def arm_scythe():
@@ -264,3 +278,15 @@ def relief(p, n, w, size=1.):
     rib = np.exp(-(np.sin(39 * phase) / .28)**2)
     return (.55 * chitin_relief(p, n, w, size) + w["chitin"] * nz.smooth(.278, .34, z)
             * (.0022 * rib + .00018*np.sin(phase*705)*nz.smooth(.045,.142,np.abs(x))))
+
+
+
+def armour_masks(o,n,w,cav):
+    m = shell.leg_masks(o,n,w,cav)
+    x,y,z = o.T
+    u = z/z.max()
+    # Wear follows the sweeping upper face, broken at the flexible end.
+    dorsal = nz.smooth(.01,.047,x) * nz.smooth(.91,.5,u)
+    outside = nz.smooth(.15,.83,n[:,0]+np.abs(n[:,1])*.50)
+    m["scuff"] = np.clip(dorsal*(.33+.69*outside),0,1)
+    return m

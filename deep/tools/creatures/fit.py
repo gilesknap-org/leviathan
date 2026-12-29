@@ -71,12 +71,26 @@ def nearest(a, b, tris):
     return np.fromiter((tree.find_nearest(p)[3] for p in a), np.float32, len(a))
 
 
+def exposed(points, faces, ids):
+    """Test the exterior from 26 directions. Exclude hidden faces such as
+    the underside of an overlapping shell buried inside a separate sac."""
+    tree = BVHTree.FromPolygons(points, faces, all_triangles=True)
+    directions = np.array(list(np.ndindex(3,3,3)),np.float32)-1
+    directions = directions[np.any(directions,axis=1)]
+    directions /= np.linalg.norm(directions,axis=1)[:,None]
+    for i in ids:
+        if any(tree.ray_cast(points[i]+d*.0002,d)[0] is None for d in directions):
+            return i
+    return None
+
+
 def check(old, new):
     assert tracks(old) == tracks(new), "rest rig or animation differs"
     print("Identical nodes, inverse binds, channels and samples")
     a, fa, la = poses(old)
     b, fb, lb = poses(new)
     peak = {}
+    visible = {}
     assert a.keys() == b.keys() and len(fa) == len(fb)
     worst = 0
     for label in sorted(set(key[0] for key in a)):
@@ -92,11 +106,20 @@ def check(old, new):
                             v = ids[dist[ids].argmax()]
                             if bone not in peak or dist[v] > peak[bone][0]:
                                 peak[bone] = dist[v], source, k, rest[v]
+                            if bone in ("sac","head") and dist[v] > max(.05,visible.get(bone,(0.,))[0]):
+                                order = ids[np.argsort(-dist[ids])]
+                                source_faces = ta if source == "old" else tb
+                                outside = exposed(pts, source_faces, order[dist[order]>.05])
+                                if outside is not None and dist[outside]>visible.get(bone,(0.,))[0]:
+                                    visible[bone] = dist[outside],source,k,rest[outside]
         q = np.quantile(np.concatenate(ds), [.5,.95,.999,1])
         worst = max(worst, q[-1])
         print(label, "median, p95, p99.9, max (mm)", np.round(q*1000, 2), flush=True)
     for bone,(d,side,pose,point) in sorted(peak.items()):
         print("Worst by dominant bone", bone, round(d*1000,2), "mm", side, pose, "rest", np.round(point,3))
+    for bone in ("sac","head"):
+        if bone in peak:
+            print("Exposed points above 50 mm by dominant bone",bone,visible.get(bone,"none"))
     print("Overall max mm", round(worst*1000, 2))
 
 

@@ -30,6 +30,8 @@ def carapace(g, p, f, a):
     c = g.mix(scale.step(.32, .69), (.012, .004, .008), (.091, .027, .032))
     c = g.mix((thin * .36 + bands * 1.1).clamp(), c, (.204, .076, .037))
     c = g.mix((wear * .68 + bands * .30) * grain.step(.19, .67), c, (.48, .253, .124))
+    rub = (g.attr("scuff")*(.63+.54*grain) + .13*wear).clamp()
+    c = g.mix(rub,c,(.54,.303,.138))
     pores = g.cells(p, .0047).step(.31, .08)
     scratch = g.veins(f, .021, .012, 1, 4) * scale.step(.48, .61)
     c = g.mix(scratch * .6, c, (.42, .32, .185))
