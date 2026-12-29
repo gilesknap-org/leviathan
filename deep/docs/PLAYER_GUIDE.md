@@ -128,6 +128,8 @@ Saves from earlier versions still work. See WHAT IS NEW.txt for details.
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
+With two players, only the host can pick a chapter. The host chooses **Two players > Host a game > Chapters**.
+
 ## If it runs slowly
 
 Open **Settings > Picture** and try these in order:

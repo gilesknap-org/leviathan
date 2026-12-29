@@ -1,36 +1,29 @@
-# Station Nine, Build 12: what’s new
+# Station Nine, Build 13: what’s new
 
-To play together, both computers need Build 12. Look for Build 12 in the bottom right corner of the title screen.
+To play together, both computers need Build 13. Look for Build 13 in the bottom right corner of the title screen.
 
-## The big changes
+## What’s changed
 
-- **Two players from start to finish.** You can now play every chapter together.
-- **Walk back.** Return to places you’ve already visited. They are as you left them. A few drops only go one way.
-- **All roads lead to the Kettle.** The lift goes up to Station Nine and the stairs lead to Halden Heights. The cable car down to the Workings costs three tokens.
-- **A new Standard.** Story is unchanged. Standard is now a little easier. Nightmare is what Standard used to be. You can change the difficulty at any time in the pause menu. With two players, only the host can.
-- **Back on your feet.** If you die on Story or Standard, you come back with at least 75 health, one injector and 40 rivets.
-- **Clues you can look up.** The journal has a Hints page with your buttons and Tully’s clues. To hear Tully’s last clue again, press T or hold View on the controller.
+- **A new look.** We’ve given people, creatures, your hands and your weapons more detail. You’ll see new blood, sparks and smoke too.
+- **The Switchyard.** The rails now run into tunnels cut through the rock. Watch the dial as the engine and wagons roll onto the weighbridge.
+- **Barrels hurt.** An exploding barrel now hurts everyone near it. That means creatures, and the two of you as well.
+- **The Timber Store.** Stop for a chat with Anselm. He’s had plenty of time to knit.
+- **What you carry.** The icons above your health bar show how many fuses or tokens you’ve found. A tick means you’ve used one. Each outline marks one you still need to find.
+- **Flares and injectors.** You can see how many you have left and which button to press.
+- **The weapon wheel.** You can now choose with the left stick. Hold Y, move the stick towards the weapon you want, then release Y.
 
 ## For two players
 
-- A new game starts with the opening scene for both of you.
-- Play starts when you’re both ready.
-- You both see what enemies drop.
-- In the Kettle, each of you chooses a meal, and each of you can be measured.
-- Joining someone else’s game leaves your own solo save untouched.
+- Dead enemies now stay where they fell on the guest’s screen too.
+- In the Halden Heights fight, both of you can see when the hatch opens. The guest’s shots at the weak spot now count just like the host’s.
 
-## Smaller things
+## Play a chapter again
 
-- Station Nine: gauges and signs are easier to read, the listening post shows when you’ve got it right, and the lift balcony has a rail.
-- The Kettle: new lighting, and a clear view through the round window.
-- Halden Heights: when you win a token, a marker shows you where to pick it up.
-- Many scenes have been redone, and far fewer surfaces flicker.
+- **On your own**, choose **Chapters** on the title screen.
+- **With two players**, only the host can pick a chapter. The host chooses **Two players > Host a game > Chapters**.
+
+Pick a chapter you’ve reached, then choose **Restart chapter**. This replaces your last checkpoint. You start with the gear you had when you first got there. Later chapters stay open.
 
 ## Your saved games
 
-Saves from earlier versions work, for one player and for two. Choose **Continue** as usual.
-
-- A game on Story stays on Story.
-- Standard saves now use the new, easier Standard. To keep it as hard as it was, change to Nightmare in the pause menu.
-- Nightmare saves now use the new Nightmare, which is easier than before.
-- We haven’t tested Build 12 saves in earlier versions. Keep using Build 12 once you’ve saved.
+Saves from earlier versions still work. Choose **Continue** as usual.
