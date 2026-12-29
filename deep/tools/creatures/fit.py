@@ -58,7 +58,12 @@ def poses(path):
                 m = np.asarray(deformed.matrix_world, np.float32)
                 pts.append(mesh.coords(deformed.data) @ m[:3, :3].T + m[:3, 3])
             frames[act.name, round(frame, 3)] = pts
-    return frames, tris
+    labels = []
+    for ob in objects:
+        names = [g.name for g in ob.vertex_groups]
+        dominant = np.asarray([names[max(v.groups, key=lambda g: g.weight).group] for v in ob.data.vertices])
+        labels.append(({k: np.flatnonzero(dominant == k) for k in np.unique(dominant)}, mesh.coords(ob.data)))
+    return frames, tris, labels
 
 
 def nearest(a, b, tris):
@@ -69,19 +74,29 @@ def nearest(a, b, tris):
 def check(old, new):
     assert tracks(old) == tracks(new), "rest rig or animation differs"
     print("Identical nodes, inverse binds, channels and samples")
-    a, fa = poses(old)
-    b, fb = poses(new)
+    a, fa, la = poses(old)
+    b, fb, lb = poses(new)
+    peak = {}
     assert a.keys() == b.keys() and len(fa) == len(fb)
     worst = 0
     for label in sorted(set(key[0] for key in a)):
         ds = []
         for k in a:
             if k[0] == label:
-                for left, right, ta, tb in zip(a[k], b[k], fa, fb):
-                    ds.extend([nearest(left, right, tb), nearest(right, left, ta)])
+                for left, right, ta, tb, old_labels, new_labels in zip(a[k], b[k], fa, fb, la, lb):
+                    for source, pts, target, triangles, (groups, rest) in (
+                            ("old", left, right, tb, old_labels), ("new", right, left, ta, new_labels)):
+                        dist = nearest(pts, target, triangles)
+                        ds.append(dist)
+                        for bone, ids in groups.items():
+                            v = ids[dist[ids].argmax()]
+                            if bone not in peak or dist[v] > peak[bone][0]:
+                                peak[bone] = dist[v], source, k, rest[v]
         q = np.quantile(np.concatenate(ds), [.5,.95,.999,1])
         worst = max(worst, q[-1])
         print(label, "median, p95, p99.9, max (mm)", np.round(q*1000, 2), flush=True)
+    for bone,(d,side,pose,point) in sorted(peak.items()):
+        print("Worst by dominant bone", bone, round(d*1000,2), "mm", side, pose, "rest", np.round(point,3))
     print("Overall max mm", round(worst*1000, 2))
 
 

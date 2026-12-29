@@ -71,3 +71,13 @@ one beat. The claw that swings through at 0.60 s must reach exactly as far
 as before. The skull and its rider must still come away together, the
 hook separately. Use the existing head, parasite and arm attachments as
 the limits of the sculpture and check the silhouette in the lying pose too.
+
+---
+
+## Revision after checking the 6 m read
+
+The animal spends its life pushing up under a pipe. A smooth, concave track runs between two unequal vanes. The free edges curl out into separate skirts. One long sweep replaces the first trial's fence of equally spaced thorns. The heavy thigh springs out of its cutaway scabbard and the foot narrows to a buff point. At a bend, look for the dark cord wrapping around the underside of the hinge.
+
+Use a brown-black damson shell with smoke in the hollows, buff horn on the high edges and oxblood in the fold. Let the armour take a broad waxy reflection, the point a dry one. Seen through the surface film are soft curls in amber, darker at the attachments. Keep these shadows behind the veins. The sac needs its own projection cage, otherwise the edges of the leaves can be transferred into the glowing tissue.
+
+The miner worked in stores. He has the heavier waist of a sedentary job, a short greying crop under the broken lamp and two lines running from the corners of his eye. Let gravity take the lower lid, the corners of the mouth and the useless hand. The coat is worn tobacco drill. The right chest pocket shows a rectangular polish where he kept his folded slips. A placket protects the teeth of the zip and a rolled edge leads up into a dark yoke. The upper pinning limbs and the claws across the chest share the free edges and horn of the smaller animal. Keep the old outline for the man under it, especially his crown and shoulders, and preserve the gap above the glowing knot.
