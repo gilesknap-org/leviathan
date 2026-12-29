@@ -10,6 +10,7 @@ const LivingMaterial := preload("res://enemies/living_material.gd")
 const TissueMotion := preload("res://enemies/tissue_motion.gd")
 const GroundPose := preload("res://enemies/ground_pose.gd")
 const Looks := preload("res://enemies/creature_looks.gd")
+const TornPart := preload("res://enemies/torn_part.gd")
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
 const FLOW := 5.0
@@ -455,14 +456,17 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 		for mesh in _pieces(cover):
 			mesh.hide()
 		return
-	var main := cover.bake_mesh_from_current_skeleton_pose()
-	var middle := main.get_aabb().get_center()
-	var centred := ArrayMesh.new()
+	var torn := TornPart.new()
+	var known := torn.find_middle(cover)
+	var from := Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * torn.middle)
+	var thrown := known and Fx.limb(torn, from, direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
 	for mesh in _pieces(cover):
 		if mesh.visible:
-			_append_scrap(centred, mesh, middle, main if mesh == cover else mesh.bake_mesh_from_current_skeleton_pose())
+			if thrown:
+				torn.take(mesh, _still_paints(mesh))
 			mesh.hide()
-	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
+	if not thrown:
+		torn.free()
 
 func _pieces(cover: MeshInstance3D) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = [cover]
@@ -471,20 +475,16 @@ func _pieces(cover: MeshInstance3D) -> Array[MeshInstance3D]:
 			out.append(mesh)
 	return out
 
-func _append_scrap(centred: ArrayMesh, cover: MeshInstance3D, middle: Vector3, baked: ArrayMesh) -> void:
-	for s in baked.get_surface_count():
-		var arrays := baked.surface_get_arrays(s)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i in points.size():
-			points[i] -= middle
-		arrays[Mesh.ARRAY_VERTEX] = points
-		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+## Its own materials, without the wounds: those are kept in the space of the body.
+func _still_paints(cover: MeshInstance3D) -> Array[Material]:
+	var out: Array[Material] = []
+	for s in cover.mesh.get_surface_count():
 		var material := cover.get_active_material(s)
 		if material is ShaderMaterial and LivingMaterial.owns_shader(material.shader):
-			# Scrap has a new origin and is no longer skinned.
 			material = material.duplicate()
 			material.set_shader_parameter(&"count", 0)
-		centred.surface_set_material(centred.get_surface_count() - 1, material)
+		out.append(material)
+	return out
 
 func detach(part: StringName, direction: Vector3) -> void:
 	did.emit(&"detach", [part, direction])

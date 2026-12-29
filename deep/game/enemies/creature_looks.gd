@@ -58,6 +58,30 @@ static func choose(id: StringName, level: StringName, key: String) -> int:
 			return named(id, str(fixed[group]))
 	return pick(looks, level, key)
 
+## Names of the looks that may turn up on this level.
+static func _worn(id: StringName, level: StringName) -> Array[String]:
+	var out: Array[String] = []
+	var looks := rows(id)
+	for i in looks.size():
+		var row: Dictionary = looks[i]
+		var open: bool = not row.has("levels") or String(level) in row.levels
+		if (open and float(row.get("weight", 1)) > 0.0) or label(id, i) in _fixed[id].get(String(level), {}).values():
+			out.append(label(id, i))
+	return out
+
+static func usual(id: StringName, level: StringName) -> String:
+	var worn := _worn(id, level)
+	return worn[0] if worn else ""
+
+## The files those looks are read from.
+static func costumes(id: StringName, level: StringName) -> Array[String]:
+	var out: Array[String] = []
+	for choice in _worn(id, level):
+		var stem: String = rows(id)[named(id, choice)].get("model", "")
+		if stem:
+			out.append("%s%s.glb" % [EnemyModel.DIR, stem])
+	return out
+
 static func select(model: EnemyModel) -> Dictionary:
 	var body := model.body
 	var looks := rows(body.id)

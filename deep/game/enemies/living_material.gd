@@ -43,3 +43,11 @@ static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 		mat.set_shader_parameter(&"radiance", paint.emission)
 		mat.set_shader_parameter(&"energy", paint.emission_energy_multiplier)
 	return mat
+
+## Paint a whole figure that no creature owns, to have the shader made before it is needed.
+static func paint(figure: Node3D) -> void:
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
+			var old := mesh.get_active_material(i) as BaseMaterial3D
+			if old and old.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+				mesh.set_surface_override_material(i, from_paint(old, false))

@@ -9,6 +9,7 @@ var _hits := 0
 var _size := 1.0
 var _settle_at := 0.0
 var mesh := MeshInstance3D.new()
+var _carried: Node3D
 var _shape := CollisionShape3D.new()
 
 func _init() -> void:
@@ -24,7 +25,18 @@ func _init() -> void:
 	add_child(mesh)
 	body_entered.connect(_on_touch)
 
+## Something with a form of its own, thrown instead of a plain mesh. Freed when its time is over.
+func carry(thing: Node3D) -> void:
+	_carried = thing
+	mesh.add_child(thing)
+
+func _drop_carried() -> void:
+	if _carried:
+		_carried.queue_free()
+		_carried = null
+
 func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material, radius: float, life: float, size := 1.0) -> void:
+	_drop_carried()
 	mesh.mesh = mesh_
 	mesh.material_override = material
 	(_shape.shape as SphereShape3D).radius = radius
@@ -46,6 +58,7 @@ func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material
 
 func retire() -> void:
 	hide()
+	_drop_carried()
 	mesh.top_level = false
 	freeze = true
 	process_mode = Node.PROCESS_MODE_DISABLED

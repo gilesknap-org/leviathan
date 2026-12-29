@@ -189,9 +189,10 @@ func _floor_y(at: Vector3, normal: Vector3) -> float:
 func warm(at: Vector3) -> void:
 	for kind: StringName in ParticleKit.KINDS:
 		burst(kind, at, Vector3.UP, 0.01)
-	for kind: StringName in [&"blood", &"ichor", &"acid", &"scorch", &"hole_metal", &"hole_stone"]:
+	for kind: StringName in [&"blood", &"ichor", &"acid", &"scorch", &"hole_metal", &"hole_stone", &"hole_wood"]:
 		decal(kind, at, Vector3.UP, 0.01)
 	tracer(at, at + Vector3.UP * 2.0, Color("ffc56a"), 240.0, 0.001)
+	drop(&"blood", at, at, Vector3.UP, 0.01)
 
 ## The warmed effects are gone before the screen opens. Sparks two metres from the lens fill it, however small the burst.
 func warmed() -> void:
@@ -199,6 +200,8 @@ func warmed() -> void:
 		for p: GPUParticles3D in _particles[kind]:
 			p.queue_free()
 	_particles.clear()
+	for bead in _drops:
+		bead.retire()
 	for t in _tracers:
 		t.node.queue_free()
 	_tracers.clear()
@@ -431,14 +434,28 @@ func scrap(mesh: Mesh, material: Material, from: Transform3D, velocity: Vector3,
 	g.sound = sound
 	g.throw(from, velocity, mesh, material, radius, life)
 
+## A torn-off part that brings its own meshes. False when nothing is shown: it then remains the caller's.
+func limb(part: Node3D, from: Transform3D, velocity: Vector3, radius: float, life: float, sound: StringName, wet: bool) -> bool:
+	if _off:
+		return false
+	var g := _next_gib()
+	g.wet = wet
+	g.sound = sound
+	g.throw(from, velocity, null, null, radius, life)
+	g.carry(part)
+	return true
+
 ## What a gun throws out: &"collar" from the rivet gun, &"shell" from the breacher.
 func casing(kind: StringName, from: Vector3, velocity: Vector3) -> void:
 	if _off:
 		return
+	scrap(case(kind), null, Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, 0)), from),
+		velocity, 0.02, 5.0, &"casing")
+
+func case(kind: StringName) -> Mesh:
 	if not _casings.has(kind):
 		_casings[kind] = Spent.build(kind == &"shell")
-	scrap(_casings[kind], null, Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, 0)), from),
-		velocity, 0.02, 5.0, &"casing")
+	return _casings[kind]
 
 func _next_gib() -> Gib:
 	if _gibs.size() < GIBS:

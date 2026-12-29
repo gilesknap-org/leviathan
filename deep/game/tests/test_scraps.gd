@@ -1,7 +1,7 @@
 extends Node
 # What is thrown about (flesh, casings, torn-off parts) never grows: at the end of its life it shrinks away from the size it had.
 
-const PICTURED := ["blood", "pale", "a casing", "a torn-off part"]
+const PICTURED := ["blood", "pale", "a casing", "a plain part", "a torn-off part"]
 
 func run() -> Array[String]:
 	var bad: Array[String] = []
@@ -22,6 +22,7 @@ func run() -> Array[String]:
 		func() -> void: Fx.gibs(Vector3.UP, Vector3.UP, 6, true),
 		func() -> void: Fx.casing(&"shell", Vector3.UP, Vector3.UP),
 		func() -> void: Fx.scrap(part, null, Transform3D(Basis.IDENTITY, Vector3.UP), Vector3.UP, 0.09, 25.0, &"gib", true),
+		func() -> void: Fx.limb(Node3D.new(), Transform3D(Basis.IDENTITY, Vector3.UP), Vector3.UP, 0.09, 25.0, &"gib", true),
 	]
 	# The second time round every piece has been something else before.
 	for turn in 2:
@@ -46,6 +47,8 @@ func run() -> Array[String]:
 						most = maxf(most, 9.0)
 			if out.is_empty() or out.any(func(g: Gib) -> bool: return g.visible):
 				bad.append("%s: %d thrown, and not all gone" % [PICTURED[i], out.size()])
+			if out.any(func(g: Gib) -> bool: return g._carried != null):
+				bad.append("%s: still held after it has gone" % PICTURED[i])
 			if most > 1.01:
 				bad.append("%s, %s time: grows to %.1f times its size before it goes" % [PICTURED[i], ["first", "second"][turn], most])
 	Fx._off = off
@@ -54,4 +57,4 @@ func run() -> Array[String]:
 	return bad
 
 func _across(g: Gib) -> float:
-	return g.mesh.scale.x * g.mesh.mesh.get_aabb().size.length()
+	return g.mesh.scale.x * (g.mesh.mesh.get_aabb().size.length() if g.mesh.mesh else 1.0)

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_disabled;
+render_mode blend_mix, depth_draw_never, cull_disabled, vertex_lighting;
 
 instance uniform float amber : instance_index(0) = 0.0;
 uniform sampler2D vapour : source_color, filter_linear_mipmap;
@@ -10,8 +10,9 @@ varying float life;
 
 void vertex() {
 	life = INSTANCE_CUSTOM.y * (warmth > 0.0 ? 1.18 : 1.5);
-	if (warmth < 0.0 && amber > 0.5) {
-		VERTEX.xy *= 0.64;
+	if (warmth < 0.0) {
+		// Nine of these right before the lens lie over the whole picture: ten milliseconds in 4K.
+		VERTEX.xy *= smoothstep(0.15, 0.6, distance(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD)) * (amber > 0.5 ? 0.64 : 1.0);
 	}
 	if (warmth > 0.0) {
 		MODELVIEW_MATRIX[3].xy += vec2(0.21, 0.37) * life * life;

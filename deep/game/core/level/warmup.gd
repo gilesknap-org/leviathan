@@ -2,6 +2,10 @@ class_name Warmup
 # Draws everything a level can throw at you once, tiny, while the screen is still black, so the
 # first shot and the first monster do not stall on loading and shader work.
 
+const Looks := preload("res://enemies/creature_looks.gd")
+const TornPart := preload("res://enemies/torn_part.gd")
+const LivingMaterial := preload("res://enemies/living_material.gd")
+
 ## What comes in later and is asked for by a level's own script.
 const LATER := {
 	&"topside": ["res://people/biscuit/biscuit.tscn", BiscuitModel.REAL], &"garden": ["res://people/biscuit/biscuit.tscn", BiscuitModel.REAL],
@@ -23,13 +27,23 @@ static func run(level: Level) -> void:
 	for id in _cast(level):
 		_hold("res://enemies/%s.tscn" % id)
 		var model := _hold("res://models/creatures/%s.glb" % id) as PackedScene
+		for costume in Looks.costumes(id, level.level_id):
+			_measure((_hold(costume) as PackedScene).instantiate())
 		if model:
-			var body: Node3D = model.instantiate()
+			var body: Node3D = Looks.actor(id, Looks.usual(id, level.level_id))
+			LivingMaterial.paint(body)
+			_measure(body, false)
 			body.scale = Vector3.ONE * 0.01
 			camera.add_child(body)
 			body.position = Vector3(0, 0, -2)
 			shown.append(body)
 		await tree.process_frame
+	for kind: StringName in [&"collar", &"shell"]:
+		var case := MeshInstance3D.new()
+		case.mesh = Fx.case(kind)
+		camera.add_child(case)
+		case.position = Vector3(0, 0, -2)
+		shown.append(case)
 	if level.player:
 		await level.player.arsenal.hands.warm()
 	Fx.warm(camera.global_transform * Vector3(0, 0, -2))
@@ -56,6 +70,13 @@ static func run(level: Level) -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_fetch(level)
+
+static func _measure(figure: Node, over := true) -> void:
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		if mesh.skin and mesh.mesh:
+			TornPart.measure(mesh.mesh)
+	if over:
+		figure.free()
 
 ## Read the people and things of the cutscenes, and what else comes later, one after another while the game goes on.
 static func _fetch(level: Level) -> void:
