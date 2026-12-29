@@ -33,7 +33,6 @@ func run() -> Array[String]:
 		plain.set_physics_process(false)
 		if plain.model._ground:
 			plain.model._ground.active = false
-			plain.model._motion.active = false
 		plain.model.move(0.0, 0.016)
 		add_child(e)
 		e.set_physics_process(false)

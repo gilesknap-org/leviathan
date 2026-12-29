@@ -3,6 +3,76 @@ extends SkeletonModifier3D
 # The ankle is not the sole. Each chain remembers the ground point in ankle space,
 # preserving authored toe rolls, raised feet and the bend direction of the knee.
 
+# One admission queue per viewport. Only rigs actually asking for a pose appear
+# in it. Rank the last frame's requests so tree order doesn't favour a spawn.
+# Age is multiplied by projected size. A small, distant actor still gets turns.
+class Budget:
+	const LIMIT_US := 400
+	var frame := -1
+	var waiting: Array = []
+	var count := 0
+	var spent := 0
+	var allowance := LIMIT_US
+	var refresh := 0
+	var attacking := 0
+
+	func begin(now: int) -> void:
+		if frame == now:
+			return
+		frame = now
+		spent = 0
+		count = waiting.size() + attacking
+		attacking = 0
+		# Reserve the cost of reapplying local transforms, wounds and the
+		# existing bone hider before admitting any more expensive IK work.
+		allowance = maxi(95, LIMIT_US - 19 * count - 65)
+		# A crowded frame usually has room for one full solve. A linear
+		# selection avoids sorting every body, including those off screen.
+		if count > 6 and now >= refresh:
+			# Don't hold the limbs of distant actors between infrequent
+			# solves. Let the original clip play and rotate secondary work.
+			waiting.sort_custom(_nearer)
+			for i in waiting.size():
+				waiting[i].foreground = i < 4
+			refresh = now + 8
+		var left := allowance
+		for slot in 3:
+			var best = null
+			var highest := -1.0
+			for pose in waiting:
+				if pose.turn != now and pose.priority > highest and (slot == 0 or pose.estimate <= left):
+					best = pose
+					highest = pose.priority
+			if not best:
+				break
+			best.turn = now
+			left -= best.estimate
+			if left < 55 or count >= 9:
+				break
+		waiting.clear()
+
+	func _nearer(a, b) -> bool:
+		return a.distance < b.distance
+
+var budget: Budget
+var priority := 0.0
+var foreground := false
+var distance := INF
+var estimate := 100
+var turn := -1
+var _served := -1
+var in_view := true
+
+func _enter_tree() -> void:
+	var view := get_viewport()
+	if not view.has_meta(&"_enemy_poses"):
+		view.set_meta(&"_enemy_poses", Budget.new())
+	budget = view.get_meta(&"_enemy_poses")
+
+func _exit_tree() -> void:
+	budget.waiting.erase(self)
+	budget = null
+
 class Leg:
 	var hip: int
 	var knee: int
@@ -75,10 +145,15 @@ func bind(to: EnemyModel) -> void:
 					leg.toe = rest.basis.inverse() * (ball - at) * 1.65
 		leg.group = int(label.ends_with("_r")) ^ int(prefix in ["hoof", "fist", "hand", "tarsus2"])
 		_legs.append(leg)
+	estimate = 48 + 12 * _legs.size()
 	sk.add_child(self)
 
 func _process_modification_with_delta(delta: float) -> void:
 	if not model or not model.body.alive or model._frozen:
+		return
+	# A synchronous skeleton query receives zero elapsed time. The ordinary
+	# animation pass applies the corrections once, including their springs.
+	if delta <= 0.0 and budget.count > 6:
 		return
 	reused = false
 	solved_delta = 0.0
@@ -89,7 +164,13 @@ func _process_modification_with_delta(delta: float) -> void:
 	var reach := 16.0 if quality >= 2 else 9.0
 	var enabled: bool = quality > 0 and range_sq < reach * reach and model.is_visible_in_tree()
 	var base: bool = model._action == &"" and body.state != Enemy.State.ATTACK
+	var frame := Engine.get_process_frames()
 	if not enabled or not base or body.global_basis.y.y < 0.7:
+		if enabled and _last_frame != frame:
+			_last_frame = frame
+			budget.begin(frame)
+			budget.attacking += 1
+		reused = true
 		model._posed.clear()
 		_next = 0.0
 		_elapsed = 0.0
@@ -101,10 +182,14 @@ func _process_modification_with_delta(delta: float) -> void:
 				leg.pin = Vector3.INF
 				leg.ground = Vector3.INF
 				leg.stepping = 0.0
+		if not enabled:
+			model._motion._near = false
+		elif model._action == &"hit" and body.state != Enemy.State.ATTACK and delta > 0.0:
+			# Preserve the local recoil during the authored hit clip.
+			model._motion.apply(delta)
 		return
 	# A modifier can run more than once for a single animation frame. Farther
 	# from the camera, solve at 15–30 Hz while the clip continues at full rate.
-	var frame := Engine.get_process_frames()
 	if frame != _last_frame:
 		# Fetching a bone or drawing a second viewport can flush a zero-delta
 		# pose before the ordinary skeleton update. Count frame time once.
@@ -113,13 +198,33 @@ func _process_modification_with_delta(delta: float) -> void:
 		_elapsed += delta
 		_next -= delta
 		_last_frame = frame
-	if _next > 0.00001 and _share > 0.0:
+		budget.begin(frame)
+		if _served < 0:
+			_served = frame - 1
+		if budget.refresh <= frame + 1 or distance == INF:
+			in_view = camera.is_position_in_frustum(body.global_position + Vector3.UP * body.body_height * 0.5)
+			distance = range_sq * (0.85 if foreground else 1.0) if in_view else range_sq + 100.0
+		priority = float(frame - _served) / (2.0 + sqrt(range_sq))
+		if budget.count > 6 and not foreground:
+			priority *= 0.19 if in_view else 0.08
+		# Bound the wait even after a camera cut or an unusually big spawn.
+		if frame - _served > 18:
+			priority = frame - _served
+		budget.waiting.append(self)
+	var admitted := (budget.count <= 2 or turn == frame) and (budget.spent == 0 or budget.spent + estimate <= budget.allowance)
+	if not admitted or (_next > 0.00001 and _share > 0.0):
 		reused = true
+		if budget.count > 6 and not foreground:
+			if model._posed:
+				model._posed.clear()
+			return
 		var sk := get_skeleton()
 		var previous := model._posed
 		for bone: int in previous:
 			sk.set_bone_pose(bone, previous[bone])
 		return
+	var start := Time.get_ticks_usec()
+	_served = frame
 	model._posed.clear()
 	delta = _elapsed
 	solved_delta = delta
@@ -136,10 +241,15 @@ func _process_modification_with_delta(delta: float) -> void:
 		_next = 1.0 / 30.0
 	_share = minf(_share + delta * 8.0, 1.0 - smoothstep(reach * reach * 0.46, reach * reach, range_sq))
 	var sk := get_skeleton()
-	if _legs and _root >= 0:
+	if _legs and _root >= 0 and (budget.count <= 6 or foreground):
 		_feet(sk, body, minf(delta, 0.05), range_sq < 16.0)
 	if _head >= 0:
 		_look(sk, body, delta)
+	model._motion.apply(delta)
+	var cost := Time.get_ticks_usec() - start
+	budget.spent += cost
+	# Include a margin for secondary motion. An OS pause must not starve a rig.
+	estimate = clampi((estimate * 3 + cost + 20) / 4, 55, 175)
 
 func _look(sk: Skeleton3D, body: Enemy, dt: float) -> void:
 	var target := body.senses.target as Player

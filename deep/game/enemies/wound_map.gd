@@ -23,6 +23,7 @@ var _frame := -1
 var _shown := 0
 var _sent_clock := -1.0
 var _cooldown := 0.0
+var _dirty := false
 
 func bind(to: EnemyModel) -> void:
 	model = to
@@ -111,6 +112,7 @@ func add_mark(mark: Array, age := 0.0) -> void:
 	_tiles.append(Vector2(mark[7], mark[6]))
 	active = not surfaces.is_empty()
 	_cooldown = 0.0
+	_dirty = true
 	for paint in surfaces:
 		paint.set_shader_parameter(&"born", _born)
 
@@ -118,11 +120,15 @@ func _process_modification_with_delta(delta: float) -> void:
 	var frame := Engine.get_process_frames()
 	if _frame == frame:
 		return
+	if delta <= 0.0 and model._ground and model.body.alive and model._ground.budget.count > 6:
+		return
 	_frame = frame
 	if delta <= 0.0:
 		delta = get_process_delta_time()
 	_clock += delta
 	_cooldown -= delta
+	if _shown and _cooldown > 0.0 and Settings.values.quality > 0:
+		return
 	var cam := get_viewport().get_camera_3d()
 	var dist := cam.global_position.distance_squared_to(model.global_position) if cam else INF
 	var near: bool = dist < 225.0 and Settings.values.quality > 0 and model.is_visible_in_tree()
@@ -132,9 +138,15 @@ func _process_modification_with_delta(delta: float) -> void:
 				paint.set_shader_parameter(&"count", 0)
 			_shown = 0
 		return
-	if _shown and _cooldown > 0.0:
-		return
-	_cooldown = 0.05 if dist > 25.0 else (0.033 if dist > 9.0 else 0.0)
+	var ground := model._ground
+	if ground and model.body.alive and ground.budget.count >= 6:
+		# Defer old marks on skipped poses. Bound the wait for parts moving
+		# with the clip (e.g. a hand) and always apply a new hit immediately.
+		if _shown and not _dirty and ground.reused and (frame + get_instance_id()) % 4 != 0:
+			return
+		_cooldown = 0.0
+	else:
+		_cooldown = 0.05 if dist > 25.0 else (0.033 if dist > 9.0 else 0.0)
 	var sk := get_skeleton()
 	for i in history.size():
 		var pose := sk.get_bone_global_pose(_indices[i])
@@ -158,4 +170,5 @@ func _process_modification_with_delta(delta: float) -> void:
 			paint.set_shader_parameter(&"count", history.size())
 		if drying:
 			paint.set_shader_parameter(&"clock", _clock / DRY)
+	_dirty = false
 	_shown = history.size()

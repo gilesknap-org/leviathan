@@ -1,4 +1,4 @@
-extends SkeletonModifier3D
+extends RefCounted
 # Lightweight secondary motion on selected bones. Directions are in skeleton space.
 # Sample acceleration at the attachment so an animated shoulder or a turn excites the
 # spring too. The animation still supplies the base rotation every frame.
@@ -36,12 +36,11 @@ func bind(to: EnemyModel) -> void:
 			spring.drag = 17.0
 			spring.amount = 0.105
 		_loose.append(spring)
-	sk.add_child(self)
 
 func struck(hit: Hit, share: float) -> void:
 	if not _near:
 		return
-	var sk := get_skeleton()
+	var sk := model.skeleton
 	var local := sk.global_basis.inverse() * hit.direction
 	var bone := model.near_bone(hit)
 	if bone < 0:
@@ -53,16 +52,14 @@ func struck(hit: Hit, share: float) -> void:
 	var twist := lever.normalized().cross(local)
 	_kick += (twist + Vector3.UP.cross(local) * 0.45) * share * clampf(hit.damage * 0.2, 1.2, 5.0)
 
-func _process_modification_with_delta(delta: float) -> void:
-	if not model.body.alive or model._frozen or model._ground.reused:
-		return
-	var cam := get_viewport().get_camera_3d()
+func apply(delta: float) -> void:
+	var cam := model.get_viewport().get_camera_3d()
 	var enabled: bool = Settings.values.quality > 0 and cam and model.is_visible_in_tree()
 	if not enabled or cam.global_position.distance_squared_to(model.body.global_position) > 144.0:
 		_near = false
 		return
 	delta = model._ground.solved_delta if model._ground.solved_delta > 0.0 else delta
-	var sk := get_skeleton()
+	var sk := model.skeleton
 	var world := sk.global_transform
 	var home := world.basis.inverse()
 	var dt := clampf(delta, 0.001, 0.04)

@@ -164,11 +164,17 @@ func _sample(distance: float, live: bool) -> void:
 		clear += int(e.get_world_3d().direct_space_state.intersect_ray(ray).is_empty())
 	var total := 0
 	var frames := 0
+	var scene := PackedInt32Array()
+	scene.resize(180)
 	for i in probes.size():
 		var samples := probes[i].samples.slice(offsets[i])
 		frames += samples.size()
-		for cost in samples:
-			total += cost
+		assert(samples.size() == scene.size(), "Incomplete pose sample")
+		for tick in samples.size():
+			total += samples[tick]
+			scene[tick] += samples[tick]
+	scene.sort()
+	print("CROWD_US mean ", total / 180.0, " med ", scene[90], " p95 ", scene[171], " max ", scene[-1], " over ", 180 - scene.bsearch(400))
 	print("SAMPLE ", label, " in frustum ", active, " clear of level geometry ", clear, " samples ", frames, " pose us per creature ", float(total) / maxi(1, frames))
 	for times in [gpu, cpu, elapsed, update]:
 		times.sort()
