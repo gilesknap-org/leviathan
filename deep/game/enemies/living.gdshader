@@ -60,16 +60,20 @@ void fragment() {
 	SPECULAR = 0.5;
 	if (close > 0.0) {
 		vec3 mask;
+		float amber = smoothstep(0.002, 0.085, EMISSION.r - EMISSION.b) * (1.0 - step(EMISSION.r, EMISSION.g));
 		if (mapped) {
 			mask = texture(living, UV).rgb;
 		} else {
-			// Older atlases. Distinguish red tissue from yellow paint, and
-			// pale mineral deposits from the dark casing catching the lamp.
-			float red = smoothstep(0.015, 0.095, base.r - max(base.b, base.g * 1.5));
-			float pale = smoothstep(0.2, 0.52, min(base.r, base.g));
-			float fabric = workwear ? smoothstep(0.46, 0.64, ROUGHNESS) : 0.0;
-			float film = 1.0 - smoothstep(0.21, 0.44, ROUGHNESS);
-			mask = vec3(red * (1.0 - fabric), film, mix(0.5 * pale, 1.0, fabric));
+			// In the old bakes dark chitin and bright muscle share a roughness
+			// range. Use the undyed pigment, keeping the miner's tapes neutral.
+			float red = smoothstep(0.04, 0.115, pigment.r - max(pigment.b, pigment.g * 1.4));
+			float pale = smoothstep(0.17, 0.37, min(pigment.r, pigment.g));
+			float fabric = workwear ? smoothstep(0.49, 0.63, ROUGHNESS) : 0.0;
+			float tissue = red * smoothstep(0.055, 0.145, pigment.r);
+			float fold = 1.0 - smoothstep(0.52, 0.94, AO);
+			float fresh = 1.0 - smoothstep(0.17, 0.36, ROUGHNESS);
+			float damp = fresh * mix(0.08, 1.0, fold) * (1.0 - fabric);
+			mask = vec3(tissue * (1.0 - fabric), damp, mix(0.5 * pale, 1.0, fabric));
 		}
 		float dielectric = (1.0 - METALLIC) * close;
 		float skin = mask.r * dielectric;
@@ -78,22 +82,41 @@ void fragment() {
 		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
-		// Redirect highlights along the weave. Fade out before a thread becomes
-		// smaller than a screen pixel, including at grazing incidence.
+
+		// Two crossing yarns, alternating which one catches the light. Remove
+		// the pattern at grazing angles and before it can alias at distance.
+		vec2 yarn = UV * 338.0;
+		vec2 footprint = fwidth(yarn);
 		if (cloth > 0.01) {
-			vec2 thread = UV * 570.0;
-			vec2 resolve = 1.0 - smoothstep(vec2(0.15), vec2(0.46), fwidth(thread));
-			vec2 weave = sin(thread * 6.283185) * resolve;
-			NORMAL_MAP.xy += weave * cloth * 0.048;
-			ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
+			vec2 weave = sin(yarn * 6.283185) * (1.0 - smoothstep(vec2(0.20), vec2(0.46), footprint));
+			float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
+			NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
+			ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
 		}
-		ROUGHNESS = mix(ROUGHNESS, 0.62 + 0.32 * packed.g, cloth);
-		ROUGHNESS = mix(ROUGHNESS, 0.32 + 0.4 * packed.g, bone);
-		ROUGHNESS = mix(ROUGHNESS, 0.22 + 0.6 * packed.g, shell * 0.68);
-		SPECULAR -= 0.23 * cloth + 0.085 * bone;
-		BACKLIGHT = base * (ichor ? vec3(0.39, 0.72, 0.8) : vec3(0.85, 0.32, 0.2)) * skin;
-		CLEARCOAT = 0.64 * wetness;
-		CLEARCOAT_ROUGHNESS = 0.085 + 0.19 * packed.g;
+		float red = smoothstep(0.015, 0.095, base.r - max(base.g, base.b) * 1.55);
+		float value = dot(ALBEDO, vec3(0.29, 0.56, 0.15));
+		ALBEDO = mix(ALBEDO, vec3(value * 0.90, value * 0.84, value * 0.75), red * (1.0 - amber) * (0.37 * skin + 0.21 * shell + 0.14 * cloth));
+		// Broader scatter on flesh, tight wax on plate, no glossy top layer on canvas.
+		ROUGHNESS = mix(ROUGHNESS, 0.49 + 0.21 * packed.g, skin);
+		ROUGHNESS = mix(ROUGHNESS, 0.16 + 0.35 * packed.g, shell);
+		ROUGHNESS = mix(ROUGHNESS, 0.43 + 0.39 * packed.g, bone);
+		ROUGHNESS = mix(ROUGHNESS, 0.94 + 0.06 * packed.g, cloth);
+		ROUGHNESS = mix(ROUGHNESS, 0.20, wetness);
+		SPECULAR = 0.50 - 0.47 * cloth - 0.24 * bone - 0.23 * skin + 0.055 * shell;
+		BACKLIGHT = ALBEDO * (ichor ? vec3(0.36, 0.73, 0.80) : vec3(0.71, 0.45, 0.30)) * skin;
+		CLEARCOAT = wetness * (1.0 - cloth) * 0.68;
+		CLEARCOAT_ROUGHNESS = 0.12;
+		// Let light from below the membrane spread into the veins without
+		// changing the footprint or the cool, travelling UV2 pulse.
+		if (amber > 0.0) {
+			vec3 diffuse_glow = textureLod(glowing, UV, 3.2).rgb * radiance * energy;
+			float core = smoothstep(0.12, 0.86, abs(dot(NORMAL, VIEW)));
+			float warm = amber * close;
+			EMISSION = mix(EMISSION, mix(EMISSION, diffuse_glow, 0.54) * (0.34 + 1.25 * core), warm);
+			ALBEDO *= 1.0 - warm * (0.60 - 0.28 * core);
+			SPECULAR *= 1.0 - warm * 0.51;
+			ROUGHNESS = mix(ROUGHNESS, 0.44, warm);
+		}
 		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
 		if (count > 0) {
 			// The basis is in posed mesh space. Reject distant marks before
