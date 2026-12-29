@@ -53,9 +53,10 @@ func _run() -> void:
 	_pose("idle", .05)
 	var sk: Skeleton3D = actor.find_children("*", "Skeleton3D", true, false)[0]
 	# Resolve this after startup. Enemy code needs the game's autoloads.
+	var sizes: Script = load("res://enemies/body_map.gd")
 	var boxes: Script = load("res://enemies/rig_hitboxes.gd")
 	var keep: int = boxes.find_bone(sk, [info.get("head_bone", "head")]) if "head" in info.get("weak_bones", []) else -1
-	for part in BodyMap.parts(creature, sk, [], keep):
+	for part in sizes.parts(creature, sk, [], keep):
 		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
 	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())

@@ -9,4 +9,4 @@ while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
 SIZE=3840x2160 "$here/../run.sh" render --fixed-fps 60 --disable-vsync \
     --script "$here/portrait.gd" -- "$1" "$out" "${@:4}" 2>&1 | tee "$out/log.txt"
 grep -q "^DONE $1" "$out/log.txt"
-! grep -q 'SCRIPT ERROR' "$out/log.txt"
+! grep -aEq 'SCRIPT ERROR|SHADER ERROR' "$out/log.txt"
