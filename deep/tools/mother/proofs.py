@@ -192,11 +192,21 @@ if mode in ("first", "round", "all", "study"):
     )
     pairs(
         "side_brood",
-        [(f"side_{a}", f"15 m   /   {a}°", 0.59) for a in [27, 55, 90, -90, 148]],
+        [(f"side_{a}", f"15 m   /   {a}°", 0.59) for a in [14, 27, -27, 55, 90, -90, 148]],
         "The four bags in the turn",
         1092,
         698,
     )
 
-if mode in ("round","all","lamps"):
-    pairs("lamps_brood",[(key+suffix,caption+light,k) for key,caption,k in [("mouth","Rasp",.58),("bag","Amber",.61),("figure","Cradle",.38)] for suffix,light in [("_off","    /    Lamp off"),("","    /    Lamp on")]],"Under the lamp",1056,640)
+if mode in ("round", "all", "lamps"):
+    pairs(
+        "lamps_brood",
+        [
+            (key + suffix, caption + light, k)
+            for key, caption, k in [("mouth", "Rasp", 0.58), ("bag", "Amber", 0.61), ("figure", "Cradle", 0.38)]
+            for suffix, light in [("_off", "    /    Lamp off"), ("", "    /    Lamp on")]
+        ],
+        "Under the lamp",
+        1056,
+        640,
+    )
