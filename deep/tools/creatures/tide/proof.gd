@@ -48,7 +48,10 @@ func _run() -> void:
 
 func _load_model() -> Node3D:
 	var item: Node3D
-	if trial.is_empty():
+	var donor := "res://tide_donors/%s.glb" % kind
+	if trial.is_empty() and folder.ends_with("_old") and ResourceLoader.exists(donor):
+		item = (load(donor) as PackedScene).instantiate()
+	elif trial.is_empty():
 		item = load("res://enemies/creature_looks.gd").actor(kind,"plain")
 		if not folder.ends_with("_old"):
 			_living(item)
