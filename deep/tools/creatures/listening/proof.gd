@@ -40,7 +40,7 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
-	if mode in ["all", "field", "quick", "paired", "long", "six", "light"]:
+	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair"]:
 		await _field()
 	quit()
 
@@ -205,6 +205,8 @@ func _field() -> void:
 		var marks := _mark(centre,dir)
 		centre = marks[0]
 		dir = marks[1]
+		if view[0]=="stair":
+			dir = Vector3.BACK.rotated(Vector3.UP,-.39)
 		print("MARK ",view[0]," ",centre," ",dir)
 		var here := centre-dir*6.0
 		model.global_position = centre
@@ -227,27 +229,27 @@ func _field() -> void:
 				fx._fade_time = minf(fx._fade_time,.05)
 			fx._share_shadows()
 		for dist: float in ([6.] if mode=="paired" else [1.,2.5,6.,15.]):
-			if (mode=="long" and dist!=15.) or (mode=="six" and dist!=6.):
+			if (mode=="pair" and dist not in [6.,15.]) or (mode=="long" and dist!=15.) or (mode=="six" and dist!=6.):
 				continue
 			var focus := centre
-			var axis := dir
+			var axis := _axis(view[0],dir,dist)
 			cam.look_at_from_position(focus-axis*dist+Vector3.UP*1.65,focus+Vector3.UP*(1.25 if dist==1. else aim))
 			for lit in [false,true]:
 				lamp.visible = lit
-				if mode!="paired" and (mode!="quick" or dist<15.):
+				if mode!="paired":
 					await _snap("%s_%s_%s" % [view[0],dist,"lit" if lit else "unlit"],12)
 		if mode=="paired":
 			for m in pack:
 				m.visible = true
 			await _paired(view[0])
-		if mode in ["all","six","quick","field","light"]:
+		if mode in ["all","six","quick","field","light","pair"]:
 			model.global_position = centre
 			model.look_at(here)
 			model.rotate_y(view[3])
 			var clip := "bow" if kind=="warden" else "listen"
 			_pose(clip,.45 if kind=="warden" else .78/3.2)
-			for dist in [6.,2.5]:
-				cam.look_at_from_position(centre-dir*dist+Vector3.UP*1.65,centre+Vector3.UP*1.33)
+			for dist in ([6.,15.,2.5] if mode in ["pair","all","quick"] else [6.,2.5]):
+				cam.look_at_from_position(centre-_axis(view[0],dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*1.33)
 				await _snap("%s_%s_%s"%[view[0],clip,dist],10)
 			if mode in ["all","field"] and kind=="stalker":
 				for mark in [["attack_a",.44],["attack_a",.82],["attack_b",1.14]]:
@@ -314,6 +316,13 @@ func _living(item: Node3D) -> void:
 				continue
 			if not copies.has(paint):
 				var skin: ShaderMaterial = load("res://enemies/living_material.gd").from_paint(paint,true)
+				if kind=="warden" and paint.emission_enabled:
+					var flow := ShaderMaterial.new()
+					flow.shader = load("res://enemies/flow.gdshader")
+					flow.set_shader_parameter(&"light",paint.emission_texture)
+					flow.set_shader_parameter(&"power",paint.emission_energy_multiplier*5.0)
+					skin.next_pass = flow
+					skin.set_shader_parameter(&"energy",paint.emission_energy_multiplier*.5)
 				copies[paint] = skin
 				print("MASK ",paint.resource_name," ",skin.get_shader_parameter(&"mapped"))
 			mesh.set_surface_override_material(i,copies[paint])
@@ -356,3 +365,11 @@ func _mark(start: Vector3,forward: Vector3) -> Array[Vector3]:
 					best=score
 					answer=[p,d]
 	return answer
+
+func _axis(place: String, dir: Vector3, distance: float) -> Vector3:
+	if distance==15.:
+		if place=="nave":
+			return dir.rotated(Vector3.UP,.32)
+		if place=="loft":
+			return dir.rotated(Vector3.UP,-.38)
+	return dir

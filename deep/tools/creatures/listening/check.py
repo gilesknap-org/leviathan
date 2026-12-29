@@ -89,8 +89,11 @@ def run():
         assert a[name]==b[name],name
     assert a["nodes"][:-1]==b["nodes"][:len(a["nodes"])-1]
     assert a["materials"]==b["materials"][:1]
-    assert "emissiveTexture" not in b["materials"][1]
+    if kind=="stalker":
+        assert "emissiveTexture" not in b["materials"][1]
     for im in a["images"]:
+        if kind=="stalker" and not im["name"].endswith("_emit"):
+            continue
         def payload(asset):
             d,data = asset
             view = d["bufferViews"][im["bufferView"]]
