@@ -15,6 +15,8 @@ var jaw: Node3D
 var bow: Node3D
 var hatch: Node3D
 var core: Node3D
+var flywheel: Node3D
+var _parts := preload("res://levels/heights/haldie_parts.gd").new()
 var eyes: Array[Node3D] = []
 var pupils: Array[Node3D] = []
 var lids: Array[Node3D] = []
@@ -46,6 +48,7 @@ func setup(owner_body: Enemy) -> void:
 	jaw = _piece("h_jaw", torso, Vector3(0, 0.62, 0))
 	bow = _piece("h_bow", torso, Vector3(0, 0.36, -1.0))
 	core = _piece("h_core", torso, Vector3(0, 0.9, 0.86))
+	flywheel = _piece("h_flywheel", core, Vector3.ZERO)
 	hatch = _piece("h_hatch", torso, Vector3(-0.43, 0.9, 1.02))
 	for s: float in [-1.0, 1.0]:
 		var eye := _piece("h_eye", torso, Vector3(s * 0.34, 1.3, -0.88))
@@ -75,10 +78,7 @@ func setup(owner_body: Enemy) -> void:
 	_advance(0.0)
 
 func _piece(name_: String, to: Node3D, at: Vector3) -> Node3D:
-	var p := HeightsParts.part(body, name_)
-	p.position = at
-	to.add_child(p)
-	return p
+	return _parts.part(name_, to, at)
 
 func has_clip(clip: StringName) -> bool:
 	return LENGTH.has(clip)
@@ -172,7 +172,11 @@ func _advance(delta: float) -> void:
 	# Read off him here, and not set by what he thinks: a guest's copy of him does not think.
 	var him := body as Boss
 	hatch_open = move_toward(hatch_open, 1.0 if him.open > 0.0 or not him.alive else 0.0, delta * 4.0)
+	var before := broken
 	broken = [0.0, 0.45, 1.0][him.phase - 1]
+	if before != broken:
+		for part: Node3D in [torso, lids[1], jaw, drill]:
+			(part.get_child(0) as MeshInstance3D).set_instance_shader_parameter(&"damage", broken)
 	_t = _t + delta * _rate
 	var t := fposmod(_t, 1.0) if _held or _clip == &"idle" or _clip == &"dance" else minf(_t, 1.0)
 	var breath := sin(_clock * 2.1)
@@ -280,6 +284,7 @@ func _advance(delta: float) -> void:
 	drill.rotation.y -= _turning * delta
 	hatch.rotation.y = lerp_angle(hatch.rotation.y, -2.2 * hatch_open, k)
 	core.visible = hatch_open > 0.05
+	flywheel.rotation.z = -drill.rotation.y * 5.0
 	bow.rotation.z = sin(_clock * 1.6) * 0.05 + (sin(_clock * 30.0) * 0.2 if _turning > 20.0 else 0.0)
 	var look := Vector3.ZERO
 	if body.senses.target:
