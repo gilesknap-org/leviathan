@@ -22,12 +22,14 @@ func _run() -> void:
 	current_scene = level
 	await process_frame
 	var cam := Camera3D.new()
-	cam.far = 900.0
+	# As far as the player sees: lamps are sorted by depth in 32 steps of this length, so a longer sight costs more than the game does (1.6 ms in the Cisterns)
+	var player: Variant = level.get("player")
+	cam.far = player.view.camera.far if player else 900.0
 	root.add_child(cam)
 	cam.make_current()
 	var view_rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view_rid, true)
-	print("size ", root.size, "  adapter ", RenderingServer.get_video_adapter_name())
+	print("size ", root.size, "  sees ", cam.far, " m  adapter ", RenderingServer.get_video_adapter_name())
 	if args.size() > 2 and args[2].ends_with("p"):
 		await _profile(int(args[2]), data.views, cam, level, view_rid)
 		quit()
