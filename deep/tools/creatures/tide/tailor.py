@@ -45,7 +45,7 @@ def jaw(doc, data, p, v):
 
 def chart(v,u,t,size):
     # Find the owning triangle once per texel, then invert its local UV basis.
-    uv = u[t]*size
+    uv = (u if u.ndim==3 else u[t])*size
     dest = Image.new("I",(size,size),0)
     draw = ImageDraw.Draw(dest)
     faces = uv.astype(int).reshape((-1,6)).tolist()
@@ -221,6 +221,9 @@ def finish(kind,source,out,stage):
             if kind=="host":
                 (finishes.copper if name=="head" else finishes.uniform)(c,*xyz)
             pixels[ij] = np.clip(c+.5,0,255).astype('uint8')
+        if kind=="skitter":
+            from detail import bands
+            bands(pixels,stage)
         buf = io.BytesIO()
         Image.fromarray(pixels).save(buf,format="JPEG",quality=95,subsampling=0)
         updated[key] = buf.getvalue()

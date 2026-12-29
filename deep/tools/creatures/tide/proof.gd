@@ -49,7 +49,9 @@ func _run() -> void:
 func _load_model() -> Node3D:
 	var item: Node3D
 	if trial.is_empty():
-		item = (load("res://models/creatures/%s.glb" % kind) as PackedScene).instantiate() as Node3D
+		item = load("res://enemies/creature_looks.gd").actor(kind,"plain")
+		if not folder.ends_with("_old"):
+			_living(item)
 	else:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
@@ -294,3 +296,18 @@ func _paired(place: String) -> void:
 		originals[j].hide()
 		current[j].show()
 	current_scene.process_mode = last
+
+func _living(item: Node3D) -> void:
+	# Match EnemyModel._own_light for a pose held still. The full simulation,
+	# including wounds and foot placement, is covered by creature_film.gd.
+	var copies := {}
+	for mesh: MeshInstance3D in item.find_children("*","MeshInstance3D",true,false):
+		for i in mesh.mesh.get_surface_count():
+			var paint := mesh.get_active_material(i) as BaseMaterial3D
+			if not paint:
+				continue
+			if not copies.has(paint):
+				var skin: ShaderMaterial = load("res://enemies/living_material.gd").from_paint(paint,false)
+				copies[paint] = skin
+				print("MASK ",paint.resource_name," ",skin.get_shader_parameter(&"mapped"))
+			mesh.set_surface_override_material(i,copies[paint])

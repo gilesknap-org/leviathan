@@ -42,3 +42,9 @@ if [[ $stage == all || $stage == finish ]]; then
     cp "$path" "$CREATURE_CACHE/new_$kind.glb"
     time tools/run.sh python python3 "$here/tailor.py" "$kind" "$CREATURE_CACHE/new_$kind.glb" "$path"
 fi
+if [[ $stage == all || $stage == masks ]]; then
+    for at in "${atlases[@]}"; do
+        time tools/run.sh blender "$here/masks.py" "$at"
+    done
+    time tools/run.sh python python3 "$here/pack_masks.py" "${atlases[@]}"
+fi

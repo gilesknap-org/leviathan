@@ -51,20 +51,17 @@ done
 
 For a third creature, implement a recipe with its existing rig and a list of lib.build.Piece entries in atlas order. Keep each removable mesh in its own object. Give each piece a local SDF, relief, material masks, density and an attachment transform with weights. Put instances sharing UVs in the same piece. Budget the triangles **after** instancing. Register the atlas in forge.recipe, channels and build.sh. Use a few centimetres of overlap under moving joints. Check against the original with fit.py. This measures vertex to nearest triangle in both directions on each mesh in bind pose. It does not measure the whole animated envelope. Inspect the moving silhouette in verify.py and proof.gd, especially the contact frame and floor clearance.
 
-The mesh recipe smooths and reduces the base before the last fine carving pass. Sculpt attributes supply signed curvature and material blends. The cage and sources move apart for projection, then the restored assembly supplies 40 occlusion rays and one inward thickness ray per unique vertex. The auxiliary channels modulate ambient occlusion, colour and emission. These are texture bakes, with no extra runtime shader, surface or sampler.
+The mesh recipe smooths and reduces the base before the last fine carving pass. Sculpt attributes supply signed curvature and material blends. The cage and sources move apart for projection, then the restored assembly supplies 40 occlusion rays and one inward thickness ray per unique vertex. The auxiliary channels modulate ambient occlusion, colour and emission. The projection also writes a low-frequency tissue mask per material for the engine's shared living shader. This adds one texture fetch at close range and no geometry pass. Host masks are 1024 square and the skitter mask is 512 square. Run build.sh with the masks stage to refresh them from the sculpt.
 
 ## Review and timing
 
-Keep the reference images and reference.json in the cache when swapping assets. Run the two balance samples on opposite sides of the swap with the same game version. From a checkout with the replacement skins, make a fresh set of original reference files in a separate worktree at 6e9fbf4b, copying the tide scripts into deep/tools/creatures/.
+Keep the reference images and reference.json in the cache when swapping assets. The paired comparison puts the donor GLBs into the loader cache for one process, so the old and new balance samples use the same engine and gun seed. To make a fresh reference.json, run reference.gd with the original imports at 6e9fbf4b.
 
 ```sh
-# Before changing the imported skins
-"$T/check.sh" balance old
-# After the replacement
-"$T/check.sh" all
-# Optional comparison with both generations loaded for interleaved GPU timing
+# After the replacement. Prepare the original imports, then compare.
 "$T/paired.sh" prepare
 tools/run.sh import
+"$T/check.sh" all
 "$T/paired.sh" run host
 "$T/paired.sh" run skitter
 "$T/paired.sh" clean
