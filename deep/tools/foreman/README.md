@@ -50,7 +50,7 @@ for take in "foundry comparison" "portrait cut" "combat live" "cost bench"; do
     while pgrep -x StationNine.x86; do sleep 10; done
     tools/run.sh render --fixed-fps 30 --disable-vsync --script res://tests/foreman_film.gd -- "$S/${take% *}" "${take#* }" res://tests/foreman_donor/foreman.glb
 done
-tools/run.sh python python3 tools/foreman/sheets.py "$S" "$S/plates" 20 120 246 427
+tools/run.sh python python3 tools/foreman/sheets.py "$S" "$S/plates" 20 155 246 363
 ```
 
 The last four arguments pick frames from the live run. Select them after reading the phase and clip log. Use `round` for short takes under both lamps and the scene's own camera. The photo script alternates meshes on a shared skeleton without a simulation step. The staged poses use the existing AnimationPlayer. The live test uses the cutting floor encounter with an invulnerable player, scripted damage and hook inputs. The GPU benchmark takes two warmed 71-frame medians per costume and viewpoint.

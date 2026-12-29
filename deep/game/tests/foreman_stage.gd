@@ -48,6 +48,8 @@ func run() -> void:
 	for i in 24:
 		await get_tree().physics_frame
 	actor = level.get_node("Play/FightForeman/Foreman0")
+	# With the lift in the yard, the level counts anyone on the cutting floor as fallen.
+	level.get_node("Play/Lift").load_state(1)
 	level._rouse(level.get_node("Play/FightForeman"),true)
 	actor.set_physics_process(false)
 	actor.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -191,9 +193,9 @@ func _bench() -> void:
 			print("COST ",view[0]," ",current," median ",samples[35]," p90 ",samples[63]," max ",samples.back()," VRAM ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
 
 func _live() -> void:
+	assert(actor.phase == 1 and actor.health == actor.max_health)
 	var player := level.player
 	Game.set_flag(&"l2_met_foreman")
-	level.get_node("Play/Lift").load_state(1)
 	player.place(Transform3D(Basis.IDENTITY,Vector3(1.4,-35.7,-4)))
 	camera.hide()
 	lamp.hide()
@@ -271,7 +273,10 @@ func _studio() -> void:
 			if yaw == 45:
 				print("LOD ",d," ",RenderingServer.viewport_get_render_info(viewport,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
 	for clip: StringName in [&"walk",&"run",&"attack_a",&"attack_b",&"throw",&"charge_loop",&"stagger",&"hit",&"death_a"]:
+		# Follow Charger when Godot has stripped the loop suffix on import.
+		var played := &"charge" if clip == &"charge_loop" and not actor.model.has_clip(clip) else clip
+		assert(actor.model.has_clip(played))
 		_camera(Vector3(0,100,0),6.6,34,2.08,0)
 		for frame in 8:
-			_pose(2,15 if clip==&"death_a" else 0,clip,actor.model.length(clip)*(frame+.5)/8)
+			_pose(2,15 if clip==&"death_a" else 0,played,actor.model.length(played)*(frame+.5)/8)
 			await _pair("%s_%s" % [clip,frame])
