@@ -10,12 +10,12 @@ mkdir -p "$CREATURE_CACHE" "$XDG_DATA_HOME"
 out="$TMPDIR/pictures"
 id=skitter
 cp "game/models/creatures/$id.glb" "$TMPDIR/original_$id.glb"
-tools/run.sh headless --script "$PWD/tools/creatures/measure.gd" -- "$id" "$PWD/game/models/creatures/${id}_bounds.json"
+tools/run.sh headless --script "$PWD/tools/creatures/measure.gd" -- "$id" "$TMPDIR/${id}_bounds.json"
 python3 tools/creatures/inventory.py "$id"
 tools/creatures/portrait.sh "$id" "$out" old all
 ```
 
-Use `measure.gd` once on the shipped skin for a new creature. Keep the resulting bounds file through later revisions. It covers a skeleton with a single outline, including a weak head where present. For an animal with separate breakable plates or sac meshes, first match its exclusions in RigHitboxes and check the separate meshes too.
+Use `measure.gd` once on the shipped skin for a new creature. Keep the resulting bounds file as an independent check. The engine reads its frozen sizes from `enemies/body_sizes.json`. Generate those with `tests/creature_reference.gd` on the approved base. It covers a skeleton with a single outline, including a weak head where present. For an animal with separate breakable plates or sac meshes, first match its exclusions in RigHitboxes and check the separate meshes too.
 
 Once the replacement model is in the Blender cache, run the following. The fit check expects the same scene hierarchy and bones. `import_skin.sh` preserves all clip samples from the reference and compresses only this creature’s generated maps. Keep the JSON clip data in place.
 
@@ -26,7 +26,7 @@ tools/creatures/portrait.sh "$id" "$out" new all
 tools/run.sh python python3 tools/creatures/proof.py "$id" "$out"
 ```
 
-The script saves 4K High JPEGs on the hidden display. Studio distances are measured from the focus point. The creature turns under stationary lights. The 1 m view is a detail view, with a higher focus for a person's face. The animation strips sample eight equally spaced times, omitting the duplicate end of a loop. The canteen, workshop and pump hall use the level and its lights, with the lamp at normal energy adjusted for the nearest wall. Stations are fixed in world space. The photos have one model. Only the timing pass adds more, for five small or three human-sized actors total. This measures GPU rendering with fixed poses and excludes AI, networking and combat effects. Visible studio primitive counts include two floor triangles.
+Where the shared living material is installed, the stills use its untinted base look, no wounds and a fixed emission level. Use the companion `res://tests/creature_film.gd` for the live engine including pose adjustments and pulse. The script saves 4K High JPEGs on the hidden display. Studio distances are measured from the focus point. The creature turns under stationary lights. The 1 m view is a detail view, with a higher focus for a person's face. The animation strips sample eight equally spaced times, omitting the duplicate end of a loop. The canteen, workshop and pump hall use the level and its lights, with the lamp at normal energy adjusted for the nearest wall. Stations are fixed in world space. The photos have one model. Only the timing pass adds more, for five small or three human-sized actors total. This measures GPU rendering with fixed poses and excludes AI, networking and combat effects. Visible studio primitive counts include two floor triangles.
 
 The modes are `quick` for the first two distances, `studio` for the full set including strips, `field` for levels only, `bench` for timing only or `all`. For another level pass a fifth argument giving an absolute path to a JSON file like this one. Set the three names in the same order on `proof.py --sites canteen shop pump`.
 

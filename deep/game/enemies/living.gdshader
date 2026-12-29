@@ -29,7 +29,13 @@ void vertex() {
 void fragment() {
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
-	if (workwear && !mapped) {
+	vec3 tissue = vec3(0.0);
+	// The suit, hand, tape and buckle share a single atlas.
+	// Use the material channel for dye at every distance and quality tier.
+	if (mapped && workwear) {
+		tissue = texture(living, UV).rgb;
+		base = mix(pigment, base, smoothstep(0.72, 0.95, tissue.b));
+	} else if (workwear) {
 		// The old overall and both reflective strips share an atlas. Dye the
 		// fabric without turning the silver tape brown under a warm lamp.
 		float neutral = 1.0 - smoothstep(0.035, 0.18, abs(pigment.r - pigment.b));
@@ -58,7 +64,11 @@ void fragment() {
 	if (close > 0.0) {
 		vec3 mask;
 		if (mapped) {
-			mask = texture(living, UV).rgb;
+			mask = workwear ? tissue : texture(living, UV).rgb;
+			// A grazing ray traverses more wall on a luminous fluid sac.
+			// Leave the reflected highlight and the suspended shadows intact.
+			float edge = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+			EMISSION *= 1.0 - 0.84 * edge * edge * mask.r * mask.g * close;
 		} else {
 			// Older atlases. Distinguish red tissue from yellow paint, and
 			// pale mineral deposits from the dark casing catching the lamp.

@@ -46,7 +46,7 @@ func _run() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
 	height = info.height
 	scene = load(base + ".glb")
-	actor = scene.instantiate()
+	actor = _subject()
 	root.add_child(actor)
 	player = actor.find_children("*", "AnimationPlayer", true, false)[0]
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -71,6 +71,29 @@ func _run() -> void:
 	await load("res://tests/tidy.gd").up(self)
 	print("DONE ", creature)
 	quit()
+
+# Keep the same framing, unscaled base look and exact clip sample on both
+# builds. Full Enemy instances and motion modifiers are covered by creature_film.
+func _subject() -> Node3D:
+	var subject := scene.instantiate() as Node3D
+	var path := "res://enemies/living_material.gd"
+	if not ResourceLoader.exists(path):
+		return subject
+	var living: Script = load(path)
+	var copies := {}
+	for mesh: MeshInstance3D in subject.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var paint := mesh.get_active_material(i) as BaseMaterial3D
+			if not paint or paint.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			if not copies.has(paint):
+				var mat: ShaderMaterial = living.from_paint(paint, false)
+				# A still should not depend on GPU readback or shader compilation time.
+				mat.set_shader_parameter(&"pulse_amount", 0.)
+				copies[paint] = mat
+				print("PAINT ", paint.resource_name, " mapped ", mat.get_shader_parameter(&"mapped"))
+			mesh.set_surface_override_material(i, copies[paint])
+	return subject
 
 func _pose(clip: String, fraction: float) -> void:
 	player.play(clip)
@@ -219,7 +242,7 @@ func _location(level_id: String, sites: Array) -> void:
 		root.add_child(group)
 		var count := 5 if height < .85 else 3
 		for i in count - 1:
-			var copy := scene.instantiate() as Node3D
+			var copy := _subject()
 			group.add_child(copy)
 			copy.transform = actor.transform
 			copy.position += facing * Vector3((1 if i%2 else -1) * (1.15 + .18*i), 0, -.42 - .53*i)
