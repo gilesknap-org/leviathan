@@ -89,6 +89,7 @@ func _ready() -> void:
 	_prize = _wrench()
 	_prize.hide()
 	_mouth.add_child(_prize)
+	RestPaint.hold(_prize)
 	_snack = hard_tack()
 	_snack.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0.03, 0.035, 0.0))
 	_snack.hide()

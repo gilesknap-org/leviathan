@@ -103,6 +103,15 @@
 			"why": "a hose reel screwed flat to the engine shed's wall: its back plate is on it"
 		},
 		{
+			"name": "Play/Puzzle_switchyard/Switchyard/BoreWest/Bore/Mesh/0",
+			"at": [
+				52.8,
+				2.0,
+				24.6
+			],
+			"why": "the rock of the west bore itself, 23 m in one piece: walls, roof and floor of the tunnel, which hold everything in it"
+		},
+		{
 			"name": "Crags/crags_yard_s/",
 			"at": [
 				8.7,
