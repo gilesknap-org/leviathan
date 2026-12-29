@@ -4,6 +4,9 @@ extends "res://levels/heights/test/pair_day.gd"
 # time, and coming in anew when the other is far down. By themselves, after `knock`: cut, and quits.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 
+## What Anselm has for whoever tells him.
+const PRESENTS := {amber = 3, injector = 1, shells = 8, rivets = 24}
+
 var port := 0
 
 func play(args: PackedStringArray) -> void:
@@ -274,11 +277,13 @@ func _ask() -> void:
 		_good(await _press(to, func() -> bool: return &"ans_08" in heard, 0.0), "the guest talks to him")
 	_good(await _ticks_until(func() -> bool: return &"ans_09" in heard, 15.0) and heard[0] == &"ans_08" and man._figure.gaze != null, "both hear who he is, and he looks up: %s" % [heard])
 	_good(await _ticks_until(func() -> bool: return man._ask.enabled and not talk.enabled, 15.0), "then he can be told")
+	var had := _supplies(to)
 	await _meet("he has spoken")
 	if host:
 		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the host tells him")
 	_good(await _ticks_until(func() -> bool: return &"ans_12" in heard, 15.0) and bool(Game.flag(Anselm.SAVED)), "both hear his answer: %s" % [heard])
-	_good(await _ticks_until(func() -> bool: return _pickups_at(to) >= 4, 5.0), "and his presents lie there for both")
+	await _secs(1.0)
+	await _his_presents(had, _supplies(to))
 	_good(await _ticks_until(func() -> bool: return talk.enabled and not man._figure.speaking(), 15.0) and man._figure.visible and man._figure.body.playing() == &"work", "he finishes his row, and is still somebody to talk to")
 	await _meet("he has been told")
 	if not host:
@@ -556,8 +561,27 @@ func _away_and_back() -> void:
 	_hands(false)
 	await _secs(1.5)
 
-func _pickups_at(at: Vector3) -> int:
-	return Game.level.find_children("*", "Pickup", true, false).filter(func(p: Node3D) -> bool: return p.global_position.distance_to(at) < 4.0).size()
+## What this one carries, and what has been dropped near there and still lies.
+func _supplies(at: Vector3) -> Dictionary:
+	var l := Game.loadout
+	var out := {mine = {amber = l.amber, injector = l.injectors, shells = int(l.reserve.get(&"shells", 0)), rivets = int(l.reserve.get(&"rivets", 0))},
+		lies = {amber = 0, injector = 0, shells = 0, rivets = 0}}
+	for p: Pickup in Game.level.find_children("*", "Pickup", true, false):
+		if p.dropped and not p.is_queued_for_deletion() and out.lies.has(p.kind) and p.global_position.distance_to(at) < 4.0:
+			out.lies[p.kind] += p.left if p.left > 0 else p.amount
+	return out
+
+## They fall where the two stand, and may be taken before anybody has counted them. Amber goes to both, the rest to whoever takes it.
+func _his_presents(had: Dictionary, now: Dictionary) -> void:
+	var took := {}
+	var lie := {}
+	for kind: String in PRESENTS:
+		took[kind] = now.mine[kind] - had.mine[kind]
+		lie[kind] = now.lies[kind] - had.lies[kind]
+	var theirs: Variant = await _swap("his presents", took)
+	_good(theirs is Dictionary and PRESENTS.keys().all(func(kind: String) -> bool:
+		return lie[kind] + took[kind] + (0 if kind == "amber" else theirs[kind]) == PRESENTS[kind]),
+		"and all his presents are there: %s lie before him, this one took %s, the other %s" % [lie, took, theirs])
 
 ## The host stands on the lift, down there, and has not left it since the yard.
 func _rejoin() -> void:
