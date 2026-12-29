@@ -55,6 +55,7 @@ func tick(delta: float) -> void:
 	if _clock <= 0.0:
 		_clock = TICK
 		_zap(data)
+		arsenal.hands.discharge(_held * 3.82)
 	if arsenal.heat >= 1.0:
 		active = false
 		arsenal.overheat()
@@ -148,7 +149,7 @@ func _process(_delta: float) -> void:
 		return
 	var from := arsenal.hands.muzzle_position()
 	_light.global_position = from.lerp(_path[0], 0.35)
-	_light.light_energy = randf_range(1.6, 3.4)
+	_light.light_energy = randf_range(1.6, 3.4) * (0.26 if Settings.on(&"reduce_motion") else 1.0)
 	var eye := arsenal.player.view.aim_origin()
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for to: Vector3 in _path:

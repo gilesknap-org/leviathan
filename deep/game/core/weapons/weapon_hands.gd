@@ -35,30 +35,14 @@ var _lower_to := 0.0
 var _lower_rate := 4.0
 var _run := 0.0
 var _sighted := {}
-var _flash := MeshInstance3D.new()
-var _flash_time := 0.0
+var _flash := preload("res://core/fx/muzzle.gd").new()
 # 1 while both hands are on a ladder
 var _away := 0.0
 var _climbing := ClimbingHands.new()
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * 0.25
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_texture = load("res://core/fx/tex/flash.png")
-	mat.albedo_color = Color(3, 3, 3)
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.billboard_keep_scale = true
-	mat.use_z_clip_scale = true
-	mat.z_clip_scale = 0.4
-	quad.material = mat
-	_flash.mesh = quad
-	_flash.visible = false
-	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_flash.setup(true)
 	add_child(_flash)
 	player.view.add_child(_climbing)
 	_climbing.setup(player)
@@ -172,12 +156,13 @@ func fire(data: WeaponData) -> void:
 	m.play(&"fire", maxf(data.interval, 0.12), 1.0)
 	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28) * 0.5
 	_twist = randf_range(-1, 1) * data.recoil * 1.2
-	_flash_time = 0.045
-	_flash.scale = Vector3.ONE * randf_range(0.8, 1.2) * (1.0 if data.pellets == 1 else 1.9)
+	var width := randf_range(0.8, 1.2) * (1.0 if data.pellets == 1 else 1.9)
 	if HELD_LOW.has(shown):
-		_flash.scale *= 1.0 - 0.5 * player.arsenal.aim_amount
-	_flash.rotation.z = randf() * TAU
-	_flash.visible = true
+		width *= 1.0 - 0.5 * player.arsenal.aim_amount
+	_flash.fire(randf(), width)
+
+func discharge(roll: float) -> void:
+	_flash.fire(roll, 0.52, true)
 
 func _process(delta: float) -> void:
 	if not player or not shown:
@@ -238,7 +223,8 @@ func _process(delta: float) -> void:
 	turn += Vector3(-14, 10, 0) * ease(_away, -1.8)
 	var tilt := Basis.from_euler(turn * (PI / 180.0))
 	transform = Transform3D(tilt, at + WRIST - tilt * WRIST) * base
-	_flash_time -= delta
-	_flash.visible = _flash_time > 0.0 and shown != &"spanner"
 	if _flash.visible:
+		_flash.advance(delta)
 		_flash.global_position = muzzle_position()
+		if shown == &"spanner":
+			_flash.hide()

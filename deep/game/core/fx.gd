@@ -6,6 +6,8 @@ signal shaken(amount: float)
 ## An effect was asked for: the name of the function here, and its arguments.
 signal made(what: StringName, args: Array)
 
+const WaterStrike := preload("res://core/fx/water_strike.gd")
+const Spent := preload("res://core/fx/spent.gd")
 const ImpactDrop := preload("res://core/fx/impact_drop.gd")
 const DROPS := 20
 const CONTACT_BURSTS := 4
@@ -25,6 +27,8 @@ var _drops: Array[ImpactDrop] = []
 var _drop_next := 0
 var _gibs: Array[Gib] = []
 var _casings := {}
+var _waves: Array[WaterStrike] = []
+var _wave_next := 0
 var _gib_next := 0
 var _lights: Array[OmniLight3D] = []
 var _light_next := 0
@@ -66,6 +70,8 @@ func clear() -> void:
 		d.hide()
 	for g in _gibs:
 		g.retire()
+	for wave in _waves:
+		wave.hide()
 	for bead in _drops:
 		bead.retire()
 	for t in _tracers:
@@ -121,6 +127,20 @@ func _hidden(what: StringName, args: Array) -> bool:
 func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) -> void:
 	if _hidden(&"burst", [kind, at, direction, size]):
 		return
+	if kind in [&"splash", &"wake"] and Settings.values.quality > 0:
+		_wake(at, size)
+	if kind == &"wake":
+		return
+	var amber := kind in [&"amber", &"pale_amber"]
+	if amber:
+		kind = &"needles" if kind == &"amber" else &"pale_needles"
+	var shell := ParticleKit.SHELL.has(kind)
+	var powder := kind == &"powder"
+	var tint: Color = ParticleKit.SHELL.get(kind, Color("bc8f5d"))
+	if shell:
+		kind = &"flakes"
+	elif powder:
+		kind = &"sparks"
 	var contact := kind in ParticleKit.CONTACT
 	if contact and not _show_contact(at):
 		return
@@ -138,8 +158,32 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 			free = ParticleKit.build(kind)
 			add_child(free)
 		_particles[kind].append(free)
+	if kind == &"flakes":
+		free.set_instance_shader_parameter(&"finish", tint)
+	elif kind in [&"chips", &"splinters"]:
+		free.set_instance_shader_parameter(&"finish", Color(ParticleKit.KINDS[kind].a))
+	elif kind == &"sparks":
+		free.set_instance_shader_parameter(&"grain", powder)
+		free.set_instance_shader_parameter(&"floor_y", -1e6 if powder or size < 0.1 else _floor_y(at, direction))
+	elif kind in [&"needles", &"pale_needles"]:
+		free.set_instance_shader_parameter(&"amber", 1.0 if amber else 0.0)
+		# Break out towards the shooter, with a sideways fan clear of the wound.
+		var side := direction.cross(Vector3.UP).normalized()
+		at -= direction * 0.072
+		direction = (-direction + 0.67 * side + Vector3.UP * 0.38).normalized()
 	free.global_transform = Transform3D(_facing(direction), at).scaled_local(Vector3.ONE * size)
 	free.restart()
+
+# A single floor probe per nearby strike, shared by every filing.
+func _floor_y(at: Vector3, normal: Vector3) -> float:
+	if not _show_contact(at):
+		return -1e6
+	if normal.y > 0.93:
+		return at.y
+	var start := at + normal * 0.07
+	var ray := PhysicsRayQueryParameters3D.create(start, start + Vector3.DOWN * 2.5, Layers.WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position.y if hit and hit.normal.y > 0.88 else -1e6
 
 ## Emit one of everything, too small to see. See Warmup.
 func warm(at: Vector3) -> void:
@@ -166,7 +210,10 @@ func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) 
 	_light_next = (_light_next + 1) % LIGHTS
 	light.global_position = at
 	light.light_color = color
-	light.light_energy = energy
+	# Reduce only short gun and strike flashes when requested.
+	# Keep the range, packet, lifetime and all story lighting intact.
+	var short := time <= 0.081
+	light.light_energy = energy * (0.18 if short and Settings.on(&"reduce_motion") else 1.0)
 	light.omni_range = reach
 	light.visible = true
 	var tween := create_tween()
@@ -179,7 +226,8 @@ func tracer(from: Vector3, to: Vector3, color := Color("ffc56a"), speed := 240.0
 	var node := MeshInstance3D.new()
 	node.mesh = _tracer_mesh
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.material_override = _glow(color, 6.0)
+	node.material_override = _glow(color, 2.1)
+	width *= 0.29 if Settings.on(&"reduce_motion") else 0.54
 	add_child(node)
 	node.global_transform = Transform3D(_facing(to - from), from)
 	node.scale = Vector3(width, width, 0.01)
@@ -205,6 +253,43 @@ func _move_tracers(delta: float) -> void:
 
 # ---- surfaces and decals -----------------------------------------------
 
+func _wake(at: Vector3, size: float) -> void:
+	var eye := get_viewport().get_camera_3d()
+	if not eye or eye.global_position.distance_squared_to(at) > 625.0:
+		return
+	if _waves.size() < 8:
+		var wave := WaterStrike.new()
+		add_child(wave)
+		_waves.append(wave)
+	_waves[_wave_next].start(at, size)
+	_wave_next = (_wave_next + 1) % 8
+
+## Wading areas and the sea are not bullet colliders. Look for the first
+## surface the completed ray went through. No new hits or impact sounds.
+func cross_water(from: Vector3, to: Vector3, size: float) -> void:
+	if from.y <= to.y or muted:
+		return
+	var top := to.y + 0.005
+	var where: Vector3
+	for node: Node3D in get_tree().get_nodes_in_group(&"water"):
+		var y := node.global_position.y
+		if y >= from.y or y <= top:
+			continue
+		var half: Vector2
+		if node is WaterVolume:
+			half = Vector2(node.size.x, node.size.z) * 0.5
+		elif node is MeshInstance3D and node.mesh is PlaneMesh and node.is_visible_in_tree():
+			half = node.mesh.size * 0.5
+		else:
+			continue
+		var point := from.lerp(to, (from.y - y) / (from.y - to.y))
+		var local := node.to_local(point)
+		if absf(local.x) <= half.x and absf(local.z) <= half.y:
+			where = point
+			top = y
+	if top > to.y + 0.005:
+		burst(&"wake", where, Vector3.UP, size)
+
 func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> void:
 	match surface:
 		&"metal", &"grate":
@@ -214,12 +299,12 @@ func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> v
 		&"wood":
 			burst(&"splinters", at, normal, size)
 			burst(&"dust", at, normal, 0.6 * size)
-			decal(&"hole_stone", at, normal, 0.16 * size, Color("7a5c3c"))
+			decal(&"hole_wood", at, normal, 0.23 * size)
 		&"water":
 			burst(&"splash", at, Vector3.UP, size)
 		&"flesh":
 			burst(&"blood", at, normal, size)
-			decal(&"blood", at, normal, 0.4 * size)
+			decal(&"blood", at, normal, 0.19 * size)
 		&"grass", &"dirt":
 			burst(&"blades" if surface == &"grass" else &"soil", at, normal, size)
 			burst(&"soil", at, normal, 0.8 * size)
@@ -234,7 +319,7 @@ func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> v
 			decal(&"hole_stone", at, normal, 0.24 * size)
 	Sfx.play(StringName("impact_" + surface), at, -4.0)
 
-## kinds: blood, ichor, acid, scorch, hole_metal, hole_stone
+## kinds: blood, ichor, acid, scorch, hole_metal, hole_stone, hole_wood
 func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := Color.WHITE) -> void:
 	if _hidden(&"decal", [kind, at, normal, size, tint]):
 		return
@@ -255,6 +340,9 @@ func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := 
 	# A decal's glow ignores its transparency, so it has a picture of its own, black round the edge.
 	d.texture_emission = load(TEX % "acid_glow") if kind == &"acid" else null
 	d.emission_energy = 0.4
+	if kind == &"hole_metal":
+		d.texture_emission = load(TEX % "score")
+		d.emission_energy = 0.24
 	d.modulate = tint
 	d.size = Vector3(size, 0.35, size)
 	d.normal_fade = 0.3
@@ -263,11 +351,14 @@ func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := 
 	d.show()
 
 ## Blood on whatever is behind a body that was just hit.
-func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surface := &"") -> void:
+func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surface := &"", weak := false) -> void:
 	if surface:
 		# Send even on Low. The other player has their own camera and settings.
-		burst(&"needles" if kind == &"blood" else &"pale_needles", at, direction, size)
-		if surface in [&"lint", &"flakes"]:
+		var spray_kind := &"needles" if kind == &"blood" else &"pale_needles"
+		if weak:
+			spray_kind = &"amber" if kind == &"blood" else &"pale_amber"
+		burst(spray_kind, at, direction, size)
+		if surface in [&"lint", &"flakes"] or ParticleKit.SHELL.has(surface):
 			burst(surface, at - direction * 0.06, (Vector3.UP * 0.36 - direction).normalized(), size)
 	else:
 		burst(&"blood" if kind == &"blood" else &"ichor", at, direction, size)
@@ -285,9 +376,9 @@ func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0, surfa
 		if hit:
 			var width := randf_range(0.5, 1.1) * size
 			if surface:
-				drop(kind, at, hit.position, hit.normal, width * 0.12)
+				drop(&"ichor" if weak else kind, at, hit.position, hit.normal, width * 0.12)
 			else:
-				decal(kind, hit.position, hit.normal, width)
+				decal(kind, hit.position, hit.normal, width * 0.34)
 
 func _show_contact(at: Vector3) -> bool:
 	var eye := get_viewport().get_camera_3d()
@@ -345,18 +436,8 @@ func casing(kind: StringName, from: Vector3, velocity: Vector3) -> void:
 	if _off:
 		return
 	if not _casings.has(kind):
-		var tube := CylinderMesh.new()
-		tube.radial_segments = 10
-		tube.rings = 0
-		tube.top_radius = 0.016 if kind == &"shell" else 0.011
-		tube.bottom_radius = tube.top_radius
-		tube.height = 0.075 if kind == &"shell" else 0.018
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = Color("8c2f1c") if kind == &"shell" else Color("b08a4a")
-		paint.metallic = 0.2 if kind == &"shell" else 0.9
-		paint.roughness = 0.45
-		_casings[kind] = [tube, paint]
-	scrap(_casings[kind][0], _casings[kind][1], Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, 0)), from),
+		_casings[kind] = Spent.build(kind == &"shell")
+	scrap(_casings[kind], null, Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, 0)), from),
 		velocity, 0.02, 5.0, &"casing")
 
 func _next_gib() -> Gib:

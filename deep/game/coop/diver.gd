@@ -39,6 +39,8 @@ var _rope: MeshInstance3D
 var _bolt: MeshInstance3D
 var _bolt_light := OmniLight3D.new()
 var _hum: Node
+var _flash := preload("res://core/fx/muzzle.gd").new()
+var _roll := 0.0
 
 func setup(partner: CoopPartner, number: int) -> void:
 	who = partner
@@ -47,6 +49,8 @@ func setup(partner: CoopPartner, number: int) -> void:
 	add_child(suit.model())
 	suit.shaped.connect(_shape)
 	add_child(_sight)
+	_flash.setup(false)
+	add_child(_flash)
 	_rope = Build.part(self, BoxMesh.new(), Build.paint("33312e", 0.8, 0.5))
 	_bolt = Build.part(self, BoxMesh.new(), Fx._glow(Color("9fd0ff"), 5.0))
 	for m: MeshInstance3D in [_rope, _bolt]:
@@ -71,6 +75,9 @@ func strike_pose(what: StringName, time: float) -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(who) or not who.is_inside_tree():
 		return
+	if _flash.visible:
+		_flash.advance(delta)
+		_flash.global_position = muzzle()
 	var view := who.view
 	var speed := Vector3(who.velocity.x, 0, who.velocity.z)
 	var pace := speed.length()
@@ -290,6 +297,10 @@ func muzzle() -> Vector3:
 ## Their gun went off. Tracers and holes come over by themselves; this is the body and the bang.
 func shoot(id: StringName) -> void:
 	_kick = 1.0
+	if id in [&"rivet_gun", &"breacher"]:
+		_roll = fmod(_roll + 0.618, 1.0)
+		_flash.fire(_roll, 1.9 if id == &"breacher" else 1.0)
+		_flash.global_position = muzzle()
 	Sfx.play(StringName(String(id).trim_suffix("_gun") + "_fire"), muzzle())
 
 func _lines() -> void:
@@ -311,7 +322,7 @@ func _lines() -> void:
 			end = hit.position
 		_stretch(_bolt, from, end + Vector3(randf(), randf(), randf()) * 0.1, 0.03)
 		_bolt_light.global_position = from.lerp(end, 0.4)
-		_bolt_light.light_energy = randf_range(1.4, 3.0)
+		_bolt_light.light_energy = randf_range(1.4, 3.0) * (0.26 if Settings.on(&"reduce_motion") else 1.0)
 
 func _stretch(m: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
 	var gap := from.distance_to(to)

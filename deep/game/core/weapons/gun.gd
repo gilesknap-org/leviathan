@@ -75,6 +75,8 @@ func _trace(eye: Vector3, dir: Vector3, data: WeaponData, muzzle: Vector3, index
 		if not thing is Hitbox and index % 2 == 0:
 			Fx.impact(Surfaces.of(thing), end, found.normal, 1.0 if data.pellets == 1 else 0.75)
 		break
+	if index % 2 == 0:
+		Fx.cross_water(eye, end, 1.0 if data.pellets == 1 else 0.75)
 	Fx.tracer(muzzle, end, data.flash_color, 260.0, 0.02 if data.pellets == 1 else 0.012)
 	return done
 
@@ -90,7 +92,7 @@ func _feel(data: WeaponData, muzzle: Vector3, rounds: int) -> void:
 	if data.casing and data.casing_on_shot:
 		arsenal.eject(data.casing)
 	if data.pellets > 1:
-		Fx.burst(&"sparks", muzzle, view.forward(), 0.8)
+		Fx.burst(&"powder", muzzle, view.forward(), 0.8)
 	Sfx.play(StringName(String(data.id).trim_suffix("_gun") + "_fire"), null, 0.0)
 
 ## Hitboxes are a little larger than the body. A shot that would pass through the edge of an
