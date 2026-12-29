@@ -128,7 +128,7 @@ def run():
                     worst[name] = round(d[k],2),frame,np.round(skin[0][k]*[1,1,-1],4)
         # Reject buried overlaps. A point with a clear ray through the old
         # assembly in any sampled direction is a candidate exterior change.
-        for group in np.unique(skin[4]):
+        for group in masks:
             limit = max(45,exterior.get(group,(0,))[0])
             ids = np.where(masks[group]&(d>limit))[0]
             for i in ids[np.argsort(-d[ids])]:

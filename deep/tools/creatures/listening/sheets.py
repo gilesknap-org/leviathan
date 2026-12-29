@@ -62,7 +62,7 @@ for version,name,title in [("t_final","stalker","STALKER     /     DUST"),
         for i,room in enumerate(rooms):
             for j,light in enumerate(["unlit","lit"]):
                 picture(part,room+"_2.5_"+light,x+i*540,2420+j*448,532,440,2120 if w else 1520)
-        shots = ["terrace_2.5_lit","terrace_bow_2.5","stair_2.5_lit"] if w else ["nave_cut_"+t for t in ("0.44","0.82","1.14")]
+        shots = ["terrace_2.5_lit","terrace_bow_2.5","window_edge"] if w else ["nave_cut_"+t for t in ("0.44","0.82","1.14")]
         for j,shot in enumerate(shots):
             picture(part,shot,x+j*540,3408,532,366,2150)
         for j,clip in enumerate(["walk","run","attack_a","attack_b","hit","death_a",held]):

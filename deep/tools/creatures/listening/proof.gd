@@ -202,6 +202,11 @@ func _field() -> void:
 			["stair",Vector3(-29.6,22.8649,-.5),Vector3.BACK.rotated(Vector3.UP,-.39),.95],lake]
 	var aim := 1.22 if kind=="warden" else .87
 	for view in views:
+		if choice=="fifth":
+			# Both inserts share one material and follow the same hinge.
+			for item in [model]+pack:
+				item.find_child("body__sand__left",true,false).visible = view[0]=="loft"
+				item.find_child("body__sand__right",true,false).visible = view[0]!="loft"
 		var centre: Vector3 = view[1]
 		var dir: Vector3 = view[2]
 		print("MARK ",view[0]," ",centre," ",dir)
@@ -254,6 +259,12 @@ func _field() -> void:
 			for dist in ([6.,15.,2.5] if mode in ["pair","all","quick"] else [6.,2.5]):
 				cam.look_at_from_position(centre-_axis(view[0],dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*1.33)
 				await _snap("%s_%s_%s"%[view[0],clip,dist],10)
+			if mode in ["all","field"] and kind=="warden" and view[0]=="stair":
+				_pose("idle",0.0)
+				model.look_at(here)
+				model.rotate_y(-.88)
+				cam.look_at_from_position(centre-dir*1.91+Vector3.UP*1.08,centre+Vector3.UP*1.1)
+				await _snap("window_edge",12)
 			if mode in ["all","field"] and kind=="stalker":
 				for mark in [["attack_a",.44],["attack_a",.82],["attack_b",1.14]]:
 					_pose(mark[0],mark[1]/(1.467 if mark[0]=="attack_a" else 2.0))
@@ -334,7 +345,7 @@ func _living(item: Node3D) -> void:
 func _axis(place: String, dir: Vector3, distance: float) -> Vector3:
 	if distance==15.:
 		if place=="stair":
-			return Vector3.BACK.rotated(Vector3.UP,.74)
+			return Vector3.BACK.rotated(Vector3.UP,.94)
 		if place=="nave":
 			return dir.rotated(Vector3.UP,.32)
 		if place=="loft":
