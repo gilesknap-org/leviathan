@@ -38,7 +38,7 @@ func _run() -> void:
 	_pose("idle",0.0)
 	await process_frame
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
-	if mode in ["all", "studio", "quick", "lod"]:
+	if mode in ["all", "studio", "quick", "lod", "edge"]:
 		await _studio()
 	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair", "contrast"]:
 		await _field()
@@ -56,7 +56,7 @@ func _load_model() -> Node3D:
 	else:
 		item = load("res://enemies/creature_looks.gd").actor(kind,choice)
 	if mode=="garden":
-		GardenLife.lift(item,.75)
+		load("res://levels/garden/garden_life.gd").lift(item,.75)
 	else:
 		_living(item)
 	root.add_child(item)
@@ -116,6 +116,17 @@ func _studio() -> void:
 	_light(stage,Vector3(-3,2,3),Color("cee6ff"),2.0,false)
 	_light(stage,Vector3(-2,1,-4),Color("c5daff"),.48,false)
 	await process_frame
+	if mode=="edge":
+		# The plated foreleg covers much of this face in the room. A separate
+		# inspection of the actual insert shows the extent of window wear.
+		for mesh: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+			if mesh.name not in [&"skirt",&"body__wear__ground"]:
+				mesh.hide()
+		cam.fov = 38
+		cam.look_at_from_position(Vector3(1.08,.73,-1.15),Vector3(.48,1.18,-.42))
+		await _snap("insert",12)
+		stage.free()
+		return
 	for dist: float in ([] if mode == "lod" else [1.,2.5,6.,10.,15.,25.]):
 		for yaw: int in [0,40,90,180]:
 			if dist in [10.,25.] and yaw != 40:
@@ -158,6 +169,9 @@ func _bench(label: String) -> void:
 		RenderingServer.force_draw(false,.011)
 		samples.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 	samples.sort()
+	var running := []
+	OS.execute("pgrep",["-x","godot"],running)
+	print("RENDERERS ",str(running[0]).strip_edges().replace("\n",",")," self ",OS.get_process_id())
 	var clock := []
 	OS.execute("nvidia-smi",["--query-gpu=clocks.gr","--format=csv,noheader,nounits"],clock)
 	print("BENCH %s %.3f ms p90 %.3f MHz %s MiB %.2f texture %.2f draws %s tris %s" % [label,samples[35],samples[63],
@@ -271,6 +285,12 @@ func _field() -> void:
 				model.rotate_y(-.88)
 				cam.look_at_from_position(centre-dir*1.91+Vector3.UP*1.08,centre+Vector3.UP*1.1)
 				await _snap("window_edge",12)
+				# Inspect the worn side as it turns past the stair, at eye height.
+				cam.look_at_from_position(centre-dir*6.+Vector3.UP*1.65,centre+Vector3.UP*1.22)
+				for angle in [-1.2,-.88,-.47,-.19]:
+					model.look_at(here)
+					model.rotate_y(angle)
+					await _snap("window_6_%s" % angle,12)
 			if mode in ["all","field"] and kind=="stalker":
 				for mark in [["attack_a",.44],["attack_a",.82],["attack_b",1.14]]:
 					_pose(mark[0],mark[1]/(1.467 if mark[0]=="attack_a" else 2.0))
@@ -314,6 +334,10 @@ func _paired(place: String) -> void:
 	await process_frame
 	var last := current_scene.process_mode
 	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	# Settle streaming and occlusion before counting either version.
+	for tick in 32:
+		await process_frame
+	_warm(128)
 	# Both batches remain resident for this timing comparison.
 	for flip in [false,true,true,false]:
 		for j in current.size():
@@ -372,8 +396,6 @@ func _contrast(place: String, centre: Vector3, dir: Vector3, lamp: SpotLight3D) 
 	old_player.pause()
 	choice = saved
 	lamp.hide()
-	var last := current_scene.process_mode
-	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
 	for tier in [Quality.LOW, Quality.MEDIUM, Quality.HIGH, Quality.ULTRA]:
 		Quality.set_tier(tier,self)
 		for actor in [donor,model]:
@@ -381,13 +403,20 @@ func _contrast(place: String, centre: Vector3, dir: Vector3, lamp: SpotLight3D) 
 				var mat := mesh.get_active_material(0) as ShaderMaterial
 				mat.set_shader_parameter(&"detail",float(tier>0))
 		for dist in [6.,15.]:
-			cam.look_at_from_position(centre-_axis(place,dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*.87)
+			var axis := _axis(place,dir,dist)
+			if choice=="fifth" and dist==15.0 and place=="nave":
+				axis = dir.rotated(Vector3.UP,.52)
+			if choice=="fifth" and dist==15.0 and place=="loft":
+				axis = dir.rotated(Vector3.UP,-.23)
+			cam.look_at_from_position(centre-axis*dist+Vector3.UP*1.65,centre+Vector3.UP*.87)
 			for fresh in [false,true]:
 				donor.visible = not fresh
 				model.visible = fresh
+				# Rebuild occlusion history after swaps and moving past a pillar.
+				for tick in 8:
+					await process_frame
 				await _snap("%s_%s_%s_%s" % [place,tier,dist,"new" if fresh else "old"],14)
 	Quality.set_tier(Quality.HIGH,self)
-	current_scene.process_mode = last
 	donor.free()
 
 # In the court use the nearest adult's bow mark. The meadow loads the bare
@@ -408,16 +437,17 @@ func _peaceful() -> void:
 	var spot := Vector3(-2.2,9.55,70.6)
 	if garden:
 		await physics_frame
-		spot = GardenLife.HERD[0][0]
-		var hit := GardenLife.floor_under(level,spot,12.)
+		var life := load("res://levels/garden/garden_life.gd")
+		spot = life.HERD[0][0]
+		var hit: Dictionary = life.floor_under(level,spot,12.)
 		if hit:
 			spot = hit.position
-		for g: GardenGrazer in level.find_children("*","GardenGrazer",true,false):
+		for g: Node3D in level.find_children("Grazer*","Node3D",true,false):
 			g.hide()
 		model.global_position = spot
 		model.look_at(spot+Vector3(.77,0,.65))
 		cam.fov = 60
-		cam.look_at_from_position(spot+Vector3(.15,1.59,3.8),spot+1.29*Vector3.UP)
+		cam.look_at_from_position(spot+Vector3(2.86,2.84,-.49),spot+1.29*Vector3.UP)
 	else:
 		model.global_position = spot
 		model.look_at(Vector3(0,9.55,74))
