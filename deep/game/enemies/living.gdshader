@@ -1,0 +1,131 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+
+uniform sampler2D base_map : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D glowing : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform vec3 radiance : source_color = vec3(0.0);
+uniform vec3 pbr = vec3(1.0, 1.0, 0.0);
+uniform float energy = 1.0;
+uniform float normal_depth = 1.0;
+uniform bool ichor = false;
+uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
+uniform bool mapped = false;
+uniform bool workwear = false;
+uniform float detail = 1.0;
+uniform float pulse_amount = 0.12;
+uniform int count = 0;
+uniform vec4 centres[12];
+uniform float born[12];
+uniform float clock;
+varying vec3 posed;
+
+void vertex() {
+	posed = VERTEX;
+}
+
+void fragment() {
+	vec3 pigment = texture(base_map, UV).rgb;
+	vec3 base = pigment * tint.rgb;
+	if (workwear && !mapped) {
+		// The old overall and both reflective strips share an atlas. Dye the
+		// fabric without turning the silver tape brown under a warm lamp.
+		float neutral = 1.0 - smoothstep(0.035, 0.18, abs(pigment.r - pigment.b));
+		base = mix(base, pigment, neutral * smoothstep(0.08, 0.34, pigment.g));
+	}
+	vec3 packed = texture(orm, UV).rgb;
+	vec3 bump = texture(normal_map, UV).rgb;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
+	NORMAL_MAP = bump;
+	NORMAL_MAP_DEPTH = normal_depth;
+	AO = mix(1.0, packed.r, pbr.x);
+	ROUGHNESS = packed.g * pbr.y;
+	METALLIC = packed.b * pbr.z;
+	EMISSION = texture(glowing, UV).rgb * radiance * energy;
+	ALBEDO = base;
+
+	// No extra screen-space pass. Warm transmitted light on flesh, a tight
+	// specular layer on fluid and a much broader highlight on shell and fabric.
+	float close = detail * (1.0 - smoothstep(8.0, 18.0, length(VERTEX)));
+	BACKLIGHT = vec3(0.0);
+	CLEARCOAT = 0.0;
+	CLEARCOAT_ROUGHNESS = 0.16;
+	SPECULAR = 0.5;
+	if (close > 0.0) {
+		vec3 mask;
+		if (mapped) {
+			mask = texture(living, UV).rgb;
+		} else {
+			// Older atlases. Distinguish red tissue from yellow paint, and
+			// pale mineral deposits from the dark casing catching the lamp.
+			float red = smoothstep(0.015, 0.095, base.r - max(base.b, base.g * 1.5));
+			float pale = smoothstep(0.2, 0.52, min(base.r, base.g));
+			float fabric = workwear ? smoothstep(0.46, 0.64, ROUGHNESS) : 0.0;
+			float film = 1.0 - smoothstep(0.21, 0.44, ROUGHNESS);
+			mask = vec3(red * (1.0 - fabric), film, mix(0.5 * pale, 1.0, fabric));
+		}
+		float dielectric = (1.0 - METALLIC) * close;
+		float skin = mask.r * dielectric;
+		float wetness = mask.g * dielectric;
+		float solid = (1.0 - mask.r) * dielectric;
+		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
+		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
+		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
+		// Redirect highlights along the weave. Fade out before a thread becomes
+		// smaller than a screen pixel, including at grazing incidence.
+		if (cloth > 0.01) {
+			vec2 thread = UV * 570.0;
+			vec2 resolve = 1.0 - smoothstep(vec2(0.15), vec2(0.46), fwidth(thread));
+			vec2 weave = sin(thread * 6.283185) * resolve;
+			NORMAL_MAP.xy += weave * cloth * 0.048;
+			ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
+		}
+		ROUGHNESS = mix(ROUGHNESS, 0.62 + 0.32 * packed.g, cloth);
+		ROUGHNESS = mix(ROUGHNESS, 0.32 + 0.4 * packed.g, bone);
+		ROUGHNESS = mix(ROUGHNESS, 0.22 + 0.6 * packed.g, shell * 0.68);
+		SPECULAR -= 0.23 * cloth + 0.085 * bone;
+		BACKLIGHT = base * (ichor ? vec3(0.39, 0.72, 0.8) : vec3(0.85, 0.32, 0.2)) * skin;
+		CLEARCOAT = 0.64 * wetness;
+		CLEARCOAT_ROUGHNESS = 0.085 + 0.19 * packed.g;
+		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
+	}
+
+	if (count > 0 && close > 0.0) {
+		// Sharper torn rim and a shallow wet edge. Distort in UV space so the ragged
+		// edge follows the skin independently of the animation and world transform.
+		float grain = dot(bump.xy - 0.5, vec2(0.54, 0.38)) + (packed.g - 0.5) * 0.22;
+		float damage = 0.0;
+		float heat = 0.0;
+		float wet = 0.0;
+		for (int i = 0; i < count; i++) {
+			vec4 mark = centres[i];
+			vec3 p = (posed - mark.xyz) / abs(mark.w);
+			float d = dot(p, p) + grain;
+			float amount = 1.0 - smoothstep(0.18, 1.0, d);
+			if (mark.w < 0.0) {
+				heat = max(heat, amount);
+			} else {
+				damage = max(damage, amount);
+				wet = max(wet, amount * clamp(1.0 - (clock - born[i]), 0.0, 1.0));
+			}
+		}
+		damage *= close;
+		heat *= close;
+		vec3 blood = ichor ? vec3(0.03, 0.135, 0.15) : vec3(0.087, 0.005, 0.003);
+		float torn = smoothstep(0.34, 0.53, damage);
+		float rim = torn * (1.0 - smoothstep(0.56, 0.73, damage));
+		float pit = smoothstep(0.76, 1.0, damage - grain * 0.55);
+		vec3 cut = blood * (0.56 + wet * 0.52 + rim * 0.96) * (1.0 - 0.57 * pit);
+		ALBEDO = mix(ALBEDO, cut, damage * 0.6 + 0.32 * torn);
+		ALBEDO = mix(ALBEDO, vec3(0.014, 0.009, 0.006) + base * 0.09, heat);
+		ROUGHNESS = mix(ROUGHNESS, 0.69 - wet * 0.55, damage);
+		ROUGHNESS = mix(ROUGHNESS, 0.92, heat);
+		METALLIC *= 1.0 - max(torn, heat);
+		CLEARCOAT = mix(CLEARCOAT, 0.54 * wet, max(damage, heat));
+		BACKLIGHT *= 1.0 - heat;
+	}
+}

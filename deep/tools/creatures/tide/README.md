@@ -16,11 +16,11 @@ cp "$M/host.glb" "$M/skitter.glb" "$S/"
 tools/run.sh import
 ```
 
-When starting a **new** conversion, record the actual game measurements on the original imports before altering the meshes. Use the exclusions and protected head bone in RigHitboxes. In this trial the original GLBs are in commit 6e9fbf4b. Keep the resulting rest_boxes.gd in version control. Skip this step when rebuilding these two replacement skins.
+When starting a **new** conversion, record the actual game measurements on the original imports before altering the meshes. Use the exclusions and protected head bone in RigHitboxes. In this trial the original GLBs are in commit 6e9fbf4b. Keep the original outlines in the engine's body_sizes.json. Its standard capture omits smaller enemies with spherical hits, so ragdoll.py adds the skitter's physical bones. Skip this step when rebuilding these two replacement skins.
 
 ```sh
 tools/run.sh headless --script "$PWD/$T/reference.gd" -- "$S/reference.json"
-python3 "$T/boxes.py" "$S/reference.json"
+python3 "$T/ragdoll.py" "$S"
 "$T/photos.sh" host "$SHEETS" old
 "$T/photos.sh" skitter "$SHEETS" old
 ```

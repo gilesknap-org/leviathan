@@ -16,28 +16,52 @@ class Part:
 	var box: AABB
 
 static var _known := {}
+static var _sizes: Dictionary
+
+## Freeze the approved measurements, not the bone indices. New bones, more triangles
+## and alternate skins cannot change the boxes. New kinds still measure themselves.
+static func _reference(id: StringName) -> Dictionary:
+	if _sizes.is_empty():
+		_sizes = JSON.parse_string(FileAccess.get_file_as_string("res://enemies/body_sizes.json"))
+	return _sizes.get(id, {})
+
+static func _read(sk: Skeleton3D, row: Array) -> Part:
+	var part := Part.new()
+	part.bone = sk.find_bone(row[0])
+	if part.bone < 0:
+		part.bone = RigHitboxes.find_bone(sk, [row[0].trim_suffix("_2")])
+	if row[1]:
+		part.parent = sk.find_bone(row[1])
+		if part.parent < 0:
+			part.parent = RigHitboxes.find_bone(sk, [row[1].trim_suffix("_2")])
+	part.box = AABB(Vector3(row[2], row[3], row[4]), Vector3(row[5], row[6], row[7]))
+	return part
+
+static func separate(model: EnemyModel, mesh: MeshInstance3D) -> Part:
+	var row: Array = _reference(model.body.id).get("loose", {}).get(mesh.name, [])
+	if row:
+		var saved := _read(model.skeleton, row)
+		if saved.bone >= 0:
+			return saved
+	return single(model.skeleton, mesh)
 
 ## `without` names meshes to leave out: plates and what they cover are measured with single().
 ## `keep` is a bone that has a box of its own however small.
 static func parts(id: StringName, skeleton: Skeleton3D, without: Array = [], keep := -1) -> Array[Part]:
-	if not _known.has(id):
-		# A denser skin changes the percentiles in _gather. Use the original measurements
-		# for replacement skins so shots and fallen bodies keep the same shapes.
-		var boxes: Dictionary = preload("res://enemies/rest_boxes.gd").PARTS.get(id, {})
-		if boxes:
-			var fixed: Array[Part] = []
-			var parents := {}
-			for name: StringName in boxes:
-				var part := Part.new()
-				part.bone = skeleton.find_bone(name)
-				part.parent = _parent(skeleton, part.bone, parents)
-				parents[part.bone] = true
-				part.box = boxes[name]
-				fixed.append(part)
-			_known[id] = fixed
-		else:
-			_known[id] = _measure(skeleton, without, keep)
-	return _known[id]
+	var names := PackedStringArray()
+	for bone in skeleton.get_bone_count():
+		names.append(skeleton.get_bone_name(bone))
+	var key := [id, names]
+	if not _known.has(key):
+		var outline: Array[Part] = []
+		for row: Array in _reference(id).get("outline", []):
+			var part := _read(skeleton, row)
+			if part.bone < 0:
+				outline.clear()
+				break
+			outline.append(part)
+		_known[key] = outline if outline else _measure(skeleton, without, keep)
+	return _known[key]
 
 ## One separate mesh, on the bone that carries most of it.
 static func single(skeleton: Skeleton3D, node: MeshInstance3D) -> Part:

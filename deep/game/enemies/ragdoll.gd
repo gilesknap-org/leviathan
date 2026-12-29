@@ -9,6 +9,7 @@ static func start(model: EnemyModel, hit: Hit) -> Ragdoll:
 	var parts := BodyMap.parts(model.body.id, model.skeleton)
 	if parts.size() < 3:
 		return null
+	model.hand_over()
 	var doll := Ragdoll.new()
 	model.skeleton.add_child(doll)
 	for part in parts:
