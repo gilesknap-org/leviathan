@@ -1,15 +1,16 @@
 shader_type spatial;
 #include "lamp.gdshaderinc"
 
-uniform sampler2D pigment : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
-uniform sampler2D surface : hint_default_white, filter_linear_mipmap_anisotropic;
-uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D pigment : source_color, hint_default_white, filter_linear_mipmap;
+uniform sampler2D surface : hint_default_white, filter_linear_mipmap;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float rough = 1.0;
-uniform sampler2D anatomy : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D anatomy : filter_linear_mipmap, repeat_disable;
 uniform vec3 iris = vec3(0.09, 0.07, 0.034);
 uniform bool mapped = false;
 uniform bool hands = false;
+uniform bool still = false;
 
 // The iris coordinates ride on each eye bone. The lid casts its shadow in
 // head space and reflections move across the cornea as the viewer moves.
@@ -35,10 +36,10 @@ void fragment() {
 	float grain = rough * orm.g;
 	AO = orm.r;
 	vec3 gleam = vec3(0.0);
-	float close_up = 1.0 - smoothstep(3.0, 7.0, -VERTEX.z);
+	float close_up = 1.0 - smoothstep(2.6, 3.9, -VERTEX.z);
 	if (mapped && close_up > 0.0) {
 		vec4 detail = texture(anatomy, UV);
-		if (detail.b > 0.90) {
+		if (detail.b > 0.90 && !still) {
 			vec2 ball = (detail.rg - 0.5) / 0.48;
 			float up = NORMAL.y;
 			float lid = 1.0 - smoothstep(-0.18, 0.25, up)*0.84;
@@ -48,19 +49,22 @@ void fragment() {
 			float fill = 1.0 - smoothstep(0.0, 0.20, length(reflected.xy-vec2(0.23,0.18)));
 			gleam = close_up * (vec3(glint*0.45+fill*0.047) + vec3(0.033,0.022,0.017)*water);
 			paint = mix(paint, eye_colour(ball, lid, paint), close_up);
-			grain = 0.215;
-			dielectric = 0.024;
+			grain = mix(grain, 0.215, close_up);
+			dielectric = mix(dielectric, 0.024, close_up);
+		} else if (detail.b > 0.90) {
+			// Closed lids. No reflection under the lashes.
+			grain = mix(grain, 0.82, close_up);
 		} else if (detail.b > 0.41) {
 			bool enamel = detail.b > 0.66;
-			paint *= enamel ? vec3(1.17,1.15,1.08) : vec3(2.30,1.85,1.66);
-			grain = enamel ? 0.36 : 0.30;
+			paint *= mix(vec3(1.0), enamel ? vec3(1.17,1.15,1.08) : vec3(2.30,1.85,1.66), close_up);
+			grain = mix(grain, enamel ? 0.36 : 0.30, close_up);
 			if (!enamel) {
 				// Soft return from the lower lip catches the top of the tongue.
 				gleam = vec3(0.013,0.003,0.002) * close_up * max(NORMAL.y,0.0);
 			}
 		} else {
 			// Olwen alone carries this cheek mask in the alpha channel.
-			paint *= 1.0 + 0.025 * (1.0-detail.a);
+			paint *= 1.0 + 0.025 * (1.0-detail.a) * close_up;
 			vec3 up_axis = VIEW_MATRIX[1].xyz;
 			NORMAL = normalize(NORMAL - up_axis*dot(up_axis,NORMAL)*(1.0-detail.a)*0.62*close_up);
 			float flush = (detail.r-0.50)*close_up;
@@ -68,13 +72,14 @@ void fragment() {
 			paint *= vec3(1.0) + flush * vec3(0.26,-0.10,-0.18);
 			paint *= 1.0 + (detail.g - 0.5)*1.54*close_up;
 			grain += (0.024 - lip*0.043)*close_up;
-			normals.xy = mix(vec2(0.5), normals.xy, 0.90);
+			normals.xy = mix(normals.xy, vec2(0.5), 0.10 * close_up);
 			vec2 texel = 1.0 / vec2(textureSize(anatomy, 0));
 			vec2 pores = vec2(texture(anatomy,UV+vec2(texel.x,0.0)).g,texture(anatomy,UV+vec2(0.0,texel.y)).g);
 			normals.xy += clamp(detail.g - pores, vec2(-0.09), vec2(0.09))*0.31*close_up;
 		}
 	}
 	if (hands) {
+		if (still) { paint *= COLOR.rgb; }
 		float nail = 1.0 - smoothstep(0.36,0.455,grain);
 		paint *= mix(vec3(1.0), vec3(1.16,1.09,1.04),nail*close_up);
 		normals.xy = mix(vec2(0.5), normals.xy, 1.28);

@@ -1,10 +1,9 @@
 shader_type spatial;
-render_mode cull_disabled;
 #include "lamp.gdshaderinc"
 
-uniform sampler2D pigment : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
-uniform sampler2D surface : hint_default_white, filter_linear_mipmap_anisotropic;
-uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D pigment : source_color, hint_default_white, filter_linear_mipmap;
+uniform sampler2D surface : hint_default_white, filter_linear_mipmap;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap;
 uniform sampler2D glow : source_color, hint_default_black, filter_linear_mipmap;
 uniform vec3 bulb : source_color = vec3(0.0);
 uniform float energy = 0.0;
@@ -14,7 +13,6 @@ void fragment() {
 	vec3 paint = texture(pigment, UV).rgb;
 	vec3 orm = texture(surface, UV).rgb;
 	vec3 normal = texture(relief, UV).rgb;
-	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	to_lamp = normalize(vec3(0.16,-0.14,-0.05)-VERTEX);
 	dielectric = 0.04;
 	float near = 1.0 - smoothstep(3.5,9.0,-VERTEX.z);
@@ -30,6 +28,9 @@ void fragment() {
 	} else {
 		// Old nickel, brass and scuffed enamel. Expose brighter metal on
 		// ridges from the existing normal map, keeping painted letters.
+		// The front window's new lathe normals supersede the old bevel bake.
+		normal.xy = mix(vec2(0.5), normal.xy, COLOR.r);
+		orm.g = mix(0.34, orm.g, COLOR.r);
 		float ridge = smoothstep(0.12,0.42,length(normal.xy-0.5))*near;
 		float polished = smoothstep(0.47,0.9,orm.b);
 		float old = (1.0-orm.r)*near;

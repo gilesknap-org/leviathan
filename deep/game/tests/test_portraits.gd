@@ -45,6 +45,12 @@ func run() -> Array[String]:
 		add_child(actor)
 		var who := CoopSuit.WHO[i]
 		var visor := actor.find_child(who + "_visor", true, false) as MeshInstance3D
+		var metal := actor.find_child(who + "_helmet", true, false) as MeshInstance3D
+		for window: MeshInstance3D in [metal, visor]:
+			var mesh := window.mesh as ArrayMesh
+			var old := 1800 if window == metal else 171
+			if mesh.get_surface_count() != 1 or mesh.surface_get_array_len(0) <= old:
+				bad.append("missing rounded porthole " + window.name)
 		var glass := visor.get_active_material(0) as ShaderMaterial
 		if not glass or not glass.get_shader_parameter(&"glass"):
 			bad.append("missing sealed visor " + who)
@@ -61,4 +67,12 @@ func run() -> Array[String]:
 	if not paint or not paint.get_shader_parameter(&"glow") or paint.get_shader_parameter(&"energy") <= 0.0:
 		bad.append("Tully lost the camera eye")
 	robot.free()
+	var seated := (load("res://models/people/vance.glb") as PackedScene).instantiate()
+	var head := seated.find_child("vance_head", true, false) as MeshInstance3D
+	var skin := head.get_active_material(0) as ShaderMaterial
+	if not skin or not skin.get_shader_parameter(&"still") or not skin.get_shader_parameter(&"anatomy"):
+		bad.append("missing seated portrait or closed lids")
+	if not seated.find_children("*", "AnimationPlayer", true, false).is_empty():
+		bad.append("unexpected animation on the seated figure")
+	seated.free()
 	return bad

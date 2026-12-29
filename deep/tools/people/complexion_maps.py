@@ -121,6 +121,16 @@ def head_map(who):
     image[:,:,:2] = .5
     age = dict(olwen=.87,kit=.04,lamb=.71,dobbs=1.,anselm=.28,vance=.40)[who]
     image[good] = skin(coords[good]-origin, age, sum(map(ord, who)))
+    if who == "anselm":
+        # In this rig the two lip edges meet at 1847 mm in the unposed
+        # head. Put the occlusion on the moving skin, never across the gap.
+        x,y,z = coords[good].T
+        width = np.clip((26-np.abs(x))/5,0,1)*np.clip((-z-158)/9,0,1)
+        seam = y - (1847.2 - .002*x*x)
+        shadow = np.exp(-(seam/1.35)**2)
+        tips = np.clip(.52+.32*np.sin(4.5*x+.31*y)+.22*np.sin(2.7*x-.24*y),0,1)
+        fringe = np.clip((seam-3.2-3.1*tips)*.75,0,1)*np.clip((14-seam)*.4,0,1)
+        image[good,1] -= width*(.33*shadow+.23*fringe)
     for i,pole in zip(eyes,poles):
         use = pieces==i
         radius = np.ptp(pos[labels==i,0])*.5

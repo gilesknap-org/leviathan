@@ -28,6 +28,12 @@ def trim(who):
     along = x - .28*z*np.sign(x) + 1.55*np.sin(.12*y+.05*x) + .3*np.sin(.3*y-.05*z)
     split = np.sin(along*3.1) + .8*np.sin(along*5.9) + .65*np.sin(along*1.21)
     edge = np.clip((depth+1.35*split-.48)/(5.8 if beard else 4.2),0,1)
+    if beard:
+        # Stay solid beneath the chin. Break the cheek line only, with
+        # thin locks combed down towards the centre of the jaw.
+        edge = np.maximum(edge,np.clip((1854-y)/12,0,1))
+        along = x*(1+.0018*(1840-y)) + .52*np.sin(.11*y+.31*x)
+        split = np.sin(along*3.7) + .7*np.sin(along*5.1) + .65*np.sin(along*1.24)
     result = np.zeros((atlas.SIZE,atlas.SIZE,3),np.uint8)
     result[keep] = (np.column_stack((edge,.5+.18*split, np.ones(len(edge))))*255).astype(np.uint8)
     dist, near = ndimage.distance_transform_edt(~keep,return_indices=True)
