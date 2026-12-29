@@ -4,7 +4,6 @@ var cam := Camera3D.new()
 var rid: RID
 var kind: String
 var folder: String
-var trial := ""
 var model: Node3D
 var player: AnimationPlayer
 var choice: String
@@ -21,7 +20,6 @@ func _run() -> void:
 	choice = args[0]
 	folder = args[1]
 	mode = args[2] if args.size() > 2 else "all"
-	trial = args[3] if args.size() > 3 else ""
 	DirAccess.make_dir_recursive_absolute(folder)
 	var settings := root.get_node("Settings")
 	settings.volatile = true
@@ -42,24 +40,18 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
-	if mode in ["all", "field", "bench", "quick", "paired"]:
+	if mode in ["all", "field", "quick", "paired", "long"]:
 		await _field()
 	quit()
 
 func _load_model() -> Node3D:
 	var item: Node3D
 	var donor := "res://bracing_donor/%s.glb" % kind
-	if choice == "old" and ResourceLoader.exists(donor):
+	if choice == "old":
 		item = (load(donor) as PackedScene).instantiate()
-	elif trial.is_empty():
-		item = load("res://enemies/creature_looks.gd").actor(kind,choice)
-		if choice != "old":
-			_living(item)
 	else:
-		var doc := GLTFDocument.new()
-		var state := GLTFState.new()
-		assert(doc.append_from_file(trial,state) == OK)
-		item = doc.generate_scene(state) as Node3D
+		item = load("res://enemies/creature_looks.gd").actor(kind,choice)
+		_living(item)
 	root.add_child(item)
 	item.process_mode = Node.PROCESS_MODE_DISABLED
 	item.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -221,7 +213,24 @@ func _field() -> void:
 				fx._fade_time = minf(fx._fade_time,.05)
 			fx._share_shadows()
 		for dist: float in ([6.] if mode=="paired" else [1.,2.5,6.,15.]):
-			cam.look_at_from_position(centre-dir*dist+Vector3.UP*1.65,centre+Vector3.UP*(1.0 if dist==1. else .79))
+			if mode=="long" and dist!=15.:
+				continue
+			var focus := centre
+			var axis := dir
+			# Keep long views in the aisle. A gate and a bend obstruct the
+			# direct extensions of the two near camera lines.
+			if dist==15.0:
+				if view[0]=="yard":
+					focus = Vector3(0,0,19)
+				elif view[0]=="timber":
+					focus = Vector3(-57,0,35.44)
+					axis = Vector3.LEFT
+				elif view[0]=="store":
+					focus.z = 35.44
+				model.global_position = focus
+				model.look_at(focus-axis)
+				model.rotate_y(view[3])
+			cam.look_at_from_position(focus-axis*dist+Vector3.UP*1.65,focus+Vector3.UP*(1.0 if dist==1. else .79))
 			for lit in [false,true]:
 				lamp.visible = lit
 				if mode!="paired" and (mode!="quick" or (lit and dist<15.)):
@@ -230,7 +239,10 @@ func _field() -> void:
 			for m in pack:
 				m.visible = true
 			await _paired(view[0])
-		if mode=="all" and view[0]=="timber":
+		if mode in ["all","field"] and view[0]=="timber":
+			model.global_position = centre
+			model.look_at(here)
+			model.rotate_y(view[3])
 			cam.look_at_from_position(centre-dir*2.5+Vector3.UP*1.65,centre+Vector3.UP*.85)
 			for t in [.80,.88]:
 				_pose("spit",t/1.7)

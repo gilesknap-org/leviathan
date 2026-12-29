@@ -22,6 +22,10 @@ func run() -> Array[String]:
 		["l2_workings", "Play/FightSpitter/Spitter0", "prop_shoe"],
 		["l2_workings", "Play/FightPump/wave/1/1", "plain"],
 		["l3_cisterns", "Play/Threads/Spitter0", "chalk"],
+		["topside", "Play/RigFight/wave/2/1", "plain"],
+		["l4_fever", "Play/Welcome/wave/2/1", "chalk"],
+		["garden", "Play/Defend/wave/1/1", "chalk"],
+		["l5_engine", "Play/FightShelf/wave/2/1", "chalk"],
 		["l1_station", "Play/PumpFight/wave/1/1", "plain"]
 	]
 	for wave in [1, 3]:

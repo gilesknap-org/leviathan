@@ -12,6 +12,8 @@ def read(path):
         size, tag = struct.unpack("<I4s", f.read(8))
         assert tag == b"BIN\0"
         return doc, f.read(size)
+
+
 def write(doc,binary,output):
     doc["buffers"][0]["byteLength"] = len(binary)
     raw = json.dumps(doc, separators=(",", ":")).encode()

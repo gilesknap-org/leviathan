@@ -92,7 +92,7 @@ def bake(p,w,h):
     if mat=="amber":
         pigment,emit,veins = amber(x,y,z,big,mid,fine)
         soft = zero+.95
-        wet = .31+.2*veins
+        wet = .23+.18*veins
         rough = zero+.27
         relief = .012*mid+.011*fine+.005*grit+.11*veins
         mottling *= .21
@@ -121,8 +121,8 @@ def bake(p,w,h):
             if mat=="belly":
                 for root in [-.29,-.135,.005,.139]:
                     oil *= 1-ramp(.013,-.002,abs(y-root-.06)-.038*ramp(.43,.66,z))
-            pigment = mix(pigment,[39,26,31],oil*.78)
-            wet += .41*oil
+            pigment = mix(pigment,[40,24,28],oil*.66)
+            wet += .24*oil
             pigment = mix(pigment,[166,108,63],.46*exp(-(d/.008)**2)*oil)
         elif mat=="throat":
             pigment = mix(pigment,[144,68,33],.6)
@@ -151,6 +151,8 @@ def bake(p,w,h):
         edge = ramp(.63,.88,t)
         if mat in ("talon","jaw","rib"):
             edge = ramp(.32,.72,t)
+        if mat=="flute":
+            edge = .18+.57*ramp(.24,.83,t)
         if mat=="rim":
             edge = .28+.66*ramp(.22,.81,t)
         if mat=="tooth":
@@ -175,6 +177,8 @@ def bake(p,w,h):
             relief += .21*scuffs
         if mat=="jaw":
             pigment *= (1-.39*ramp(.84,1,t))[...,None]
+        if mat=="plate":
+            bone = .22+.27*edge
         if mat=="rib":
             pigment *= (.7+.3*ramp(.2,.68,t))[...,None]
     colour = pigment*((1+mottling)*(.42+.58*ao))[...,None]

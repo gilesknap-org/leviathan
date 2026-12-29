@@ -9,9 +9,9 @@
     }
   },
   "looks": [
-    {"name": "plain", "levels": ["l1_station", "l2_workings"], "show": ["mantle"]},
+    {"name": "plain", "levels": ["l1_station", "l2_workings", "topside"], "show": ["mantle"]},
     {"name": "prop_shoe", "weight": 0, "hide": ["mantle"], "parts": {"brace": "timber"}},
-    {"name": "chalk", "levels": ["l3_cisterns", "topside", "l4_fever", "garden", "l5_engine"],
+    {"name": "chalk", "levels": ["l3_cisterns", "l4_fever", "garden", "l5_engine"],
      "show": ["mantle"], "parts": {"deposit": "chalk"}, "tints": {"spitter": "e4ecff"}}
   ]
 }

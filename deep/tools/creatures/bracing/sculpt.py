@@ -44,17 +44,17 @@ def trunk():
             "amber",K.sac_weights,SAC)
     for s,side in K.SIDES:
         # The last support is broken on the quiet side. No bar crosses the sight line.
-        for j,(y,h,r) in enumerate([(.139,1.17,.198),(.005,1.322,.303),(-.135,1.375,.332),(-.29,1.226,.273)]):
+        for j,(y,h,r) in enumerate([(.139,1.17,.198),(.005,1.322,.303),(-.114,1.349,.324),(-.29,1.226,.273)]):
             if j==2 and s<0:
                 h = 1.19
             p = [(s*.15,y,.665),(s*(r-.032),y+.014,.868),(s*r,y,.999),
                  (s*(r+.009),y-.04,1.053+.32*(h-1.08)),(s*r*.88,y-.074,1.058+.79*(h-1.08)),
-                 (s*r*(.5 if h>1.3 else .73),y-.096,h)]
+                 (s*r*(.5 if h>1.3 else .73),y-.061,h)]
             tube(p,[(.02,.024),(.067,.044),(.044,.031),(.034,.025),(.022,.014),(.002,.002)],
                  "rib",K.rib_weights,16,10,Y,grain=.055)
-            tube([(s*.112,y+.105,.407),(s*.216,y+.056,.535),(s*(r-.061),y+.04,.719),
+            tube([(s*.112,y+.105,.407),(s*.216,y+.056,.535),(s*(r-.082),y+.04,.719),
                   (s*(r-.018),y+.03,.912), (s*r,y,1.045)],
-                 [.008,.024,.04,.032,.002],"cord",K.body_weights,14,9,Y)
+                 [.008,.024,.036,.031,.002],"cord",K.body_weights,14,9,Y)
         # Cords lie on the wall and go with it when the sac bursts.
         for j,(angle,end) in enumerate([(23,.41),(57,.67),(135,.31),(253,.37),(308,.89)]):
             pts = []
@@ -66,8 +66,8 @@ def trunk():
                 tube(pts,[.026,.017,.009,.003],"cord",K.sac_weights,16,9,Y,group=SAC)
         for j in range(3):
             y = -.231+.104*j
-            tube([(s*.209,y,.733),(s*.275,y-.009,.826),(s*.295,y-.016,.89)],
-                 [(.012,.006),(.035,.016),(.011,.006)],"salt",K.rib_weights,8,8,Y,group=CHALK)
+            tube([(s*.209,y,.733),(s*.263,y-.009,.826),(s*.295,y-.016,.89)],
+                 [(.012,.006),(.029,.017),(.011,.006)],"salt",K.rib_weights,8,8,Y,group=CHALK)
     for j in range(2):
         y=.5-j*.115
         tube([(0,y+.102,.764),(0,y,.858),(0,y-.1,.945),(0,y-.125,.98+.039*j)],
@@ -97,11 +97,11 @@ def face():
          [(.07,.03),(.137,.068),(.129,.057),(.102,.036),(.023,.009)],
          "brow",K.head_weights,12,20,X,keel=.09,density=1.6)
     for s,side in K.SIDES:
-        tube([(s*.056,.751,.753),(s*.101,.67,.767),(s*.134,.577,.794),(s*.171,.466,.855),(s*.195,.414,.906)],
-             [(.009,.011),(.035,.025),(.047,.027),(.036,.017),(.001,.001)],
-             "plate","head",15,12,Z,keel=.28,density=1.5)
+        tube([(s*.056,.751,.753),(s*.101,.67,.767),(s*.134,.577,.784),(s*.17,.47,.837),(s*.19,.416,.901)],
+             [(.009,.011),(.035,.025),(.036,.025),(.027,.015),(.001,.001)],
+             "plate",K.head_weights,15,12,Z,keel=.28,density=1.5)
         tube([(s*.083,.707,.706),(s*.128,.615,.722),(s*.191,.506,.76)],
-             [.018,.033,.001],"plate","head",8,10,Z,flat=.63)
+             [.018,.033,.001],"plate",K.head_weights,8,10,Z,flat=.63)
         for x,y,z,r in [(.049,.772,.744,.016),(.085,.743,.749,.011),(.027,.782,.727,.007),(.073,.76,.72,.007)]:
             bulb((s*x,y-.006,z),(r*1.4,r*1.05,r*1.4),"socket","head",6,10,density=1.45)
             bulb((s*x,y+.004,z+.002),(r,r*.87,r),"eye","head",7,10,density=2.)
@@ -137,7 +137,6 @@ def face():
 def legs(s,side):
     # Muscle, sheath and exposed flexor travel over the same pivot.
     P = lambda *p: np.array(p)*[s,1,1]
-    upper = "upperarm_"+side
     sh,el,wr,hip,knee,ank = [M.M(p,s) for p in (M.SHOULDER,M.ELBOW,M.WRIST,M.HIP,M.KNEE,M.ANKLE)]
     tube([(.08*s,.176,.775),sh,(.348*s,.222,.705),el,(.432*s,.174,.443)],
          [.118,.146,.117,.078,.038],"muscle",K.body_weights,16,15,Z,grain=.057)
@@ -147,7 +146,7 @@ def legs(s,side):
          [.029,.063,.049,.009],"cord",K.body_weights,10,8,Y)
     tube([(.068*s,-.287,.601),hip,(.255*s,-.338,.52),knee,(.305*s,-.258,.366)],
          [.11,.139,.119,.078,.038],"muscle",K.body_weights,13,12,Z,grain=.044)
-    tube(P((.122,-.272,.65),(.196,-.394,.678),(.267,-.47,.705),(.31,-.532,.767)),
+    tube(P((.122,-.272,.65),(.196,-.394,.678),(.256,-.455,.705),(.29,-.505,.768)),
          [(.052,.039),(.134,.09),(.085,.062),(.005,.008)],"plate",K.body_weights,10,14,Y,keel=.22,grain=.055)
     tube(P((.188,-.431,.617),(.267,-.355,.567),(.32,-.263,.463),(.314,-.215,.397)),
          [.077,.081,.06,.021],"shell",K.body_weights,10,12,Y,flat=.78,keel=.21)
@@ -166,6 +165,9 @@ def legs(s,side):
         if fore:
             tube([local(.073,0,.04),local(.127,0,.247),local(.142,.01,.45),local(.091,.012,.79)],
                  [(.036,.059),(.043,.092),(.037,.072),(.004,.011)],"plate",bone,11,14,mat[:3,0],group=LEAF)
+            # A rib of dry cuticle on the front of each weight-bearing limb.
+            tube([origin+[0,.04,0],origin+[s*.04,.094,-.079],origin+[s*.034,.145,-.165],end+[s*.024,.019,.033]],
+                 [(.014,.021),(.013,.042),(.018,.047),(.004,.007)],"flute",bone,14,12,Y,keel=.28,group=LEAF)
         foot = ("fist_" if fore else "foot_")+side
         pivot = rig.rest_piece(foot)
         k = 1. if fore else .62
@@ -186,16 +188,16 @@ def legs(s,side):
     for j in range(2 if s>0 else 1):
         h = .185 if s>0 else .038
         pts = P((.117,.33,.824),(.252,.285,.88),(.339,.245,.935),(.424,.214,.959+h*.57),(.431,.192,.935+h))
-        pts += j*V(.061*s,.015,-.111)
+        pts += j*V(.038*s,.004,-.107)
         tube(pts, np.array([[.032,.047],[.103,.137],[.092,.13],[.043,.078],[.003,.008]])*(1-.24*j),
              "mantle",K.body_weights,16,18,Z,group=LEAF,keel=.46,grain=.087,density=1.23)
         # Splintered outer margin sweeps forward over the load face.
-        lip = pts + P((.01,.008,.019),(.006,.105,.035),(.006,.088,.053),(.018,.036,.012),(.016,.01,.006))
+        lip = pts + P((.01,.008,.019),(.006,.105,.035),(.006,.088,.053),(.01,.025,.012),(.016,.01,.006))
         tube(lip,[(.006,.01),(.019,.037),(.026,.033),(.016,.026),(.001,.001)],
              "rim",K.body_weights,17,12,Z,group=LEAF,keel=.24,grain=.09,density=1.48)
     tube(P((.245,.35,.799),(.325,.324,.76),(.381,.257,.698),(.448,.183,.551)),
          [(.025,.021),(.086,.059),(.093,.06),(.011,.003)],"shell",K.body_weights,12,14,Y,keel=.17,group=LEAF)
-    tube(P((.313,.398,.785),(.374,.364,.762),(.413,.305,.706),(.43,.241,.66)),
+    tube(P((.285,.365,.794),(.339,.361,.761),(.385,.324,.707),(.401,.283,.661)),
          [.004,.013,.017,.001],"salt",K.body_weights,12,9,Y,group=CHALK)
 
 
@@ -203,16 +205,16 @@ def brace(s,side,lower):
     # Swing a 170 mm timber round a vertical axis, and grow the lip out of its impression.
     # A shallow return folds under the edge. The twin rolled ends turn down 35 mm.
     bone = "forearm_"+side if lower else K.body_weights
-    base = V(.466*s,.293,.341) if lower else V(.319*s,.357,.865)
+    base = V(.466*s,.293,.341) if lower else V(.315*s,.345,.862)
     d = unit(V(.59*s,1,0))
     across = unit(V(1,-.59*s,0))
-    h = .095 if lower else .132 if s>0 else .106
+    h = .095 if lower else .125 if s>0 else .104
     def at(u,v,r=.17):
         angle = u*(.62 if lower else .797)*(1-.24*v*v+.044*np.sin(5*v+2*s*u))
         shell = base+(.17-r*np.cos(angle))[...,None]*d+(r*np.sin(angle))[...,None]*across
         shell[...,2] += h*v-.019*u**4-.017*s*u+.01*np.cos(4*u+v)+.011*np.sin(7*u+s*v)
-        shell[...,0] -= s*(.008 if lower else .025)*v
-        shell[...,1] -= (.041 if lower else -.024)*v
+        shell[...,0] -= s*(.008 if lower else .018)*v
+        shell[...,1] -= (.041 if lower else .018)*v
         return shell
     u,v = np.meshgrid(np.linspace(-1,1,21),np.linspace(-1,1,13))
     surface(at(u,v),"pad",bone,SHOE,1.43,False,True)
@@ -222,9 +224,14 @@ def brace(s,side,lower):
         t = np.linspace(-1,1,9)
         p = at(j*np.ones_like(t),t)
         p = np.vstack([p[0]-.011*d-.035*Z,p[0]+.01*d-.012*Z,p])
-        tube(p,[.001,.015,.024,.021,.018,.026,.009],"hook",bone,16,10,d,group=SHOE,keel=.21)
-        tube(at(t,j*np.ones_like(t)),[.017,.026,.021,.026,.013],"edge",bone,13,10,d,group=SHOE)
-    for i,(x,y,l) in enumerate([(-.58,-.67,.86),(-.5,-.57,.35),(.32,-.31,.94),(.41,-.14,.58)]):
+        tube(p,[.001,.019,.029,.024,.018,.029,.013],"hook",bone,16,10,d,group=SHOE,keel=.21)
+        tube(at(t,j*np.ones_like(t)),[.018,.024,.014,.022,.017],"edge",bone,13,10,d,group=SHOE)
+    # Join the rolled lip into the shoulder with an overlapping growth plate.
+    if not lower:
+        tube([(s*.157,.163,.846),(s*.221,.216,.916),(s*.29,.246,.948),(s*.37,.218,.936),(s*.435,.216,.848)],
+             [(.042,.017),(.082,.047),(.062,.045),(.057,.053),(.002,.005)],
+             "shell",bone,15,14,Y,group=SHOE,keel=.21,grain=.071)
+    for i,(x,y,l) in enumerate([(-.63,-.34,.71),(-.52,-.57,.49),(.32,-.13,.63),(.41,-.14,.39)]):
         u = x+.013*np.sin(np.arange(6)+i)
         tube(at(u,np.linspace(y,y+l,6),.168),[.0004,.004,.002,.00045],"wood",bone,7,6,d,flat=.72,group=SHOE)
 
