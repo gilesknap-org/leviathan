@@ -27,6 +27,22 @@ CROSS = [(0,-.34),(.035,.03),(.24,.19),(.54,.26),(.84,.16),(.97,.09),
 PANELS = {"packing":(0,0), "half":(1,0), "bellows":(0,1), "kiln":(1,1)}
 
 
+def hide_grain(x,y,seed):
+    """Worn polygonal creases of unequal length in the stressed skin."""
+    rng = np.random.default_rng(seed)
+    a,b = np.floor(x).astype(int),np.floor(y).astype(int)
+    points = rng.uniform(.04,.96,(96,96,2)).astype(np.float32)
+    near = np.full_like(x,100.)
+    other = near.copy()
+    for u,v in np.ndindex(3,3):
+        i,j = a+u-1,b+v-1
+        jitter = points[i%96,j%96]
+        dist = (x-i-jitter[:,:,0])**2+(y-j-jitter[:,:,1])**2
+        other = np.minimum(other,np.maximum(near,dist))
+        near = np.minimum(near,dist)
+    return np.sqrt(other)-np.sqrt(near)
+
+
 def atlas():
     """Four padded tiles. Derive tangent normals from the cut or braided relief."""
     w = 512
@@ -80,24 +96,35 @@ def atlas():
             rough = .76-.215*curl
         elif look == "bellows":
             # Scrubbed raised edge, wind-blown fines on the lee of each roll.
-            edge = .26*np.exp(-((u-.028+.004*grit)/.010)**2)
-            curl = v+.048*wave(.47*u)+.009*grit
-            grain = vein(10*curl+1.7*u+.087*dust,.29)
-            wear = sm(.202,.018,u+.014*dust)*(.18+.15*grit+.11*grain)
-            coat = .44+.17*grit+.26*grain+.16*wave(2.7*curl+u)
-            c = mix((.003,.002,.003),(.027,.017,.014),coat)
-            c = mix(c,(.133,.062,.039),wear)
-            silt = sm(.64,.94,u+.047*dust+.053*grit)*sm(.69,.40,v)
-            c = mix(c,(.208,.129,.072),silt*(.54+.19*grit))
-            crease = u+.018*grit+.017*wave(6*v)
-            rim = np.exp(-((crease-.742)/.016)**2)
-            edge += rim*(.48+.24*grit)
-            lining = np.maximum(sm(.50,.66,v)*sm(1.,.92,v),sm(.733,.806,crease))
-            cord = vein(18*v+.67*wave(1.6*u)+.11*dust,.39)
-            flesh = mix((.065,.004,.008),(.211,.015,.020),.36+.42*cord+.10*grit)
+            # Flank tension stretches the small split cells into long creases.
+            flank = sm(.105,.222,abs(v-.226))
+            bend = v+.013*wave(1.65*u+v)+.002*dust
+            curl = u+.082*wave(4.25*v+.3*u)+.014*dust+.007*wear
+            net = hide_grain(10.1*curl+2.5*flank,56.*bend+1.12*wave(4.*v),27)
+            cracks = sm(.093,.003,net)*sm(-.38,.58,dust+.48*grit)
+            gather = vein(curl*11+1.62*wave(6*bend)+.11*dust,.34)
+            gather *= (.11+.83*flank)*sm(-.71,.24,dust+.23)
+            grain = vein(21*bend+1.5*curl+.38*dust,.28)
+            ridge = sm(.21,.46,net)*(.44+.25*grit)
+            coat = .34+.25*grit+.21*wave(6.*bend+u)+.19*grain+.32*ridge
+            c = mix((.005,.003,.003),(.062,.029,.015),coat)
+            c *= (1-.57*cracks-.52*gather)[:,:,None]
+            wear = sm(.168,.025,u+.031*dust)*(.43+.19*grit+.18*grain)
+            c = mix(c,(.167,.072,.029),wear)
+            silt = sm(.56,.71,u+.046*dust+.052*grit)*sm(.67,.43,v)
+            c = mix(c,(.002,.002,.003),silt*(.63+.17*grit))
+            # Expose the red web in broken sections. The pale line follows
+            # the torn free edge only where the coal has been rubbed off.
+            crease = u+.048*grit+.025*wave(6*v)+.049*cracks-.035*gather
+            rim = np.exp(-((crease-.725)/.026)**2)
+            edge = rim*sm(.55,-.28,dust)*.47+wear*.12
+            lining = np.maximum(sm(.50,.66,v)*sm(1.,.92,v),sm(.714,.798,crease))
+            cord = vein(24*v+.56*wave(1.6*u)+.15*dust,.39)
+            flesh = mix((.040,.002,.006),(.262,.019,.020),.47+.51*cord+.20*grit)
             c = mix(c,flesh,lining)
-            relief = .18*grain+.21*wear+.16*silt*grit+.26*lining*cord-.27*rim
-            rough = .54+.17*silt-.11*wear-.34*lining
+            relief = .133*grain+.202*wear-.63*cracks-.81*gather+.27*ridge
+            relief = relief*(1-lining)+.36*lining*cord-.39*rim+.19*grit
+            rough = .858+.064*silt-.069*wear-.632*lining
         elif look == "kiln":
             # A reach, a swollen knee, then a tapering shin. The brush of
             # ash follows the actual seat on each side of the pinched shell.
@@ -118,7 +145,13 @@ def atlas():
             c = mix(c,(.262,.185,.128),seat*(.61+.34*grit+.061*dust))
             c = mix(c,(.003,.002,.003),leg)
             relief = -.63*seat-.37*leg+.36*seat*grit+.12*vein(8*v+.3*dust,.18)
-            rough = .54+.19*seat+.18*leg
+            coke = hide_grain(28*u+.25*dust,19*v+.11*grit,18)
+            crack = sm(.095,.012,coke)*sm(-.29,.56,dust+.58*grit)
+            ash = sm(.22,.52,grit+.105*dust)*(.28+.48*seat)
+            c = mix(c,(.184,.138,.102),ash*(1-leg))
+            c *= (1-.62*crack)[:,:,None]
+            rough = .85+.057*seat+.042*leg
+            relief += .29*grit-.67*crack+.14*ash
         c = mix(c,(.048,.005,.009),lining*.64)
         c = mix(c,horn,edge*.55)
         c *= (1+.24*grit)[:,:,None]
@@ -151,7 +184,7 @@ class Skin:
             for c in range(m):
                 face((r,c),(r+1,c),(r,c+1))
                 face((r,c+1),(r+1,c),(r+1,c+1))
-        if self.look == "bellows" and m == 26:
+        if self.look == "bellows" and m == 50:
             # An arch is concave. Pair each top edge with its own underside
             # so the front cap leaves the opening underneath entirely clear.
             for c in range(m//2-1):
@@ -181,12 +214,12 @@ class Skin:
         a,b,c = pos[tri].transpose(1,0,2)
         if np.sum(a*np.cross(b,c)) < 0:
             tri,uv = tri[:,::-1],uv[:,::-1]
-        if self.look == "bellows" and m == 26:
+        if self.look == "bellows" and m == 50:
             # Keep the leading edge red and roll the lining over the flank.
             cap = slice(2*m*(n-1),None)
-            side = np.minimum(tri[cap]%m, m-1-tri[cap]%m)/12.
+            side = np.minimum(tri[cap]%m, m-1-tri[cap]%m)/24.
             uv[cap,:,0] = .16+.55*side
-            uv[cap,:,1] = np.where(tri[cap]%m < 13,.635,.734)
+            uv[cap,:,1] = np.where(tri[cap]%m < 25,.635,.734)
         self.faces.extend(tri+base)
         self.uv.extend((np.array(PANELS[self.look])+.024+.952*uv)*.5)
 
@@ -259,7 +292,7 @@ class Skin:
         # seam keeps the red web continuous as the two sides pucker.
         spans = (.144,.005,-.084,-.232,-.337)
         radii = (.183,.188,.206,.164,.136)
-        heights = (.45925,.446,.427,.407,.377)
+        heights = (.45875,.446,.427,.407,.377)
         def seam(k,x):
             a = abs(x)
             curl = .014*np.sin(5.3*x+k*1.72)+.007*np.sin(11*x-k*1.95)
@@ -268,9 +301,9 @@ class Skin:
             tilt = (-.013,.018,-.026,.007)[k-1]
             return spans[k]+tilt*x-.054*a*a+curl*(1-.54*a)
 
-        cross = [-1,-.955,-.89,-.78,-.58,-.28,.075,.38,.62,.8,.907,.968,1]
-        sections = [0,.035,.14,.28,.46,.62,.718,.787,.886,.95,1]
-        self.upper_edge = 19
+        cross = np.linspace(-1.,1.,25)
+        sections = [0,.065,.29,.52,.71,.80,.93,1]
+        self.upper_edge = 37
         for k in range(4):
             rows = []
             for u in sections:
@@ -294,6 +327,12 @@ class Skin:
                         row.append((side,y,z))
                 rows.append(row)
             self.strip(rows)
+            # Move wrinkles along the surface on the next band. Keep both
+            # boundaries of the lining continuous across the width.
+            tile = self.uv[-(2*len(rows)*len(rows[0])-4):]
+            for uv in tile:
+                t = (uv[:,1]-.512)/.476
+                uv[:,1] += .008*np.sin(37.*t+1.9*k)*np.sin(2*np.pi*t)
         self.start_lip = len(self.vertices)
         def reed(u,v):
             x = 2*v-1
