@@ -20,6 +20,15 @@ def carapace(c,x,y,z,stage):
         joints(c,x,y,z,wet,plate,keratin)
     if stage>2:
         back(c,x,y,z,wet,plate,keratin)
+    if stage>=4:
+        # Wear concentrates to one side of the channel. Break the paired
+        # marks above the eyes, cool the underside of the striking pair.
+        high=ramp(.289,.339,z)*ramp(.386,.299,y)*ramp(.122,.187,y)*ramp(.132,.084,rho)
+        pits=ramp(.43,1.36,np.sin(270*x-129*y)+np.sin(462*z+13*x))
+        dye(c,high*(.15+.36*pits+.14*ramp(.0,-.086,x)),[61,40,28])
+        blade=ramp(.115,.213,rho)*ramp(.141,.253,y)*keratin
+        stria=.055*np.sin(695*z+11*np.cos(87*x))
+        dye(c,blade*(.17+stria),[129,96,62])
 
 
 def joints(c,x,y,z,wet,plate,keratin):
@@ -42,7 +51,7 @@ def back(c,x,y,z,wet,plate,keratin):
     front=y-.36*(a-.068)+.004*n
     notch=ramp(.020,.036,a)*ramp(.161,.117,a)
     wear=ramp(.018,.008,abs(front-.213))*notch*ramp(.322,.365,z)
-    dye(c,wear*(.81+.17*n),[169,128,76])
+    dye(c,wear*(.74+.22*n),[169,128,76])
     # A hard fascia above each set of eyes, with violet recesses underneath.
     brow=z+.34*(y-.316)+.26*(a-.06)
     face=ramp(.23,.298,y)*ramp(.381,.346,y)*ramp(.119,.096,a)
@@ -80,7 +89,7 @@ def bands(pixels,stage):
                 edge=t+.057*np.sin(64*y)+.043*scuff-.086*np.cos(50*x)
                 cap=ramp(.010,.032,x)
                 horn=ramp(.844,.903,edge)*ramp(1.069,1.009,edge)
-                dye(c,horn*cap*(.77+.14*scuff),[194,150,94])
+                dye(c,horn*cap*(.71+.20*scuff),[194,150,94])
                 line=ramp(.04,.005,abs(edge-.749))
                 dye(c,(.66+.20*scuff)*line*cap,[206,160,98])
                 # The raised dorsal rib is worn through to a lighter amber-brown.
