@@ -89,10 +89,15 @@ def atlas():
             c = mix(c,(.133,.062,.039),wear)
             silt = sm(.64,.94,u+.047*dust+.053*grit)*sm(.69,.40,v)
             c = mix(c,(.208,.129,.072),silt*(.54+.19*grit))
-            lining = sm(.50,.66,v)*sm(1.,.92,v)
-            c = mix(c,(.081,.008,.010),lining)
-            relief = .18*grain+.21*wear+.16*silt*grit
-            rough = .54+.21*silt-.11*wear
+            crease = u+.018*grit+.017*wave(6*v)
+            rim = np.exp(-((crease-.742)/.016)**2)
+            edge += rim*(.48+.24*grit)
+            lining = np.maximum(sm(.50,.66,v)*sm(1.,.92,v),sm(.733,.806,crease))
+            cord = vein(18*v+.67*wave(1.6*u)+.11*dust,.39)
+            flesh = mix((.065,.004,.008),(.211,.015,.020),.36+.42*cord+.10*grit)
+            c = mix(c,flesh,lining)
+            relief = .18*grain+.21*wear+.16*silt*grit+.26*lining*cord-.27*rim
+            rough = .54+.17*silt-.11*wear-.34*lining
         elif look == "kiln":
             # A reach, a swollen knee, then a tapering shin. The brush of
             # ash follows the actual seat on each side of the pinched shell.
@@ -146,9 +151,19 @@ class Skin:
             for c in range(m):
                 face((r,c),(r+1,c),(r,c+1))
                 face((r,c+1),(r+1,c),(r+1,c+1))
-        for c in range(1,m-1):
-            face((0,0),(0,c),(0,c+1))
-            face((n-1,0),(n-1,c+1),(n-1,c))
+        if self.look == "bellows" and m == 26:
+            # An arch is concave. Pair each top edge with its own underside
+            # so the front cap leaves the opening underneath entirely clear.
+            for c in range(m//2-1):
+                near,far = m-1-c,m-2-c
+                face((0,c),(0,c+1),(0,far))
+                face((0,c),(0,far),(0,near))
+                face((n-1,c),(n-1,far),(n-1,c+1))
+                face((n-1,c),(n-1,near),(n-1,far))
+        else:
+            for c in range(1,m-1):
+                face((0,0),(0,c),(0,c+1))
+                face((n-1,0),(n-1,c+1),(n-1,c))
         tri,uv = np.array(tri), np.array(uv)
         # A cap needs area in UV space as well as geometry. Pull its inside
         # off the last texel column so the lining catches its own highlights.
@@ -166,6 +181,12 @@ class Skin:
         a,b,c = pos[tri].transpose(1,0,2)
         if np.sum(a*np.cross(b,c)) < 0:
             tri,uv = tri[:,::-1],uv[:,::-1]
+        if self.look == "bellows" and m == 26:
+            # Keep the leading edge red and roll the lining over the flank.
+            cap = slice(2*m*(n-1),None)
+            side = np.minimum(tri[cap]%m, m-1-tri[cap]%m)/12.
+            uv[cap,:,0] = .16+.55*side
+            uv[cap,:,1] = np.where(tri[cap]%m < 13,.635,.734)
         self.faces.extend(tri+base)
         self.uv.extend((np.array(PANELS[self.look])+.024+.952*uv)*.5)
 
@@ -234,32 +255,51 @@ class Skin:
             self.shell(wing,np.linspace(0,1,43),.030)
 
     def bellows(self):
-        # A single blunt forward roof on a compressed, red-lined pleat.
-        # Work across the centre line rather than gluing two halves there.
-        sections = [0,.034,.11,.24,.41,.61,.78,.91,.972,1]
-        def roof(u,v):
-            x = 2*v-1
-            rim = abs(x)**3
-            span = .177+.020*np.sin(np.pi*u)-.029*u
-            y = .144-.222*u-.017*rim-.014*u*rim
-            z = .461-.065*u**1.48-.032*rim+.007*np.sin(v*9+u*3)*u
-            return span*x,y,z
-        self.shell(roof,sections,.034)
+        # Creases follow the ribs down and back. A common curve at each
+        # seam keeps the red web continuous as the two sides pucker.
+        spans = (.144,.005,-.084,-.232,-.337)
+        radii = (.183,.188,.206,.164,.136)
+        heights = (.45925,.446,.427,.407,.377)
+        def seam(k,x):
+            a = abs(x)
+            curl = .014*np.sin(5.3*x+k*1.72)+.007*np.sin(11*x-k*1.95)
+            if not k:
+                return spans[k]-.050*a**3
+            tilt = (-.013,.018,-.026,.007)[k-1]
+            return spans[k]+tilt*x-.054*a*a+curl*(1-.54*a)
+
+        cross = [-1,-.955,-.89,-.78,-.58,-.28,.075,.38,.62,.8,.907,.968,1]
+        sections = [0,.035,.14,.28,.46,.62,.718,.787,.886,.95,1]
+        self.upper_edge = 19
+        for k in range(4):
+            rows = []
+            for u in sections:
+                row = []
+                for under in (False, True):
+                    for x in reversed(cross) if under else cross:
+                        a = abs(x)
+                        curl = sm(.77,1.,a)
+                        pinch = np.sin(6.1*x+1.7*k+2.7*u)*(.004+.005*a)
+                        span = (1-u)*radii[k]+u*radii[k+1]+.015*np.sin(np.pi*u)
+                        # A return curls under the exposed outside edge.
+                        # Terminate inside the old rib, below the shoulder.
+                        side = x*(span-.060*curl+.82*pinch)
+                        y = (1-u)*seam(k,x)+u*seam(k+1,x)-.014*u**3
+                        z = (1-u)*heights[k]+u*heights[k+1]
+                        z += .016*np.sin(np.pi*u)-.048*sm(.53,.99,u)
+                        z += pinch*sm(.0,.32,u)-.024*a**2
+                        z += (-.0275 if under else .0075)*(1-.52*curl)
+                        z = z*(1-curl)+(.303-.013*under-.014*u)*curl
+                        side *= 1-.073*under*sm(.42,.86,a)
+                        row.append((side,y,z))
+                rows.append(row)
+            self.strip(rows)
         self.start_lip = len(self.vertices)
         def reed(u,v):
             x = 2*v-1
             return x*(.161-.026*u),.167-.187*u-.018*x*x,.374-.030*u-.032*abs(x)**3
         self.shell(reed,sections,.045)
         self.end_lip = len(self.vertices)
-        for n in range(3):
-            def fold(u,v):
-                x = 2*v-1
-                outer = abs(x)
-                width = .185-.024*n+.008*np.sin(3.14*u)-.022*u
-                y = -.038-.091*n-.133*u-.026*outer**2+.016*v*n
-                z = .438-.017*n-.060*u**1.36-.036*outer**3+.014*np.sin(np.pi*u)
-                return x*width,y,z
-            self.shell(fold,sections,.047)
 
     def kiln(self):
         for side in (-1,1):

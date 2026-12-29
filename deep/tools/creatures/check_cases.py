@@ -41,7 +41,7 @@ def gap():
         def centre(i):
             a,b = posed(i),posed(i+1)
             return a.lerp(b, -a.x/(b.x-a.x))
-        top = centre(9)
+        top = centre(shape.upper_edge)
         bottom = centre(shape.start_lip + 2)
         print("Leading gap",clip,t,round(1000*(top.z-bottom.z),2),"mm",flush=True)
 
