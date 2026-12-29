@@ -22,9 +22,12 @@ func run() -> Array[String]:
 		for key: StringName in [&"body", &"head", &"weak"]:
 			if not model.part_node(key):
 				errors.append("hitbox " + key)
-		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://models/creatures/%s_bounds.json" % id))
+		var reference: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://enemies/body_sizes.json"))
+		var saved := {}
+		for entry: Array in reference[id].outline:
+			saved[entry[0]] = entry.slice(1)
 		var parts := BodyMap.parts(id, sk)
-		if parts.size() != saved.size():
+		if parts.size() != 20 or parts.size() != saved.size():
 			errors.append("bone count")
 		for p in parts:
 			var bone := sk.get_bone_name(p.bone)

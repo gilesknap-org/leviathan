@@ -5,17 +5,30 @@ class_name EnemyModel extends Node3D
 ## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
 signal did(what: StringName, args: Array)
 
+const WoundMap := preload("res://enemies/wound_map.gd")
+const LivingMaterial := preload("res://enemies/living_material.gd")
+const TissueMotion := preload("res://enemies/tissue_motion.gd")
+const GroundPose := preload("res://enemies/ground_pose.gd")
+const Looks := preload("res://enemies/creature_looks.gd")
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
 const FLOW := 5.0
 const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling", &"charge_loop", &"lie"]
 
+## -2 chooses locally. An arriving guest or a saved survivor can supply its original row.
+var look := -2
+var spawn_key := ""
 var body: Enemy
 var info := {}
 var player: AnimationPlayer
 var skeleton: Skeleton3D
 var hitboxes: Array[Hitbox] = []
 
+var wounds: WoundMap
+var watching: Player
+var _ground: GroundPose
+var _motion: TissueMotion
+var _posed: Dictionary[int, Transform3D] = {}
 var _scene: Node3D
 var _action := &""
 var _action_left := 0.0
@@ -32,6 +45,7 @@ var _hider: BoneHider
 var _spin: BoneSpin
 var _silent := false
 var _doll: Ragdoll
+var remote_limp := false
 var _followers: Array[Array] = []
 var _emitters: Array[Array] = []
 var _lit := 0.0
@@ -43,7 +57,9 @@ func setup(owner_body: Enemy) -> void:
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s%s.json" % [DIR, body.id]))
 		if data is Dictionary:
 			info = data
-	_use_scene((load("%s%s.glb" % [DIR, body.id]) as PackedScene).instantiate())
+	var art := Looks.select(self)
+	var file := "%s%s.glb" % [DIR, body.id]
+	_use_scene((load(file) as PackedScene).instantiate(), art)
 	_glow.light_energy = 0.0
 	_glow.omni_range = 2.5
 	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
@@ -52,7 +68,7 @@ func setup(owner_body: Enemy) -> void:
 	_reach = clampf(body.eye_height / 1.4, 0.35, 1.0)
 	add_child(_glow)
 
-func _use_scene(scene: Node3D) -> void:
+func _use_scene(scene: Node3D, art: Dictionary) -> void:
 	_scene = scene
 	add_child(scene)
 	var players := scene.find_children("*", "AnimationPlayer", true, false)
@@ -68,8 +84,14 @@ func _use_scene(scene: Node3D) -> void:
 		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
 		return
 	skeleton = skeletons[0]
+	if art or Looks.rows(body.id):
+		Looks.dress(skeleton, art)
+	wounds = WoundMap.new()
 	if not _silent:
+		_fit()
 		_own_light()
+		Settings.changed.connect(_detail)
+	wounds.bind(self)
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
 	if info.has("spin_bone"):
@@ -78,18 +100,93 @@ func _use_scene(scene: Node3D) -> void:
 		skeleton.add_child(_spin)
 	RigHitboxes.build(self)
 
+func look_name() -> String:
+	return Looks.label(body.id, look)
+
+## Residents are already in the guest's scene when the host names their look.
+## No new AI, animation, hitboxes or bone attachments on a late join.
+func receive_look(choice: String) -> void:
+	var next := Looks.named(body.id, choice)
+	if next < 0 or next == look or not skeleton:
+		return
+	look = next
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
+			mesh.set_surface_override_material(i, null)
+	Looks.dress(skeleton, Looks.rows(body.id)[look])
+	if not _silent:
+		_emitters.clear()
+		wounds.surfaces.clear()
+		_own_light()
+
+func _fit() -> void:
+	_ground = GroundPose.new()
+	_ground.bind(self)
+	_motion = TissueMotion.new()
+	_motion.bind(self)
+
+## Remember only render corrections. At death the skeleton has already restored the
+## authored clip, but the physical bones must start from what was on screen.
+func pose_bone(bone: int, pose: Transform3D) -> void:
+	skeleton.set_bone_global_pose(bone, pose)
+	_posed[bone] = skeleton.get_bone_pose(bone)
+
+func hand_over() -> void:
+	if _posed.is_empty():
+		return
+	for child in skeleton.get_children():
+		if child is Looks.ScaleSkin and _posed.has(skeleton.find_bone("root")):
+			child.active = false
+	# Write from the root outwards, even if the flinch came last.
+	for bone in skeleton.get_bone_count():
+		if _posed.has(bone):
+			skeleton.set_bone_pose(bone, _posed[bone])
+	_posed.clear()
+
+## A body part may use a chain of boxes. Find the closest matching one,
+## or the nearest solid bone for an unlabelled blast.
+func near_bone(hit: Hit) -> int:
+	var best := -1
+	var nearest := INF
+	for f in _followers:
+		var box := f[0] as Hitbox
+		if not is_instance_valid(box) or not box.collision_layer:
+			continue
+		var distance := box.global_position.distance_squared_to(hit.position)
+		if hit.part != &"body" and box.part != hit.part:
+			distance += 100.0
+		if distance < nearest:
+			best = f[1]
+			nearest = distance
+	if info.get("height", 1.0) < RigHitboxes.SMALL and hit.part == &"body":
+		best = RigHitboxes.find_bone(skeleton, ["body", "root"])
+	return best
+
 ## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
 func _own_light() -> void:
+	var copies := {}
 	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
 			var paint := mesh.get_active_material(i) as BaseMaterial3D
-			if paint and paint.emission_enabled:
-				paint = paint.duplicate()
-				mesh.set_surface_override_material(i, paint)
-				if info.get("flow_uv2"):
-					paint.next_pass = _flow(paint)
-					paint.emission_energy_multiplier *= 0.5
-				_emitters.append([paint, paint.emission_energy_multiplier])
+			if not paint or paint.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			if not copies.has(paint):
+				var skin := LivingMaterial.from_paint(paint, body.blood == &"ichor")
+				copies[paint] = skin
+				wounds.surfaces.append(skin)
+				if paint.emission_enabled:
+					var energy := paint.emission_energy_multiplier
+					if info.get("flow_uv2"):
+						skin.next_pass = _flow(paint)
+						energy *= 0.5
+						skin.set_shader_parameter(&"energy", energy)
+					_emitters.append([skin, energy])
+			mesh.set_surface_override_material(i, copies[paint])
+
+func _detail(key: StringName) -> void:
+	if key == &"quality":
+		for skin in wounds.surfaces:
+			skin.set_shader_parameter(&"detail", float(Settings.values.quality > 0))
 
 ## Pulses that run outwards along the body, over the steady light.
 func _flow(paint: BaseMaterial3D) -> ShaderMaterial:
@@ -101,11 +198,13 @@ func _flow(paint: BaseMaterial3D) -> ShaderMaterial:
 
 func _shine(share: float) -> void:
 	for m: Array in _emitters:
-		m[0].emission_energy_multiplier = m[1] * share
+		m[0].set_shader_parameter(&"energy", m[1] * share)
 		if m[0].next_pass is ShaderMaterial:
 			m[0].next_pass.set_shader_parameter(&"power", m[1] * share * FLOW)
 
 func _cool() -> void:
+	for skin in wounds.surfaces:
+		skin.set_shader_parameter(&"pulse_amount", 0.0)
 	create_tween().tween_method(_shine, 1.0, 0.1, 1.4)
 
 ## size: (radius, height, _) makes a capsule; (radius, 0, 0) a sphere.
@@ -255,6 +354,8 @@ func jolt(hit: Hit) -> void:
 	_give(hit, 0.45)
 
 func _give(hit: Hit, share: float) -> void:
+	if _motion:
+		_motion.struck(hit, share)
 	var local := body.global_basis.inverse() * hit.direction
 	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0) * share
 
@@ -266,7 +367,7 @@ func flinch(hit: Hit) -> void:
 		_start(&"hit", 1.4)
 
 func _facts(hit: Hit) -> Array:
-	return [hit.damage, hit.kind, hit.position, hit.direction, hit.force]
+	return [hit.damage, hit.kind, hit.position, hit.direction, hit.force, hit.part, hit.weak]
 
 ## Glow brighter up to the blow, so attacks read in the dark.
 func tell(windup: float) -> void:
@@ -324,12 +425,26 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 	if not cover or not cover.visible:
 		return
 	if _silent:
-		cover.hide()
+		for mesh in _pieces(cover):
+			mesh.hide()
 		return
-	var baked := cover.bake_mesh_from_current_skeleton_pose()
-	cover.hide()
-	var middle := baked.get_aabb().get_center()
+	var main := cover.bake_mesh_from_current_skeleton_pose()
+	var middle := main.get_aabb().get_center()
 	var centred := ArrayMesh.new()
+	for mesh in _pieces(cover):
+		if mesh.visible:
+			_append_scrap(centred, mesh, middle, main if mesh == cover else mesh.bake_mesh_from_current_skeleton_pose())
+			mesh.hide()
+	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
+
+func _pieces(cover: MeshInstance3D) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = [cover]
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		if mesh.get_meta(&"piece", "") == String(cover.name):
+			out.append(mesh)
+	return out
+
+func _append_scrap(centred: ArrayMesh, cover: MeshInstance3D, middle: Vector3, baked: ArrayMesh) -> void:
 	for s in baked.get_surface_count():
 		var arrays := baked.surface_get_arrays(s)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -337,8 +452,12 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 			points[i] -= middle
 		arrays[Mesh.ARRAY_VERTEX] = points
 		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		centred.surface_set_material(s, cover.get_active_material(s))
-	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
+		var material := cover.get_active_material(s)
+		if material is ShaderMaterial and material.shader == LivingMaterial.SKIN:
+			# Scrap has a new origin and is no longer skinned.
+			material = material.duplicate()
+			material.set_shader_parameter(&"count", 0)
+		centred.surface_set_material(centred.get_surface_count() - 1, material)
 
 func detach(part: StringName, direction: Vector3) -> void:
 	did.emit(&"detach", [part, direction])
@@ -361,22 +480,29 @@ func restore(part: StringName) -> void:
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = Layers.HITBOX
+	if body.loose_parts.has(part):
+		var cover := skin_mesh(body.loose_parts[part])
+		if cover:
+			for mesh in _pieces(cover):
+				mesh.show()
 	if _hider:
 		_hider.show_bone(RigHitboxes.bone_for(self, part))
 
 # ---- death -------------------------------------------------------------
 
 func die(hit: Hit) -> void:
-	did.emit(&"die", _facts(hit))
+	var limp := remote_limp if Coop.guest else body.goes_limp(hit)
+	did.emit(&"die", _facts(hit) + [limp])
 	_glow.visible = false
 	_tell = 0.0
 	if _silent:
 		return
 	_cool()
-	if player and skeleton and body.goes_limp(hit):
+	if player and skeleton and limp:
 		_doll = Ragdoll.start(self, hit)
 		if _doll:
 			# After the ragdoll, which would otherwise put lost limbs back.
+			skeleton.move_child(wounds, -1)
 			skeleton.move_child(_hider, -1)
 			player.pause()
 			return

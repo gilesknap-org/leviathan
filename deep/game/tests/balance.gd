@@ -1,7 +1,7 @@
 extends SceneTree
 # Bot fights and a report:
 #   run.sh balance [runs=12] [mix=skitter*3,host*2;stalker] [skill=average,competent]
-#                  [difficulty=0,1,2] [kit=rivet|full] [out=report.json]
+#                  [difficulty=0,1,2] [kit=rivet|full] [out=report.json] [gun_seed=1000]
 
 func _init() -> void:
 	_run.call_deferred()

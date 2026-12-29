@@ -102,6 +102,7 @@ func _release() -> void:
 	model.detach(&"parasite", Vector3.UP)
 	var young: Enemy = (load("res://enemies/skitter.tscn") as PackedScene).instantiate()
 	var parent := get_parent()
+	young.model.spawn_key = (model.spawn_key if model.spawn_key else str(name)) + "/release"
 	parent.add_child(young)
 	young.global_position = global_position + Vector3.UP * 0.5
 	young.velocity = Vector3(randf_range(-2, 2), 4.5, randf_range(-2, 2))

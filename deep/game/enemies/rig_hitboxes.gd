@@ -34,7 +34,7 @@ static func _plates(model: EnemyModel) -> void:
 	for plate: String in model.info.get("plates", {}):
 		var core: String = model.info.plates[plate]
 		var cover := model.skin_mesh(plate)
-		var part := BodyMap.single(model.skeleton, cover) if cover else null
+		var part := BodyMap.separate(model, cover) if cover else null
 		if not part:
 			continue
 		var shape := BoxShape3D.new()
@@ -46,7 +46,7 @@ static func _plates(model: EnemyModel) -> void:
 ## A soft part with a mesh of its own, which bursts.
 static func _sac(model: EnemyModel, called: String, name: StringName, multiplier: float) -> void:
 	var mesh := model.skin_mesh(called)
-	var part := BodyMap.single(model.skeleton, mesh) if mesh else null
+	var part := BodyMap.separate(model, mesh) if mesh else null
 	if part:
 		var ball := SphereShape3D.new()
 		ball.radius = part.box.get_longest_axis_size() * 0.55

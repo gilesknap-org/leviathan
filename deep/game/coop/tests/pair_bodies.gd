@@ -11,6 +11,7 @@ const AT := Vector3(-2, 0.1, 9)
 
 var host := false
 var folder := ""
+var _survivor := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,7 +29,15 @@ func play(args: PackedStringArray) -> void:
 		# One that the level came with and one that came later, both dead before anybody joins
 		_kill(_resident(), "limp")
 		_kill(_add("host", Vector3(-5, 0.1, 6)), "clip")
+		# A living, already marked miner also precedes the joining player.
+		var survivor := Host.new()
+		survivor.model.look = EnemyModel.Looks.named(&"host", "7")
+		survivor.position = Vector3(-6, 0.1, -4)
+		Game.level.add_child(survivor)
+		survivor.set_physics_process(false)
+		survivor.damaged.emit(Hit.make(2, &"rivet", null, survivor.aim_point(), Vector3.LEFT))
 		await _wait(2.0)
+		_survivor = Coop.foes.id_of(survivor)
 		_note("come")
 	else:
 		await _until(func() -> bool: return _noted("come"), 90.0)
@@ -40,6 +49,15 @@ func play(args: PackedStringArray) -> void:
 		return
 	_ready_to_look()
 	await _none_stands("after joining")
+	_survivor = maxi(_survivor, int(await _swap("late id", _survivor)))
+	var copy := Coop.foes.foe(_survivor) as Enemy
+	if _good(copy != null and copy.model.look_name() == "7", "late arrival sees the named look"):
+		var history := copy.model.wounds.history
+		var other: Variant = await _swap("late marks", history)
+		_good(history.size() == 1 and history == other, "late arrival sees the existing mark")
+	await _meet("late done")
+	if host and copy:
+		copy.queue_free()
 	for kind: String in KINDS:
 		for way: String in KINDS[kind]:
 			await _death(kind, way)
@@ -80,7 +98,7 @@ func _death(kind: String, way: String) -> void:
 	# Longer than any death clip, or what they were doing before
 	await _wait(e.model.length(&"death_a"))
 	await _picture(called + " 3 later", e)
-	var mine := {state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
+	var mine := {marks = e.model.wounds.history, look = e.model.look_name(), state = e.state, shown = e.model.visible, gone = e.model._hider._bones.keys()}
 	var fallen := e.model._doll != null or clip.begins_with("death")
 	var high := _height(e)
 	var theirs: Variant = await _swap(called + " body", mine)
@@ -170,6 +188,7 @@ func _kill(e: Enemy, way: String) -> void:
 	if hit.weak:
 		hit.part = &"head"
 	_awake(e)
+	e.damaged.emit(hit)
 	e._die(hit)
 
 func _height(e: Enemy) -> float:
