@@ -121,8 +121,6 @@ class Kit:
         self.bar("body","chest",(.101,.152,1.396),(.008,.004,.008),.007,"b18b53",2,.312)
 
     def close(self):
-        from load_fit import correct
-        correct(self.base,cache,names)
         # Let the cloth sag at the centre of the loaded pocket and turn the corners inwards.
         v=self.base["suit"]["v"]
         x,y,z=v.T.copy()
@@ -293,5 +291,7 @@ if __name__=="__main__":
         if number!="plain":
             from crew import dress
             dress(kit,number)
+        from load_fit import correct
+        correct(kit.base,cache,names)
         path=cache/("host.glb" if number=="plain" else "miner_%s.glb"%number)
         kit.save(path,number!="plain")

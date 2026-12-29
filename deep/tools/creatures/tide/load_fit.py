@@ -9,11 +9,12 @@ def relax(part, matrices, sleeve=False):
     inv=inv.ravel()
     w=part["w"][index].astype(float)
     w/=w.sum(1,keepdims=True)
+    initial=w.copy()
     t=inv[part["t"]]
     pairs=np.unique(np.sort(np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),axis=1),axis=0)
     a,b=pairs.T
     if sleeve:
-        low=v[:,2]<1.202
+        low=(v[:,2]<1.19)&(v[:,2]>.98)&(v[:,0]<-.204)
         u,d=pairs[low[a]&low[b]].T
         arm=(v[:,0]<-.38)&low
         while True:
@@ -22,6 +23,7 @@ def relax(part, matrices, sleeve=False):
             np.logical_or.at(arm,d,section[u])
             if np.array_equal(arm,section):
                 break
+        assert 100<arm.sum()<1300 and np.all(v[arm,0]<-.2)
         missing=arm&(w[:,14:17].sum(1)<.999)
         blend=np.clip(((v[missing]-[-.347,-.013,1.216])@[-.55,.125,-.82]+.055)/.110,0,1)
         w[missing]=0
@@ -37,7 +39,7 @@ def relax(part, matrices, sleeve=False):
         for transform in matrices:
             q=np.einsum("nij,nj->ni",(w@transform.reshape(len(transform),12)).reshape(-1,3,4),point)
             peak=np.maximum(peak,np.linalg.norm(q[a]-q[b],axis=1)-length)
-        bad=peak>.052
+        bad=peak>.035
         if not bad.any():
             break
         src=np.r_[a[bad],b[bad]]
@@ -49,6 +51,10 @@ def relax(part, matrices, sleeve=False):
         new=.56*w[unique]+.44*mean/mean.sum(1,keepdims=True)
         np.put_along_axis(new,np.argsort(new,axis=1)[:,:-4],0,axis=1)
         w[unique]=new/new.sum(1,keepdims=True)
+    if sleeve:
+        boot=v[:,2]<.24
+        assert np.all(w[boot,27:].sum(axis=1)>.98), "leg weights escaped the shin chain"
+        w[boot]=initial[boot]
     part["w"]=w[inv].astype("f")
     return step,peak.max()
 

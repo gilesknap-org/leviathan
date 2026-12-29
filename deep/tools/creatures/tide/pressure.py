@@ -72,6 +72,15 @@ for path in ([] if "prepare" in sys.argv else sorted(cache.glob("miner_*.glb")))
         assert np.max(abs(w.sum(1)-1))<1e-5
         skin.w=np.zeros((len(w),len(rig.order)))
         np.add.at(skin.w,(np.arange(len(w))[:,None],index[unpack(doc,buf,attrs["JOINTS_0"])]),w)
+        if m["name"]=="body":
+            # Small edge changes alone do not detect a whole limb assigned
+            # to a rigid but unrelated bone. Require the anatomical chain too.
+            soles=skin.v[:,2]<.24
+            assert soles.any()
+            leg_bones=[i for i,b in enumerate(rig.order) if b.startswith(("thigh_","shin_","foot_","toe_"))]
+            assert skin.w[soles][:,leg_bones].sum(1).min()>.98
+            arm_bones=[i for i,b in enumerate(rig.order) if b.startswith(("upperarm_","forearm_","hand_"))]
+            assert skin.w[skin.v[:,2]<.78][:,arm_bones].sum(1).max()<.001
         tri=unpack(doc,buf,p["indices"]).reshape(-1,3)
         a=tri.ravel()
         b=np.roll(tri,1,axis=1).ravel()
