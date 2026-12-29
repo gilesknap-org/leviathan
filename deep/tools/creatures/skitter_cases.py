@@ -164,11 +164,11 @@ class Skin:
                 nearest = min(abs(u - (.5 + pitch*(k+.25*s))) for k in (-1,0,1))
                 cut = np.sqrt(max(0,1-(nearest/.112)**2))
                 tail = np.sin(np.pi*u)**.62
-                x = .019+(.207+.055*tail)*v-.032*cut*v**3
+                x = .019+(.153+.035*tail)*v-.032*cut*v**3
                 y = .228-.539*u-.075*v**2+.014*np.sin(v*6.)
-                z = .392+.033*np.sin(np.pi*v)+.085*v**3+.013*s
-                z += .046*tail-.078*(1.-tail)-.077*v**3*cut-.018*cut*v
-                return s*x,y,z-.083*(1-v)**3
+                z = .382+.026*np.sin(np.pi*v)+.058*v**3+.008*s
+                z += .026*tail-.065*(1.-tail)-.066*v**3*cut-.015*cut*v
+                return s*x,y,z-(.083-.069*sm(.73,1.,u))*(1-v)**3
             self.shell(wing,np.linspace(0,1,43),.030)
 
     def to_mesh(self):

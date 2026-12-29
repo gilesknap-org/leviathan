@@ -32,6 +32,9 @@ func run() -> Array[String]:
 		var e: Enemy = load("res://enemies/skitter.tscn").instantiate()
 		e.model.look = index
 		add_child(e)
+		# Headless enemy setup skips materials. Exercise the same assignment as the renderer.
+		if e.model._silent:
+			e.model._own_light()
 		e.set_physics_process(false)
 		var mesh := e.model.skin_mesh("skitter")
 		if not mesh or not mesh.skin or mesh.mesh.get_surface_count() != (1 if index == -1 else 2):

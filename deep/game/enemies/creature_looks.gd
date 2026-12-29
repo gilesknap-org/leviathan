@@ -97,6 +97,7 @@ static func _costume(sk: Skeleton3D, stem: String) -> void:
 			for old in sk.find_children("*", "MeshInstance3D", true, false):
 				old.free()
 			for mesh: MeshInstance3D in meshes:
+				mesh.owner = null
 				mesh.get_parent().remove_child(mesh)
 				sk.add_child(mesh)
 				mesh.skeleton = mesh.get_path_to(sk)

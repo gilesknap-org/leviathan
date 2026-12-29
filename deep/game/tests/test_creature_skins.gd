@@ -5,6 +5,9 @@ func run() -> Array[String]:
 	for id: String in ["skitter", "host"]:
 		var e: Enemy = load("res://enemies/%s.tscn" % id).instantiate()
 		add_child(e)
+		# Headless enemy setup skips materials. Exercise the same assignment as the renderer.
+		if e.model._silent:
+			e.model._own_light()
 		var model := e.model
 		var sk := model.skeleton
 		var errors: Array[String] = []
