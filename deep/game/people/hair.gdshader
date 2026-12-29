@@ -7,6 +7,8 @@ uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float rough = 1.0;
 uniform bool brows = false;
+uniform bool roots = false;
+uniform sampler2D hairline : hint_default_white, filter_linear_mipmap_anisotropic;
 
 void fragment() {
 	vec4 hair = texture(pigment, UV, 0.85);
@@ -19,6 +21,12 @@ void fragment() {
 	strand *= 1.0 - smoothstep(0.00033,0.00086,fwidth(UV.x));
 	float edge = smoothstep(0.045,0.53,UV.y + strand * 0.16);
 	ALPHA = brows ? 0.36 : hair.a * mix(1.0, edge, fine);
+	if (roots) {
+		vec3 crop = texture(hairline, UV).rgb;
+		ALPHA = mix(1.0, mix(0.32, 1.0, crop.r), fine * crop.b);
+		strand = (crop.g-0.5)*2.8;
+		bump.xy = mix(vec2(0.5),bump.xy,1.0+fine*0.27);
+	}
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	to_lamp = normalize(vec3(0.16, -0.14, -0.05) - VERTEX);
 	dielectric = 0.025;

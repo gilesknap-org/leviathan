@@ -4,7 +4,7 @@ extends Node
 # expression weights. A new face must never change the original recording.
 func run() -> Array[String]:
 	var bad: Array[String] = []
-	for who: String in ["olwen", "kit"]:
+	for who: String in ["olwen", "kit", "lamb", "dobbs", "anselm"]:
 		var source := load(SurvivorBody.model_path(who)) as PackedScene
 		var model := source.instantiate()
 		var other := source.instantiate()

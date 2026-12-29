@@ -30,10 +30,10 @@ void fragment() {
 		float loop = cos(TAU * (thread.y - 0.58*abs(fract(thread.x)-0.5)));
 		float yarn = mix(diagonal, loop, wool) * fade * cotton;
 		// Catch light along a raised hem and keep the indentation next to it.
-		cloth *= 1.0 + hem * 0.94 + yarn*0.13;
+		cloth *= 1.0 + hem * 0.94 + yarn*0.098;
 		cloth += vec3(0.045,0.04,0.033)*max(hem,0.0);
 		bump.xy += vec2(yarn,-yarn)*0.08;
-		bump.xy = mix(vec2(0.5),bump.xy,1.0+cotton*(0.27+0.45*wool));
+		bump.xy = mix(vec2(0.5),bump.xy,1.0+cotton*(0.21+0.18*wool));
 		grain = mix(grain,0.86,cotton*0.36);
 	}
 	ALBEDO = cloth;

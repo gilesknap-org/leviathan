@@ -48,7 +48,7 @@ static func give(model: Node, speaker: StringName) -> Lips:
 	l._faces = faces
 	# Gently lower only the resting lids. A startle still opens them and
 	# the recorded blink can finish all the way to shut.
-	l._resting = {"kit": 0.185, "olwen": 0.045}.get(l.who, 0.0)
+	l._resting = {"kit": 0.185, "olwen": 0.045, "lamb": 0.15, "dobbs": 0.055, "anselm": 0.04}.get(l.who, 0.0)
 	if l._resting > 0.0:
 		for face in faces:
 			if not face.name.ends_with("_head"):

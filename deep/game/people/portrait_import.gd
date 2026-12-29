@@ -35,7 +35,10 @@ func _part(who: String, piece: String, atlas: String) -> String:
 		return "wardrobe"
 	if who == "kit" and piece.ends_with("_head") and atlas == who + "_3":
 		return "brows"
-	if who in ["olwen", "kit"] and atlas == who + "_4":
+	if who in ["anselm", "dobbs"] and atlas == who + "_3":
+		if (who == "anselm" and piece.ends_with("_beard")) or piece.ends_with("_hair"):
+			return "roots"
+	if who != "vance" and atlas == who + "_4":
 		return "hair"
 	return ""
 
@@ -43,7 +46,7 @@ func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMateri
 	var paint := ShaderMaterial.new()
 	paint.resource_name = base.resource_name
 	var shader := "portrait" if part in ["hands", "head"] else part
-	if part == "brows":
+	if part in ["brows", "roots"]:
 		shader = "hair"
 	paint.shader = load("res://people/%s.gdshader" % shader)
 	if part == "brows":
@@ -53,7 +56,10 @@ func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMateri
 	paint.set_shader_parameter(&"relief", base.normal_texture)
 	paint.set_shader_parameter(&"surface", base.roughness_texture)
 	paint.set_shader_parameter(&"rough", base.roughness)
-	if who in ["olwen", "kit"]:
+	if part == "roots":
+		paint.set_shader_parameter(&"hairline", load("res://models/people/%s_hairline.png" % who))
+		paint.set_shader_parameter(&"roots", true)
+	if who != "vance":
 		if part == "wardrobe" and base.resource_name == who:
 			paint.set_shader_parameter(&"tailoring", load("res://models/people/%s_tailoring.png" % who))
 			paint.set_shader_parameter(&"tailored", true)
