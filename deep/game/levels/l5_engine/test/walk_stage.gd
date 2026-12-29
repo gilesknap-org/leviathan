@@ -733,6 +733,9 @@ func _escape() -> void:
 				since = clock
 				continue
 			since = 0.0
+		# Fallen off the boards: walk into the draught in the middle of the shaft.
+		if next >= 23 and next < 34 and player.global_position.y < 106.0:
+			next = 34
 		bot.goal = way[next]
 		await _tick()
 		var gap := player.global_position - way[next]
