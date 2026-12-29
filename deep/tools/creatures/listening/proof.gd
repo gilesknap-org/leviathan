@@ -40,7 +40,7 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod", "edge"]:
 		await _studio()
-	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair", "contrast"]:
+	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair", "contrast", "turn"]:
 		await _field()
 	if mode in ["court","garden"]:
 		await _peaceful()
@@ -122,8 +122,8 @@ func _studio() -> void:
 		for mesh: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 			if mesh.name not in [&"skirt",&"body__wear__ground"]:
 				mesh.hide()
-		cam.fov = 38
-		cam.look_at_from_position(Vector3(1.08,.73,-1.15),Vector3(.48,1.18,-.42))
+		cam.fov = 44
+		cam.look_at_from_position(Vector3(.75,.71,-1.38),Vector3(.27,.91,-.46))
 		await _snap("insert",12)
 		stage.free()
 		return
@@ -222,6 +222,8 @@ func _field() -> void:
 			["stair",Vector3(-29.6,22.8649,-.5),Vector3.BACK.rotated(Vector3.UP,-.39),.95],lake]
 	var aim := 1.22 if kind=="warden" else .87
 	for view in views:
+		if mode=="turn" and view[0]!="stair":
+			continue
 		if choice=="fifth":
 			# Both inserts share one material and follow the same hinge.
 			for item in [model]+pack:
@@ -250,6 +252,10 @@ func _field() -> void:
 					break
 				fx._fade_time = minf(fx._fade_time,.05)
 			fx._share_shadows()
+		if mode=="turn":
+			lamp.show()
+			await _turn(centre,dir)
+			continue
 		if mode=="contrast":
 			await _contrast(view[0],centre,dir,lamp)
 			continue
@@ -280,22 +286,27 @@ func _field() -> void:
 				cam.look_at_from_position(centre-_axis(view[0],dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*1.33)
 				await _snap("%s_%s_%s"%[view[0],clip,dist],10)
 			if mode in ["all","field"] and kind=="warden" and view[0]=="stair":
-				_pose("idle",0.0)
-				model.look_at(here)
-				model.rotate_y(-.88)
-				cam.look_at_from_position(centre-dir*1.91+Vector3.UP*1.08,centre+Vector3.UP*1.1)
-				await _snap("window_edge",12)
-				# Inspect the worn side as it turns past the stair, at eye height.
-				cam.look_at_from_position(centre-dir*6.+Vector3.UP*1.65,centre+Vector3.UP*1.22)
-				for angle in [-1.2,-.88,-.47,-.19]:
-					model.look_at(here)
-					model.rotate_y(angle)
-					await _snap("window_6_%s" % angle,12)
+				await _turn(centre,dir)
 			if mode in ["all","field"] and kind=="stalker":
 				for mark in [["attack_a",.44],["attack_a",.82],["attack_b",1.14]]:
 					_pose(mark[0],mark[1]/(1.467 if mark[0]=="attack_a" else 2.0))
 					await _snap("%s_cut_%s"%[view[0],mark[1]],10)
 			_pose("idle",0.0)
+
+func _turn(centre: Vector3,dir: Vector3) -> void:
+	_pose("idle",0.0)
+	var here := centre-dir*6.
+	model.look_at(here)
+	model.rotate_y(.56)
+	cam.look_at_from_position(centre-dir*1.91+Vector3.UP*1.08,centre+Vector3.UP*1.1)
+	await _snap("window_edge",12)
+	# Inspect the worn side as it turns past the stair, at eye height.
+	cam.look_at_from_position(here+Vector3.UP*1.65,centre+Vector3.UP*1.22)
+	for angle in [.19,.42,.65,.95]:
+		model.look_at(here)
+		model.rotate_y(angle)
+		await _snap("window_6_%s" % angle,12)
+
 
 # Count the model alone, excluding shadow passes, with the game's own LOD threshold.
 func _lod() -> void:

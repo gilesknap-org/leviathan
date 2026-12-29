@@ -66,9 +66,9 @@ def coat(piece, p, w, h):
         steps = (ramp(.0,.82,arc)*ramp(.986,.88,arc)-.5)*ramp(0,.23,v)
         ripple = cos(q*25+.28*grain)
         shell = ramp(.01,.77,v+.058*cloud+.017*grain)
-        tone = .26+.53*shell+.046*cloud+.027*grain+.013*grit+.04*sin(phase)
+        tone = .26+.43*shell+.046*cloud+.027*grain+.013*grit+.028*sin(phase)
         base = mix(np.array([54,73,92]),[211,196,169],tone)
-        base += (.058*lip-.19*line+.06*steps+.013*ripple)[...,None]*180
+        base += (.058*lip-.20*line+.072*steps+.013*ripple)[...,None]*180
         base = mix(base,[106,144,147],lv*.51)
         base = mix(base,[151,183,188],ramp(.85,1,edge)*.67)
         # Low relief changes the reflected colour and tightness of the
@@ -87,7 +87,7 @@ def coat(piece, p, w, h):
             rough += 29*stain
             height -= .38*mark
         chip = ramp(.945,1.,edge+.044*grain+.018*grit)
-        base = mix(base,[236,221,182],chip*.79)
+        base = mix(base,[230,213,179],chip*.7)
         height -= .56*chip
         # Use the original palette and linear radiances, including the cool
         # lining. The original UV2 pass provides the moving surge.
@@ -97,23 +97,30 @@ def coat(piece, p, w, h):
             glow = .021+.15*lv*ramp(1.15,.1,v)+.045*ramp(.8,1.,edge)
         if mat=="filed":
             cuts = np.mod((x+.36*y)/.015+grit*.029,1.)
-            ground = ramp(1.065,1.029,z)
-            base = mix(base,mix(np.array([66,50,45]),[241,222,172],ramp(.43,.54,cuts)),ground)
+            # The contact face turns under the plate. Wear reaches up the
+            # bevel where the stripes can still be seen from eye level.
+            ground = ramp(.843,.786,z+.004*grain)
+            base = mix(base,[77,65,56],ramp(.87,.838,z)*.63)
+            base = mix(base,mix(np.array([42,35,34]),[237,221,181],ramp(.41,.55,cuts)),ground)
+            rough += ground*52
             glow *= 1-ground*.87
             height += ground*(cuts-.5)*.35
-    elif mat=="shoe":
+    elif mat in ("shoe","greave"):
         ridge = (.5+.5*cos(pi*(u*6+.22*sin(v*4)+.035*grain)))**4
         grainline = noise(56*u+grain*.31,6*v)
         wear = ramp(.52,.97,v+.12*grain+.04*grit)
+        if mat=="greave":
+            wear *= .14
+            tone += .13
         score = ramp(.75,1.61,grainline+.21*grit)
-        base = mix(np.array([54,69,81]),[207,193,162],tone+.24*ridge+.04*grainline)
+        base = mix(np.array([54,69,81]),[207,193,162],tone+.29*ridge+.075*grainline)
         base = mix(base,[67,54,49],wear*.83)
         base = mix(base,[233,210,159],score*wear)
         rough += wear*54
         height = 1.65*ridge+.16*grainline-.59*score*wear+.08*grit
     else:
         if mat=="tendon":
-            tone *= .41
+            tone *= .80
         if mat=="bead":
             tone += .08+.09*grain
             glow = .019+.006*grain

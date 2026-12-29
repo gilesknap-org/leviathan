@@ -44,7 +44,7 @@ label(25,18,"LATER      /      RIB STAIR      /      6 m     ·     PLAYER LAMP 
 for i,(folder,title) in enumerate([("w_final","PEARL"),("w_window","WINDOW")]):
     x=24+i*1020
     label(x,84,title)
-    for j,angle in enumerate(["-1.2","-0.88","-0.47","-0.19"]):
+    for j,angle in enumerate(["0.19","0.42","0.65","0.95"]):
         with Image.open(root/folder/("window_6_"+angle+".jpg")) as source:
             page.paste(source.crop((1416,742,2424,1418)),(x,140+j*686))
 page.save(root/"six_window.jpg",quality=96,subsampling=0)

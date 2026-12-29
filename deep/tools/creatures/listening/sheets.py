@@ -55,13 +55,16 @@ for version,name,title in [("t_final","stalker","STALKER     /     DUST"),
     for x,part in [(44,"w_orig" if w else "t_orig"),(1704,version)]:
         picture(part,"studio_2.5_40",x,162,1612,1074,2160)
         for i,yaw in enumerate([0,40,90,180]):
-            picture(part,"studio_2.5_"+str(yaw),x+i*405,1324,397,410,2160)
-        picture(part,rooms[0]+"_1.0_lit",x,1824,456,496,1280,2000,1140)
+            if not w and yaw in [40,90]:
+                picture(part,"studio_2.5_"+str(yaw),x+i*405,1377,397,304,2160,2010)
+            else:
+                picture(part,"studio_2.5_"+str(yaw),x+i*405,1324,397,410,2160)
+        picture(part,rooms[0]+"_1.0_lit",x,1824,456,496,1280,2000 if w else 2690,1140 if w else 1520)
         picture(part,rooms[0]+"_"+held+"_2.5",x+464,1824,680,496,1760 if w else 1180,1920,990 if w else 730)
         picture(part,rooms[1]+"_"+held+"_2.5",x+1152,1824,456,496,1640 if w else 1160,1920,1020 if w else 765)
         for i,room in enumerate(rooms):
             for j,light in enumerate(["unlit","lit"]):
-                picture(part,room+"_2.5_"+light,x+i*540,2420+j*448,532,440,2120 if w else 1520)
+                picture(part,room+"_2.5_"+light,x+i*540,2420+j*448,532,440,2120 if w else 1710,2090 if (not w and room=="lake") else 1920)
         shots = ["terrace_2.5_lit","terrace_bow_2.5","window_edge"] if w else ["nave_cut_"+t for t in ("0.44","0.82","1.14")]
         for j,shot in enumerate(shots):
             picture(part,shot,x+j*540,3408,532,366,2150)

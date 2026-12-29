@@ -29,8 +29,8 @@ def scute(base,d,n,length,width,bone,curl,seed,s=1,group=fan,cut=False):
         w -= nick*np.maximum(0,v*(-1 if seed%2 else 1))**5
         xyz = base+forward*(up+bite)[...,None]+face*outward[...,None]+cross*(v*w+sweep)[...,None]+N*(crown+depth)[...,None]
         if cut:
-            floor = 1.016+.016*(xyz[...,0]-.52)
-            xyz[...,2] = np.maximum(xyz[...,2],floor+.036*(xyz[...,2]-1.016))
+            floor = .756+.009*(xyz[...,0]-.32)
+            xyz[...,2] = np.maximum(xyz[...,2],floor+.051*(xyz[...,2]-.756))
         return xyz*guide
     u,v = np.meshgrid(np.linspace(0,1,23),np.linspace(-1,1,15),indexing="ij")
     q = point(u,v)
@@ -57,7 +57,7 @@ def sculpt():
             ((.23,.58,1.40),(1,-.10,.18),(.36,1,0),.73,.245,"sh_low"+side,-1.04),
             ((.22,.58,1.31),(.92,-.06,-.46),(.34,1,0),.695,.241,"sh_low"+side,-1.01),
             ((.15,.59,1.24),(.42,-.02,-.90),(.20,1,.1),.665,.218,"sh_low"+side,-.81)]):
-            if s==1 and i==7:
+            if s==1 and i==8:
                 scute(base,d,n,l,w,bone,curl,i+3,s,"skirt")
                 scute(base,d,n,l,w,bone,curl,i+3,s,"body__wear__ground",True)
             else:
@@ -86,7 +86,7 @@ def sculpt():
             ([(.546,-.286,.925),(.552,-.337,.848),(.535,-.447,.731),(.464,-.66,.538),(.417,-.753,.459)],
                 [.012,.033,.034,.021,.009],"tendon","shin"+side,X),
             ([(.56,.20,.887),(.526,.327,.768),(.523,.44,.637),(.52,.54,.397)],
-                [(.024,.016),(.076,.033),(.063,.041),(.035,.017)],"shoe","foreleg"+side,X),
+                [(.024,.016),(.076,.033),(.063,.041),(.035,.017)],"greave","foreleg"+side,X),
             ([(.31,.417,1.489),(.543,.382,1.345),(.641,.235,1.09),(.638,.156,.939)],
                 [.032,.061,.037,.008],"tendon","upleg"+side,X),
             ([(.275,-.6,1.433),(.468,-.549,1.312),(.579,-.35,1.047),(.55,-.25,.903)],
