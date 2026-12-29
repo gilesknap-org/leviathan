@@ -1,9 +1,10 @@
 extends "res://levels/heights/test/pair_day.gd"
-# Flares for two, in the test arena: each player is told of them once, also after loading and coming back; and while one burns, skitters
+# Flares for two, in the test arena: each player is told of them once, also after loading, playing the chapter again and coming back; and while one burns, skitters
 # attack neither of the two who stand close to it, whoever threw it. How near they come is printed, as the host has it and as the guest sees it.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_flares.gd delay=40 loss=2 most=400 rooms=all
 
 const COUNT := 5
+const FIRST := "Press {flare} to throw a flare. Stay close while it burns and the little ones won’t attack."
 var port := 0
 
 func play(args: PackedStringArray) -> void:
@@ -50,6 +51,18 @@ func play(args: PackedStringArray) -> void:
 	await _settle_in()
 	await _told(false, "after loading")
 	await _meet("loaded")
+	# The chapter from its beginning. The partner was new then, and nothing was kept of them
+	was = _level.get_instance_id()
+	if host:
+		_good(not Game.level_starts["l2_workings"].other, "the chapter began without anything of the partner's")
+		Game.replay_level(&"l2_workings")
+	_good(await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level.get_instance_id() != was and _both(), 90.0), "both play the chapter again")
+	await _settle_in()
+	_good(Game.loadout.knows(&"threw_flare"), "whoever plays it again still knows what a flare is")
+	# There has to be one to be told of
+	Game.loadout.give(&"flares", 2, Loadout.MAX_FLARES)
+	await _told(false, "playing it again")
+	await _meet("again")
 	if host:
 		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
 		_good(await _until(_both, 90.0), "and is back")
@@ -83,7 +96,7 @@ func _told(wanted: bool, when: String) -> void:
 	while Time.get_ticks_msec() < end:
 		await get_tree().process_frame
 		if hints._left > 0.0:
-			if hints._source == HowTo.text("flare_first"):
+			if hints._source == FIRST:
 				seen += 1
 				# And not once more
 				end = mini(end, Time.get_ticks_msec() + 6000)

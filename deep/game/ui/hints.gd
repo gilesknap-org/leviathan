@@ -61,8 +61,8 @@ func _process(delta: float) -> void:
 	if Story.in_cutscene:
 		modulate.a = 0.0
 		return
-	var healing := &"heal" in _about
-	var away := not player.alive or not player.controlled or Game.in_combat() and not healing
+	var healing := _left > 0.0 and &"heal" in _about
+	var away := not player.alive or not player.controlled or not healing and _elsewhere()
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 and not away else 0.0, delta * 4.0)
 	if _left > 0.0:
 		if not away:
@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 	if _needs_healing():
 		_heal()
 		return
-	if away or Game.in_combat():
+	if away:
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
 	if _gap > 0.0 or not (player.get_parent() as Level).hud.may_teach(self):
@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 	var flares := Game.loadout.flares > 0
 	if _pack and flares and _knows(&"hint_flare") and not _knows(&"threw_flare"):
 		_pack = false
-		_say(&"hint_flare_again", HowTo.text("flare_first"), [&"flare"])
+		_say(&"hint_flare_again", HowTo.text("flare"), [&"flare"])
 	elif _walked > WALKED and not _knows(&"hint_sprint"):
 		_say(&"hint_sprint", HowTo.text("sprint"), [&"sprint", &"dash"])
 	elif _walked > WALKED * 3.0 and not _knows(&"hint_sense"):
@@ -106,9 +106,13 @@ func _process(delta: float) -> void:
 	elif flares and not _knows(&"hint_flare"):
 		# Also to whoever has thrown one: by mistake they learn only what it looks like
 		_pack = false
-		_say(&"hint_flare", HowTo.text("flare_first"), [&"flare"])
+		_say(&"hint_flare", HowTo.text("flare"), [&"flare"])
 	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
 		_say(&"hint_wheel", HowTo.text("wheel"), [&"weapon_wheel"])
+
+## There is a fight, or it is only just over, or somebody is talking.
+func _elsewhere() -> bool:
+	return Game.calm_for() < Story.AFTER_COMBAT or Chat.busy() or Story.speaking()
 
 func _needs_healing() -> bool:
 	return player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal")
@@ -116,8 +120,9 @@ func _needs_healing() -> bool:
 func _heal() -> void:
 	_say(&"hint_heal", HowTo.text("heal"), [&"heal"])
 
+## Looks a few times a second.
 func _mind_the_pack() -> void:
-	if _pack or not Game.in_combat() or Game.loadout.flares <= 0 or _knows(&"threw_flare") or _knows(&"hint_flare_again"):
+	if _pack or Engine.get_process_frames() % 15 != 0 or not Game.in_combat() or Game.loadout.flares <= 0 or _knows(&"threw_flare") or _knows(&"hint_flare_again"):
 		return
 	_pack = get_tree().get_nodes_in_group(&"enemy").filter(func(e: Node) -> bool: return e is Skitter and e.alive and e.is_hunting()).size() >= PACK
 

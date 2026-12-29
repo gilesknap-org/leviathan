@@ -309,6 +309,8 @@ func replay_level(id: StringName) -> void:
 	level_states.erase("coop")
 	if start.get("other"):
 		level_states["coop"] = start.other.duplicate(true)
+	elif known[1]:
+		level_states["coop"] = loadout.for_another().to_dict()
 	_still_know(known)
 	_put_rooms_back(start)
 	openings.erase(String(id))

@@ -45,18 +45,23 @@ func says() -> String:
 ## Let whatever is up go, and see what comes next.
 func then() -> String:
 	hints()._left = 0.0
+	hints()._gap = 100.0
+	await frames(2)
+	# As if the last fight were long over
+	Game._calm_for = 100.0
 	hints()._gap = 0.0
 	await frames(3)
 	return says()
 
 func run() -> Array[String]:
-	var first := HowTo.text("flare_first")
+	var first := "Press {flare} to throw a flare. Stay close while it burns and the little ones won’t attack."
 	await _shown()
 	await _keys()
 	await _told(first)
 	await _packs(first)
+	await _elsewhere(first)
 	_kept()
-	_words(first)
+	await _words(first)
 	return bad
 
 func _shown() -> void:
@@ -125,6 +130,19 @@ func _shown() -> void:
 	Settings.put(&"hud_size", size_)
 	await close_arena()
 
+	# Nobody sees the corners of somebody dead
+	await open_arena({injectors = 1, flares = 1})
+	v = arena.hud.vitals
+	var drawn := [0]
+	v.draw.connect(func() -> void: drawn[0] += 1)
+	arena.player.health = 0.0
+	arena.player.alive = false
+	await frames(20)
+	drawn[0] = 0
+	await frames(20)
+	check(drawn[0] == 0, "the corners of a dead player are drawn %d times" % drawn[0])
+	await close_arena()
+
 func _keys() -> void:
 	await open_arena({injectors = 1, flares = 1})
 	var v: Vitals = arena.hud.vitals
@@ -177,7 +195,7 @@ func _pack(count: int, known: Array, during := Callable()) -> void:
 		all.append(arena.spawn(&"skitter", Vector3(i * 2 - 3, 0.1, -10), false))
 	for s in all:
 		s.alert(arena.player.global_position)
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.8).timeout
 	check(says() == "", "flares are explained in the middle of a fight")
 	if during:
 		during.call()
@@ -206,6 +224,56 @@ func _packs(first: String) -> void:
 	check(await then() == "", "it is said twice in a row")
 	await close_arena()
 
+## It waits for the end of a conversation, of a voice and of the moments after a fight, and leaves the screen to them when it is up.
+func _elsewhere(first: String) -> void:
+	await open_arena({flares = 2})
+	hints()._gap = 0.0
+	var partner := Survivor.new()
+	partner.solid = false
+	partner.position = arena.player.position + Vector3(1, 0, 0)
+	arena.add_child(partner)
+	var talk := Chat.start(partner, arena.player, [{who = "olwen", text = "Come on in. Here is a nice hot cup of tea, before you get to work."}])
+	check(await then() == "", "it is said in the middle of a conversation")
+	# Not in between
+	hints()._gap = 100.0
+	talk.stop()
+	await frames(2)
+	Story.hush()
+	Story.say_line({who = "olwen", text = "Come on in. Here is a nice hot cup of tea, before you get to work."})
+	check(await then() == "", "it is said while somebody speaks")
+	Story.hush()
+	check(await then() == first, "it is not said once all is quiet: '%s'" % says())
+	await get_tree().create_timer(0.5).timeout
+	check(hints().modulate.a > 0.9, "it cannot be seen")
+	Story.say_line({who = "olwen", text = "Come on in. Here is a nice hot cup of tea, before you get to work."})
+	await get_tree().create_timer(0.5).timeout
+	var left := hints()._left
+	check(hints().modulate.a < 0.05, "it stays up while somebody speaks")
+	await frames(10)
+	check(says() == first and is_equal_approx(hints()._left, left), "a voice uses it up")
+	Story.hush()
+	await get_tree().create_timer(0.5).timeout
+	check(hints().modulate.a > 0.9, "it does not come back after the voice")
+	# After a fight
+	var foe := Node.new()
+	add_child(foe)
+	Game.enter_combat(foe)
+	await get_tree().create_timer(0.5).timeout
+	Game.leave_combat(foe)
+	foe.free()
+	await get_tree().create_timer(0.7).timeout
+	check(hints().modulate.a < 0.05, "it is back as soon as a fight is over")
+	Game._calm_for = Story.AFTER_COMBAT
+	await get_tree().create_timer(0.5).timeout
+	check(hints().modulate.a > 0.9, "it does not come back after a fight")
+	await close_arena()
+	await _pack(3, ["hint_flare"])
+	await frames(2)
+	hints()._gap = 0.0
+	await get_tree().create_timer(0.7).timeout
+	check(says() == "", "it is said as soon as a pack is dead")
+	await close_arena()
+
 ## Dying or playing a chapter again does not make anybody forget, and a new partner has not heard what the first player has.
 func _kept() -> void:
 	Game.loadout = Loadout.from_dict({flares = 1, known = ["hint_flare", "nonsense"]})
@@ -221,7 +289,24 @@ func _kept() -> void:
 	Game.loadout = Loadout.new()
 
 func _words(first: String) -> void:
-	var line := HowTo.text("flare")
-	check(line in HowTo.lines("fighting") and line.begins_with(first), "the journal does not say what the hint said")
-	check(Loadout.MAX_FLARES == 6 and "six" in line, "the journal says how many can be carried, and it is another number")
-	check(WeaponData.load_id(&"flare").vent_time == 20.0 and "20 seconds" in line, "the journal says how long one burns, and it is another time")
+	var said := " ".join(HowTo.lines("fighting"))
+	check(first in said, "the journal does not say what the hint said")
+	check(Loadout.MAX_FLARES == 6 and "six" in said, "the journal says how many can be carried, and it is another number")
+	var flare := WeaponData.load_id(&"flare")
+	check(flare.vent_time == 20.0 and "20 seconds" in said, "the journal says how long one burns, and it is another time")
+	# All of it can be read, whatever the device
+	await open_arena()
+	var book := arena.hud.open_screen("res://ui/notebook.gd", {page = Notebook.JOURNAL}) as Notebook
+	for pad: bool in [false, true]:
+		Controls.pad_active = pad
+		Settings.device_changed.emit()
+		for part in HowTo.parts():
+			(book._leaf as JournalScreen)._explain(part)
+			await frames(3)
+			for row: Control in (book._leaf as JournalScreen)._rows.get_children():
+				check(row.get_global_rect().end.x < book.size.x - 100.0, "in the journal this runs off the page (%d of %d): %s" % [row.get_global_rect().end.x, book.size.x, row._source])
+	Controls.pad_active = false
+	Settings.device_changed.emit()
+	book.close()
+	await frames(3)
+	await close_arena()

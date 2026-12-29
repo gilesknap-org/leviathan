@@ -82,9 +82,11 @@ func _process(delta: float) -> void:
 
 ## Everything that _draw goes by, but for settings and the window.
 func _looks() -> Array:
+	if not player.alive:
+		return [false]
 	var arsenal := player.arsenal
 	var load_ := Game.loadout
-	return [player.alive, clampf(_health_seen, 0.0, 1.0), clampf(_ammo_seen, 0.0, 1.0), _with(), _shown_health, _lost, _pulse, _lit.injectors, _lit.flares,
+	return [clampf(_health_seen, 0.0, 1.0), clampf(_ammo_seen, 0.0, 1.0), _with(), _shown_health, _lost, _pulse, _lit.injectors, _lit.flares,
 		load_.injectors, load_.flares, load_.amber, load_.known.size(), arsenal.data, arsenal.loaded() if arsenal.data else 0,
 		arsenal.reserve() if arsenal.data else 0, arsenal.venting > 0.0, Time.get_ticks_msec() if _shown_health < 30.0 else 0]
 
