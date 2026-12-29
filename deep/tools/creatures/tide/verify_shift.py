@@ -54,7 +54,8 @@ for row in looks:
     fitted.append(mesh)
 textures=list(m.glob("host_host_*.jpg"))+list(m.glob("host_*_living.png"))
 textures.append(m/"miner_twill.png")
-assert len(textures)==10
+textures.append(m/"miner_crust.png")
+assert len(textures)==11
 print("SOURCE AND IMPORTED BYTES")
 print("base",cost([source]))
 print("shared textures",cost(textures))

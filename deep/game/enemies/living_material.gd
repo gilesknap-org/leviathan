@@ -20,6 +20,8 @@ static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	var miner := paint.resource_name in ["host_body", "host_parasite"]
 	mat.shader = _miner_shader() if miner else SKIN
+	if miner:
+		mat.set_shader_parameter(&"mineral_tile", load("res://models/creatures/miner_crust.png"))
 	mat.resource_name = paint.resource_name
 	var mask := "%s%s_living.png" % [EnemyModel.DIR, paint.resource_name]
 	if ResourceLoader.exists(mask):

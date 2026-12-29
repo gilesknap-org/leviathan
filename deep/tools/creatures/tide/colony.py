@@ -8,7 +8,7 @@ from transfer import read
 
 
 @lru_cache(maxsize=1)
-def amber_guard():
+def emission_sums():
     # Test the whole bounding rectangle of each UV triangle, with an extra
     # block either side for the mip filter. Lock all copies across UV seams.
     doc,buf=read(cache/"blank.glb")
@@ -18,7 +18,11 @@ def amber_guard():
     red=np.asarray(Image.open(BytesIO(buf[start:start+view["byteLength"]])).getchannel(0))
     blocks=red.reshape(512,8,512,8).max(axis=(1,3))
     sums=np.pad((blocks>7).astype(int),((1,0),(1,0))).cumsum(0).cumsum(1)
-    part=np.load(cache/"back.npz")
+    return sums
+
+
+def lit_vertices(part):
+    sums=emission_sums()
     faces=part["t"]
     q=np.floor(512*part["uv"][faces]).astype(int)
     x,y=np.maximum(0,q.min(1)-1).T
@@ -26,8 +30,14 @@ def amber_guard():
     touched=(sums[v,u]-sums[y,u]-sums[v,x]+sums[y,x])>0
     _,idx=np.unique(part["v"],axis=0,return_inverse=True)
     idx=idx.ravel()
-    guard=np.isin(idx,idx[faces[touched]].ravel())
-    assert 250<guard.sum()<len(idx)*.7
+    return np.isin(idx,idx[faces[touched]].ravel())
+
+
+@lru_cache(maxsize=1)
+def amber_guard():
+    part=np.load(cache/"back.npz")
+    guard=lit_vertices(part)
+    assert 250<guard.sum()<len(guard)*.7
     return guard
 
 

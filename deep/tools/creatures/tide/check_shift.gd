@@ -3,6 +3,20 @@ extends SceneTree
 func _init() -> void:
 	_run.call_deferred()
 
+func hit_trace(m: Variant) -> Array:
+	var trace:=[]
+	for clip in ["idle","walk","run","attack_a","attack_b","death_a","death_b"]:
+		m.player.play(clip,0)
+		for frame in 8:
+			m.player.seek(m.length(clip)*frame/8.,true)
+			for f in m._followers:
+				m._place(f)
+			for box in m.hitboxes:
+				var shape: Shape3D=box.get_child(0).shape
+				var size: Vector3=shape.size if shape is BoxShape3D else Vector3(shape.radius,shape.height if shape is CapsuleShape3D else 0.,0.)
+				trace.append([clip,frame,box.part,box.multiplier,size,box.global_transform,box.collision_layer])
+	return trace
+
 func _run() -> void:
 	await process_frame
 	var looks: Script = load("res://enemies/creature_looks.gd")
@@ -12,6 +26,7 @@ func _run() -> void:
 	var textures := {}
 	var total := 0
 	var errors := 0
+	var plain_hits:=[]
 	for id in OS.get_cmdline_user_args():
 		var actor: Node3D = looks.actor("host",id)
 		root.add_child(actor)
@@ -56,6 +71,13 @@ func _run() -> void:
 		root.add_child(host)
 		host.set_physics_process(false)
 		var model: Variant = host.model
+		var hits:=hit_trace(model)
+		if id=="plain":
+			plain_hits=hits
+			print("REFERENCE hit records ",hits.size())
+		elif not plain_hits.is_empty() and hits!=plain_hits:
+			print("MISMATCHED hit records ",id)
+			errors+=1
 		for choice: String in ["8","plain",id]:
 			model.receive_look(choice)
 			var dressed: MeshInstance3D = model.skin_mesh("body")
@@ -67,6 +89,12 @@ func _run() -> void:
 				errors+=1
 		# Detached pieces must be recognised by the wound reset even when
 		# the close lamp variant has its own compiled shader.
+		# Headless actors skip materials. Build the real shader surfaces
+		# explicitly after the final switch so these checks also run in CI.
+		if model._silent:
+			model._own_light()
+		if model.wounds.surfaces.size()!=2:
+			errors+=1
 		for paint: ShaderMaterial in model.wounds.surfaces:
 			if not living.owns_shader(paint.shader):
 				errors+=1

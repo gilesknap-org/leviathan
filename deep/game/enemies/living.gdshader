@@ -30,6 +30,7 @@ void vertex() {
 
 #ifdef MINER_LAMP
 #include "res://people/lamp.gdshaderinc"
+uniform sampler2D mineral_tile : repeat_enable, filter_linear_mipmap_anisotropic;
 #endif
 
 void fragment() {
@@ -133,6 +134,60 @@ void fragment() {
 		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
 	}
 
+#ifdef MINER_LAMP
+	// Only the two exposed trades have secondary UVs. Their components
+	// carry the dose and a downward grain independent of the atlas seams.
+	if (max(UV2.x, UV2.y) > 0.001 && dot(EMISSION, vec3(1.0)) < 0.01) {
+		vec3 sample_ore = texture(mineral_tile, UV * 5.0).rgb;
+		bool sea = UV2.y < 0.0;
+		float deposit = max(UV2.x, UV2.y);
+		float flakes = sample_ore.b;
+		float fold = 1.0 - smoothstep(0.39, 0.91, packed.r);
+		float coat;
+		if (sea) {
+			// One stretched sample follows the cloth down from the buckle.
+			// A second, much finer scale breaks the tide line into grains.
+			vec2 trail = vec2(-UV2.y * 13.5 + 0.063 * flakes, dot(UV, vec2(2.6, 3.24)));
+			float runnel = texture(mineral_tile, trail).b;
+			vec3 grain = texture(mineral_tile, UV * 26.0).rgb;
+			float grit = grain.b - 0.61;
+			float brine = deposit + 0.49 * (flakes - 0.63) + 0.17 * (runnel - 0.63);
+			brine += fold * 0.09 + grit * 0.38;
+			float damp = smoothstep(0.1, 0.51, deposit);
+			float rim = 1.0 - smoothstep(0.02, 0.2, abs(brine - 0.4));
+			float iron = smoothstep(0.36, 0.70, 1.0 - runnel) * 0.41 * damp;
+			float crystal = smoothstep(0.88, 0.99, grain.b) * smoothstep(0.65, 0.87, flakes);
+			coat = smoothstep(0.30, 0.93, brine) * (0.77 + 0.22 * grain.b);
+			coat *= smoothstep(0.03, 0.4, deposit);
+			vec3 salt = mix(vec3(0.225, 0.202, 0.143), vec3(0.12, 0.062, 0.021), iron);
+			vec3 canvas = ALBEDO * (1.0 - 0.27 * damp - 0.34 * rim);
+			ALBEDO = mix(canvas, salt * (0.58 + 0.46 * flakes + 0.48 * grit), coat);
+			NORMAL_MAP.xy += ((sample_ore.rg - 0.5) * 0.27 + (grain.rg - 0.5) * 0.69) * coat;
+			ROUGHNESS = mix(mix(ROUGHNESS, 0.45, damp), 0.78 - 0.65 * crystal, coat);
+			METALLIC *= 1.0 - coat;
+			CLEARCOAT = mix(max(CLEARCOAT, 0.17 * rim * damp), 0.49 * crystal, coat);
+			CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, 0.12, crystal);
+		} else {
+			// The crushed cuticle holds a bright edge, the miner's suit
+			// retains its own dye and weave under a layer of grey dust.
+			float lip = smoothstep(0.63, 0.94, deposit);
+			float hard = workwear ? 0.0 : lip;
+			float dust = smoothstep(0.03, 0.75, deposit) * (0.29 + 0.22 * flakes + 0.37 * fold);
+			float metal = smoothstep(0.34, 0.76, flakes + 0.41 * deposit);
+			coat = mix(dust, metal, hard);
+			float dye = dot(ALBEDO, vec3(0.3, 0.53, 0.17));
+			vec3 powder = vec3(0.127, 0.135, 0.14) * (0.52 + 0.51 * flakes) + dye * 0.55;
+			vec3 ore = vec3(0.39, 0.38, 0.35) * (0.21 + 1.11 * flakes);
+			ALBEDO = mix(ALBEDO, mix(powder, ore, hard), coat);
+			NORMAL_MAP.xy += (sample_ore.rg - 0.5) * 0.29 * hard;
+			ROUGHNESS = mix(ROUGHNESS, mix(0.83, 0.49 - 0.24 * flakes, hard), coat);
+			METALLIC = mix(METALLIC, 0.46 * hard, coat);
+			CLEARCOAT = mix(CLEARCOAT, 0.28 * hard, coat);
+		}
+		BACKLIGHT *= 1.0 - coat;
+		lamp_mask = max(lamp_mask, coat);
+	}
+#endif
 	if (count > 0 && close > 0.0) {
 		// Sharper torn rim and a shallow wet edge. Distort in UV space so the ragged
 		// edge follows the skin independently of the animation and world transform.
