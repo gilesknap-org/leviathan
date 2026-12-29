@@ -311,7 +311,10 @@ def joint(leg=False):
     p = Press('h_leg' if leg else 'h_arm',2 if leg else 4)
     rings, r, step = (5,.191,.089) if leg else (6,.153,.071)
     p.ball(brass,(0,0,0),(r*1.07,r*1.07,r*1.07),20,10)
-    p.lathe(steel,[(-.682,.105),(-.08,.105)],n=18)
+    # The arm pin seats inside the palm past the hollow cuff. At the elbow
+    # its outer edge stays within the brass ball through the full bend.
+    end = -.682 if leg else -.777
+    p.lathe(steel,[(end,.105),(-.08,.105)],n=18)
     p.lathe(iron,[(-.59,r*.91),(-.564,r*.89),(-.551,r*.659),(-.118,r*.659),(-.11,r)],n=20)
     profile = []
     for i in range(rings):
