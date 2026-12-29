@@ -275,7 +275,7 @@ func _bench() -> void:
 
 # The light in three fights from the first chapter. Keep the camera and its actual
 # lamp fixed, rotate the subject through four angles. Seek a clear floor and sight line
-# within each fight, without asking the level to change anything.
+# within each fight, opening the workshop entrance in this test instance.
 func _station() -> void:
 	var level: Level = load("res://levels/l1_station/l1_station.tscn").instantiate()
 	level.intro_cutscene = &""
@@ -292,6 +292,12 @@ func _station() -> void:
 	for fight: String in ["CommonFight", "ShopFight", "PumpFight"]:
 		if kind == "shop" and fight != "ShopFight":
 			continue
+		if fight == "ShopFight":
+			# Look down the actual entrance aisle with the split door open.
+			# The closed leaves can meet exactly on the centre ray.
+			var door := level.get_node("Play/DoorShop") as Door
+			door.load_state(true)
+			await get_tree().physics_frame
 		var zone := level.get_node("Play/" + fight) as EncounterZone
 		var best := -1.0
 		var place := Vector3.ZERO
