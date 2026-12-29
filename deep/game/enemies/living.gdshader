@@ -18,6 +18,9 @@ uniform float detail = 1.0;
 uniform float pulse_amount = 0.12;
 uniform int count = 0;
 uniform vec4 centres[12];
+uniform sampler2D wounds : filter_linear_mipmap, repeat_disable;
+uniform vec4 across[12];
+uniform vec4 down_axis[12];
 uniform float born[12];
 uniform float clock;
 varying vec3 posed;
@@ -92,40 +95,68 @@ void fragment() {
 		CLEARCOAT = 0.64 * wetness;
 		CLEARCOAT_ROUGHNESS = 0.085 + 0.19 * packed.g;
 		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
-	}
-
-	if (count > 0 && close > 0.0) {
-		// Sharper torn rim and a shallow wet edge. Distort in UV space so the ragged
-		// edge follows the skin independently of the animation and world transform.
-		float grain = dot(bump.xy - 0.5, vec2(0.54, 0.38)) + (packed.g - 0.5) * 0.22;
-		float damage = 0.0;
-		float heat = 0.0;
-		float wet = 0.0;
-		for (int i = 0; i < count; i++) {
-			vec4 mark = centres[i];
-			vec3 p = (posed - mark.xyz) / abs(mark.w);
-			float d = dot(p, p) + grain;
-			float amount = 1.0 - smoothstep(0.18, 1.0, d);
-			if (mark.w < 0.0) {
-				heat = max(heat, amount);
-			} else {
-				damage = max(damage, amount);
-				wet = max(wet, amount * clamp(1.0 - (clock - born[i]), 0.0, 1.0));
+		if (count > 0) {
+			// The basis is in posed mesh space. Reject distant marks before
+			// fetching either projection axis or the shared linear atlas.
+			vec3 dx = dFdx(posed);
+			vec3 dy = dFdy(posed);
+			float cut = 0.0;
+			float lip = 0.0;
+			float wet = 0.0;
+			float thread = 0.0;
+			float soot = 0.0;
+			float charred = 0.0;
+			float singe = 0.0;
+			float embers = 0.0;
+			for (int i = 0; i < count; i++) {
+				vec3 offset = posed - centres[i].xyz;
+				float d2 = dot(offset, offset);
+				if (d2 > centres[i].w) { continue; }
+				vec4 u = across[i];
+				vec4 v = down_axis[i];
+				float row = v.w;
+				vec2 p = vec2(dot(offset, u.xyz), dot(offset, v.xyz));
+				if (row == 0.0) { p.y -= 0.18; }
+				if (max(abs(p.x), abs(p.y)) > 0.49) { continue; }
+				if (row == 1.0 && shell + bone > 0.53) { row = 4.0; }
+				vec2 scale = vec2(0.25, 0.2);
+				vec2 xy = (p + 0.5 + vec2(u.w, row)) * scale;
+				vec2 gx = vec2(dot(dx, u.xyz), dot(dx, v.xyz)) * scale;
+				vec2 gy = vec2(dot(dy, u.xyz), dot(dy, v.xyz)) * scale;
+				vec3 ink = textureGrad(wounds, xy, gx, gy).rgb;
+				ink *= (1.0 - smoothstep(0.77, 1.0, d2 / centres[i].w)) * close;
+				float age = max(0.0, clock - born[i]);
+				if (row == 3.0) {
+					charred = max(charred, ink.r);
+					singe = max(singe, ink.g);
+					embers = max(embers, ink.b * (1.0 - smoothstep(0.0, 0.14, age)));
+				} else {
+					cut = max(cut, ink.r);
+					lip = max(lip, ink.g);
+					float fluid = row == 2.0 ? 0.0 : ink.b;
+					thread = max(thread, fluid);
+					wet = max(wet, max(fluid, ink.r * 0.62) * max(0.0, 1.0 - age));
+					if (row == 2.0) { soot = max(soot, ink.b); }
+				}
 			}
+			vec3 blood = ichor ? vec3(0.092, 0.116, 0.092) : vec3(0.116, 0.006, 0.003);
+			vec3 fibre = mix(vec3(0.40, 0.31, 0.17), vec3(0.41, 0.30, 0.16) + base * 0.20, cloth);
+			vec3 torn = mix(fibre, blood * 1.34, skin);
+			ALBEDO = mix(ALBEDO, vec3(0.010, 0.007, 0.005), soot);
+			ALBEDO = mix(ALBEDO, blood * (0.5 + wet * 0.4), thread);
+			ALBEDO = mix(ALBEDO, torn, lip * 0.96);
+			ALBEDO = mix(ALBEDO, vec3(0.003, 0.0012, 0.0008) + blood * wet * 0.045, cut);
+			ALBEDO = mix(ALBEDO, vec3(0.094, 0.030, 0.009), singe);
+			ALBEDO = mix(ALBEDO, vec3(0.005, 0.004, 0.003), charred);
+			float wear = max(max(lip, cut), max(thread, soot));
+			float scorch = max(singe, charred);
+			float broken = max(wear, scorch);
+			ROUGHNESS = mix(mix(ROUGHNESS, 0.82 - wet * 0.67, wear), 0.98, scorch);
+			METALLIC *= 1.0 - broken;
+			SPECULAR = mix(SPECULAR, 0.07, max(scorch, lip));
+			CLEARCOAT = mix(CLEARCOAT, 0.68 * wet * (1.0 - scorch), broken);
+			BACKLIGHT *= 1.0 - broken;
+			EMISSION += vec3(1.42, 0.16, 0.007) * embers;
 		}
-		damage *= close;
-		heat *= close;
-		vec3 blood = ichor ? vec3(0.03, 0.135, 0.15) : vec3(0.087, 0.005, 0.003);
-		float torn = smoothstep(0.34, 0.53, damage);
-		float rim = torn * (1.0 - smoothstep(0.56, 0.73, damage));
-		float pit = smoothstep(0.76, 1.0, damage - grain * 0.55);
-		vec3 cut = blood * (0.56 + wet * 0.52 + rim * 0.96) * (1.0 - 0.57 * pit);
-		ALBEDO = mix(ALBEDO, cut, damage * 0.6 + 0.32 * torn);
-		ALBEDO = mix(ALBEDO, vec3(0.014, 0.009, 0.006) + base * 0.09, heat);
-		ROUGHNESS = mix(ROUGHNESS, 0.69 - wet * 0.55, damage);
-		ROUGHNESS = mix(ROUGHNESS, 0.92, heat);
-		METALLIC *= 1.0 - max(torn, heat);
-		CLEARCOAT = mix(CLEARCOAT, 0.54 * wet, max(damage, heat));
-		BACKLIGHT *= 1.0 - heat;
 	}
 }

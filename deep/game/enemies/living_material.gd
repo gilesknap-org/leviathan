@@ -6,6 +6,7 @@ const SKIN := preload("res://enemies/living.gdshader")
 static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SKIN
+	mat.set_shader_parameter(&"wounds", load("res://enemies/wound_atlas.png"))
 	mat.resource_name = paint.resource_name
 	var mask := "%s%s_living.png" % [EnemyModel.DIR, paint.resource_name]
 	if ResourceLoader.exists(mask):

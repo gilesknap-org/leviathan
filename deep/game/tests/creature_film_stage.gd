@@ -89,7 +89,17 @@ func _take() -> void:
 		_floor(Vector3(4, 0.16, 0.4), Vector3(20, i * 0.16 - 0.08, -i * 0.4))
 	await get_tree().physics_frame
 	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " ", RenderingServer.get_video_adapter_name())
-	if kind == "marks":
+	if kind in ["detail", "impacts"]:
+		await _details("studio", Vector3.ZERO, 0.0)
+		# Replace the studio entirely before loading the workshop and its lighting.
+		var old := stage
+		stage = Node3D.new()
+		get_tree().root.add_child(stage)
+		camera.reparent(stage)
+		camera.environment = null
+		old.free()
+		await _workshop()
+	elif kind == "marks":
 		await _marks()
 	elif kind in ["bench", "bench_wounds"]:
 		await _bench()
@@ -362,3 +372,81 @@ func _station() -> void:
 			e.free()
 	level.queue_free()
 	await get_tree().process_frame
+
+# One isolated hit per actor. Keep the 4K pixel scale at both distances.
+func _workshop() -> void:
+	var level: Level = load("res://levels/l1_station/l1_station.tscn").instantiate()
+	level.intro_cutscene = &""
+	get_tree().root.add_child(level)
+	level.player.invulnerable = true
+	level.hud.visible = false
+	level.player.view.lamp_on = false
+	var lamp := level.player.view.lamp.duplicate() as SpotLight3D
+	camera.add_child(lamp)
+	lamp.visible = true
+	camera.make_current()
+	(level.get_node("Play/DoorShop") as Door).load_state(true)
+	for i in 12:
+		await get_tree().physics_frame
+		RenderingServer.force_draw(false, 1.0 / 60)
+	await _details("room", Vector3(22, 0, -30), PI * 0.5)
+	level.queue_free()
+	await get_tree().process_frame
+
+func _details(light: String, place: Vector3, angle: float) -> void:
+	var cases := ["rivet", "melee", "blast", "fire", "front", "back", "shell", "sac", "crack"]
+	if kind == "impacts":
+		cases = ["dust", "chips"]
+	for which: String in cases:
+		var small := which in ["shell", "crack", "chips"]
+		var id := "skitter" if small else ("spitter" if which == "sac" else "host")
+		var e := _make(id)
+		e.position = place
+		var turn := {"back": 2.86, "shell": 2.52, "sac": 1.1, "front": 0.35}.get(which, 0.0) as float
+		e.rotation.y = angle + turn
+		e.model.move(0.0, 1.0 / 60)
+		var focus := Vector3(0.02, 1.22, -0.11)
+		if small:
+			focus = Vector3(0, 0.29, -0.08)
+		elif which == "sac":
+			focus = Vector3(0, 1.07, 0)
+		elif which == "back":
+			focus = Vector3(0, 1.47, -0.12)
+		var target := place + focus.rotated(Vector3.UP, angle)
+		var view := Vector3(0, 0.22 if small else 0.02, -1).rotated(Vector3.UP, angle).normalized()
+		camera.look_at_from_position(target + view * 2.5, target)
+		for i in 10:
+			await get_tree().physics_frame
+		e.model.freeze(true)
+		for i in 2:
+			await get_tree().physics_frame
+			RenderingServer.force_draw(false, 1.0 / 60)
+		for distance: float in [2.5, 6.0]:
+			camera.look_at_from_position(target + view * distance, target)
+			var label := "%s_%s_%s" % [light, which, distance]
+			if which in ["front", "back", "shell", "sac"]:
+				await _shot(label)
+				continue
+			var cause := &"rivet" if kind == "impacts" else (&"melee" if which == "crack" else StringName(which))
+			var hit := _impact(e, target, cause)
+			print("ADDRESS ", label, " ", hit.part, " ", hit.position)
+			if kind == "impacts":
+				Fx.clear()
+				e.damaged.emit(hit)
+				e._bleed(hit)
+				for frame in 43:
+					await get_tree().physics_frame
+					RenderingServer.force_draw(false, 1.0 / 60)
+					if frame in [3, 9]:
+						await _shot(label + "_%d" % frame)
+				var floor_at := place + Vector3.BACK.rotated(Vector3.UP, angle) * 0.2
+				camera.look_at_from_position(floor_at + (view + Vector3.UP * 0.68).normalized() * distance, floor_at)
+				await _shot(label + "_floor")
+				Fx.clear()
+			else:
+				if distance == 2.5:
+					e.damaged.emit(hit)
+					for frame in 4:
+						await get_tree().process_frame
+				await _shot(label)
+		e.free()
