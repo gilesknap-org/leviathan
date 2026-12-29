@@ -258,7 +258,7 @@ def peel(x):
 
 def head():
     p = Part("head", .00128, MATS_B)
-    U.face(p, "skin", 19, peel)
+    U.face(p, "skin", 19, peel, painted_iris=False)
     p.paint(lambda x: sm(.0, .012, (1.536 - x[:, 2]) + .010 * nz.fbm(x, .03, 3, seed=5)), "flesh")
     # A sag at the corners of the mouth. Carve the space behind the
     # upper lip so the inner cheek cannot plug the open mouth in frontal view.
@@ -276,6 +276,18 @@ def head():
         h = (.005,.004,.0033,.005,.0052,.0042,.003,.0056)[j]
         p.box((x,y,1.635-h),(.0031,.0032,h+.001),rot(6,(-1)**j*6,-x*2020),
               rnd=.00155,mat="tooth",k=.0008,sharp=5)
+    # The lip is turned out on the slack side. The tongue drops away
+    # from the upper incisors. Keep a strip of dark space between the rows.
+    p.tube([(-.026,.092,1.609),(-.015,.095,1.604),(-.002,.097,1.602),
+            (.012,.095,1.603),(.024,.090,1.608)], [.003,.005,.005,.004,.002],
+           n=17,mat="skin",k=.003)
+    p.tube([(-.022,.088,1.609),(-.006,.092,1.606),(.013,.089,1.607),
+            (.022,.085,1.610)], [.003,.004,.004,.003], n=14,mat="gum",k=.002)
+    p.ball((.002,.077,1.606),(.019,.013,.008),rot(-8,0,0),mat="gum",k=.003)
+    for j,x in enumerate((-.018,-.012,-.006,-.001,.0045,.015)):
+        h = (.003,.0034,.0028,.0036,.0031,.0026)[j]
+        p.box((x,.091-17*x*x,1.607+.13*abs(x)),(.00245,.0028,h+.001),
+              rot(-12,5*(-1)**j,-x*1930),rnd=.0014,mat="tooth",k=.00065,sharp=5)
     # What is left of the muscle over the bared jaw.
     for a, b, r in (((.066, .052, 1.682), (.052, .020, 1.606), .0062), ((.069, .040, 1.680), (.054, .008, 1.612), .0058), ((.060, .064, 1.680), (.050, .034, 1.604), .0046),
                     ((.056, .078, 1.676), (.034, .096, 1.634), .0032), ((.072, .024, 1.690), (.060, .000, 1.628), .0060), ((.071, .040, 1.735), (.070, .030, 1.690), .0070)):
@@ -374,6 +386,7 @@ def head_masks(o, n, w, cav):
     eye = np.exp(-((X+.035)/.024)**2-((Z-1.714)/.016)**2)*sm(.042,.08,Y)
     lip = np.exp(-((Z-1.637+.12*np.abs(X))/.005)**2-(X/.026)**4)*sm(.090,.109,Y)
     brow = np.exp(-((Z-1.733+9*(X+.037)**2)/.0038)**2-((X+.037)/.022)**4)*sm(.058,.087,Y)
+    lip = np.maximum(lip,.72*np.exp(-((Z-1.601-.16*np.abs(X))/.004)**2-(X/.021)**4)*sm(.086,.095,Y))
     band = np.exp(-((Z-1.829+.23*X+.19*Y)/.0037)**2)
     pupil = np.exp(-((n[:,0]-.28)/.16)**2-((n[:,2]-.16)/.51)**2)
     sheen = sm(.17,.68,n[:,1]+n[:,0]*.35+n[:,2]*.22)
@@ -381,7 +394,7 @@ def head_masks(o, n, w, cav):
     throat = sm(.108,.084,Y)*sm(.032,.020,np.abs(X))*sm(.026,.015,np.abs(Z-1.617))
     brow = np.maximum(brow,.65*sm(.045,.084,Y)*np.exp(-((Z-1.736-0.18*(X+.027))/.004)**2-((X+.038)/.019)**4))
     return dict(band=band, throat=throat, socket=.91*eye, brow=brow, lip=lip,
-                iris=sm(.0067,.0051,left_eye),pupil=sm(.0038,.0022,left_eye),
+                iris=sm(.0061,.0050,left_eye),pupil=sm(.0031,.0019,left_eye),
                 blood=.87*b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .96), glow=glow, grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
                 flush=flush * keep, stubble=np.clip(1.45*stubble * keep,0,1))
 

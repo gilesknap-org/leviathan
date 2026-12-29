@@ -92,7 +92,15 @@ def dress(p):
         # clothing and fittings together, stopping at the arm and crotch.
         x,y,z = q.T
         full = np.exp(-((z-1.149)/.154)**2)*sm(.282,.19,np.abs(x))
-        return np.stack([x*(1+.095*full),y+.020*sm(-.058,.110,y)*full,z],1)
+        # Slack twists from the outside of each hip towards the inseam.
+        # Break up long straight flutes left by the cloth collision mesh.
+        side = np.sign(x)
+        shift = np.abs(x) - (.125 - .043*(z-.48))
+        free = sm(.145,.24,z)*sm(1.034,.94,z)*sm(.011,.054,np.abs(x))
+        angle = side * free * (.19*np.sin(z*18+side*.45) + .11*np.sin(z*31))
+        u = shift*(np.cos(angle)-1) - y*np.sin(angle)
+        v = shift*np.sin(angle) + y*(np.cos(angle)-1)
+        return np.stack([x*(1+.095*full)+side*u,y+.020*sm(-.058,.110,y)*full+v,z],1)
     p.xf = cut
     return p
 
@@ -184,8 +192,9 @@ def skin(g,p,f,a):
 
 def blind(g,p,f,a):
     c,r,m,e,h = look.eyeball(g,p,f,a)
-    c = g.mix(g.attr("iris"),c,(.084,.138,.135))
-    c = g.mix(g.attr("pupil"),c,(.014,.013,.018))
+    haze = g.noise(p,.0026,3,seed=16)
+    c = g.mix(g.attr("iris"),c,g.mix(haze,(.066,.075,.072),(.203,.288,.259)))
+    c = g.mix(g.attr("pupil"),c,(.023,.021,.028))
     return c,.123,0.,None,.00005*g.noise(p,.0013,2)
 
 
@@ -197,7 +206,7 @@ def silver(g,p,f,a):
 
 def mouth(g,p,f,a):
     c,r,m,e,h = look.gum(g,p,f,a)
-    return g.mix(g.attr("throat"),c,(.012,.001,.002)),r,m,e,h
+    return g.mix(g.attr("throat")*.86,c,(.034,.004,.006)),r,m,e,h
 
 
 def install():

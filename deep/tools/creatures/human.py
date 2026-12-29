@@ -317,7 +317,7 @@ def skin_zones(x):
     return flush, stubble, dirt
 
 
-def face(p, mat="skin", opening=10, peel=None, low=1.512, hair=True):
+def face(p, mat="skin", opening=10, peel=None, low=1.512, hair=True, painted_iris=True):
     """Head and neck of a dead man, jaw hanging open by some degrees, with the skull inside.
 
     peel(points): how deep the skin is gone, in metres."""
@@ -373,6 +373,8 @@ def face(p, mat="skin", opening=10, peel=None, low=1.512, hair=True):
     for s in (-1, 1):
         c = M(B.EYE, s) - [0, .0008, 0]
         p.ball(c, B.EYE_R, k=.0006, mat="eyeball", sharp=6)
+        if not painted_iris:
+            continue
         # Clouded iris, looking nowhere.
         g_ = c + B.EYE_R * unit((s * .10 + .06, 1, -.10))
         r = lambda x, g_=g_.astype(np.float32): np.linalg.norm(x - g_, axis=1)
