@@ -1,0 +1,298 @@
+"""From deep/ run tools/run.sh blender tools/haldie/haldie.py, then tools/run.sh import."""
+import sys
+from pathlib import Path
+from math import cos, sin, tau, pi, sqrt
+sys.path.insert(0, str(Path(__file__).parent))
+from press import Press, paint, circle, rotate, polar, export, V, X, Y, Z
+
+butter = paint('ffca39', .32, 0, .38)
+cream = paint('fff2c4', .34, 0, .20)
+orange = paint('fa6917', .33, 0, .4)
+red = paint('da2621', .31, 0, .27)
+wine = paint('771b19', .44, 0, .18)
+rose = paint('ff6745', .32, 0, .24)
+ink = paint('201928', .45)
+void = paint('180f18', .81)
+brass = paint('d49747', .32, .74)
+gold = paint('ffd68b', .25, .78)
+steel = paint('88949c', .38, .82)
+silver = paint('dae3e6', .22, .85)
+iron = paint('464751', .44, .72)
+grease = paint('312422', .28, .27)
+rubber = paint('2d2933', .67)
+linen = paint('fff8e7', .71)
+seam = paint('c5aa8e', .68)
+china = paint('fff9dc', .24)
+glass = paint('101523', .12, .12)
+iris = paint('216572', .23, .25)
+hot = paint('ff6a14', .25, 2)
+
+
+def rivet(p, at, direction, r=.03, mat=brass, n=10):
+    p.lathe(mat, [(-.012, r), (0, r), (r*.45, r*.78), (r*.6, r*.34), (r*.6, 0)], at, n, direction)
+
+
+def barrel():
+    p = Press('h_body')
+    # Rolled drum. The mouth and the service hatch are openings through the sheet.
+    def shell(a, b, lo, hi, n, m):
+        def point(v, t):
+            y = lo(t) * (1-v) + hi(t) * v
+            return polar(t, y, .953 + .022 * sin((y - .2)*2.2))
+        p.grid(butter, [i/m for i in range(m+1)], [a+(b-a)*i/n for i in range(n+1)],
+               point, False, wear=lambda v,t: .38 if v in (0,1) else .012)
+    edge, rear = .685, pi - .43
+    bottom, top = lambda t: .14, lambda t: 1.74
+    smile = lambda t: .912 + .125*(t/edge)**2
+    shell(-edge, edge, smile, top, 26, 10)
+    shell(-edge, edge, bottom, lambda t: .36, 26, 2)
+    for a, b in ((edge,rear),(-rear,-edge)):
+        shell(a,b,bottom,top,32,21)
+    shell(rear,tau-rear,bottom,lambda t:.46,16,4)
+    shell(rear,tau-rear,lambda t:1.34,top,16,5)
+    p.lathe(iron, [(-.1,0),(-.075,.62),(.07,.88),(.125,.94),(.19,.94)], n=64)
+    p.lathe(ink, [(.10,.94),(.32,.928),(.44,.829),(1.4,.829),(1.67,.92),(1.86,.92),(1.86,0)], n=64)
+    for y in (.125,1.73):
+        p.lathe(grease, [(y-.103,.94),(y-.09,.978),(y+.09,.978),(y+.103,.94)], n=72)
+        p.lathe(brass, [(y+h,r) for h,r in [(-.09,.95),(-.082,.993),(-.063,1.013),
+                    (-.046,1.017),(-.037,1.004),(.04,1.004),(.052,1.016),(.068,1.012),(.086,.99),(.09,.945)]], n=80)
+        for a in circle(14):
+            rivet(p, polar(a,y,1.002), polar(a,0,1), .032, steel)
+    for s in (-1,1):
+        a = s * 1.93
+        p.pipe(grease, [polar(a,y,.957+.022*sin((y-.2)*2.2)) for y in [.21,.48,.75,1,1.25,1.5,1.64]], .009, 6)
+        for y in (.30,.42,.83,1.22,1.55):
+            rivet(p, polar(a+s*.046,y,.955+.022*sin((y-.2)*2.2)),polar(a+s*.046,0,1),.021,steel,8)
+        p.lathe(iron, [(0,.295),(.06,.29),(.115,.245),(.14,.19)], (s*.895,1.35,0), 32, X*s)
+        p.lathe(brass, [(.045,.285),(.05,.297),(.078,.297),(.09,.26)], (s*.895,1.35,0), 32, X*s)
+        # Rosy cheek discs with inset porcelain freckles.
+        a = s*.817
+        rot = rotate(-a)
+        p.ball(wine,polar(a,1,.969),(.162,.144,.054),24,10,rot)
+        p.ball(rose,polar(a,1.01,.985),(.154,.131,.054),24,10,rot)
+        for x,y in [(-.06,.026),(.012,.057),(.065,.01)]:
+            p.ball(cream,polar(a,1.01,.985)+rot@V((x*s,y,-.048)),(.015,.015,.008),8,4,rot)
+        # The jaw rides on a pair of sliding brass pins.
+        for r,mat in [(.047,iron),(.029,silver)]:
+            p.lathe(mat, [(.31,r),(.8 if mat==silver else .59,r)], polar(s*.702,0,.97), 12)
+        rivet(p,polar(s*.706,.77,.961),polar(s*.706,0,1),.065,brass,16)
+    arc = [-edge+2*edge*i/32 for i in range(33)]
+    p.grid(void, [(.34,.93),(.36,.945),(1,.945),(1,.977)], arc,
+           lambda row,t: polar(t, row[0] if row[0]<1 else smile(t),row[1]),False)
+    p.pipe(wine,[polar(t,smile(t),.98) for t in arc],.031)
+    for i in range(8):
+        a = (i-3.5)*.142
+        p.plate(china,polar(a,smile(a)-.069,.975),(.134,.153,.112),.033,.016,rotate(-a)@rotate(a*.53,Z),2)
+    engine_frame(p)
+    return p
+
+
+def jaw():
+    p = Press('h_jaw')
+    arc = [-.713+1.426*i/36 for i in range(37)]
+    rows = [(-.154,.892),(-.147,.96),(-.114,.995),(-.075,1.004),(.025,1.004),
+            (.06,.992),(.072,.975),(.072,.907),(-.154,.892)]
+    p.grid(butter,rows,arc,lambda row,a:polar(a,row[0]+.124*(a/.713)**2,row[1]),False,
+           wear=lambda row,a: .85 if row[0] in (.06,-.114) else .02)
+    p.pipe(wine,[polar(a,.074+.124*(a/.713)**2,.991) for a in arc],.022)
+    for i in range(7):
+        a = (i-3)*.14
+        p.plate(china,polar(a,.103+.124*(a/.713)**2,.973),(.133,.097,.09),.028,.016,rotate(-a)@rotate(a*.49,Z),2)
+    for s in (-1,1):
+        p.ball(brass,polar(s*.70,.093,.976),(.061,.131,.057),14,8)
+    return p
+
+
+def optics():
+    eye, pupil, lid = [Press('h_'+key,2) for key in ('eye','pupil','lid')]
+    for mat, profile in [(iron,[(-.115,.3),(-.04,.358),(.038,.352),(.08,.308)]),
+                         (brass,[(-.01,.35),(.02,.363),(.05,.36),(.078,.34),(.079,.315),(.05,.298)]),
+                         (ink,[(.034,.295),(.086,.315),(.099,.307),(.086,.281)])]:
+        eye.lathe(mat,profile,n=48,axis=-Z,scale=(.97,1,1.09))
+    eye.ball(china,(0,0,-.03),(.294,.332,.134),40,20)
+    pupil.ball(ink,(0,0,-.005),(.149,.175,.048),32,12)
+    pupil.ball(iris,(0,0,-.026),(.136,.162,.043),32,12)
+    pupil.ball(glass,(0,-.006,-.047),(.109,.14,.039),32,14)
+    for x,y,r in [(-.045,.059,.039),(.052,-.069,.016)]:
+        pupil.ball(china,(x,y,-.079),(r,r,.012),14,8)
+    def arch(p):
+        return V((p.x, p.y-.115*(p.x/.35)**2, p.z+.123*(p.x/.35)**2))
+    lid.plate(orange,(0,.126,-.045),(.698,.287,.135),.112,.028,warp=arch,corners=7)
+    lid.pipe(wine,[arch(V((x,-.004,-.118))) for x in [i*.02 for i in range(-14,15)]],.022)
+    return eye,pupil,lid
+
+
+def engine_frame(p):
+    p.plate(iron,(0,.9,.842),(.979,1.026,.185),.096,.02)
+    p.plate(grease,(0,.9,.938),(.895,.948,.062),.064,.014)
+    p.plate(void,(0,.9,.966),(.807,.861,.024),.072,.008)
+    for s in (-1,1):
+        for y in (.456,1.344):
+            rivet(p,(s*.391,y,.962),Z,.022,steel)
+        # Short stacks with sooted mouths, scarf rings, dark bores and a swaged lip.
+        h = 2.31+.10*s
+        p.pipe(brass,[(s*.50,1.41,.73),(s*.54,1.51,.838),(s*.584,1.629,.963),
+                      (s*.60,1.75,1.029),(s*.60,1.86,1.05),(s*.60,h-.11,1.05)],.087,20)
+        p.lathe(iron, [(-.14,.092),(-.11,.096),(-.082,.093),(-.05,.093),
+                        (-.024,.11),(0,.11),(.014,.102),(.014,.081),(-.1,.078),(-.1,0)],
+                (s*.60,h,1.05),24)
+        p.lathe(gold, [(-.03,.104),(-.015,.114),(.005,.114),(.014,.102)],(s*.60,h,1.05),24)
+        p.lathe(steel, [(1.806,.09),(1.814,.103),(1.854,.103),(1.866,.09)],(s*.60,0,1.05),24)
+        # Pair of pressed reinforcement strips terminating at the door.
+        p.pipe(brass,[(s*.452,.5,.906),(s*.48,.55,.9),(s*.48,1.26,.9),(s*.446,1.32,.906)],.031)
+    for y in (.616,1.184):
+        p.lathe(brass,[(-.115,0),(-.11,.04),(.11,.04),(.115,0)],(-.43,y,1.02),16)
+        p.plate(brass,(-.466,y,.964),(.12,.147,.147),.035,.012)
+
+
+def hatch():
+    p = Press('h_hatch')
+    p.plate(butter,(.43,0,0),(.86,.96,.079),.071,.023)
+    p.plate(brass,(.436,0,.042),(.724,.809,.03),.095,.012)
+    p.plate(butter,(.436,0,.056),(.697,.782,.033),.085,.012)
+    for y in (-.284,.284):
+        p.plate(steel,(.086,y,.036),(.179,.102,.037),.024,.01,corners=2)
+        rivet(p,(.141,y,.053),Z,.021)
+    p.plate(iron,(.788,0,.08),(.102,.234,.05),.041,.01)
+    p.pipe(brass,[(.788,y,z) for y,z in [(-.086,.10),(-.086,.142),(-.069,.159),(.069,.159),(.086,.142),(.086,.10)]],.023,12)
+    # The original red heart, pressed out of a single sheet.
+    def heart(row, a):
+        r,z = row
+        return V((.421+sin(a)**3*r,.028+r*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16,z))
+    p.grid(red,[(.212,.067),(.216,.081),(.208,.092),(.175,.102),(.001,.109)],
+           circle(48),heart,flip=True,wear=lambda row,a: .8 if row[0]==.216 else .04)
+    # Reinforcing cross on the inside face.
+    for y in (-.31,.31):
+        p.plate(iron,(.428,y,-.054),(.72,.062,.067),.025,.012,corners=2)
+        for x in (.13,.73):
+            rivet(p,(x,y,-.089),-Z,.02)
+    return p
+
+
+def engine():
+    core, fan = Press('h_core'), Press('h_flywheel')
+    core.lathe(brass,[(.092,0),(.094,.375),(.115,.397),(.148,.401),(.161,.39),(.161,.334),(.142,.316)],
+               n=56,axis=Z)
+    core.ball(hot,(0,0,.143),(.326,.34,.085),48,16)
+    for a in circle(10):
+        rivet(core,(.367*cos(a),.367*sin(a),.16),Z,.02,steel,8)
+    for s in (-1,1):
+        core.pipe(red if s<0 else orange,[(s*x,y,z) for x,y,z in [(.22,.248,.144),(.276,.341,.148),
+                          (.348,.366,.142),(.395,.309,.135),(.39,.005,.13)]],.019)
+        # Empty fuse clips. Wiped porcelain on the left, old oil on the right.
+        core.plate(china if s<0 else paint('bb945d',.55),(s*.19,-.335,.182),(.127,.126,.066),.024,.009,corners=2)
+        core.lathe(brass,[(x,.046) for x in (-.041,.041)],(s*.19,-.334,.225),12,X)
+        for side in (-1,1):
+            core.pipe(gold,[(s*.19,-.334+side*y,z) for y,z in [(.032,.22),(.044,.254),(.026,.292),(.051,.315)]],.012,8)
+        rivet(core,(s*.19,-.334,.267),Z,.017,iron)
+    fan.lathe(iron,[(.208,.273),(.223,.307),(.241,.309),(.25,.294),(.25,.278),(.239,.269),(.208,.273)],n=48,axis=Z)
+    for a in circle(5):
+        fan.pipe(brass,[(r*cos(a+b),r*sin(a+b),.238) for r,b in [(.04,0),(.145,.13),(.22,.28),(.281,.5)]],
+                 [.028,.017,.015,.023],8)
+    fan.lathe(steel,[(.213,0),(.215,.084),(.25,.085),(.271,.068),(.271,0)],n=24,axis=Z)
+    rivet(fan,(0,0,.27),Z,.053,gold,6)
+    return core,fan
+
+
+def bit():
+    p = Press('h_drill')
+    p.lathe(grease,[(-.119,0),(-.12,.879),(.06,.89),(.061,0)],n=72)
+    p.lathe(brass,[(-.098,.873),(-.081,.934),(-.063,.962),(-.02,.967),(-.008,.947),
+                   (.014,.948),(.045,.905),(.065,.834),(.065,0)],n=80)
+    p.lathe(silver,[(-.052,.963),(-.048,.972),(-.03,.972),(-.027,.963)],n=80)
+    def rad(u):
+        return .86*(1-u)**.8+.02
+    p.lathe(iron,[(u*1.75,rad(u)*.818) for u in [i/24 for i in range(25)]],n=42)
+    # Three swept cutting lands, double-ground with the leading face worn bright.
+    for a in circle(3):
+        def point(row,u):
+            slope,k,w = row
+            return polar(a+tau*2.4*u,1.75*u+slope*(.111-.099*u),rad(u)*k)
+        path = [i/128 for i in range(129)]
+        for mat,profile in [(orange,[(-1,.755,0),(-.65,.923,.07),(-.37,1.039,.65)]),
+                            (silver,[(-.37,1.039,0),(-.127,1.111,0),(.014,1.116,0),(.23,1.065,0)]),
+                            (orange,[(.23,1.065,.95),(.48,1.004,.18),(.94,.824,0),(1,.752,0)])]:
+            p.grid(mat,profile,path,point,False,wear=lambda row,u:row[2])
+        for u,flip in ((0,False),(1,True)):
+            p.grid(silver,[-1,1],[.755,.93,1.111],lambda v,k:point((v*(1.18-k)*2.49,k,0),u),False,flip)
+    p.lathe(steel,[(1.647,.093),(1.695,.102),(1.73,.085),(1.752,.062)],n=24)
+    p.ball(red,(0,1.77,0),(.07,.07,.07))
+    return p
+
+
+def tie():
+    p = Press('h_bow')
+    for s in (-1,1):
+        def fold(q):
+            u = (.29+s*q.x)/.562
+            v = q.y/.27
+            return V((q.x,q.y*(.319+.695*u)+.018*u,
+                      q.z-.025-.06*sin(u*pi)+.049*cos(v*pi*2)*(1-u)))
+        turn = rotate(-s*.09,Z)
+        p.plate(red,(s*.29,0,-.055),(.545,.546,.143),.086,.027,turn,7,fold)
+        for x,y in [(.19,.14),(.246,-.138),(.344,.043),(.455,-.151),(.445,.185)]:
+            at = V((s*.29,0,-.055))+turn@fold(V((s*(x-.29),y,-.071)))
+            p.ball(cream,at,(.04,.04,.014),12,6)
+    p.plate(wine,(0,0,-.145),(.25,.26,.19),.08,.05)
+    p.plate(red,(0,0,-.161),(.223,.246,.211),.091,.064)
+    return p
+
+
+def joint(leg=False):
+    p = Press('h_leg' if leg else 'h_arm',2 if leg else 4)
+    rings, r, step = (5,.191,.089) if leg else (6,.153,.071)
+    p.ball(brass,(0,0,0),(r*1.07,r*1.07,r*1.07),20,10)
+    p.lathe(steel,[(-.682,.105),(-.08,.105)],n=18)
+    p.lathe(iron,[(-.59,r*.91),(-.518,r),(-.51,r*.92),(-.118,r*.92),(-.11,r)],n=20)
+    profile = []
+    for i in range(rings):
+        y = -.545+i*step
+        for h,k in [(-.44,.68),(-.23,.954),(0,1),(.16,.97),(.395,.706)]:
+            profile.append((y+h*step,k*r*(.94+.08*sin(i*.8))))
+    p.lathe(rubber,profile,n=20)
+    for y in (-.592,-.137):
+        p.lathe(brass,[(y-.024,r*.83),(y-.016,r*1.04),(y+.016,r*1.04),(y+.022,r*.83)],n=20)
+    return p
+
+
+def glove():
+    p = Press('h_glove',2)
+    p.lathe(red,[(-.155,.17),(-.142,.226),(-.113,.251),(-.036,.259),(-.007,.248),(.011,.18),(.014,.136)],n=32)
+    p.lathe(cream,[(-.085,.252),(-.079,.256),(-.061,.257),(-.057,.252)],n=32)
+    p.ball(linen,(0,-.336,0),(.317,.304,.207),28,16)
+    for i,(x,length) in enumerate([(-.178,.805),(0,.87),(.175,.818),(.267,.536)]):
+        s = 1 if i==3 else 0
+        def finger(q):
+            u = -q.y
+            return V((q.x+x*(.91+u*(1.42 if s else .57)),
+                      -.242-u if s else -.411-u, q.z-.69*u*u-.012))
+        amp = length-(.242 if s else .411)
+        p.lathe(linen,[(-amp*u,r) for u,r in [(1,.001),(.974,.048),(.915,.081),(.779,.101),
+                          (.656,.102),(.594,.099),(.51,.105),(.23,.116),(0,.111),(-.19,.061),(-.22,.001)]],
+                n=16,deform=finger)
+        p.pipe(seam,[finger(V((.10 if i>0 else -.10,-amp*u,.007))) for u in (.12,.36,.57,.76,.85)],.006,6)
+    for x in (-.119,0,.119):
+        p.pipe(seam,[(x*(1-y*.29),-.19-.24*y,.214*sqrt(1-(x/.32)**2-((.146-.24*y)/.31)**2)) for y in [i/7 for i in range(8)]],
+               [.003,.013,.015,.016,.016,.015,.012,.003],8)
+    p.pipe(seam,[(.314*cos(a),-.336+.303*sin(a),-.027) for a in circle(36)],.01,7,True)
+    return p
+
+
+def boot():
+    p = Press('h_boot',2)
+    p.lathe(red,[(-.027,.77),(.007,.974),(.058,1),(.138,.98),(.205,.89),(.265,.722),
+                 (.306,.474),(.336,.147),(.337,0)], (0,0,-.156),36,scale=(.334,1,.51),
+                 deform=lambda q: V((q.x*(1-.10*q.z),q.y+max(q.y,0)*q.z*.14,q.z)))
+    p.lathe(wine,[(.177,.215),(.312,.226),(.342,.248),(.376,.241),(.389,.196),(.354,.144)],n=32)
+    p.lathe(brass,[(.336,.245),(.342,.256),(.357,.256),(.363,.241)],n=32)
+    p.lathe(cream,[(-.098,0),(-.098,.93),(-.074,1),(-.009,1),(.008,.982),(.011,.89)],
+            (0,0,-.156),36,scale=(.349,1,.514))
+    p.lathe(rubber,[(-.117,0),(-.116,.899),(-.102,.963),(-.083,.976),(-.077,.91)],(0,0,-.156),36,scale=(.349,1,.514))
+    for i in range(5):
+        z = i*.154-.45
+        w = .274*sqrt(1-((z+.156)/.47)**2)
+        p.pipe(iron,[(x*w,-.113,z+.039*cos(x*pi*2)) for x in [k/9 for k in range(-9,10)]],.025,6)
+    return p
+
+
+export([barrel(),jaw(),*optics(),bit(),tie(),joint(),joint(True),glove(),boot(),hatch(),*engine()])
