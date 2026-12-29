@@ -349,9 +349,7 @@ What is left in a fight is honest work: creatures and the player's lamp move, an
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
 * **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
-* **Models' pictures, the slow start of every level.** 406 pictures under `models/` have `compress/mode=0`: 1350 MB on disk, 22 MB each on the card at 2048 x 2048, unpacked by the processor at every start. With `compress/mode=2` a model is read five to six times faster,
-  they take over 500 MB less on disk and a quarter or less of the memory on the card. Patch: let `tools/kit/imports.py` also go over `models/people`, `creatures`, `setpieces`, `gear` and the rest, then `run.sh import`. Tried here with `high_quality=false`, for the times only: nobody has looked at faces and normal maps
-  yet, and `high_quality=true` (BC7, twice the size of the smallest) is the safer choice for those. Shaders that read a normal map as three channels need `compress/normal_map=0`.
+* **Models' pictures, the slow start of every level.** Done: `tools/model_textures.py` sets the pictures Godot takes out of a `.glb` to be compressed for the card. Run it after `run.sh import` has met a new model, then import again.
 * **Pipeline, mended pipe ends.** `rests.py` `blind()` sets the six bolts of a blind flange with `x[:, 0] * cos + x[:, 1] * sin`, but the pipe's axis is the second column of `x`, so four of them stand off the flange, up to a pipe's radius along the pipe. Patch: `x[:, 2] * np.sin(t)`. The one pipe here that got such an end is an exception instead.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cq064x5hk7tv2"
-path="res://.godot/imported/heart_heart_vein_orm.jpg-f505b0b8a94bfdbcc340fba96f720539.ctex"
+path.bptc="res://.godot/imported/heart_heart_vein_orm.jpg-f505b0b8a94bfdbcc340fba96f720539.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "81338b48e7b5aed8af5caccaee50b21e"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/setpieces/heart_heart_vein_orm.jpg"
-dest_files=["res://.godot/imported/heart_heart_vein_orm.jpg-f505b0b8a94bfdbcc340fba96f720539.ctex"]
+dest_files=["res://.godot/imported/heart_heart_vein_orm.jpg-f505b0b8a94bfdbcc340fba96f720539.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

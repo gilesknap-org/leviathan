@@ -376,7 +376,7 @@ def ready(host, here, name, state):
         path = f"~/.cache/quick/beds/{name}"
         changed = [x for x in sent.stdout.splitlines() if x[:1] in "<>*" or x.startswith("cd")]
         if changed or "new" in got or ssh(host, f"test -e {path}/imported").returncode:
-            r = ssh(host, f"cd {path}/deep && rm -f ../imported && ~/.local/bin/quick _tied import && touch ../imported", timeout=900)
+            r = ssh(host, f"cd {path}/deep && rm -f ../imported && ~/.local/bin/quick _tied import && touch ../imported", timeout=3600)
             if r.returncode:
                 state[host] = "import failed: " + r.stdout[-300:]
                 return

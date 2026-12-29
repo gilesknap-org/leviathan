@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6fm7dl104rhr"
-path="res://.godot/imported/pickup_spanner_fp_spanner_color.jpg-3f31f251fe45143d391d29eb129806d5.ctex"
+path.bptc="res://.godot/imported/pickup_spanner_fp_spanner_color.jpg-3f31f251fe45143d391d29eb129806d5.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d87a69195ad6cbad4f2db0a17e01703c"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/gear/pickup_spanner_fp_spanner_color.jpg"
-dest_files=["res://.godot/imported/pickup_spanner_fp_spanner_color.jpg-3f31f251fe45143d391d29eb129806d5.ctex"]
+dest_files=["res://.godot/imported/pickup_spanner_fp_spanner_color.jpg-3f31f251fe45143d391d29eb129806d5.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mn01ro2q34jn"
-path="res://.godot/imported/nellie_nellie_gear_orm.jpg-4d2be5e9227424aad44f35df3e2cef04.ctex"
+path.bptc="res://.godot/imported/nellie_nellie_gear_orm.jpg-4d2be5e9227424aad44f35df3e2cef04.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d4a555c46dc058efba39c728398261ec"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/setpieces/nellie_nellie_gear_orm.jpg"
-dest_files=["res://.godot/imported/nellie_nellie_gear_orm.jpg-4d2be5e9227424aad44f35df3e2cef04.ctex"]
+dest_files=["res://.godot/imported/nellie_nellie_gear_orm.jpg-4d2be5e9227424aad44f35df3e2cef04.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

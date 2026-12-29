@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://f4pnle5tw7mg"
-path="res://.godot/imported/lamb_lamb3_normal.jpg-c1b89c2511b45ea0a2e2decc5880176e.ctex"
+path.bptc="res://.godot/imported/lamb_lamb3_normal.jpg-c1b89c2511b45ea0a2e2decc5880176e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5127dcf72579b74a0b5548fe8301535a"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/people/lamb_lamb3_normal.jpg"
-dest_files=["res://.godot/imported/lamb_lamb3_normal.jpg-c1b89c2511b45ea0a2e2decc5880176e.ctex"]
+dest_files=["res://.godot/imported/lamb_lamb3_normal.jpg-c1b89c2511b45ea0a2e2decc5880176e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

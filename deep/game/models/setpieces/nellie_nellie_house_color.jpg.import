@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct78pyvdv8wmj"
-path="res://.godot/imported/nellie_nellie_house_color.jpg-ce3c40d5aa65d3b05e52388f819654c4.ctex"
+path.bptc="res://.godot/imported/nellie_nellie_house_color.jpg-ce3c40d5aa65d3b05e52388f819654c4.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0d76911e2c4e2e954e400b51d6effd46"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/setpieces/nellie_nellie_house_color.jpg"
-dest_files=["res://.godot/imported/nellie_nellie_house_color.jpg-ce3c40d5aa65d3b05e52388f819654c4.ctex"]
+dest_files=["res://.godot/imported/nellie_nellie_house_color.jpg-ce3c40d5aa65d3b05e52388f819654c4.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

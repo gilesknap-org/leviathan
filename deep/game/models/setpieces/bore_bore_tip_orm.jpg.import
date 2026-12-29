@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cm7whb7rpo2pd"
-path="res://.godot/imported/bore_bore_tip_orm.jpg-2a489916f8d205749e87eb3d4c57f48d.ctex"
+path.bptc="res://.godot/imported/bore_bore_tip_orm.jpg-2a489916f8d205749e87eb3d4c57f48d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1c75ad18e60c1b6d065d7b2ab89dcea6"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/setpieces/bore_bore_tip_orm.jpg"
-dest_files=["res://.godot/imported/bore_bore_tip_orm.jpg-2a489916f8d205749e87eb3d4c57f48d.ctex"]
+dest_files=["res://.godot/imported/bore_bore_tip_orm.jpg-2a489916f8d205749e87eb3d4c57f48d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

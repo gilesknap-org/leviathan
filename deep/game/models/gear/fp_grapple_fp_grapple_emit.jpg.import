@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1rjpwoh6ko4b"
-path="res://.godot/imported/fp_grapple_fp_grapple_emit.jpg-62381f2b2acd9be17c0e3113ff8ca983.ctex"
+path.bptc="res://.godot/imported/fp_grapple_fp_grapple_emit.jpg-62381f2b2acd9be17c0e3113ff8ca983.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5bb3e991d2d956fc5bb23791a251810b"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/gear/fp_grapple_fp_grapple_emit.jpg"
-dest_files=["res://.godot/imported/fp_grapple_fp_grapple_emit.jpg-62381f2b2acd9be17c0e3113ff8ca983.ctex"]
+dest_files=["res://.godot/imported/fp_grapple_fp_grapple_emit.jpg-62381f2b2acd9be17c0e3113ff8ca983.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

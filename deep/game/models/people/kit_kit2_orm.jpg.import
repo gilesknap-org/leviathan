@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://20oa5toejggp"
-path="res://.godot/imported/kit_kit2_orm.jpg-359ef3429c66351195f7d5e5f94d0262.ctex"
+path.bptc="res://.godot/imported/kit_kit2_orm.jpg-359ef3429c66351195f7d5e5f94d0262.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d551a989c30c4d76e9c8ed3320cc05d"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://models/people/kit_kit2_orm.jpg"
-dest_files=["res://.godot/imported/kit_kit2_orm.jpg-359ef3429c66351195f7d5e5f94d0262.ctex"]
+dest_files=["res://.godot/imported/kit_kit2_orm.jpg-359ef3429c66351195f7d5e5f94d0262.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
