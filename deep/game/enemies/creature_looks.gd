@@ -160,6 +160,12 @@ static func dress(skeleton: Skeleton3D, look: Dictionary) -> void:
 			if not paint:
 				continue
 			var key := paint.resource_name
+			# The miner's imported LODs have different error scales. Keep the
+			# hooked edge and head detailed for longer than the broad cloth.
+			if key == "host_body":
+				mesh.lod_bias = 0.23
+			elif key == "host_parasite":
+				mesh.lod_bias = 0.35 if mesh.name == &"arm_hook" else 0.28
 			if materials.has(key) and ResourceLoader.exists(materials[key], "Material"):
 				paint = load(materials[key])
 				mesh.set_surface_override_material(i, paint)
