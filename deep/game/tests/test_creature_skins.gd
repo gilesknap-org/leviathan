@@ -1,0 +1,44 @@
+extends Node
+# Exercise the imported rigs through the real enemy setup, including severable meshes and ragdolls.
+func run() -> Array[String]:
+	var problems: Array[String] = []
+	for id: String in ["skitter", "host"]:
+		var e: Enemy = load("res://enemies/%s.tscn" % id).instantiate()
+		add_child(e)
+		var model := e.model
+		var sk := model.skeleton
+		var errors: Array[String] = []
+		for key: String in model.info:
+			var spec: Variant = model.info[key]
+			if spec is Dictionary and "length" in spec:
+				if not model.has_clip(key) or absf(model.length(key) - spec.length) > .001:
+					errors.append("clip " + key)
+		for bone: String in model.info.weak_bones:
+			if RigHitboxes.find_bone(sk, [bone]) < 0:
+				errors.append("bone " + bone)
+		for name: String in model.info.get("dismember", {}):
+			if not model.skin_mesh(name):
+				errors.append("mesh " + name)
+		for key: StringName in [&"body", &"head", &"weak"]:
+			if not model.part_node(key):
+				errors.append("hitbox " + key)
+		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://models/creatures/%s_bounds.json" % id))
+		var parts := BodyMap.parts(id, sk)
+		if parts.size() != saved.size():
+			errors.append("bone count")
+		for p in parts:
+			var bone := sk.get_bone_name(p.bone)
+			var row: Array = saved[bone]
+			if (p.parent >= 0 and sk.get_bone_name(p.parent) != row[0]) or (p.parent < 0 and row[0] != ""):
+				errors.append("parent " + bone)
+			if p.box != AABB(Vector3(row[1],row[2],row[3]), Vector3(row[4],row[5],row[6])):
+				errors.append("bounds " + bone)
+		var doll := Ragdoll.start(model, Hit.make(50., &"rivet", null, e.aim_point(), Vector3.FORWARD))
+		if not doll or doll.get_child_count() != parts.size():
+			errors.append("physics bones")
+		print("SKIN ", id, " bones ", sk.get_bone_count(), " physical ", parts.size(), " hitboxes ", model.hitboxes.size(), " errors ", errors)
+		for problem in errors:
+			problems.append(id + " " + problem)
+		e.queue_free()
+		await get_tree().process_frame
+	return problems
