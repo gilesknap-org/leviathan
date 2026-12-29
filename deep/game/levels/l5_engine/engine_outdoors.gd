@@ -71,12 +71,19 @@ func _ready() -> void:
 	add_child(ocean)
 	Settings.apply_environment(_env)
 
+func _open(at: Vector3) -> bool:
+	return at.y > above or at.x < -900.0
+
+## How far the player's camera sees from here
+func reach(at: Vector3) -> float:
+	return REACH_OUT if _open(at) else REACH_IN
+
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
 		return
 	var p := cam.global_position
-	var now := p.y > above or p.x < -900.0
+	var now := _open(p)
 	if now != outside:
 		outside = now
 		_sun.visible = now
@@ -85,7 +92,7 @@ func _process(delta: float) -> void:
 	cam.environment = _env if now else null
 	var level := Game.level as Level
 	if level and level.player and cam == level.player.view.camera:
-		cam.far = REACH_OUT if now else REACH_IN
+		cam.far = reach(p)
 	if now:
 		# Eyes used to the dark: it is far too bright at first.
 		_fog = move_toward(_fog, 0.0, delta * 0.45)

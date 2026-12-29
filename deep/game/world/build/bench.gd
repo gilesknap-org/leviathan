@@ -20,16 +20,17 @@ func _run() -> void:
 	level.set("intro_cutscene", &"")
 	root.add_child(level)
 	current_scene = level
-	await process_frame
+	# Only then does the player have what the level gives them. By name: the game's own classes cannot be read yet when this script is
+	if level.has_signal(&"began"):
+		await Signal(level, &"began")
+	else:
+		await process_frame
 	var cam := Camera3D.new()
-	# As far as the player sees: lamps are sorted by depth in 32 steps of this length, so a longer sight costs more than the game does (1.6 ms in the Cisterns)
-	var player: Variant = level.get("player")
-	cam.far = player.view.camera.far if player else 900.0
 	root.add_child(cam)
 	cam.make_current()
 	var view_rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view_rid, true)
-	print("size ", root.size, "  sees ", cam.far, " m  adapter ", RenderingServer.get_video_adapter_name())
+	print("size ", root.size, "  adapter ", RenderingServer.get_video_adapter_name())
 	if args.size() > 2 and args[2].ends_with("p"):
 		await _profile(int(args[2]), data.views, cam, level, view_rid)
 		quit()
@@ -41,8 +42,7 @@ func _run() -> void:
 		var worst := 0.0
 		var count := 0
 		for view: Dictionary in data.views:
-			cam.fov = 74.0
-			cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+			_look(cam, view, level)
 			await _arrive(level)
 			await _warm(90)
 			var times: Array[float] = []
@@ -56,10 +56,22 @@ func _run() -> void:
 			total += gpu
 			worst = maxf(worst, gpu)
 			count += 1
-			print("BENCH tier %s  %-22s gpu %6.2f ms at %s MHz  cpu %5.2f ms  draws %5d  tris %8d" % [digit, view.name, gpu, _clock(), cpu / 50.0,
+			print("BENCH tier %s  %-22s gpu %6.2f ms at %s MHz  cpu %5.2f ms  sees %4.0f m  draws %5d  tris %8d" % [digit, view.name, gpu, _clock(), cpu / 50.0, cam.far,
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 		print("BENCH tier %s  mean %.2f ms  worst %.2f ms  video memory %d MB" % [digit, total / count, worst, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
 	quit()
+
+## As far as the player sees from there, or as the view itself says: lamps are sorted by depth in 32 steps of this length, so a longer sight
+## costs more than the game does (1.6 ms in the Cisterns).
+func _look(cam: Camera3D, view: Dictionary, level: Node) -> void:
+	var player: Variant = level.get("player")
+	cam.far = player.view.camera.far if player else 900.0
+	var outdoors := level.find_child("Outdoors", true, false)
+	if outdoors and outdoors.has_method(&"reach"):		# EngineOutdoors
+		cam.far = outdoors.call(&"reach", _v(view.eye))
+	cam.far = view.get("far", cam.far)
+	cam.fov = 74.0
+	cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
 
 ## Drawing without presenting: the hidden display presents so slowly that the card drops to idle clocks and every time looks four times too long.
 func _warm(frames: int) -> void:
@@ -88,8 +100,7 @@ func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID
 	var effects := ["sdfgi_enabled", "ssil_enabled", "ssao_enabled", "ssr_enabled", "volumetric_fog_enabled", "glow_enabled"]
 	print("viewport: msaa %d  screen aa %d  taa %s  scale %.2f  mode %d" % [root.msaa_3d, root.screen_space_aa, root.use_taa, root.scaling_3d_scale, root.scaling_3d_mode])
 	for view: Dictionary in views:
-		cam.fov = 74.0
-		cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+		_look(cam, view, level)
 		await _arrive(level)
 		await _warm(90)
 		var line := "PROFILE %-14s all %5.2f ms" % [view.name, await _gpu(view_rid, 30)]

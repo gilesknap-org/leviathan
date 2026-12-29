@@ -76,7 +76,7 @@ The worst view stays **under 15 ms at 4K on High** and Ultra gets no slower than
 
     SIZE=3840x2160 tools/run.sh render --script res://world/build/bench.gd -- <id> tools/world/.tools/build/<id> 23
 
-- Lamps are sorted by depth in 32 steps of the camera's reach, so a long reach makes every point ask more lamps. Give a closed level with many lamps its own (`player.view.camera.far` in `_start()`, well past the furthest sight); the bench measures with the player's.
+- Lamps are sorted by depth in 32 steps of the camera's reach, so a long reach makes every point ask more lamps. Give a closed level with many lamps its own (`player.view.camera.far` in `_start()`, well past the furthest sight); the bench measures with the player's. Cutscenes, telescopes and table games have cameras of their own, and the bench does not measure those, unless a view gives their reach (`far`).
 - Triangles are cheap, layers of texture on a full screen are dear. One large patch costs less than ten small ones; each is one draw with levels of detail.
 - Up to about 200 thousand scanned triangles in sight, in ten pieces. Give small stones `far` (40 to 60 m).
 - Shadows cost most: small stones and thin things that nobody sees cast one need none. Keep lamps' `reach` as short as the light is.
