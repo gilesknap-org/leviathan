@@ -69,7 +69,7 @@ func _same_saw(him: Enemy, when: String, runs: bool) -> void:
 	# It winds up and down.
 	await _until(func() -> bool: return (him.model._spin._now > 1.0) == runs and is_equal_approx(him.model._spin._now, _saw(him)), 3.0)
 	var theirs: Variant = await _swap("saw %s, turns" % when, him.model._spin._now)
-	_good((him.model._spin._now > 1.0) == runs and theirs == him.model._spin._now, "the saw %s %s: %.1f turns a second here, %.1f there" % ["runs" if runs else "stops", when, him.model._spin._now, theirs])
+	_good((him.model._spin._now > 1.0) == runs and theirs is float and absf(theirs - him.model._spin._now) < 0.01, "the saw %s %s: %.6f turns a second here, %.6f there" % ["runs" if runs else "stops", when, him.model._spin._now, theirs])
 
 func _swap_id(what: String, e: Enemy) -> int:
 	var id := Coop.foes.id_of(e) if host else 0

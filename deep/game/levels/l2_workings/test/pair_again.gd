@@ -4,6 +4,9 @@ extends "res://levels/heights/test/pair_day.gd"
 # time, and coming in anew when the other is far down. By themselves, after `knock`: cut, and quits.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 
+## What Anselm has for whoever tells him, by the alphabet.
+const PRESENTS: Array[String] = ["amber", "injector", "rivets", "shells"]
+
 var port := 0
 
 func play(args: PackedStringArray) -> void:
@@ -274,11 +277,12 @@ func _ask() -> void:
 		_good(await _press(to, func() -> bool: return &"ans_08" in heard, 0.0), "the guest talks to him")
 	_good(await _ticks_until(func() -> bool: return &"ans_09" in heard, 15.0) and heard[0] == &"ans_08" and man._figure.gaze != null, "both hear who he is, and he looks up: %s" % [heard])
 	_good(await _ticks_until(func() -> bool: return man._ask.enabled and not talk.enabled, 15.0), "then he can be told")
+	var given := _count_drops()
 	await _meet("he has spoken")
 	if host:
 		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the host tells him")
 	_good(await _ticks_until(func() -> bool: return &"ans_12" in heard, 15.0) and bool(Game.flag(Anselm.SAVED)), "both hear his answer: %s" % [heard])
-	_good(await _ticks_until(func() -> bool: return _pickups_at(to) >= 4, 5.0), "and his presents lie there for both")
+	_good(await _ticks_until(func() -> bool: return given.size() >= PRESENTS.size(), 5.0) and _sorted(given) == PRESENTS, "and each of his presents has come, for both: %s" % [given])
 	_good(await _ticks_until(func() -> bool: return talk.enabled and not man._figure.speaking(), 15.0) and man._figure.visible and man._figure.body.playing() == &"work", "he finishes his row, and is still somebody to talk to")
 	await _meet("he has been told")
 	if not host:
@@ -379,17 +383,22 @@ func _cut() -> void:
 	await _meet("both before him")
 	if not host:
 		Coop.people.use(man._ask)
-	_good(await _ticks_until(func() -> bool: return given[0] >= 4, 20.0), "he gives his things")
+	_good(await _ticks_until(func() -> bool: return given.size() >= 4, 20.0), "he gives his things")
 	await _secs(3.0)
-	_good(given[0] == 4 and heard == ([&"ans_11", &"ans_12"] as Array[StringName]), "once, though both told him: %d, %s" % [given[0], heard])
+	_good(given.size() == 4 and heard == ([&"ans_11", &"ans_12"] as Array[StringName]), "once, though both told him: %d, %s" % [given.size(), heard])
 
 ## As they come: some lie at one's feet and are taken at once.
-func _count_drops() -> Array:
-	var given := [0]
+func _count_drops() -> Array[String]:
+	var given: Array[String] = []
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is Pickup and n.dropped:
-			given[0] += 1)
+			given.append(n.kind))
 	return given
+
+func _sorted(kinds: Array[String]) -> Array[String]:
+	var out := kinds.duplicate()
+	out.sort()
+	return out
 
 ## The guest tells him, and leaves the game while Marlow is still speaking.
 func _quits() -> void:
@@ -407,7 +416,7 @@ func _quits() -> void:
 	if host:
 		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
 		await _secs(1.5)
-		_good(given[0] == 4 and man._leaving, "he gives his things all the same: %d" % given[0])
+		_good(given.size() == 4 and man._leaving, "he gives his things all the same: %d" % given.size())
 		_put(man.to_global(Vector3(0, 0.1, -9.0)))
 		_good(await _ticks_until(func() -> bool:
 			_look(man.to_global(Vector3(0, 1.0, -14.0)))
@@ -555,9 +564,6 @@ func _away_and_back() -> void:
 	_take_over()
 	_hands(false)
 	await _secs(1.5)
-
-func _pickups_at(at: Vector3) -> int:
-	return Game.level.find_children("*", "Pickup", true, false).filter(func(p: Node3D) -> bool: return p.global_position.distance_to(at) < 4.0).size()
 
 ## The host stands on the lift, down there, and has not left it since the yard.
 func _rejoin() -> void:
