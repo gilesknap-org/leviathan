@@ -203,8 +203,19 @@ def parasite():
         p.tube(np.vstack([[s * .05, -.17, z - .01], pts[:4]]), [r * 1.2, r * 1.0, r * .85, r * .74, r * .6], n=22, k=.010, mat="flesh")
         p.tube(pts[:3] + np.array([s * .003, 0, .002]), [r * .8, r * 1.25, r * .78], n=14, k=.002, mat="chitin", sharp=3)
         p.tube(pts[2:4] + np.array([s * .003, 0, .001]), [r * 1.05, r * .80], n=10, k=.002, mat="chitin", sharp=3)
-        p.ball(pts[2], r * 1.18, k=.005, mat="chitin")
-        p.tube(pts[3:], [r * .80, r * .74, r * .50, r * .07], n=18, k=.002, mat="bone", sharp=4)
+        # Top pair holds the shoulder back. The lower pair braces against
+        # the belt. Leave the point long enough to disappear into the coat.
+        load = 1.34 if z>1.4 else (1.10 if z<1.25 else .94)
+        roof = pts[1:4]+np.asarray([[s*.002,0,.002],[s*.011,0,.009],[s*.013,0,.018]])
+        p.tube(roof, [r*1.1,r*1.69*load,r*.08], flat=((0,0,1),.65), n=16,
+               k=.006,mat="chitin",sharp=4)
+        p.tube(pts[3:], [r * 1.02, r * .81, r * .54, r * .07], n=18, k=.002, mat="bone", sharp=4)
+        # The folded flexor and little opposed tine load the same joint.
+        p.tube([pts[3],pts[4]+[.004*s,.001,-.013],pts[5]+[.005*s,.005,-.007]],
+               [r*.70,r*.48,r*.15],n=10,k=.003,mat="flesh")
+        if z>1.4 or z<1.25:
+            p.tube([pts[4],pts[5]+[s*.011,.001,.022],pts[6]+[s*.020,-.008,.024]],
+                   [r*.56,r*.45,.001],n=10,k=.002,mat="bone",sharp=4)
         p.tube(np.vstack([pts[2:4], pts[3] * .55 + pts[4] * .45]), [r * .9, r * 1.02, r * .3], n=9, k=.003, mat="chitin", sharp=3)
         for j, l in ((1, .044), (2, .056), (3, .030)):
             o = unit(pts[j] - [0, 0, pts[j][2]])
@@ -224,7 +235,11 @@ def para_masks(o, n, w, cav):
     tip = w["bone"] * sm(.02, .10, o[:, 1])
     seam = sm(-.13, -.09, o[:, 1]) * .35
     band = np.exp(-((np.sin(53*o[:,2]+np.abs(o[:,0])*21)-.40)/.24)**2)
-    return dict(band=band, glow=np.clip(w["amber"] * (.35 + .65 * sm(-.17, -.24, o[:, 1]) + .4 * sm(1.45, 1.5, o[:, 2])), 0, 1), blood=.75 * tip + seam * w["flesh"])
+    x,y,z = o.T
+    rim = sm(-.25,-.16,y)*.82
+    brood = np.maximum(np.exp(-((x-.077)/.021)**2-((z-1.351)/.033)**2),
+                       np.exp(-((x+.081)/.023)**2-((z-1.312)/.029)**2))
+    return dict(band=band, rim=rim, brood=brood*.85, glow=np.clip(w["amber"] * (.35 + .65 * sm(-.17, -.24, o[:, 1]) + .4 * sm(1.45, 1.5, o[:, 2])), 0, 1), blood=.75 * tip + seam * w["flesh"])
 
 
 def head_gone(x):
