@@ -395,3 +395,4 @@ def dress(kit,number):
     row=look["parts"]
     head(kit,row,people[number],number)
     fit(kit,row,people[number],number)
+    return row

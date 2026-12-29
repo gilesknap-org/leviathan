@@ -290,8 +290,11 @@ if __name__=="__main__":
         kit.close()
         if number!="plain":
             from crew import dress
-            dress(kit,number)
+            row=dress(kit,number)
         from load_fit import correct
         correct(kit.base,cache,names)
+        if number!="plain" and row.get("rider"):
+            from colony import alter
+            alter(kit,row["rider"])
         path=cache/("host.glb" if number=="plain" else "miner_%s.glb"%number)
         kit.save(path,number!="plain")
