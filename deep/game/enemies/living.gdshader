@@ -61,6 +61,37 @@ void fragment() {
 	ROUGHNESS = packed.g * pbr.y;
 	METALLIC = packed.b * pbr.z;
 	EMISSION = texture(glowing, UV).rgb * radiance * energy;
+#ifdef MINER_LAMP
+	// Over-dye a common canvas. A second multiplication by the dark
+	// original fabric used to swallow the printed colour at a distance.
+	vec3 material = texture(living, UV).rgb;
+	float ribbon = step(0.9648, UV.x);
+	float value = dot(COLOR.rgb, vec3(0.30, 0.56, 0.14));
+	if (workwear) {
+		float coverage = material.b * (1.0 - smoothstep(0.12, 0.54, max(material.r, material.g)));
+		float density = dot(pigment, vec3(0.30, 0.56, 0.14));
+		vec3 suit_hue = COLOR.rgb / max(0.14, value);
+		vec3 chalk = mix(suit_hue, vec3(1.08, 1.01, 0.84), 0.038);
+		float canvas_weight = smoothstep(0.33, 0.78, coverage);
+		float lift = smoothstep(0.0, 0.84, value);
+		float wear = (0.029 + 0.776 * pow(max(0.0, density), 0.65)) * (0.985 + 0.12 * lift);
+		// The new dye takes poorly in old oil, underarms and hems.
+		float stain = smoothstep(0.08, 0.66, COLOR.a) * (1.0 - step(0.998, COLOR.a));
+		wear *= 1.0 - 0.54 * stain * (1.0 - ribbon);
+		vec3 faded = min(vec3(0.92), chalk * wear);
+		base = mix(base, faded, canvas_weight);
+		base = mix(base, min(vec3(0.89), base * 1.30 + vec3(0.032, 0.023, 0.016)), ribbon * (1.0 - canvas_weight));
+		AO = mix(AO, 1.0, 0.09 * canvas_weight);
+	} else {
+		// A little dust on the shell, with the deeper colour left in
+		// wet recesses. Preserve the lips and luminous target.
+		float dry = 1.0 - material.g;
+		float ash = dry * (1.0 - smoothstep(0.001, 0.05, dot(EMISSION, vec3(1.0))));
+		float face = max(material.r, 1.0 - COLOR.a);
+		vec3 crust = vec3(0.006, 0.004, 0.003) + face * vec3(0.024, 0.021, 0.018);
+		base = mix(base, min(vec3(0.8), base * (1.05 + 0.55 * face) + crust), ash);
+	}
+#endif
 	ALBEDO = base;
 
 	// No extra screen-space pass. Warm transmitted light on flesh, a tight
@@ -73,7 +104,11 @@ void fragment() {
 	if (close > 0.0) {
 		vec3 mask;
 		if (mapped) {
+#ifdef MINER_LAMP
+			mask = material;
+#else
 			mask = texture(living, UV).rgb;
+#endif
 		} else {
 			// Older atlases. Distinguish red tissue from yellow paint, and
 			// pale mineral deposits from the dark casing catching the lamp.
@@ -91,12 +126,11 @@ void fragment() {
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
 #ifdef MINER_LAMP
-		// The bindings share a narrow chart at the right of the cloth map.
-		// Carry the shoulder across both faces and the rolled edges. Limit
-		// metal only in the nearest view, leaving glints at ordinary range.
-		float trim = workwear ? max(mask.b, step(0.9648, UV.x)) : shell;
-		float brass = 1.0 - smoothstep(1.0, 1.45, length(VERTEX));
-		lamp_mask = max(skin, trim * mix(1.0, brass, METALLIC));
+		// Only pale webbing and skin need the shared glare curve.
+		// Cloth and cuticle receive the full direct light.
+		float binding = max(step(0.875, UV.y), step(0.50, UV.y) * step(UV.y, 0.625));
+		float trim = workwear ? ribbon * binding * smoothstep(0.26, 0.52, value) : 0.0;
+		lamp_mask = max(skin, trim) * (1.0 - smoothstep(1.25, 1.5, length(VERTEX)));
 #endif
 		// The miners share one small tile. Mip filtering resolves the
 		// yarns before the near fade removes the residual diagonal beat.
