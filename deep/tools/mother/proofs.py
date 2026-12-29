@@ -126,7 +126,7 @@ if mode == "all":
     pairs("sheet_brood", rows, "The six hooks and the four cradles", 862, 641, 2, True)
     pairs(
         "bags_brood",
-        [(f"loss_{i}_{a}", f"{i:04b}    /    " + ("Near" if a == 20 else "Far")) for i in range(16) for a in [20, 204]],
+        [(f"loss_{i}_{a}", f"{i:04b}    /    " + ("Near" if a == 32 else "Far")) for i in range(16) for a in [32, 212]],
         "All sixteen losses",
         534,
         470,
@@ -161,3 +161,12 @@ if mode == "details":
         1060,
         676,
     )
+
+if mode=="close" or mode=="all":
+    rows=[]
+    for place in ["Ring","Perch8","Perch17"]:
+        for yaw,dist,lit in [(0,"1.0",1),(45,"2.5",0),(90,"1.0",0),(180,"2.5",1)]:
+            rows.append((f"{place}_{dist}_{yaw}_{lit}",f"{place}   /   {dist} m   /   {yaw}°   /   {'Lamp' if lit else 'Room'}"))
+    pairs('near_brood',rows,'Surface studies',872,572,2)
+    rows=[(f"studio_{d}_{a}",f"{a}°   /   {d} m") for d in ["1.0","2.5","6.0","10.0","15.0","25.0"] for a in [0,45,90,180]]
+    pairs('turn_brood',rows,'Turn and distance',720,456,2)

@@ -64,6 +64,12 @@ func run() -> void:
 	actor.show()
 	level.find_child("Shell",true,false).hide()
 	level.player.place(Transform3D(Basis.IDENTITY,CASE*1.73+Vector3.UP*.2))
+	if mode!="live":
+		level.player.hide()
+		level.hud.hide()
+		for i in 40:
+			await get_tree().process_frame
+		level.hud.hide()
 	camera.make_current()
 	if mode=="bench":
 		await _bench()
@@ -75,7 +81,7 @@ func run() -> void:
 	for lit in 2:
 		lamp.visible = bool(lit)
 		for d: float in [6.0,15.0]:
-			_camera(CASE,d,0,3.45)
+			_camera(CASE,d,0,2.53 if d==6.0 else 3.45)
 			await _pair("ring_%s_%s" % [d,lit])
 	lamp.show()
 	for yaw: int in [32,90,180,-90]:
@@ -83,7 +89,7 @@ func run() -> void:
 		await _pair("turn_%d" % yaw)
 	for pose: Array in [[1,0,&"roar",1.12],[1,0,&"birth",1.75],[1,15,&"stagger",1.12]]:
 		_pose(pose[0],pose[1],pose[2],pose[3])
-		_camera(CASE,8,9,3.32)
+		_camera(CASE,9.6,9,3.52)
 		await _pair(pose[2])
 	if mode in ["all","survey"]:
 		await _survey()
@@ -170,6 +176,10 @@ func _pose(phase: int, losses := 0, clip := &"idle", time := 1.0) -> void:
 func _camera(at: Vector3,d: float,yaw: float,h := 3.35, direction := -2.094395) -> void:
 	actor.global_position = at
 	actor.global_rotation.y = direction + deg_to_rad(yaw)
+	# For the two surface studies start at the nearest shell along the viewing axis.
+	# Longer ranges use her floor mark, including the reference six and fifteen.
+	if d < 3.0 and mode!="bench":
+		d += float({0:2.0,45:1.54,90:3.91,180:5.26}.get(int(yaw),0.0))
 	var from := at + Vector3.FORWARD.rotated(Vector3.UP,direction)*d + Vector3.UP*1.85
 	camera.look_at_from_position(from,at+Vector3.UP*h)
 	actor.reset_physics_interpolation()
@@ -192,7 +202,7 @@ func _survey() -> void:
 			await _pair(location)
 	for loss in 16:
 		_pose(1,loss)
-		for yaw in [20,204]:
+		for yaw in [32,212]:
 			_camera(CASE,8.7,yaw,2.72)
 			await _pair("loss_%d_%d"%[loss,yaw])
 	_pose(3,15,&"stagger",1.3)

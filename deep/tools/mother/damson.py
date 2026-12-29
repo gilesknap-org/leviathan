@@ -113,7 +113,57 @@ def slings():
             sac(2 * j + 1 + i, s, V((x * s, y, z)), r)
 
 
+def scab(c, axis, r, l, phase, mat="scale"):
+    # A cracked and flaring chitin cuff. Sweep up at one side, bite a nick
+    # out of the free edge. Adjacent cuffs never fail on the same line.
+    D = align(axis)
+
+    def wall(row, a):
+        t, v, w = row
+        rim = 0.64 * sin(a + phase) + 0.33 * sin(4 * a + phase) + 0.125 * sin(6 * a - phase)
+        chip = max(0, cos(a * 2 + phase)) ** 6
+        rad = v * r * (1 + 0.068 * sin(4 * a + phase) + 0.038 * sin(6 * a + phase) + 0.17 * w * rim)
+        return c + D @ V((rad * cos(a), rad * sin(a), l * (t + w * (0.27 * rim - 0.31 * chip))))
+
+    p.grid(
+        mat,
+        [(-0.33, 0.61, 0), (-0.18, 0.94, 0.13), (0.19, 1.03, 0.33), (0.48, 1.08, 1), (0.465, 0.88, 1), (0.15, 0.69, 0.4)],
+        arc(13),
+        wall,
+        flip=True,
+        wear=lambda q, a: 0.04 + 0.72 * q[2] ** 2 * (0.59 + 0.44 * sin(3 * a + phase)),
+    )
+
+
+def splinter(base, d, along, l, r, seed):
+    h = l * (0.8 + 0.19 * sin(seed))
+    broken = sin(seed * 18) > 0.49
+    end = base + d * h + along * (h * (-0.43 if broken else -0.86))
+    spine(
+        "scale",
+        [base, base + d * (h * 0.42) - along * (h * 0.08), end],
+        [r, r * 0.77, r * 0.44 if broken else 0.001],
+        7,
+        6,
+        0.66,
+        along,
+        0.26,
+    )
+    if broken:
+        spine(
+            "scar",
+            [end - d * 0.027, end + d * 0.013 - along * 0.012, end + d * 0.028],
+            [r * 0.43, r * 0.32, 0.001],
+            6,
+            3,
+            0.63,
+            along,
+            0.18,
+        )
+
+
 def hooks():
+
     for key, chain in legs.items():
         for s, side in sides:
             c, k, w, f = [V((x * s, y, z)) for x, y, z in chain]
@@ -145,6 +195,12 @@ def hooks():
                     Y,
                     0.101,
                 )
+            for i, t in enumerate([0.16, 0.49, 0.73]):
+                q = c.lerp(k, t) + Z * 0.046
+                r = (0.318 - 0.13 * t) * b
+                scab(q, d, r, 0.76 - 0.25 * t, i * 1.7 + 3.75 * s)
+                outward = (Z - d * d.z + Y * 0.39 * s).normalized()
+                splinter(q + outward * r * 0.56, outward, d, 0.52 - 0.28 * t, 0.132, i * 2.187 + s + 33 * b)
             p.bone(B)
             p.ball("black", k, (0.22, 0.224, 0.215), 14, 8)
             spine(
@@ -172,6 +228,20 @@ def hooks():
                     6,
                     0.56,
                     out,
+                )
+            axis = (w - k).normalized()
+            for i, t in enumerate([0.051, 0.26, 0.48, 0.69, 0.89]):
+                q = k.lerp(w, t) + out * 0.103 * sin(t * pi)
+                r = b * (0.235 - 0.093 * t)
+                scab(q, axis, r, 0.69 - 0.19 * t, i * 2.5 + 1.3 * s + 2 * b)
+                outward = (out + Y * 0.56 * sin(3 * i + s + 0.4) + axis * 0.2).normalized()
+                splinter(
+                    q + outward * r * 0.54,
+                    outward,
+                    axis,
+                    (0.36 - 0.175 * t) * (0.59 if key == "m" else 0.99),
+                    r * 0.53,
+                    i * 1.231 + s + 42 * b,
                 )
             p.ball("ridge", w, (0.153, 0.161, 0.168), 13, 8)
             p.bone(C)
@@ -274,8 +344,121 @@ def throat():
             )
 
 
+def relic():
+    # A dry face under the first pair of hands. Sink the skull into a
+    # cradle of red tissue, with the jacket seam continuing behind the neck.
+    p.bone("host", density=3.45)
+    at = V((0.009, 1.881, 2.276))
+    R = rot(X, -0.155) @ rot(Y, -0.108) @ rot(Z, 0.102)
+
+    def loc(x, y, z):
+        return at + R @ V((x, y, z))
+
+    p.ball("clot", loc(0, -0.056, 0.012), (0.195, 0.122, 0.219), 16, 11, R)
+    p.lathe(
+        "bone",
+        [
+            (-0.096, 0.055),
+            (-0.05, 0.077),
+            (-0.019, 0.119),
+            (0.021, 0.128),
+            (0.087, 0.13),
+            (0.124, 0.118),
+            (0.163, 0.076),
+            (0.181, 0.001),
+        ],
+        at,
+        22,
+        turn=R,
+        scales=(1, 0.98, 1),
+    )
+    p.ball("tar", loc(0.006, 0.101, -0.078), (0.063, 0.034, 0.081), 13, 8, R)
+    p.ball("bone", loc(0.009, 0.092, -0.151), (0.069, 0.049, 0.032), 14, 7, R)
+    for s in [-1, 1]:
+        p.ball("tar", loc(s * 0.059, 0.111, 0.033), (0.054, 0.031, 0.049), 13, 8, R)
+        p.ball("resin", loc(s * 0.057, 0.139, 0.03), (0.014, 0.008, 0.014 if s < 0 else 0.008), 8, 5, R)
+        spine(
+            "bone",
+            [loc(0.005 * s, 0.113, 0.079), loc(0.059 * s, 0.137, 0.09), loc(0.113 * s, 0.061, 0.049)],
+            [0.027, 0.023, 0.014],
+            8,
+            7,
+            0.73,
+        )
+        spine(
+            "bone",
+            [loc(s * 0.107, 0.084, 0.006), loc(0.076 * s, 0.109, -0.024), loc(0.052 * s, 0.13, -0.048)],
+            [0.034, 0.025, 0.013],
+            8,
+            6,
+            0.68,
+        )
+        spine(
+            "bone",
+            [
+                loc(s * 0.103, 0.022, -0.014),
+                loc(0.089 * s, 0.057, -0.092),
+                loc(0.063 * s + 0.009, 0.106, -0.149),
+                loc(0.006, 0.115, -0.156),
+            ],
+            [0.026, 0.021, 0.015, 0.011],
+            8,
+            7,
+            0.75,
+        )
+        p.ball("tar", loc(s * 0.011, 0.123, -0.015), (0.012, 0.013, 0.023), 8, 5, R)
+        for j in range(3):
+            t = 0.009 + 0.015 * j
+            for upper in (True, False):
+                if j == 2 and s == 1 and not upper:
+                    continue
+                pt = loc(s * t + (0 if upper else 0.01), 0.142 - 0.007 * j, -0.047 if upper else -0.131)
+                p.ball("tooth", pt, (0.008, 0.012, 0.019 + 0.005 * cos(j * 4 + s)), 6, 4, R)
+        spine(
+            "clot",
+            [
+                loc(s * 0.102, 0.038, 0.098),
+                loc(s * 0.167, 0.079, 0.033),
+                loc(s * 0.174, 0.059, -0.114),
+                V((s * 0.294, 1.797, 2.011)),
+            ],
+            [0.028, 0.06, 0.032, 0.064],
+            9,
+            9,
+            0.62,
+            Y,
+            0.27,
+        )
+        spine(
+            "sinew",
+            [
+                loc(s * 0.059, 0.006, -0.153),
+                V((s * 0.169, 1.842, 1.999)),
+                V((s * 0.265, 1.639, 1.852)),
+                V((s * 0.42, 1.288, 1.732)),
+            ],
+            [0.04, 0.065, 0.096, 0.05],
+            9,
+            9,
+            0.56,
+            Y,
+            0.28,
+        )
+        for i in range(3):
+            q = V((s * (0.34 + 0.073 * i), 1.683 - i * 0.079, 1.957 - 0.082 * i))
+            spine(
+                "ridge",
+                [q + Y * 0.14, q + X * s * 0.19 + Z * 0.126, q + X * s * 0.29 - Y * 0.24 + Z * 0.302],
+                [0.037, 0.073, 0.115],
+                8,
+                7,
+                0.76,
+                Z,
+                0.19,
+            )
+
+
 def larva():
-    # A human-scale pleat is all that remains in the little cradle. Nothing on it lights up.
     p.bone("host", density=1.9)
     spine(
         "cloth",
@@ -287,11 +470,11 @@ def larva():
         X,
         0.085,
     )
-    p.ball("clot", (0.02, 1.858, 2.303), (0.122, 0.137, 0.153), 14, 9)
+    relic()
     for s, side in sides:
         p.bone("host", density=1.9)
         spine(
-            "cloth",
+            "sinew",
             [(0.10 * s, 1.67, 2.024), (0.29 * s, 1.62, 1.983), (0.49 * s, 1.415, 1.706), (0.705 * s, 0.96, 1.34)],
             [0.1, 0.09, 0.065, 0.079],
             10,
@@ -404,6 +587,10 @@ def trunk():
             for s, _ in sides:
                 v = [row((i + 0.42 + u * 0.46) / 7, s * (0.69 + 2.14 * u)) for u in np.linspace(0, 1, 6)]
                 spine("ridge", v, [0.135, 0.146, 0.134, 0.111, 0.071, 0.009], 10, 12, 0.72, Y, 0.13)
+                for j in range(2):
+                    base = row((i + 0.61) / 7, s * (1.03 + 0.37 * j))
+                    outward = V((s * 0.93, -0.33, 0.56 - 0.43 * j)).normalized()
+                    splinter(base, outward, Y, 0.47 - 0.031 * i, 0.138, 3.15 * i + 9.4 * j + s)
                 q = saddle(0.71, s * 0.34)
                 spine(
                     "spur",
@@ -501,10 +688,28 @@ def jaws():
         28,
         turn=H @ align(Y),
     )
+    # The pale rasp projects into the throat from two unlike rows.
+    for depth, n in enumerate([13, 9]):
+        for i in range(n):
+            a = tau * (i + 0.52 * depth) / n
+            u = H @ V((sin(a), 0, cos(a)))
+            f = H @ Y
+            root = O + u * (0.354 - 0.103 * depth) + f * (0.538 - 0.165 * depth)
+            length = 0.146 + 0.037 * cos(i * 4.2) - 0.027 * depth
+            spine(
+                "tooth",
+                [root, root - u * length * 0.42 + f * 0.036, root - u * length - f * (0.068 + 0.029 * sin(i))],
+                [0.052, 0.038, 0.002],
+                8,
+                6,
+                0.64,
+                f,
+                0.11,
+            )
     for j in range(3):
         r = 0.172 + j * 0.081
         p.pipe(
-            "clot",
+            "resin",
             [O + H @ V((r * sin(t), 0.266 + 0.146 * j + 0.027 * cos(6 * t), r * cos(t))) for t in arc(32)],
             0.042,
             7,
@@ -529,10 +734,46 @@ def jaws():
         p.bone("jaw_" + key, density=1.46)
         spine("black", [start - along * 0.27, start + out * 0.118, q], [0.19, 0.252, 0.192], 14, 10, 0.68, tangent, 0.18)
         spine("gum", [start - out * 0.07, q - out * 0.092], [0.095, 0.147], 10, 7, 0.55, tangent, 0.14)
+        spine(
+            "obsidian",
+            [
+                start - out * 0.084,
+                start + out * 0.263 - along * 0.274,
+                start + out * 0.543 - along * 0.523,
+                start + out * 0.736 - along * 0.746,
+            ],
+            [0.205, 0.224, 0.153, 0.027],
+            11,
+            10,
+            0.68,
+            tangent,
+            0.25,
+        )
+        for i in range(3):
+            q0 = start + out * (0.174 + 0.114 * i) - along * (0.13 + 0.139 * i)
+            scab(q0, out - along, 0.192 - 0.029 * i, 0.246, ang + 0.9 * i)
         p.bone("jat_" + key, density=1.64)
+        for i in range(4):
+            base = spline([q, k, end], 0.13 + i * 0.183) + out * (0.123 - 0.013 * i)
+            spine(
+                "obsidian",
+                [base - out * 0.07, base + out * 0.071 - along * 0.053, base + out * (0.224 - 0.028 * i) - along * 0.16],
+                [0.086, 0.08, 0.003],
+                7,
+                6,
+                0.63,
+                tangent,
+                0.26,
+            )
+        for i in range(5):
+            root = spline([q, k, end], 0.08 + i * 0.157) - out * (0.127 - 0.012 * i)
+            p.ball("pad", root, (0.115 - i * 0.012, 0.051, 0.078), 9, 5, H @ rot(Y, a) @ rot(X, 1.57))
+
         spine("spur", [q - along * 0.097, q, k, end], [0.228, 0.214, 0.161, 0.04], 16, 15, 0.64, tangent, 0.23)
         spine("gum", [q - out * 0.102, k - out * 0.079, end - out * 0.025], [0.164, 0.126, 0.032], 12, 10, 0.54, tangent, 0.08)
-        spine("tip", [k.lerp(end, 0.64), end, end + along * 0.091 - out * 0.132], [0.079, 0.046, 0.002], 10, 7, 0.68, tangent)
+        spine(
+            "obsidian", [k.lerp(end, 0.57), end, end + along * 0.114 - out * 0.181], [0.097, 0.068, 0.002], 10, 7, 0.68, tangent
+        )
         for side in [-1, 1]:
             spine(
                 "horn",
@@ -550,7 +791,7 @@ def jaws():
             for j in range(5):
                 u = 0.07 + j * 0.148
                 root = spline([q, k, end], u) - out * 0.058 + side * tangent * (0.132 - u * 0.077)
-                length = 0.199 - 0.102 * u + 0.045 * sin(j * 4 + side)
+                length = 0.247 - 0.133 * u + 0.045 * sin(j * 4 + side)
                 spine(
                     "tip",
                     [root, root - out * length * 0.58, root - out * length - along * 0.086],
@@ -581,7 +822,7 @@ def jaws():
 
             def sail(t, u, s=s, i=i):
                 a = (i + u) * 0.25 * s
-                v = t * (0.89 - 0.24 * abs(sin(u * pi)))
+                v = t * (0.80 - 0.31 * abs(sin(u * pi)) - 0.11 * abs(sin(3 * pi * u)) ** 8)
                 return ray(a, v) - H @ Y * (0.11 * sin(pi * u) * t + 0.028 * sin(6 * pi * u) * t)
 
             p.grid("web", np.linspace(0, 1, 11), np.linspace(0, 1, 11), sail, False, flip=s < 0, wear=lambda t, u: t**3)
