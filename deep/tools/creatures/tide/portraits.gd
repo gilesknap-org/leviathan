@@ -69,6 +69,13 @@ func run() -> void:
 		level.queue_free()
 		await get_tree().process_frame
 		return
+	if args[2]=="fights":
+		lamp.visible=false
+		await fight(level,Vector3(2,0,-31.42),["7","4","3","8"],"canteen")
+		await fight(level,Vector3(1.4,0,-12.15),["1","2","5","6","9","10"],"reception")
+		level.queue_free()
+		await get_tree().process_frame
+		return
 	for i in range(2,args.size()):
 		var e:=make_actor(args[i])
 		actors.append(e)
@@ -110,6 +117,11 @@ func run() -> void:
 			for i in 14:
 				await get_tree().process_frame
 			shot("line_%s"%first,28)
+			for i in n:
+				actors[first+i].rotation.y=heading+PI
+			for i in 14:
+				await get_tree().process_frame
+			shot("back_%s"%first,28)
 			for e in actors:
 				e.hide()
 	for e in actors:
@@ -146,3 +158,54 @@ func bench(wardrobe: bool) -> void:
 	actors.clear()
 	for i in 12:
 		await get_tree().process_frame
+
+# Two test encounters on existing navigation. Let the real enemies close on
+# an invulnerable player and use the rivet gun through the usual input path.
+func fight(level: Level, mark: Vector3, crew: Array, place: String) -> void:
+	var player:=level.player
+	player.global_position=mark+Vector3(0,.08,5.95)
+	player.view.yaw=0.
+	player.view.pitch=-.085
+	player.rotation.y=0.
+	player.view.lamp_on=true
+	player.view.camera.make_current()
+	player.reset_physics_interpolation()
+	Game.loadout.weapons.assign([&"spanner",&"rivet_gun"])
+	Game.loadout.loaded={rivet_gun=16}
+	player.arsenal.select(&"rivet_gun")
+	for i in 42:
+		await get_tree().physics_frame
+	for i in crew.size():
+		var actor:=Host.new()
+		actor.model.look=EnemyModel.Looks.named(&"host",crew[i])
+		actor.rotation.y=PI
+		actor.position=mark+Vector3((i-(crew.size()-1.)*.5)*.94,.035,.48*(i%2))
+		add_child(actor)
+		actors.append(actor)
+		actor.alert(player.global_position,false)
+	var port:=get_tree().root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(port,true)
+	var gpu: Array[float]=[]
+	for t in 220:
+		await get_tree().physics_frame
+		RenderingServer.force_draw(false,1./60.)
+		if t>=20:
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
+		if t in [54,83,111,159,187,210]:
+			var aim:=actors[crew.size()/2]
+			if is_instance_valid(aim) and aim.alive:
+				var delta:Vector3=aim.global_position+Vector3.UP*1.22-player.view.aim_origin()
+				player.view.yaw=atan2(-delta.x,-delta.z)
+				player.view.pitch=clampf(atan2(delta.y,delta.length()),-.23,.15)
+			Input.action_press(&"fire")
+		if t in [58,87,115,163,191,214]:
+			Input.action_release(&"fire")
+		if t in [8,48,68,94,124,142,179,206,218]:
+			print("ENGAGE ",place," frame ",t," left ",player.arsenal.loaded()," first ",actors[0].global_position," clip ",actors[0].model.player.current_animation)
+			shot("%s_%03d"%[place,t],5)
+	gpu.sort()
+	print("FIGHT ",place," median ",gpu[100]," p95 ",gpu[190]," maximum ",gpu[-1]," frames ",gpu.size())
+	for e in actors:
+		if is_instance_valid(e):
+			e.free()
+	actors.clear()

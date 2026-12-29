@@ -55,6 +55,15 @@ func _run() -> void:
 		root.add_child(host)
 		host.set_physics_process(false)
 		var model: Variant = host.model
+		for choice: String in ["8","plain",id]:
+			model.receive_look(choice)
+			var dressed: MeshInstance3D = model.skin_mesh("body")
+			var material := dressed.get_active_material(0) as BaseMaterial3D
+			if material and (not material.albedo_texture or not textures.has(material.albedo_texture.get_rid())):
+				errors+=1
+			var expected: String = "host.glb" if choice=="plain" else ("miner_"+choice+".glb")
+			if not dressed.mesh.resource_path.get_slice("::",0).ends_with(expected):
+				errors+=1
 		if not model.part_node(&"weak") or not model.part_node(&"head"):
 			errors+=1
 		for part: StringName in [&"arm_r", &"head"]:

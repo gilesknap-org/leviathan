@@ -94,6 +94,7 @@ static func _costume(sk: Skeleton3D, stem: String, inherit_materials: bool = fal
 				if not original or not original.mesh or original.mesh.get_surface_count() != mesh.mesh.get_surface_count():
 					valid = false
 					break
+				mesh.set_meta(&"original_skin", [original.mesh, original.skin])
 				for i in mesh.mesh.get_surface_count():
 					mesh.set_surface_override_material(i, original.mesh.surface_get_material(i))
 		if valid:
@@ -116,6 +117,16 @@ static func actor(id: StringName, choice: String) -> Node3D:
 	return scene
 
 static func dress(skeleton: Skeleton3D, look: Dictionary) -> void:
+	# A later network choice can follow an already dressed resident. Restore
+	# the original source before resolving the next costume or the plain look.
+	for child in skeleton.get_children():
+		if child is ScaleSkin:
+			child.free()
+		elif child is MeshInstance3D and child.has_meta(&"original_skin"):
+			var original: Array = child.get_meta(&"original_skin")
+			child.mesh = original[0]
+			child.skin = original[1]
+			child.remove_meta(&"original_skin")
 	if look.get("model"):
 		_costume(skeleton, look.model, look.get("inherit_materials", false))
 	var parts: Dictionary = look.get("parts", {})

@@ -101,6 +101,13 @@ void fragment() {
 		BACKLIGHT = base * (ichor ? vec3(0.39, 0.72, 0.8) : vec3(0.85, 0.32, 0.2)) * skin;
 		CLEARCOAT = 0.64 * wetness;
 		CLEARCOAT_ROUGHNESS = 0.085 + 0.19 * packed.g;
+		if (garment_dye) {
+			float dry_skin = skin * (1.0 - smoothstep(0.1, 0.5, mask.g));
+			SPECULAR = mix(SPECULAR, 0.23, dry_skin);
+			ROUGHNESS = mix(ROUGHNESS, 0.74 + 0.1 * (packed.g - 0.5), dry_skin);
+			CLEARCOAT *= (1.0 - dry_skin) * (1.0 - cloth);
+			BACKLIGHT *= 1.0 - 0.68 * dry_skin;
+		}
 		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
 	}
 

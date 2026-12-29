@@ -1,14 +1,21 @@
 """Separable head, hair, cloth and hardware patterns fitted before export."""
 import json
 import numpy as np
-from shift import X,Y,Z,unit,cache,colour,ramp
+from shift import Y,unit,cache,colour,ramp
+from hats import hats,cut
 
 # age, face shaping, skin, hair, hat, main canvas, yoke, bindings
 people={
- "7":(51,"F","bd886d","453634","5d645b","676b79","8791ac","bf995a"),
- "4":(59,"M","c79884","887f76","d58238","ffba57","f5bc62","8c562d"),
- "3":(43,"M","b18366","332623","628579","68ce9f","79d7aa","c6b471"),
- "8":(24,"F","deb9a3","5c3221","b8afb0","bbd0d9","d6e5eb","e9ebdd"),
+ "7":(51,"F","947267","3e2e25","666253","8391a0","b6b7b0","d2b878"),
+ "4":(59,"M","c0b29f","8b847d","cb7934","f9b767","d89354","a68152"),
+ "3":(43,"M","887e67","332623","628579","78b593","87b295","bea46b"),
+ "8":(24,"F","dfc5b4","693a24","95a1ae","a8bcc9","d7e0de","e9ebdd"),
+ "1":(54,"F","a38c73","6f6663","685950","c38e53","dec386","e2cba2"),
+ "2":(27,"F","825447","271f1c","8d4c36","485980","5e77a1","b79c7c"),
+ "5":(32,"M","735040","231e1e","514646","688093","abb2ab","845525"),
+ "6":(38,"M","c38666","592c1f","bc6140","e48363","ba7157","ddb888"),
+ "9":(46,"F","d6b798","68483c","6c5953","60a4aa","7eabb7","deb05f"),
+ "10":(36,"M","be9e80","261f1e","6f5142","81442e","9b6753","ba8c59"),
 }
 
 
@@ -16,12 +23,13 @@ def mix(rgb,amount,shade):
     rgb+=np.asarray(amount)[:,None]*(colour(shade)-rgb)
 
 
-def head(kit,row,profile):
+def head(kit,row,profile,number):
     age,gender,skin,hair,hat,*_=profile
     style=row["head"]
     woman=gender=="F"
     a=kit.base["skull"]
     v=a["v"]
+    template=v.copy()
     x,y,z=v.T.copy()
     front=ramp(.022,.069,y)*ramp(1.799,1.742,z)*ramp(1.515,1.59,z)*ramp(.102,.074,abs(x))
     chin=ramp(1.666,1.606,z)*front
@@ -74,15 +82,57 @@ def head(kit,row,profile):
         hair_cap(kit,row["hair"],hair)
     for part in ("left","right"):
         kit.base[part]["rgb"]*=.26+.74*colour(skin)
+    # The lamp pulls warm highlights out of exposed flesh. Cool these locally.
+    a["retain"]=1-complexion*{"1":.52,"2":.24,"3":.50,"4":.62,"5":.34,"6":.24,
+                               "7":.38,"8":.64,"9":.53,"10":.37}[number]
+    a["rgb"]*=1+complexion[:,None]*[.042,.206,.256]
+    below_ear=ramp(1.79,1.75,z)*ramp(.035,-.004,y)*ramp(.065,.093,abs(x))
+    mandible=ramp(.068,.090,abs(x))*ramp(.024,.061,y)*ramp(1.76,1.71,z)
+    a["rgb"]*=1-.36*np.maximum(below_ear,mandible)[:,None]
+    hats(kit,number,hat,hair,skin,template)
+    # Individual cant from the shared collar. Keep the crown inside the target.
+    tilt=np.deg2rad({"7":-5,"4":5,"8":-2,"6":6,"9":-6,"1":4,"10":-3}.get(number,0))
+    for piece in [a,*kit.parts["head"][4:]]:
+        v=piece["v"]
+        k=tilt*ramp(1.535,1.615,v[:,2])
+        x=v[:,0].copy()
+        v[:,0]+=(v[:,2]-1.558)*np.sin(k)
+        v[:,2]-=x*np.sin(k)
+    for name in ("claws","swing"):
+        piece=kit.base[name]
+        piece["rgb"]*=[.82,.79,.72]
+    growth(kit,row["growth"])
+
+
+def growth(kit,stage):
     # One folded leaf shape, three ages of the colony.
     leaf=kit.base["leaves"]
     x,y,z=leaf["v"].T.copy()
     tip=ramp(.14,.237,x)
-    if row["growth"]=="I":
+    if stage!="III":
+        k=1 if stage=="I" else 2
+        assert len(leaf["t"])==3*452
+        cut(leaf,np.arange(1356)<k*452)
+        tip=ramp(.14,.237,leaf["v"][:,0])
+        # Fold the free limbs in toward the spine. Keep the amber knot exposed
+        # and unchanged, tuck the outer lower plates under the shoulder blades.
+        claw=kit.base["claws"]
+        v=claw["v"]
+        factor=(1 if k==1 else .44)
+        far=ramp(.066,.162,abs(v[:,0]))
+        v[:,0]*=1-.31*factor*far
+        v[:,2]-=far*factor*(.211+.092*ramp(.005,.19,v[:,1]))
+        v[:,1]-=.075*far*factor
+        back=kit.base["back"]
+        p=back["v"]
+        skirt=ramp(1.38,1.19,p[:,2])*ramp(.063,.159,np.abs(p[:,0]))
+        p[:,0]*=1-.38*factor*skirt
+        p[:,1]+=.065*factor*skirt
+    if stage=="I":
         leaf["v"][:,0]-=.031*tip
         leaf["v"][:,2]-=.022*tip
         leaf["rgb"]*=[.85,.83,.87]
-    elif row["growth"]=="III":
+    elif stage=="III":
         leaf["v"][:,1]-=.016*tip
         leaf["v"][:,2]+=.027*tip
 
@@ -91,7 +141,16 @@ def hair_cap(kit,style,hair):
     # Locks flow around the broken brim. Each tuft tapers into the close undercut.
     wave="waves" in style
     crop="crop" in style
-    n=14 if wave else 12
+    n=12 if wave else 8
+    if style=="curls":
+        for i in range(14):
+            a=.74+.126*i
+            t=np.linspace(0,5.8,7)
+            r=.104+.008*np.sin(t)+.004*np.sin(i*5)
+            h=1.777-.039*a+.011*np.cos(3*i)
+            p=np.stack([-r*np.sin(a+.166*np.cos(t)),1.02*r*np.cos(a+.166*np.cos(t)),h+.021*np.sin(t+.44)],1)
+            kit.cord("head","head",p,[.004,.009,.011,.010,.010,.006,.001],colour(hair)*(.8+.17*np.cos(i*7)),2+i%4,5,.82)
+        return
     for i in range(n):
         r=i/(n-1)
         a=.41+r*1.93
@@ -135,16 +194,30 @@ def fit(kit,row,profile,id):
     extra=(.021 if broad else -.006)*high+(.023 if full else -.005)*waist
     v[:,0]+=np.sign(x)*extra*ramp(.04,.15,abs(x))*in_body
     v[:,1]+=np.sign(y)*ramp(.03,.09,abs(y))*in_body*(waist*(.017 if full else -.002)-high*(.012 if broad else 0)*ramp(.02,-.095,y))
+    # Fill the sleeves and trouser legs out from their own centre lines.
+    upper=ramp(1.02,1.29,z)*ramp(1.576,1.455,z)
+    sleeve=ramp(.155,.259,abs(x))*upper
+    trousers=ramp(.178,.348,z)*ramp(.957,.741,z)
+    hip=ramp(.62,.807,z)*ramp(1.095,.936,z)*ramp(.295,.215,abs(x))
+    width=(.018 if full else .011 if broad else -.010)
+    v[:,0]+=width*np.tanh((x-.115*np.sign(x))/.052)*trousers
+    v[:,0]+=np.sign(x)*((.022 if broad else .009 if full else -.011)*sleeve+width*hip)
+    v[:,1]+=np.tanh(14*y)*width*(trousers+.77*hip+.8*sleeve)
+    v[:,1]+=(.028 if full else -.007)*waist*ramp(.042,.115,y)
     # Dye the yoke and the lower suit independently of exposed tissue, boots and brass.
     blood=np.exp(-((x+.085)/.07)**4-((z-1.255)/.094)**4)*ramp(.052,.079,y)
     cuff=ramp(.36,.29,abs(x))
     metal=ramp(.987,1.024,z)*ramp(1.13,1.086,z)
     canvas=ramp(.136,.277,z)*ramp(1.606,1.547,z)*(1-.95*blood)*(1-.87*metal)
     # In the shader, remove the tobacco cast under the cloth dye only.
-    strength={"8":.98,"7":.72,"3":.57,"4":.13}.get(id,.68)
+    strength={"8":.98,"7":.72,"3":.66,"4":.23,"1":.14,"6":.43,"10":.19,"9":.91,"2":.88}.get(id,.80)
     a["retain"]=1-canvas*strength
     mix(a["rgb"],canvas,cloth)
     mix(a["rgb"],canvas*ramp(1.145,1.260,z),yoke)
+    # Dust catches at raised creases and the faded outside of each knee.
+    worn=ramp(.13,.21,abs(x))*.24+.23*ramp(.062,.108,y)*np.exp(-((z-.52)/.18)**2)
+    mix(a["rgb"],canvas*worn,"b5a48c")
+    a["rgb"]*=1-canvas[:,None]*(.042+.033*np.sin(y*33+z*14+1.9*np.cos(32*x)))[:,None]
     cloth_pocket=ramp(.065,.048,abs(x-.096))*ramp(.11,.077,abs(z-1.362))*ramp(.069,.098,y)
     if row["sewn"]!="pocket":
         # Flatten the insulated pocket back into the yoke, including its three repairs.
@@ -153,28 +226,56 @@ def fit(kit,row,profile,id):
         kit.parts["body"]=kit.parts["body"][:5]
     else:
         kit.parts["body"][5]["rgb"]*=colour(yoke)
+    if id=="5":
+        mix(a["rgb"],canvas*ramp(.11,.24,abs(x))*ramp(.80,1.26,z),"889ab1")
     if row["upper"]=="oilskin":
-        oilskin(kit,trim)
+        oilskin(kit,trim,id)
     elif row["upper"]=="bib":
         bib(kit,cloth,trim)
+    else:
+        zip_front(kit,trim,full,id)
     cuff_and_boot(kit,row,trim)
     sewn(kit,row,id,trim)
     roots(kit,row["growth"])
 
 
-def oilskin(kit,trim):
+def zip_front(kit,trim,full,number):
+    # The collar is turned down for stores and up for a shaft draught.
+    rise=.022 if number in ("2","6") else -.031
+    for side in [-1,1]:
+        path=[(.113*side,-.033,1.514),(.109*side,.045,1.512+rise),(.072*side,.094,1.476+rise),(.022*side,.129,1.393+rise)]
+        kit.cord("body","chest",path,[.029,.045,.035,.014],trim,7,6,.42)
+    path=np.array([(.002,.131,1.414+rise),(.008,.136,1.35),(-.005,.144,1.267),(.006,.146,1.189),(.001,.158,1.106)])
+    if full:
+        path[:,1]+=[0,.007,.026,.036,.039]
+    kit.cord("body","chest",path,.015,"74543d",1,6,.48)
+    follow_spine(kit.parts["body"][-1])
+    kit.cord("body","chest",path+[.003,.008,0],.004,"b79662",2,5)
+    follow_spine(kit.parts["body"][-1])
+    kit.bar("body","chest",path[1]+[0,.012,0],(.008,.003,.017),.004,"c1ab74",6,.06,-.19)
+
+
+def follow_spine(part):
+    k=ramp(1.21,1.31,part["v"][:,2])
+    part["w"][:,2]=1-k
+    part["w"][:,3]=k
+
+
+def oilskin(kit,trim,id):
     # Rolled storm collar. The high point is behind the head and folds over one shoulder.
     rings=[]
     a=np.linspace(0,2*np.pi,20)
     for r,h in [(1.0,1.396),(.98,1.48),(.91,1.538),(.92,1.554),(.86,1.554),(.79,1.487)]:
         lift=(.024*np.cos(a)-.036*np.sin(a)+.013*np.cos(a*3))*ramp(1.403,1.544,h)
         rings.append(np.stack([.169*r*np.cos(a),.136*r*np.sin(a)-.018,h+lift],1))
-    kit.strip("body","716b68",5,"chest",rings)
+    kit.strip("body","888c8d" if id=="7" else "814e38",5,"chest",rings)
     kit.cord("body","chest",rings[3],.005,trim,1,5,.72,(0,0,1))
     salt=rings[3].copy()
     salt[:,2]-=.012+.005*np.sin(5*a)
     salt[:,1]+=.004
-    kit.cord("body","chest",salt,.003,"c6b890",4,4,.66,(0,0,1))
+    if id=="7":
+        kit.cord("body","chest",salt,.005,"e6ded1",4,4,.66,(0,0,1))
+        kit.cord("body","chest",[(.152,.064,1.513),(.079,.129,1.464),(-.042,.145,1.418),(-.119,.111,1.364)],[.003,.008,.004,.002],"e0d4c4",7,4,.61)
     kit.cord("body","chest",[(.15,.055,1.512),(.08,.113,1.445),(-.032,.117,1.396),(-.090,.097,1.347)],[.031,.047,.041,.012],"544e44",5,7,.36)
 
 
@@ -235,6 +336,19 @@ def cuff_and_boot(kit,row,trim):
 
 def sewn(kit,row,id,trim):
     code=row["sewn"]
+    if code=="wallet":
+        kit.bar("body","chest",(.106,.133,1.364),(.063,.011,.073),.014,"654832",1,.34,-.087,.011,.009)
+        kit.bar("body","chest",(.106,.146,1.36),(.052,.004,.059),.009,"a47f55",1,.34,-.087,.013,.006)
+        kit.cord("body","chest",[(.054,.171,1.416),(.09,.166,1.419),(.147,.142,1.410)],.006,"d1c096",7,4)
+    if code=="pocket":
+        if id=="2":
+            for i in range(3):
+                kit.cord("body","chest",[(.068,.171,1.428-i*.013),(.083,.168,1.426-i*.013),(.099,.166,1.423-i*.013)],.003,"ede4cc",4,4)
+        else:
+            for i in range(7):
+                x=.095+.007*i
+                z=1.423-.006*i
+                kit.cord("body","chest",[(x,.165-.002*i,z-.014),(x+.009,.167-.002*i,z),(x+.009,.158-.002*i,z+.009)],.0017 if i%2 else .003,"c4b393",7,4)
     if code=="keeper":
         kit.cord("body","chest",[(.124,.018,1.544),(.107,.104,1.474),(.077,.139,1.389),(.040,.143,1.34),(.003,.138,1.302)],[.018,.029,.025,.025,.019],"8f6852",1,8,.46)
         kit.bar("body","chest",(.076,.146,1.395),(.034,.006,.024),.008,trim,6,.12,.38)
@@ -245,11 +359,19 @@ def sewn(kit,row,id,trim):
     if code=="guard":
         kit.cord("body","forearm_l",[(-.345,.032,1.219),(-.37,.057,1.164),(-.415,.083,1.087),(-.45,.090,1.034)],[.044,.058,.055,.036],"9c6d42",1,9,.48)
         kit.cord("body","forearm_l",[(-.395,.079,1.161),(-.385,.092,1.132),(-.369,.095,1.102)],.012,trim,4,6)
+        guard=kit.parts["body"][-2]
+        x,y,z=guard["v"].T
+        if id=="5":
+            guard["rgb"]*=1-.38*(.5+.5*np.cos(x*293+z*57)*np.sin(y*282))[:,None]
+        elif id=="10":
+            mix(guard["rgb"],np.exp(-((z-1.129)/.045)**2),"ceb187")
+        else:
+            mix(guard["rgb"],np.exp(-((z+.72*x-.862)/.013)**2),"e0c39c")
     if code=="knee":
         for s in ([-1,1] if id=="6" else [-1]):
             bone="shin_l" if s<0 else "shin_r"
             kit.bar("body",bone,(s*.115,.095,.471),(.076,.027,.085),.034,"665041",3,0,.04,.009,.006)
-            kit.cord("body",bone,[(s*.115+u*.047,.132,.486-.042*np.sin((u+1)*1.57)) for u in np.linspace(-1,1,8)],.009,"4c4039",3,6)
+            kit.cord("body",bone,[(s*.115+u*.047,.132,.486-.042*np.sin((u+1)*1.57)) for u in np.linspace(-1,1,8)],.006,"c0a57b" if id=="6" else "302c29",3,6)
 
 
 def roots(kit,stage):
@@ -265,10 +387,11 @@ def roots(kit,stage):
             kit.cord("body","chest",path,[.007,.012,.003],"b19272",4,5)
         else:
             kit.cord("head","chest",path,np.linspace(.010-i*.002,.001,len(path)),"562d29",0,6,.7)
+            follow_spine(kit.parts["head"][-1])
 
 
 def dress(kit,number):
     look=next(x for x in json.loads((cache/"host.looks.json").read_text())["looks"] if x["name"]==number)
     row=look["parts"]
-    head(kit,row,people[number])
+    head(kit,row,people[number],number)
     fit(kit,row,people[number],number)

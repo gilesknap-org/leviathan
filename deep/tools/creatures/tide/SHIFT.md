@@ -50,3 +50,36 @@ tools/run.sh python python3 "$T/roster.py" "$D/four" "$D/four.jpg" 7 4 3 8
 The first comparison uses the CommonFight camera. The group uses the actual canteen aisle. Each person faces the same direction in the group. Six metres is the depth of the row, so the distance along the diagonal to the outermost people is a little longer. The individual portraits all use the centre mark. There is no exposure adjustment between subjects. The face crops and labels come from roster.py.
 
 The three pose checks in pressure.py apply the resting miner's torso angles, left reach and leg targets to each fitted skin using the host rig. This is a numerical stress test for stretching. Dressing scenery still uses the separate, uninfected corpse_miner asset. These checks do not replace a floor contact test or fit a hook to a human wrist.
+
+## Full shift
+
+The second pass starts with the head shape and the outermost edge of the collar. The four helmets belong to 4, 6, 8 and 10. Number 4 has the broken lamp mounting, 6 wears the brim high. The other six crowns fit underneath the remaining half of the rider. Knit, tied fabric, shorn scalp, ear protection, an oilcloth rain brim and uncovered curls break up the group. Hair and headwear leave with the head. The knot behind the shoulder keeps its emission map. The outer scutes go from one to two to three, and the rear limbs unfurl with them. Keep the roots on the head mesh even where they take spine and chest weights.
+
+Use the original ten parts records in host.looks.json to select patterns. Colour, angle and local body shaping are in crew.py. X runs from the uninjured side to the hook, Y is forward and Z is up. The light layer used to fade the underlying dye is in the fourth component of COLOR_0. One means the original pigment. Zero means take the luminance of the fold and dye it in the new fabric colour. Shading uses the existing pass.
+
+* 1 · Stores, 54. Full waist, oval face, grey hair and knit roll. A flat folded wallet in worn tobacco canvas.
+* 2 · Switchboard, 27. A narrow figure, square chin, close curls and a red tied scarf over ink blue. Three bars on the insulated flap.
+* 5 · Cutter, 32. The ear defenders and broad slate back read before the pitted sleeve.
+* 6 · Timber setter, 38. A high helmet, a fuller square jaw, a clay zip and light lower seams on both knees.
+* 9 · Cabinet repair, 46. Uncovered curls, long cheek line and a faded petrol jacket. Two weights of thread in the repair.
+* 10 · Cable rigging, 36. Square skull, deep umber collar and a guard smoothed where a cable returns.
+
+Run the earlier prepare and base stages once. For the complete set, substitute these commands from wardrobe onwards.
+
+```sh
+set -- 1 2 3 4 5 6 7 8 9 10
+"$T/shift.sh" wardrobe "$@"
+tools/run.sh blender "$T/pressure.py"
+"$T/shift.sh" install "$@"
+tools/run.sh import
+tools/run.sh python python3 "$T/verify_shift.py"
+tools/run.sh headless --script "$PWD/$T/check_shift.gd" -- plain "$@"
+D="$CREATURE_CACHE/proof"
+"$T/canteen.sh" "$D/ten" "$@"
+tools/run.sh python python3 "$T/roster.py" "$D/ten" "$D/ten.jpg" "$@"
+tools/run.sh python python3 "$T/roster.py" "$D/ten" "$D/back.jpg" back "$@"
+"$T/canteen.sh" "$D/fights" fights
+"$T/canteen.sh" "$D/bench" bench
+```
+
+The encounter harness sets up two test groups in an instantiated unmodified Station. The player is invulnerable. AI, animation, navigation, the weapon and the lamp run in game. The benchmark instead holds ten poses still and measures ten copies of the single host, then all ten looks, then the reverse order. It reports Godot's GPU time and memory counters. Use these as a comparison of the two wardrobes under the same lighting. The benchmark excludes weapon effects, an active encounter and the cost of AI.

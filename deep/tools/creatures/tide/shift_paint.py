@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 from tailor import array, ramp, chart, dye
 from transfer import read
+import pallor
 
 root=Path(os.environ["CREATURE_CACHE"])/"shift"
 
@@ -102,6 +103,14 @@ def swatches(a,at,ch):
                 relief=.12*grain+.5*np.sin(23*u+4*np.cos(18*v))
             else:
                 value=value+27*relief-51*(1-v)**3
+        if at=="host_parasite" and k in (6,7):
+            # Purl gutters alternate with raised ribs. Avoid the old zigzag
+            # highlight by holding each wale perpendicular to the folded brim.
+            angle=2*np.pi*(u*33+.026*np.sin(v*41+8*u))
+            rib=np.cos(angle)
+            relief=1.4*rib+.24*np.cos(92*v+np.sin(angle))+.29*grain
+            value=158+12*rib+7*np.cos(194*v+.7*rib)
+            rough=221
         if ch=="albedo":
             val=value+grain*6+relief*5
             c=np.stack([val,val*.97,val*.926],2)
@@ -143,6 +152,7 @@ def bake():
                 c=a[ij].astype("f")
                 hands(c,xyz,basis,channel)
                 a[ij]=np.clip(c+.5,0,255)
+        pallor.apply(doc,binary,a,at=="host_body",channel)
         swatches(a,at,channel)
         Image.fromarray(a).save(root/(im["name"]+".jpg"),quality=96,subsampling=0)
         print("Finished",im["name"],flush=True)
@@ -153,6 +163,7 @@ def bake():
                 a[i*128:(i+1)*128,988:]=[0,0,244 if i!=5 else 153]
         else:
             a[-64:,200:301]=[170,174,0]
+        pallor.apply(doc,binary,a,at=="host_body","living")
         Image.fromarray(a).save(root/(at+"_shift.png"))
 
 
