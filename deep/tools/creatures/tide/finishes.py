@@ -40,13 +40,13 @@ def copper(c,x,y,z):
 
 def uniform(c,x,y,z):
     r,g,b = c.copy().T
-    fabric = ramp(1.566,1.459,z)*ramp(.147,.252,z)*ramp(.442,.285,abs(x))
+    fabric = ramp(1.687,1.579,z)*ramp(.147,.252,z)*ramp(.442,.285,abs(x))
     ember = ramp(17,50,r-g)*ramp(0,21,g-b)*fabric
     stripe = ramp(84,153,g)*ramp(62,126,b)*fabric
     lum = (r*.37+g*.5+b*.13)
     # Slate oil-stained yoke over a tobacco suit. Charcoal reinforced seat and knees.
     oxide = np.stack((lum*.91+3,lum*.68+1,lum*.37+6),1)
-    slate = np.stack((lum*.35+2,lum*.427+2,lum*.456+2),1)
+    slate = np.stack((lum*.35+2,lum*.471+3,lum*.53+4),1)
     shoulder = ramp(1.225,1.238,z-.112*x-.046*np.cos(9*x))
     pad = ramp(.142,.124,abs(z-.487))*ramp(.043,.076,y)
     bib = ramp(.225,.19,abs(x))*ramp(1.114,1.129,z-.12*x)*ramp(.104,.078,abs(y-.08))
@@ -72,8 +72,8 @@ def glaze(a,at):
     for j in range(0,len(a),128):
         c = a[j:j+128].astype('f')
         r,g,b = c.copy().transpose(2,0,1)
-        raw = ramp(21,59,r-g)*ramp(9,-8,g-b)*ramp(15,63,r)
-        paint(c,raw,np.stack([r*.57+6,g*.46+4,b*.39+5],2))
+        raw = ramp(20,59,r-g)*ramp(29,-1,g-b)*ramp(15,63,r)
+        paint(c,raw,np.stack([r*.49+7,g*.41+4,b*.36+5],2))
         if at=="host_parasite":
             shell = ramp(0,14,b-r)*ramp(17,51,b)*ramp(195,124,b)
             l = .19*r+.54*g+.27*b
@@ -90,22 +90,23 @@ def strip(image,channel):
     a[:-BORDER] = image.resize((w,h-BORDER),Image.Resampling.LANCZOS)
     v,u=np.indices((BORDER,w),dtype='f')
     u=(u-16)/704
-    v=(v-16)/224
+    v=1-(v-16)/224
     s=np.sin(2*np.pi*v)
-    scar=np.sin(135*u+.53*np.sin(v*39)+6*np.cos(v*8))
-    line=np.sin(181*v+2*np.sin(28*u)+1.4*np.sin(11*v+5*u))
+    wash=np.sin(46*u+2*np.cos(13*v))+np.cos(48*v+7*np.sin(5*u))
+    scar=np.sin(190*u+2.53*np.sin(v*39)+13*np.cos(v*8)+wash*1.6)
+    line=np.sin(274*v+1.2*np.sin(12*u)+6.4*np.sin(11*v+5*u)+wash*.81)
     water=np.sin(19*u+2*np.sin(8*v))+.54*np.sin(58*u+4*v)
-    edge=ramp(.38,.03,abs(s))*.8+ramp(.90,1,u)*.38
-    worn=np.clip(edge+.08*line+.05*scar,0,1)
+    edge=ramp(.44,.04,abs(s))*.94+ramp(.85,1,u)*.52
+    worn=np.clip(edge+.032*line+.085*scar+.106*wash,0,1)
     if channel=="albedo":
-        c=np.stack([69+8*water,32+5*water,34+6*water],2)
-        c+= (scar*5+line*3)[:,:,None]
+        c=np.stack([61+6*water,35+4*water,32+4*water],2)
+        c+= (scar*2+line*4)[:,:,None]
         paint(c,ramp(-.1,-.4,s),[65,19,23])
         paint(c,worn,[183,141,87])
     if channel=="normal":
-        c=np.stack([128+scar*12,128+line*9+np.sin(19*v)*13,254+0*v],2)
+        c=np.stack([128+scar*4,128+line*6+np.sin(19*v)*8,254+0*v],2)
     if channel=="orm":
-        c=np.stack([167+71*ramp(.01,.32,u),146+19*scar+31*worn-85*ramp(-.02,-.36,s),0*u],2)
+        c=np.stack([167+71*ramp(.01,.32,u),162+8*scar+19*worn-83*ramp(-.02,-.36,s),0*u],2)
     if channel=="emit":
         c=np.zeros_like(a[-BORDER:])
     a[-BORDER:]=np.clip(c,0,255).astype('uint8')
@@ -122,6 +123,11 @@ def convert(doc,data,updated):
         channel=im["name"].split("_")[-1]
         image=Image.open(io.BytesIO(data[offset:offset+view["byteLength"]]))
         pixels=strip(image,channel)
+        if channel=="emit":
+            # A broader interior, without opening any additional luminous areas.
+            for j in range(0,len(pixels),128):
+                rows = pixels[j:j+128]
+                rows[:] = np.clip(rows.astype('f')*[1.18,1.23,1.0],0,255).astype('uint8')
         if channel=="albedo":
             glaze(pixels[:-BORDER],"host_parasite")
             updated[key]=pixels

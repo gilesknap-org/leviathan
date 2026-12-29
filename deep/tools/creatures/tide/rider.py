@@ -66,7 +66,9 @@ def shape(obj, v, weight):
     # Take the little graspers on the unloaded side in towards the ribs.
     flank = quiet*ease(.081,-.06,y)
     v[:,0]+=.042*flank
+    v[:,0]+=.047*ease(-.067,-.212,x)*ease(1.06,1.147,z)*ease(1.535,1.468,z)*ease(-.114,.035,y)
     v[:,1]-=.016*flank
+    v[:,1]-=.041*ease(-.068,-.145,x)*ease(1.04,1.149,z)*ease(1.523,1.454,z)*ease(.005,.104,y)
     # Give the remaining eye a drooping outer corner and preserve the bony brow.
     lid = np.exp(-((x+.038)/.021)**2-((z-1.719)/.009)**2)*ease(.061,.089,y)
     v[:,2]-=lid*(.0013+.003*ease(-.026,-.053,x))
@@ -85,7 +87,7 @@ def leaves():
         # Root to distal lip. The distal edge curls up and back behind the shoulder.
         path = np.array([[.133,.018,1.487],[.179,.048,1.562],
                          [.251,-.042,1.620],[.269,-.174,1.634]])
-        path+=np.array([.037*k, -.006*k, -.060*k])
+        path+=np.array([.034*k, .006*k, -.057*k])
         path[-1]+=[.004*k,.021*k,-.027*k]
         path[0]+=[.005*k,-.019*k,-.012*k]
         start = len(vertices)
@@ -93,7 +95,7 @@ def leaves():
         for i,t in enumerate(np.linspace(0.,1.,length)):
             s = 1-t
             q = np.array([s**3,3*s*s*t,3*s*t*t,t**3])@path
-            width = (.022+.069*np.sin(np.pi*t)**.76)*(1-.16*k)
+            width = (.008+.019*(1-t)+.068*np.sin(np.pi*t)**.72)*(1-.165*k)
             width *= 1+.031*np.sin(32*t+1.72*k)
             for j,theta in enumerate(np.linspace(0,2*np.pi,across,endpoint=False)):
                 side = np.cos(theta)
@@ -102,10 +104,10 @@ def leaves():
                 thickness = (.005+.007*np.sin(t*np.pi))*np.sign(out)*abs(out)**.48
                 up = (arch+thickness+.002*np.sin(17*side+9*t))
                 point = q + np.array([.78,.06,-.61])*side*width+np.array([.61,.18,.78])*up
-                point[1] += .020*(side**2)*t
+                point[1] += .020*(side**2)*t + .015*side*(1-t)
                 point[2] += .01*np.cos(t*3.6)*side
                 vertices.append(point)
-                if i and j>=0:
+                if i:
                     l = (j+1)%across
                     a,b = start+(i-1)*across+j,start+(i-1)*across+l
                     u0,u1 = (i-1)/(length-1),i/(length-1)

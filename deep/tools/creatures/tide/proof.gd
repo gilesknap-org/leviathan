@@ -181,7 +181,7 @@ func _field() -> void:
 	lamp.shadow_enabled = true
 	lamp.shadow_bias = .04
 	lamp.light_volumetric_fog_energy = .35
-	for j in (3 if human else 6):
+	for j in (0 if mode=="quick" else (3 if human else 6)):
 		var m := _load_model()
 		pack.append(m)
 		var ap: AnimationPlayer = m.find_children("*","AnimationPlayer",true,false)[0]
