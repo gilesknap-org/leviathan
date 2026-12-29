@@ -37,3 +37,8 @@ for at in "${atlases[@]}"; do
     fi
 done
 run_stage finish finish
+if [[ $stage == all || $stage == finish ]]; then
+    path=game/models/creatures/$kind.glb
+    cp "$path" "$CREATURE_CACHE/new_$kind.glb"
+    time tools/run.sh python python3 "$here/tailor.py" "$kind" "$CREATURE_CACHE/new_$kind.glb" "$path"
+fi

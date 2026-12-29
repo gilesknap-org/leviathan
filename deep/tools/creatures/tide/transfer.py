@@ -46,6 +46,10 @@ def transplant(reference, fresh, output):
         for s in clip["samplers"]:
             for key in ("input", "output"):
                 s[key] = copy(s[key])
+    write(doc,binary,output)
+
+
+def write(doc,binary,output):
     doc["buffers"][0]["byteLength"] = len(binary)
     raw = json.dumps(doc, separators=(",", ":")).encode()
     raw += b" " * (-len(raw) % 4)

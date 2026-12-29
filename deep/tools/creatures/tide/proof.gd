@@ -4,6 +4,7 @@ var cam := Camera3D.new()
 var rid: RID
 var kind: String
 var folder: String
+var trial := ""
 var model: Node3D
 var player: AnimationPlayer
 var human := false
@@ -19,6 +20,7 @@ func _run() -> void:
 	human = kind == "host"
 	folder = args[1]
 	mode = args[2] if args.size() > 2 else "all"
+	trial = args[3] if args.size() > 3 else ""
 	DirAccess.make_dir_recursive_absolute(folder)
 	var settings := root.get_node("Settings")
 	settings.volatile = true
@@ -44,7 +46,14 @@ func _run() -> void:
 	quit()
 
 func _load_model() -> Node3D:
-	var item := (load("res://models/creatures/%s.glb" % kind) as PackedScene).instantiate() as Node3D
+	var item: Node3D
+	if trial.is_empty():
+		item = (load("res://models/creatures/%s.glb" % kind) as PackedScene).instantiate() as Node3D
+	else:
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		assert(doc.append_from_file(trial,state) == OK)
+		item = doc.generate_scene(state) as Node3D
 	root.add_child(item)
 	item.process_mode = Node.PROCESS_MODE_DISABLED
 	item.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
