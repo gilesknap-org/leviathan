@@ -50,15 +50,19 @@ def atlas():
         horn = (.455,.243,.105)
         if look == "packing":
             # The crossing tow alternates at each intersection.
-            a,b = 14*u-17*v,14*u+17*v
+            keel = 1.21*wave(.53*v-.24*u)+.112*dust
+            a,b = 10*u-15*v+keel,10*u+15*v+keel+.73*wave(.73*u)
+            contact = sm(.017,.16,u)*sm(1.,.68,u)*sm(.54,.28,v)*sm(.018,.133,v)
             over = sm(-.24,.24,wave(.5*a)*wave(.5*b))
-            braid = (1-over)*vein(a,.31)+over*vein(b,.31)
-            hair = wave(a*5.0)*(1.-over)+wave(b*5.0)*over
+            braid = contact*((1-over)*vein(a,.49)+over*vein(b,.49))
+            hair = contact*(wave(a*4.)*(1.-over)+wave(b*4.)*over)
             rub = sm(.12,.78,.12+.42*grit+.17*braid+.12*hair+.26*v)
             c = mix((.004,.003,.005),(.075,.055,.053),rub)
-            trim = np.maximum(rim,sm(.881,.948,u)*sm(.68,.535,v))
-            c = mix(c,horn,trim*(.72+.23*grit+.16*edge))
-            relief = -.37*braid + .07*hair + trim*.85
+            trim = np.maximum(rim*sm(.05,.67,u),sm(.859,.966,u+.036*grit)*sm(.68,.535,v))
+            c *= (.46+.55*sm(.04,.17,v))[:,:,None]
+            c = mix(c,(.225,.113,.052),trim*(.65+.29*grit+.14*edge))
+            c *= (1.-.41*sm(.53,.75,v))[:,:,None]
+            relief = -.76*braid + .09*hair + trim*.65
             rough = .59-.11*trim+.07*braid
         elif look == "half":
             nick = vein(u*28+.39*wave(5*v),.17)
@@ -110,6 +114,14 @@ class Skin:
             face((0,0),(0,c),(0,c+1))
             face((n-1,0),(n-1,c+1),(n-1,c))
         tri,uv = np.array(tri), np.array(uv)
+        # A cap needs area in UV space as well as geometry. Pull its inside
+        # off the last texel column so the lining catches its own highlights.
+        if self.look == 'packing' and m == len(CROSS):
+            for i in range(2*m*(n-1),len(tri)):
+                col = tri[i]%m
+                inside = vspan[0]+.5*(vspan[1]-vspan[0])
+                uv[i,:,0] += np.where(uv[i,:,0]>.5,-1.,1.)*.032*(np.asarray(CROSS)[col,1]+.82)
+                uv[i,:,1] = inside+.34*(np.asarray(CROSS)[col,0]-.5)
         a,b,c = pos[tri].transpose(1,0,2)
         if np.sum(a*np.cross(b,c)) < 0:
             tri,uv = tri[:,::-1],uv[:,::-1]
@@ -130,26 +142,35 @@ class Skin:
         # A 35 mm channel between the two tracks. The right lip trails
         # the left so the leading edges cannot catch on the same tooth.
         def tread(s,step,u,v):
-            foot = sm(0,.14,u)*sm(1,.9,u)
-            y = .199-.207*step-.261*u+.022*s-.054*v**1.5
-            x = .0175+(.183+.026*step)*v-.026*v*(1-foot)+.015*np.sin(np.pi*u)*v
-            z = .409+.042*step-.009*s-.036*(1-foot)-.054*v**3
-            z += .025*np.sin(v*np.pi)-.014*u+.004*np.sin(v*17+u*7)*v
-            z -= .067*(1-v)**3
+            # The leading leaf runs under the rear of the thorax. Each
+            # broad foot becomes a thin overhang, staggered on the saddle.
+            lead = .244-.211*step+.019*s
+            length = .261+.040*step-.027*s
+            root = sm(.0,.60,u)
+            turn = sm(.68,1.,u)
+            span = .141+.038*step+.031*root-.026*turn
+            x = .0175+span*v-.027*v**3*(1-root)+.012*turn*(1-v)**2
+            y = lead-length*u-.101*v**1.67+.052*v*u
+            y -= .033*np.sin(np.pi*u)*np.sin(np.pi*v)
+            z = .323+.041*step+.089*root-.018*turn-.010*s
+            z += .019*np.sin(np.pi*v)-.040*v**3-.038*(1-v)**3
+            z += .009*np.sin(9*v-5*u)*v-.008*np.cos(7*u+1.3*s)*v
+            # Sink the outside into the shoulder at the root of each leaf.
+            z -= .041*(1-root)*v**2
             return s*x,y,z
 
         for s in (-1,1):
             for step in range(2):
                 self.shell(lambda u,v:tread(s,step,u,v),
-                           [0,.045,.11,.21,.39,.58,.75,.875,.947,1],.066)
+                           [0,.06,.14,.23,.34,.47,.59,.72,.87,.95,1],.055)
         # Two twists of a single cut strand compressed into the back groove.
         # Sink both broken ends below the lip, including at full extension.
         for phase in [0.,np.pi]:
             rows=[]
             for u in np.linspace(0,1,24):
                 t = u*TAU*3.2+phase
-                x,y,z = tread(1,1,.27+.23*u,.07+.87*u)
-                z += .012-.022*(1-sm(.02,.17,u)*sm(.98,.89,u))
+                x,y,z = tread(1,1,.54+.19*u,.06+.88*u)
+                z += .011-.021*(1-sm(.02,.17,u)*sm(.98,.89,u))
                 rows.append([(x,y+.004*np.cos(t)+.0035*np.cos(a),
                               z+.002*np.sin(t)+.003*np.sin(a))
                              for a in np.arange(5)*TAU/5])
