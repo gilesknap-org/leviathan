@@ -67,21 +67,32 @@ void fragment() {
 #ifdef MINER_LAMP
 	// Over-dye a common canvas. A second multiplication by the dark
 	// original fabric used to swallow the printed colour at a distance.
-	vec3 material = texture(living, UV).rgb;
+	vec4 surface_mask = texture(living, UV);
+	vec3 material = surface_mask.rgb;
 	float ribbon = step(0.9648, UV.x);
 	float dye = dot(COLOR.rgb, vec3(0.30, 0.56, 0.14));
 	if (workwear) {
 		float coverage = material.b * (1.0 - smoothstep(0.12, 0.54, max(material.r, material.g)));
 		float density = dot(pigment, vec3(0.30, 0.56, 0.14));
 		vec3 suit_hue = COLOR.rgb / max(0.14, dye);
-		vec3 chalk = mix(suit_hue, vec3(1.08, 1.01, 0.84), 0.038);
+		vec3 chalk = mix(suit_hue, vec3(1.08, 1.01, 0.84), 0.021);
 		float canvas_weight = smoothstep(0.33, 0.78, coverage);
 		float lift = smoothstep(0.0, 0.84, dye);
-		float wear = (0.029 + 0.776 * pow(max(0.0, density), 0.65)) * (0.985 + 0.12 * lift);
+		float wear = (0.033 + 0.837 * pow(max(0.0, density), 0.65)) * (0.985 + 0.12 * lift);
 		// The new dye takes poorly in old oil, underarms and hems.
 		float stain = smoothstep(0.08, 0.66, COLOR.a) * (1.0 - step(0.998, COLOR.a));
 		wear *= 1.0 - 0.54 * stain * (1.0 - ribbon);
-		vec3 faded = min(vec3(0.92), chalk * wear);
+		// Exposed canvas between stains catches the lamp.
+		wear *= 1.0 + 0.145 * smoothstep(0.93, 1.0, surface_mask.a);
+		vec3 faded = min(vec3(0.94), chalk * wear);
+		// The unused fourth channel of the cloth mask carries the clean
+		// fraction. Creases break up oily marks without an extra sample.
+		float soot = clamp((1.0 - surface_mask.a) * (1.53 - 0.49 * packed.r - 0.31 * density), 0.0, 1.0);
+		soot = clamp(soot + soot * (1.0 - soot) * dot(bump.xy - 0.5, vec2(1.07, 0.8)), 0.0, 1.0);
+		// A hand-wiped thigh keeps a long stain, with fewer deep flecks.
+		soot *= mix(0.33, 1.0, smoothstep(0.0, 0.039, COLOR.a));
+		vec3 oil = vec3(0.032, 0.018, 0.011) * (0.38 + density);
+		faded = mix(faded, oil, soot * 0.95);
 		base = mix(base, faded, canvas_weight);
 		base = mix(base, min(vec3(0.89), base * 1.30 + vec3(0.032, 0.023, 0.016)), ribbon * (1.0 - canvas_weight));
 		AO = mix(AO, 1.0, 0.09 * canvas_weight);

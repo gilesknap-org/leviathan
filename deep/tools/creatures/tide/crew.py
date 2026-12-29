@@ -8,13 +8,13 @@ from hats import hats,cut
 people={
  "7":(51,"F","947267","3e2e25","c88c42","e7a870","efa36c","ffac38"),
  "4":(59,"M","c0b29f","8b847d","cb7934","ff9e48","f4ba69","dccca6"),
- "3":(43,"M","887e67","332623","628579","d2b12d","f1bf31","ff9b2b"),
- "8":(24,"F","dfc5b4","693a24","e6a335","ffd131","ffba32","dba058"),
+ "3":(43,"M","887e67","332623","628579","e59e21","fbaa21","ff9b2b"),
+ "8":(24,"F","dfc5b4","693a24","e6a335","ffd131","ffab21","dba058"),
  "1":(54,"F","a38c73","6f6663","b98c51","db963d","e7ab5a","efce84"),
- "2":(27,"F","825447","271f1c","db892d","447fc9","ff8425","ffa933"),
+ "2":(27,"F","825447","271f1c","db892d","466ebd","5586d7","f49f26"),
  "5":(32,"M","735040","231e1e","514646","c79535","ce9c45","ffac42"),
  "6":(38,"M","c38666","592c1f","eb9341","ef6327","ff8d31","edbd60"),
- "9":(46,"F","d6b798","68483c","cd8836","219f9e","54b2b2","ff9927"),
+ "9":(46,"F","d6b798","68483c","cd8836","547359","5a785b","516844"),
  "10":(36,"M","be9e80","261f1e","bf8149","cb673a","d57b49","dc9839"),
 }
 
@@ -233,39 +233,67 @@ def fit(kit,row,profile,id):
     spill=front*np.exp(-((x-.079+tide)/.071)**2-((z-.832)/.101)**2)
     grime=np.maximum.reduce([.85*pit,.76*belly,.71*hem,.83*hollow,tear,.70*spill])
     if id in ("2","3","6"):
-        grime*=1-.26*ramp(1.09,1.19,z)
+        grime*=1-(.54 if id=="2" else .32)*ramp(1.09,1.19,z)
     a["retain"]=1-canvas*(.96-.81*grime)
     mix(a["rgb"],canvas,cloth)
     mix(a["rgb"],canvas*ramp(1.145,1.260,z),yoke)
-    # The two cool dyes carry orange on the front and rear. Leave denim
-    # showing underneath the survey vest and petrol across the chest.
-    if id=="2":
-        vest=ramp(1.052,1.155,z)*ramp(.259,.177,abs(x))
-        cuffs=ramp(.244,.287,abs(x))*ramp(1.30,1.205,z)
-        # A separate worn patch on each knee, with a dark outer seam.
-        edge=np.maximum(abs(z-.57-.08*x-.38*tide)/.134,abs(abs(x)-.128)/.089)
-        band=ramp(1.03,.81,edge)*ramp(-.04,.034,y)
-        a["retain"]=np.minimum(1.,a["retain"]+.26*np.exp(-((edge-1.)/.12)**2)*ramp(-.04,.022,y)*canvas)
-        mix(a["rgb"],canvas*np.maximum.reduce([vest,cuffs,band]),"ff7621")
-        mix(a["rgb"],canvas*ramp(.31,.255,abs(x))*ramp(1.35,1.392,z),"ff8d2a")
-    elif id=="9":
-        pads=ramp(.133,.087,abs(z-.495+tide*.35))*ramp(-.026,.047,y)
-        yoke_belt=ramp(1.378,1.306,z)*ramp(1.092,1.162,z)
-        mix(a["rgb"],canvas*np.maximum(pads,yoke_belt),"fa8429")
+    # The faded denim and bottle-green jackets stop at the belt.
+    if id in ("2","9"):
+        mix(a["rgb"],canvas*ramp(1.087,1.016,z),"f86521" if id=="2" else "c96526")
     # Dust catches at raised creases and the faded outside of each knee.
     knee=ramp(.018,.085,y)*np.exp(-((z-.51-.016*np.sin(45*x))/.127)**2)
     shoulder=ramp(.074,.186,abs(x))*np.exp(-((z-1.458)/.097)**2)
     grit=.77+.12*np.sin(68*y+31*x)+.11*np.cos(104*z+55*x)
     worn=(.10*ramp(.13,.21,abs(x))+.47*knee+.61*shoulder)*grit
+    if id in ("2","9"):
+        worn*=1-.64*ramp(1.1,1.28,z)
     mix(a["rgb"],canvas*worn,"e6d6b5")
     # Pale, dirty belt. Two broad waxed tapes running up the shoulder,
     # and a broken band about the calf for the underground crews.
     mix(a["rgb"],metal*.86,"e4cd9d")
     tape=ramp(.042,.016,abs(abs(x)-.121+.031*(z-1.3)))*ramp(1.05,1.21,z)*ramp(1.54,1.46,z)
-    if id in ("1","2","4","6","8","9"):
+    if id in ("1","4","6","8"):
         tape=np.maximum(tape,np.exp(-((z-.358+.008*np.sin(x*34))/.031)**4))
-    mix(a["rgb"],canvas*tape*(.72+.22*grit),"ff9a2c" if id in ("2","3","9") else "ffdda0")
+    if id not in ("2","9"):
+        mix(a["rgb"],canvas*tape*(.72+.22*grit),"ff9a2c" if id=="3" else "ffdda0")
     a["rgb"]*=1-canvas[:,None]*(.042+.033*np.sin(y*33+z*14+1.9*np.cos(32*x)))[:,None]
+    # Ground-in black coal. A crescent on each kneecap, seat rubbed
+    # at the sit bones, and streaks from the boot lip up the hem.
+    grit=.5+.19*np.sin(83*z+51*y)+.18*np.cos(117*x-37*z)+.13*np.sin(133*y+67*x)
+    bent=z+.59*tide+.014*np.sin(31*x)
+    kneel=front*np.exp(-((bent-.474)/.057)**2)*ramp(.083,.041,abs(abs(x)-.113))
+    seat=ramp(-.032,-.105,y)*np.exp(-((bent-.894-.17*x)/.101)**2-((abs(x)-.082)/.103)**4)
+    seat*=.76+.14*np.sin(31*x+23*z)
+    if id!="9":
+        seat+=.34*ramp(-.022,-.096,y)*np.exp(-((bent-.793-.09*x)/.093)**2)
+        seat=np.minimum(1.,seat)
+    cuff_dirt=ramp(.36,.244,z+tide)*(.74+.26*np.sin(39*x+23*y))
+    coal=canvas*np.maximum.reduce([kneel,seat,cuff_dirt])*(.44+.58*grit)
+    mix(a["rgb"],coal,"242422")
+    a["retain"]+=.71*coal*(1-a["retain"])
+    # A hand follows the outside seam down and in. A shoulder of oil
+    # fades more slowly on the inside edge. The rest of the thigh gets
+    # a wiped finish, specified in the lowest four percent of dye alpha.
+    if id in ("1","3","5","6","7","8","10"):
+        bias=-1 if id in ("1","3","8","10") else 1
+        drag=abs(x)-(.113+.012*bias)-(.866-z)*.085+.009*np.sin(11*z+int(id)*1.7)
+        drag+=.27*tide
+        thigh=front*ramp(1.01,.877,bent)*ramp(.389,.599,bent)
+        wiped=thigh*(.90 if id=="1" else .43)
+        uptake=np.exp(-(drag/np.where(drag>0,.041,.082))**2)
+        uptake*=.79+.19*np.sin(13*z+26*x+bias)+.11*grit
+        a["retain"]*=1-wiped
+        smear=thigh*uptake*(.96 if id=="1" else .60)
+        mix(a["rgb"],smear,"362419")
+        # Carry a film of oil from the heel of the palm down the leg.
+        # The inside of this curved mark is wider and loses its edge first.
+        mark=thigh*np.exp(-(drag/.053)**2)*(.78+.22*grit)
+        a["rgb"]*=1.-((.34 if id=="1" else .19)*mark)[:,None]
+    if id in ("2","3","8"):
+        # Some of the grease has rubbed off the high faces of the
+        # loaded thigh. Keep the soaked lower legs and seat.
+        high=ramp(.39,.65,z)*ramp(1.025,.94,z)*ramp(-.10,.03,y)
+        a["retain"]*=1-(.85 if id=="2" else .34)*high
     mix(a["rgb"],tear*.89,"a04a38")
     cloth_pocket=ramp(.065,.048,abs(x-.096))*ramp(.11,.077,abs(z-1.362))*ramp(.069,.098,y)
     if row["sewn"]!="pocket":
@@ -283,7 +311,7 @@ def fit(kit,row,profile,id):
         bib(kit,cloth,trim)
     else:
         zip_front(kit,trim,full,id)
-    cuff_and_boot(kit,row,trim)
+    cuff_and_boot(kit,row,"d99035" if id=="2" else trim)
     sewn(kit,row,id,trim)
     roots(kit,row["growth"])
 

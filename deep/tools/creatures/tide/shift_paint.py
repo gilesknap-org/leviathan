@@ -158,6 +158,9 @@ def bake():
             a[-64:,:189]=np.array(mask.resize((189,64),Image.Resampling.LANCZOS))
             a[-64:,200:301]=[170,174,0]
         pallor.apply(doc,binary,a,at=="host_body","living")
+        if at=="host_body":
+            import coal
+            a=coal.apply(doc,binary,a)
         Image.fromarray(a).save(root/(at+"_shift.png"))
 
 

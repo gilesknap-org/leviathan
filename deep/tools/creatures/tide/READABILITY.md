@@ -72,3 +72,39 @@ The table describes the metric, background and window boundaries. The
 camera near plane suppresses intervening scenery and does not remove water
 or lamp shadows. A single frozen walk pose and the head window are
 approximations. The per-view CSV includes exceptions to the medians.
+
+## Comparing the leg dyes
+
+Keep the film capture from 2d32d5d1 as "$S/film" using capture_miners film.
+After installing the trouser revision and using capture_miners fitted,
+run the following from deep/ with the temporary donor still mounted.
+
+```bash
+mkdir -p "$S/proof/fitted"
+tools/run.sh python python3 "$T/verify_dye.py" 2d32d5d1
+tools/run.sh python python3 "$T/garments.py" "$S/film" "$S/fitted" "$S/proof/fitted/trousers.jpg"
+```
+
+## Lower-body wear
+
+The charcoal projection now runs automatically in shift_paint.py. For a
+mask-only update, run the first command below against an existing fit. It
+keeps the three source channels intact and writes the clean fraction in
+the alpha channel. BC7 already provides four channels. Refresh imports
+before photographing. The last four commands run after the film and
+revised plates have been captured.
+
+```bash
+tools/run.sh python python3 "$T/coal.py" game/models/creatures/host_body_living.png
+tools/run.sh import
+while pgrep -x StationNine.x86; do sleep 5; done
+SIZE=1920x1080 LIMIT=200 tools/run.sh render --fixed-fps 30 --disable-vsync \
+    --script "$PWD/$T/canteen.gd" -- "$PWD/$T/march_pair.gd" "$S/proof/fitted" 2.0
+tools/run.sh python python3 "$T/read_sheet.py" "$S" "$S/proof" fitted
+tools/run.sh python python3 "$T/soot_meter.py" "$S/ref2" "$S/film" "$S/fitted"
+tools/run.sh python python3 "$T/soot_sheet.py" "$S/film" "$S/fitted" "$S/proof/fitted"
+```
+
+The last argument of march_pair.gd is the time in seconds from the film
+cue. The two-second mark shows the trousers. The default 4.70 s shows
+the chest and face. Give each walk a separate output folder to keep both.

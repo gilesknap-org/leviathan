@@ -32,3 +32,22 @@ if __name__ == "__main__":
     commit = sys.argv[1] if len(sys.argv) > 1 else "c6ee34f3"
     for number in range(1, 11):
         check(Path(f"game/models/creatures/miner_{number}.glb"), commit)
+    # Only the previously unused mask alpha may change. Reprojecting the
+    # archived blank is optional on a machine without the fitting cache.
+    from io import BytesIO
+    import os
+    from PIL import Image
+    import numpy as np
+    mask_path = Path("game/models/creatures/host_body_living.png")
+    old_png = subprocess.check_output(["git", "show", f"{commit}:deep/{mask_path}"])
+    original = np.asarray(Image.open(BytesIO(old_png)).convert("RGB"))
+    current = np.asarray(Image.open(mask_path))
+    assert current.shape == (1024, 1024, 4)
+    assert np.array_equal(current[:, :, :3], original)
+    assert current[:, :, 3].min() < 20 and current[:, :, 3].max() == 255
+    print("PASS original material RGB channels preserved")
+    blank = Path(os.environ.get("CREATURE_CACHE", "."))/"shift/blank.glb"
+    if blank.is_file():
+        from coal import apply
+        assert np.array_equal(apply(*read(blank), original), current)
+        print("PASS reproduced soot mask from the bind pose")
