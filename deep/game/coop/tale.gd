@@ -81,6 +81,7 @@ func _ready() -> void:
 	Game.checkpoint_reached.connect(_on_checkpoint)
 	Game.leaving_for.connect(_on_leaving_for)
 	Story.line_started.connect(_on_line)
+	Story.line_cut.connect(_on_cut)
 	Story.cutscene_started.connect(_on_scene)
 	Story.cutscene_finished.connect(_on_scene_over)
 	Coop.partner_joined.connect(_on_joined)
@@ -725,6 +726,15 @@ func _line(at: int, id: StringName, recorded: bool) -> void:
 	else:
 		Story._say(id, Story.find_line(id))
 	Coop.telling = false
+
+func _on_cut() -> void:
+	if _talks() and not Story.in_cutscene:
+		_cut.rpc_id(Coop.link.other, epoch)
+
+@rpc("authority", "call_remote", "reliable")
+func _cut(at: int) -> void:
+	if here(at) and not Story.in_cutscene:
+		Story.hush()
 
 func _on_scene(id: StringName) -> void:
 	_scene = id

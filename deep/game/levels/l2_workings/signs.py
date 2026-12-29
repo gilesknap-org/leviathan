@@ -21,9 +21,9 @@ def notice(name, head, lines, bg=CREAM, bar=TEAL, w=512, h=360, seed=1, ink=INK,
     plate(name, w, h, bg, f, seed)
 
 
-def way(name, title, sub, bg, seed):
+def way(name, title, sub, bg, seed, small=0.17, ink=MUSTARD):
     def f(d, w, h):
-        d.rectangle((12, 12, w - 12, h - 12), outline=CREAM, width=8); text(d, (w / 2, h * 0.4), title, int(h * 0.5), CREAM, HEAVY, width=w * 0.88); text(d, (w / 2, h * 0.78), sub, int(h * 0.17), MUSTARD, BOLD, width=w * 0.86)
+        d.rectangle((12, 12, w - 12, h - 12), outline=CREAM, width=8); text(d, (w / 2, h * (0.4 if sub else 0.5)), title, int(h * 0.5), CREAM, HEAVY, width=w * 0.88); text(d, (w / 2, h * 0.78), sub, int(h * small), ink, BOLD, width=w * 0.86)
     plate(name, 768, 256, bg, f, seed)
 
 
@@ -62,6 +62,7 @@ def main():
     notice("n_nobody", "NOBODY IN HERE", ["Just wood.", "Please try somewhere else."], bar=TEAL, h=300, seed=49, size=0.12)
     way("w_pump4", "PUMP 4", "HALDEN DEEP", TEAL, 52)
     way("w_switch", "SWITCHYARD", "WHAT GOES IN MUST BE SORTED OUT.", TEAL, 50)
+    way("w_fuse", "FUSE BOARD", "FIT ALL THREE HERE", ORANGE, 53, 0.25, CREAM); way("w_fuse_back", "FUSE BOARD", "", ORANGE, 54)
     notice("n_incline", "THIS IS AN INCLINE", ["It is not a siding.", "Whoever left these here,", "the Switchyard is that way.", "Dunmore"], bar=RED, seed=51)
     heat("t_24", "24.1", ("Cosy, isn't it?", "Normal for the depth."), 41); heat("t_29", "29.6", ("Normal for the depth.", "Shirts stay on."), 42); heat("t_33", "33.2", ("Normal for the depth.", "Drink water."), 43)
     heat("t_35", "35.4", ("Normal for the depth.", "Not that water."), 44); heat("t_37", "37.0", ("Hasn't moved in nine years.", "Gauge is probably stuck."), 45)

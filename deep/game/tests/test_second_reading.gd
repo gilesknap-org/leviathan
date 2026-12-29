@@ -13,6 +13,7 @@ func run() -> Array[String]:
 	await _one_press()
 	await _their_zones()
 	_pulled_early()
+	_ore_as_seen()
 	_known_again()
 	await _all_he_said()
 	return bad
@@ -166,6 +167,29 @@ func _pulled_early() -> void:
 	lift.act(&"fill", 1, null)
 	lift.load = 0.0
 	check(until.call(func() -> bool: return lift.p == 1.0) and lift.ore < 1.0, "a pull counts at the other end")
+	lift.free()
+
+## The ore stands on the skip's floor and inside its sides, however much there is. It pours in, runs out with the weight, and is
+## there at once after a load.
+func _ore_as_seen() -> void:
+	var lift := Hoist.new()
+	lift.ore_edge = 0.56
+	lift.ore_falls = 0.7
+	add_child(lift)
+	lift.set_physics_process(false)
+	var ore := lift._heap.get_child(0) as MeshInstance3D
+	for much: float in [CounterLift.LOW, 1.0, CounterLift.FULL]:
+		lift.take([1.0, much], true)
+		var box := lift.skip.global_transform.affine_inverse() * ore.global_transform * ore.get_aabb()
+		check(lift.ore_seen == much and not lift.pouring(), "%.2f of ore is not there at once after a load" % much)
+		check(box.position.y >= 0.0 and box.end.y < 1.2 and box.end.x < lift.deck.x * 0.5 and box.end.z < lift.deck.z * 0.5, "%.2f of ore reaches out of the skip: %s" % [much, box])
+	lift.take([1.0, CounterLift.LOW], true)
+	lift.act(&"fill", 0, null)
+	lift.follow(0.5)
+	check(lift.ore == CounterLift.FULL and lift.ore_seen == CounterLift.LOW and lift.pouring(), "the ore is in the skip before it has fallen")
+	for i in 120:
+		lift.follow(1.0 / 60.0)
+	check(lift.ore_seen == CounterLift.FULL and not lift.pouring(), "the ore never comes up to what it weighs")
 	lift.free()
 
 # ---- a chapter begun again ---------------------------------------------

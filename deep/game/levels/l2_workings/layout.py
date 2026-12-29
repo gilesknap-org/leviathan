@@ -51,6 +51,7 @@ def make():
     holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
     holds.down(L)
+    L.rooted((-300, -300, -300), (300, 300, 300))
     views(L)
     for label, y0, y1 in (("lift floor", -37, -30), ("sump", -14, -6), ("yard", -3, 3.2), ("upper", 3.8, 8), ("arrival", 8.5, 14)):
         L.floor_map(label, y0, y1)
@@ -172,7 +173,6 @@ def sump(L):
     L.tunnel([(10, -10.2, 98), (9, -10.2, 104)], radius=1.15, stretch=1.0, **red); L.chamber((8, -7.6, 107), (3.6, 3.0, 3.0), floor=-8.9, **red)
     L.bank((-11, -8.93, 64.1), (-4, -8.93, 64.1), 3.4, wet=1.0, flesh=0.18)       # holds the brine out of the culvert: its edge is inside
     L.water(-29, 64.1, 46, 112, -9.15, "brine", depth=1.4); L.water(14, 62, 26, 64.1, -9.15, "brine", depth=1.4)      # and up to its shore on the way down from the yard
-    L.rooted((-13, -12, 20), (1, -4, 77))
 
 
 def arena(L):

@@ -1,7 +1,7 @@
 extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
 # with little blood left, a cab with somebody else at its levers from outside, a scene that waits for both, the last fight begun a second
-# time, and coming in anew when the other is far down.
+# time, and coming in anew when the other is far down. By themselves, after `knock`: cut, and quits.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 
 var port := 0
@@ -251,25 +251,176 @@ func _knock() -> void:
 		_good(await _ticks_until(func() -> bool: return not man._knock.enabled or bool(Game.flag(Anselm.OPENED)), 30.0), "somebody opens")
 		_note("heard")
 	_good(await _ticks_until(func() -> bool: return not is_instance_valid(man._wall), 30.0), "the boards are down")
-	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 5.0) and not man._knock.enabled, "there is somebody to talk to, and nothing left to knock at")
+	await _secs(1.0)
+	_good(_no_sign(man) and man.in_the_way(), "their sign too, and he sits there, solid")
+	_good(await _ticks_until(func() -> bool: return man._figure.talk_point.enabled, 5.0) and not man._knock.enabled and not man._ask.enabled, "there is somebody to talk to, and nothing left to knock at")
+
+func _no_sign(man: Anselm) -> bool:
+	return not man._sign.is_visible_in_tree() or man._sign.get_parent_node_3d().position.y < 0.6
 
 ## After everything has been loaded once more.
 func _ask() -> void:
 	var man := _find("Anselm") as Anselm
-	_good(not man._wall.is_inside_tree() and man._ask.enabled, "after a load the boards are still down")
+	_good(_no_sign(man) and man.in_the_way(), "no sign without its boards, and he is solid")
+	var talk := man._figure.talk_point
+	_good(await _ticks_until(func() -> bool: return talk.enabled, 5.0) and not (is_instance_valid(man._wall) and man._wall.is_inside_tree()) and not man._ask.enabled, "after a load the boards are still down")
+	var heard: Array[StringName] = []
+	Story.line_started.connect(func(id: StringName) -> void: heard.append(id))
 	var to := man._ask.use_point()
 	_put(Vector3(to.x + (0.7 if host else 0.0), 0.3, to.z - 1.3))
 	await _secs(1.0)
 	await _meet("before him")
 	if not host:
-		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the guest tells him")
-	_good(await _ticks_until(func() -> bool: return bool(Game.flag(Anselm.SAVED)), 10.0), "he has heard")
-	_good(man._figure.visible, "he does not go while he is looked at")
-	_put(Vector3(to.x, 0.3, to.z - 9.0))
+		_good(await _press(to, func() -> bool: return &"ans_08" in heard, 0.0), "the guest talks to him")
+	_good(await _ticks_until(func() -> bool: return &"ans_09" in heard, 15.0) and heard[0] == &"ans_08" and man._figure.gaze != null, "both hear who he is, and he looks up: %s" % [heard])
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled and not talk.enabled, 15.0), "then he can be told")
+	await _meet("he has spoken")
+	if host:
+		_good(await _press(to, func() -> bool: return bool(Game.flag(Anselm.SAVED)), 0.0), "the host tells him")
+	_good(await _ticks_until(func() -> bool: return &"ans_12" in heard, 15.0) and bool(Game.flag(Anselm.SAVED)), "both hear his answer: %s" % [heard])
+	_good(await _ticks_until(func() -> bool: return _pickups_at(to) >= 4, 5.0), "and his presents lie there for both")
+	_good(await _ticks_until(func() -> bool: return talk.enabled and not man._figure.speaking(), 15.0) and man._figure.visible and man._figure.body.playing() == &"work", "he finishes his row, and is still somebody to talk to")
+	await _meet("he has been told")
+	if not host:
+		_good(await _press(to, func() -> bool: return &"ans_10" in heard, 0.0), "the guest talks to him once more")
+	_good(await _ticks_until(func() -> bool: return &"ans_10" in heard, 15.0) and heard.size() == 5, "and both hear it, each line once: %s" % [heard])
+	_good(await _ticks_until(func() -> bool: return not talk.enabled, 15.0), "then he has said it all")
+	await _meet("he has said it all")
+	if host:
+		(_player as CoopPlayer).safe = _player.global_position
+	await _away_and_back()
+	man = _find("Anselm") as Anselm
+	_good(man._figure.visible and man._figure.body.playing() == &"work" and not man._ask.enabled, "whoever comes in now finds him on his crate too")
+	_put(Vector3(to.x + (0.7 if host else 0.0), 0.3, to.z - 1.3))
+	await _meet("both see him")
+	# One goes: the other still looks at him
+	var away := Vector3(to.x, 0.3, to.z - 9.0)
+	if host:
+		_put(away)
+	var looked := func() -> void: _look(away + Vector3.FORWARD * 5.0 if host else to)
+	for i in 180:
+		looked.call()
+		await get_tree().physics_frame
+	_good(man._figure.visible, "he does not go while one of them looks")
+	await _meet("one is away")
+	if not host:
+		_put(away + Vector3(0.7, 0, 0))
 	_good(await _ticks_until(func() -> bool:
-		_look(_player.view.aim_origin() + Vector3.FORWARD * 5.0)
-		return not man._figure.visible, 5.0), "and then he is gone")
-	man._wall.free()
+		_look(away + Vector3.FORWARD * 5.0)
+		return not man._figure.visible, 8.0), "and then he is gone, for both")
+	await _meet("gone")
+	await _secs(0.5)
+	_good(not man.in_the_way(), "body and all")
+	if is_instance_valid(man._wall):
+		man._wall.free()
+
+func _before_him(man: Anselm) -> Vector3:
+	var to := man._ask.use_point()
+	_put(Vector3(to.x + (0.48 if host else -0.48), 0.3, to.z - 1.6))
+	return to
+
+## Broken off for one is broken off for both, voice and mouth; and told by both at once he gives his things once.
+func _cut() -> void:
+	var man := _find("Anselm") as Anselm
+	var talk := man._figure.talk_point
+	var heard: Array[StringName] = []
+	Story.line_started.connect(func(id: StringName) -> void: heard.append(id))
+	var to := _before_him(man)
+	await _secs(1.0)
+	for turn: String in ["a fight", "walking off"]:
+		heard.clear()
+		await _meet("before " + turn)
+		if host:
+			talk.use(_player)
+		_good(await _ticks_until(func() -> bool: return man._figure.speaking() or Chat.busy() and Chat.current.speaking(), 5.0), "he speaks")
+		await _secs(0.5)
+		if host and turn == "a fight":
+			Game.enter_combat(self)
+			await _secs(0.2)
+			Game.leave_combat(self)
+		elif host:
+			_put(Vector3(to.x, 0.3, to.z - 9.0))
+		await _secs(0.8)
+		var lips := man._figure.find_child("Lips", true, false) as Lips
+		_good(not Story._voice.playing and not man._figure.speaking() and lips and lips._track.is_empty() and lips._was[0] < 0.1, "%s silences him for both, and his mouth is shut" % turn)
+		await _secs(1.5)
+		_before_him(man)
+		await _secs(0.5)
+	# What somebody has started meanwhile goes on, for both
+	if host:
+		Game.set_flag(&"chat_anselm_store", 0)
+	await _secs(0.5)
+	await _meet("before a recording")
+	if host:
+		talk.use(_player)
+	_good(await _ticks_until(func() -> bool: return man._figure.speaking() or Chat.busy() and Chat.current.speaking(), 5.0), "he speaks")
+	var tape := _level.find_children("*", "LogEntry", true, false).filter(func(l: LogEntry) -> bool: return Story.voice_length(l.recording, "") > 6.0)[0] as LogEntry
+	if host:
+		Story.recording(tape.recording)
+	await _secs(1.0)
+	if host:
+		_put(Vector3(to.x, 0.3, to.z - 9.0))
+	await _secs(1.5)
+	_good(not Chat.busy() and Story._voice.playing and Story.playing_recording() == tape.recording, "%s goes on for both when one walks off" % tape.recording)
+	if host:
+		Story.stop_recording()
+		Game.set_flag(&"chat_anselm_store", 1)
+	else:
+		Story.stop()
+	_before_him(man)
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 15.0), "then he can be told")
+	var given := _count_drops()
+	heard.clear()
+	if host:
+		# In the very moment in which the guest's press comes in
+		man._ask.used.connect(func(who: Player) -> void:
+			if who != _player:
+				man._ask.use(_player))
+	await _meet("both before him")
+	if not host:
+		Coop.people.use(man._ask)
+	_good(await _ticks_until(func() -> bool: return given[0] >= 4, 20.0), "he gives his things")
+	await _secs(3.0)
+	_good(given[0] == 4 and heard == ([&"ans_11", &"ans_12"] as Array[StringName]), "once, though both told him: %d, %s" % [given[0], heard])
+
+## As they come: some lie at one's feet and are taken at once.
+func _count_drops() -> Array:
+	var given := [0]
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Pickup and n.dropped:
+			given[0] += 1)
+	return given
+
+## The guest tells him, and leaves the game while Marlow is still speaking.
+func _quits() -> void:
+	var man := _find("Anselm") as Anselm
+	_before_him(man)
+	if host:
+		Game.set_flag(&"chat_anselm_store", 1)
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 8.0), "he can be told")
+	var given := _count_drops()
+	await _secs(0.5)
+	await _meet("before him")
+	if not host:
+		Coop.people.use(man._ask)
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(Anselm.SAVED)), 6.0), "the guest tells him")
+	if host:
+		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+		await _secs(1.5)
+		_good(given[0] == 4 and man._leaving, "he gives his things all the same: %d" % given[0])
+		_put(man.to_global(Vector3(0, 0.1, -9.0)))
+		_good(await _ticks_until(func() -> bool:
+			_look(man.to_global(Vector3(0, 1.0, -14.0)))
+			return not man._figure.visible, 8.0), "and goes")
+		_good(await _until(_both, 90.0), "the guest is back")
+		return
+	Coop.leave()
+	await get_tree().create_timer(12.0).timeout
+	_good(await _join(port), "the guest is let in again")
+	_good(await _until(_both, 90.0), "and is in the level")
+	_take_over()
+	_hands(false)
+	await _secs(1.5)
 
 # ---- a fall ------------------------------------------------------------
 
@@ -390,6 +541,24 @@ func _foreman() -> void:
 
 # ---- coming in anew ----------------------------------------------------
 
+## The guest leaves the game and joins it again.
+func _away_and_back() -> void:
+	if host:
+		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+		_good(await _until(_both, 90.0), "and is back")
+		return
+	await _secs(1.0)
+	Coop.leave()
+	await get_tree().create_timer(2.0).timeout
+	_good(await _join(port), "the guest is let in again")
+	_good(await _until(_both, 90.0), "and is in the level")
+	_take_over()
+	_hands(false)
+	await _secs(1.5)
+
+func _pickups_at(at: Vector3) -> int:
+	return Game.level.find_children("*", "Pickup", true, false).filter(func(p: Node3D) -> bool: return p.global_position.distance_to(at) < 4.0).size()
+
 ## The host stands on the lift, down there, and has not left it since the yard.
 func _rejoin() -> void:
 	if host:
@@ -397,21 +566,14 @@ func _rejoin() -> void:
 		_level.lift.load_state(1)
 		(_player as CoopPlayer).safe = Vector3(0.6, 0.0, 6.0)
 		_put(Vector3(0.6, -35.9, 1.0))
-		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
-		_good(await _until(_both, 90.0), "and is back")
-	else:
-		await _secs(1.0)
-		Coop.leave()
-		await get_tree().create_timer(2.0).timeout
-		_good(await _join(port), "the guest is let in again")
-		_good(await _until(_both, 90.0), "and is in the level")
-		_take_over()
-		_hands(false)
-		await _secs(1.5)
+	await _away_and_back()
+	if not host:
 		_good(_player.global_position.y < -34.0, "beside the host, at %s" % _here())
 	var ways: LiftWays = Game.level.get("_ways")
 	var mine := [ways.up.enabled, ways.calls[0].enabled, ways.calls[1].enabled]
 	_good(await _swap("controls", mine) == mine and mine[0], "the lift's controls answer both alike: %s" % [mine])
+	var man := Game.level.find_child("Anselm", true, false) as Anselm
+	_good(not man._figure.visible and not man.in_the_way() and _no_sign(man) and bool(Game.flag(Anselm.SAVED)), "Anselm has gone to the Kettle, for both")
 
 ## Let in while the other rides the lift: onto the landing, not into the shaft. Up from far below, then down.
 func _midride() -> void:

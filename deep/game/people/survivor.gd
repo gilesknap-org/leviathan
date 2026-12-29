@@ -76,6 +76,7 @@ func _ready() -> void:
 	add_child(talk_point)
 	_play(StringName(pastime))
 	Story.line_started.connect(_on_line)
+	Story.line_cut.connect(func() -> void: _line_left = 0.0)
 
 func _on_line(id: StringName) -> void:
 	# A chat runs on the host; on the other machine only its lines are heard. What is overheard is no chat anywhere

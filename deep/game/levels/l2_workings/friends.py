@@ -12,6 +12,7 @@ from solids import Mesh, euler
 at = P.at
 CAR = at(-135, 31, 11.8)                    # its floor; the mouth looks at the Bore
 HIDE = (-65.6, 0.0, 54.6)
+FEET = -0.18                                # the ground under Anselm's boots; the crate he sits on is let into it, up to 0.46
 HOIST = (2.1, 0.0, 39.7)
 
 
@@ -96,17 +97,18 @@ def build(L):
     m, c = cable_car(); put(m, CAR, -135, "CableCar"); put(c, CAR, -135, "CableCar", True)
     rope = Mesh(); rope.tube("cable_yellow", [np.array(p, float) for p in ((0, 3.95, -4.2), (0, 3.95, -1.6), (0, 4.3, 0.0), (0, 8.2, 5.0), (0, 21.0, 16.0), (0, 25.0, 19.4))], 0.045, 8); put(rope, CAR, -135, "CarCords")
     m, c = hoist(); put(m, HOIST, 0, "Hoist"); put(c, HOIST, 0, "Hoist", True)
-    s = Mesh(); sign(s, "w_kettle", HOIST[0], 3.75, HOIST[2] - 0.7, 0, scale=0.85); q = at(-128, 28.7); sign(s, "n_skyline", q[0], 13.5, q[2], -100, posts=1.7); sign(s, "n_nobody", HIDE[0] + 0.25, 1.62, 51.05, 4)
+    s = Mesh(); sign(s, "w_kettle", HOIST[0], 3.75, HOIST[2] - 0.7, 0, scale=0.85); q = at(-128, 28.7); sign(s, "n_skyline", q[0], 13.5, q[2], -100, posts=1.7);
     L.mesh(s, solid=False, name="FriendSigns")
+    s = Mesh(); sign(s, "n_nobody", HIDE[0] + 0.25, 1.62, 51.05, 4); L.mesh(s, solid=False, name="AnselmSign")      # comes down with his boards
     q = at(-135, 31, 14.1); L.light("caged", *q, reach=8, energy=2.4, color="ffb860"); L.light("fill", *at(-135, 43, 24), reach=16, energy=3.0, color="a9c8e8")
     # Warm, and the only bunting in the mine
     L.light("fill", HOIST[0], 2.0, HOIST[2] - 0.3, reach=5, energy=3.0, color="ffb060"); L.light("fill", HOIST[0], 1.6, HOIST[2] - 1.8, reach=6, energy=1.8, color="ffb060")
     bunting(L, (-0.2, 3.9, 39.6), (HOIST[0] - 0.9, 3.5, HOIST[2] - 0.65)); bunting(L, (HOIST[0] + 0.9, 3.5, HOIST[2] - 0.65), (6.4, 3.4, 40.2))
     L.node("Interactable", (HOIST[0] + 1.0, 1.34, HOIST[2] - 0.72), 0, name="KettleHoist", verb="Ride up to the Kettle", needs_flag="kettle_hoist", locked_text="Out of order", extra_reach=0.5)
     # Anselm: see anselm.gd. A thread of red wool goes in under the boards.
-    put(anselm(), (HIDE[0], 0.02, HIDE[2] + 0.9), 0, "AnselmStandIn"); L.piece("crate_wood", HIDE[0], -0.42, HIDE[2] + 1.0, 0); L.piece("lamp_desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, 150); L.piece("mug", HIDE[0] + 1.1, 0, HIDE[2] + 0.4, 40)
+    put(anselm(), (HIDE[0], 0.02, HIDE[2] + 0.9), 0, "AnselmStandIn"); L.piece("crate_wood", HIDE[0], FEET - 0.44, HIDE[2] + 1.09, 0); L.piece("lamp_desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, 150); L.piece("mug", HIDE[0] + 1.1, 0, HIDE[2] + 0.4, 40)
     L.light("desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, yaw=150, energy=3.0, reach=6, color="ffb060")
-    L.node("Anselm", (HIDE[0], 0, HIDE[2] + 0.9), 0, name="Anselm", boards=(0.1, 0, -4.35))
+    L.node("Anselm", (HIDE[0], 0, HIDE[2] + 0.9), 0, name="Anselm", boards=(0.1, 0, -4.35), feet=FEET)
     y = Mesh(); y.tube("cable_red", [np.array(p, float) + (0, 0.012, 0) for p in holds.grounded(L, ((-61.2, 0.05, 36.8), (-62.6, 0.05, 38.4), (-62.0, 0.05, 41.0), (-63.4, 0.05, 43.2), (-65.6, 0.05, 45.4), (-64.8, 0.05, 48.0), (-65.7, 0.05, 50.4), (HIDE[0], 0.06, HIDE[2])), 0.4)], 0.016, 6); L.mesh(y, solid=False, name="WoolThread")
     # Keepsakes
     put(wool(), (41.2, -0.98, -2.9), 20, "KeepWool"); L.node("Keepsake", (41.2, -0.72, -2.9), 0, name="KeepWoolUse", verb="Take the basket of wool", flag="keep_wool", shown="KeepWool")
