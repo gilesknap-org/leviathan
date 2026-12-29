@@ -9,7 +9,9 @@ run=$here/../run.sh
 # The embedded files inherit their existing settings on scene reimport.
 python3 "$here/compress.py" "$1"
 "$run" import
-if grep -q '"vram_texture": false' "$here"/../../game/models/creatures/"$1"_*.jpg.import; then
+shopt -s nullglob
+maps=("$here"/../../game/models/creatures/"$1"_{*.jpg,*living.png}.import)
+if grep -q '"vram_texture": false' "${maps[@]}"; then
     python3 "$here/compress.py" "$1"
     "$run" import
 fi

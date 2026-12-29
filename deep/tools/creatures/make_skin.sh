@@ -35,4 +35,6 @@ case $id in
         ;;
     *) echo "No recipe for $id" >&2; exit 2 ;;
 esac
+while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
+time CREATURE_CUDA=1 "$run" blender "$here/living.py" "$id"
 time "$here/import_skin.sh" "$@"
