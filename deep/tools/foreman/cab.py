@@ -2,7 +2,8 @@
 
 from itertools import pairwise
 
-from works import V, X, Y, Z, align, arc, cos, np, p, pi, rot, sin, sqrt, tau
+from growth import bladder
+from works import V, X, Y, Z, align, arc, cos, np, p, pi, rot, sin
 
 
 def core(name, bone, center, d, r):
@@ -11,37 +12,38 @@ def core(name, bone, center, d, r):
     # Fixed throat. Dark inner recess remains behind the fire after the cover comes away.
     p.lathe(
         "ink",
-        [(-0.8 * r, 0), (-0.8 * r, 1.18 * r), (-0.18 * r, 1.21 * r), (0, 1.16 * r, 0.8), (0, 0.96 * r), (-0.22 * r, 0.92 * r)],
+        [
+            (-0.8 * r, 0),
+            (-0.8 * r, 1.18 * r),
+            (-0.18 * r, 1.21 * r),
+            (0, 1.16 * r, 0.8),
+            (0, 0.96 * r),
+            (-0.22 * r, 0.92 * r),
+        ],
         at,
         22,
         d,
     )
-    p.lathe("copper", [(-0.16 * r, 1.22 * r), (-0.06 * r, 1.22 * r, 1), (-0.025 * r, 1.08 * r, 0.53)], at, 22, d)
-    p.bone("core_" + name, "core_" + name, 1.2)
     p.lathe(
-        "honey",
-        [
-            (-0.54 * r, 0.12 * r),
-            (-0.3 * r, 0.85 * r),
-            (0, 0.988 * r),
-            (0.26 * r, 0.91 * r),
-            (0.44 * r, 0.68 * r),
-            (0.54 * r, 0.29 * r),
-            (0.56 * r, 0),
-        ],
+        "copper",
+        [(-0.16 * r, 1.22 * r), (-0.06 * r, 1.22 * r, 1), (-0.025 * r, 1.08 * r, 0.53)],
         at,
-        24,
+        22,
         d,
-        warp=lambda q: q * (1 + 0.033 * sin(q.x * 91 + q.z * 12) * cos(q.y * 47)),
     )
-    for i in range(3):
-        path = []
-        for a in np.linspace(0, tau, 21):
-            a += i * 2
-            rr = 0.67 + 0.15 * sin(2 * a + i * 3) + 0.044 * sin(5 * a)
-            path.append(at + align(d) @ V((rr * cos(a), rr * sin(a), 0.56 * sqrt(1 - rr**2))) * r)
-        p.pipe("ember", path, 0.008, 7)
-    # Bonded brass shoes on the edge of the glass bulb help it stay readable under the lamp.
+    p.bone("core_" + name, "core_" + name, 1.2)
+    bladder(at, d, r, len(name) + d.x)
+    # Bent tabs of the retaining ring.
+    for j in range(8):
+        a = j * pi / 4 + 0.088 * sin(7 * j)
+        q = align(d) @ rot(Z, a)
+        p.box(
+            "steel",
+            at + q @ X * (r * 1.084) + d * 0.014,
+            (0.048, 0.05, 0.039),
+            0.006,
+            q @ rot(Y, 0.45 * sin(11 * j)),
+        )
     for angle in np.linspace(0.1, 2 * pi - 0.48, 6):
         axis = align(d) @ V((cos(angle), sin(angle), 0))
         pos = at + axis * (r * 1.006)

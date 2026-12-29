@@ -1,6 +1,7 @@
 """One fictional operator. Work on the original CC0 head in human.py coordinates before fitting."""
 
-from works import V, X, Y, Z, bpy, np, p, pi, rot, sin
+from growth import tether
+from works import V, X, Y, Z, bpy, np, p, pi, rot, sin, sqrt
 
 
 def head(cache, limit=22000):
@@ -32,6 +33,20 @@ def head(cache, limit=22000):
     z -= 0.00255 * zone(0.035, 0.095, 1.72, 0.019, 0.012, 0.006)
     y += 0.00145 * zone(0.035, 0.095, 1.72, 0.019, 0.012, 0.006)
     y -= 0.0025 * zone(0.039, 0.09, 1.695, 0.022, 0.016, 0.003)
+    # A hollow below each zygoma, narrow temples and a slightly dislocated jaw.
+    y -= 0.014 * zone(0.05, 0.068, 1.649, 0.021, 0.051, 0.022)
+    y += 0.0052 * zone(0.05, 0.075, 1.682, 0.021, 0.04, 0.012)
+    x -= np.sign(x) * (
+        0.011 * zone(0.069, 0.055, 1.645, 0.018, 0.043, 0.022) + 0.007 * zone(0.077, 0.043, 1.721, 0.023, 0.041, 0.026)
+    )
+    jaw = np.clip((1.643 - z - 0.04 * x) / 0.014, 0, 1) * np.clip((y - 0.006) / 0.057, 0, 1)
+    cheek = np.clip((0.061 - face) / 0.026, 0, 1)
+    stretch = jaw * cheek
+    hollow = zone(0, 0.104, 1.636, 0.028, 0.048, 0.004)
+    z += 0.007 * cheek * (1 - jaw) * zone(0, 0.10, 1.64, 0.035, 0.04, 0.008)
+    z -= jaw * (0.011 + 0.018 * cheek) * np.clip((z - 1.548) / 0.052, 0, 1)
+    x += 0.006 * stretch
+    y -= 0.010 * stretch + 0.032 * hollow
     # End his neck within the open collar. Leave the coat carrying both shoulders.
     v[:, 0] *= 1 - 0.48 * np.clip((1.581 - z) / 0.055, 0, 1)
     v[:, 1] *= 1 - 0.24 * np.clip((1.58 - z) / 0.04, 0, 1)
@@ -78,26 +93,30 @@ def head(cache, limit=22000):
     rng = np.random.default_rng(2907)
     lip = v[(abs(v[:, 0]) < 0.052) & (v[:, 1] > 0.079) & (v[:, 2] > 1.621) & (v[:, 2] < 1.665)]
     for sign in [-1, 1]:
-        for i in range(91):
-            x = (i + 0.18 * rng.random()) * 0.000407 + 0.0018
+        for i in range(83):
+            x = (i + 0.18 * rng.random()) * 0.000443 + 0.0018
             z = 1.651 - 0.009 * (x / 0.038) ** 2 + rng.uniform(-0.003, 0.003)
             patch = lip[(abs(lip[:, 0] - x * sign) < 0.0015) & (abs(lip[:, 2] - z) < 0.0014)]
             if len(patch) == 0:
                 continue
             root = origin + V((x * sign, max(patch[:, 1]), z))
-            d = V((sign * rng.uniform(0.002, 0.006), 0.001, -rng.uniform(0.005, 0.011)))
+            d = V(
+                (
+                    sign * (0.003 + 0.002 * sin(i * 0.48)),
+                    0.0012,
+                    -rng.uniform(0.006, 0.013),
+                )
+            )
             p.pipe(
                 "brow" if rng.random() < 0.76 else "salt",
                 [root - Y * 0.0004, root + d * 0.44 + Y * 0.0015, root + d],
                 [0.00051, 0.00049, 0.00013],
                 4,
             )
+    eyes(origin)
+    mouth(origin)
+    p.bone("miner_head", density=4)
     for s in [-1, 1]:
-        eye = origin + V((s * 0.0353, 0.0855, 1.714))
-        p.ball("white", eye, (0.0128,) * 3, 20, 11)
-        for c, r, d in [("limbal", 0.0066, 0.0115), ("iris", 0.0056, 0.01199), ("soot", 0.0027, 0.0129)]:
-            p.ball(c, eye + V((0.00038, d, -0.0023)), (r, 0.0008, r), 16, 6)
-        p.ball("catch", eye + V((0.00225, 0.0137, 0.0003)), (0.0011, 0.00045, 0.0011), 9, 5)
         p.hose("leather", [(0.083 * s, 0.085, 2.762), (0.091 * s, 0.083, 2.721), (0.092 * s, 0.044, 2.679)], 0.008, 8, 9)
         p.rod("ink", (0.076 * s, 0.047, 2.698), (0.103 * s, 0.047, 2.698), 0.045, 14)
         p.rod("steel", (0.101 * s, 0.047, 2.698), (0.113 * s, 0.047, 2.698), 0.031, 12)
@@ -224,8 +243,100 @@ def pilot():
         p.box("ink", (s * 0.094, 0.155, 2.35), (0.045, 0.012, 0.043), 0.004)
         p.box("yellow", (s * 0.109, 0.149, 2.419), (0.046, 0.009, 0.025), 0.004)
         p.rod("steel", (s * 0.294, 0.278, 2.041), (s * 0.302, 0.338, 2.231), 0.016, 8)
-    # The same amber spot that showed through his breast in the old suit.
-    p.rod("steel", (0, 0.112, 2.343), (0, 0.17, 2.343), 0.074, 22)
-    p.lathe("honey", [(0, 0.059), (0.018, 0.052), (0.024, 0.016), (0.024, 0)], (0, 0.17, 2.343), 21, Y)
+    tether()
     p.box("ink", (0, 0.127, 2.322), (0.018, 0.011, 0.321), 0.004)
     p.box("brass", (0, 0.136, 2.455), (0.018, 0.008, 0.039), 0.003)
+
+
+def eyes(origin):
+    # Frosted cornea, tarnished limbal ring. Amber vesicles have taken the other socket.
+    eye = origin + V((-0.0353, 0.0844, 1.714))
+    p.ball("white", eye, (0.0127,) * 3, 20, 10)
+    for c, r, d in [
+        ("limbal", 0.0066, 0.01167),
+        ("iris", 0.00584, 0.0122),
+        ("white", 0.00449, 0.01281),
+    ]:
+        p.ball(c, eye + V((0.0007, d, -0.00141)), (r, 0.00079, r), 16, 5)
+    p.ball("catch", eye + V((0.00228, 0.01387, 0.0007)), (0.00097, 0.00045, 0.00084), 9, 4)
+    socket = origin + V((0.035, 0.0938, 1.712))
+    p.ball("vein", socket, (0.018, 0.0077, 0.0104), 18, 8, rot(Y, 0.13))
+    for i, (x, z, r) in enumerate(
+        [
+            (-5, 2, 6.7),
+            (5.2, 2.8, 4.36),
+            (3, -5, 3.85),
+            (11, -1, 2.73),
+            (-6, -5, 2.4),
+            (-11, 6, 2.3),
+        ]
+    ):
+        at = socket + V((x, 6.1 - 0.31 * abs(x), z)) * 0.001
+        p.ball("wisp", at, (r * 0.001, r * 0.00086, r * 0.00106), 13 if i == 0 else 9, 6)
+        if i < 3:
+            p.ball(
+                "catch",
+                at + V((0.001, r * 0.00084, 0.0014)),
+                (0.00094, 0.00042, 0.00087),
+                7,
+                4,
+            )
+    for i in [0, 1, 2]:
+        p.hose(
+            "vein" if i else "cord",
+            [
+                socket + V((0.01 - 0.006 * i, 0.003, -0.003)),
+                origin + V((0.049 - i * 0.006, 0.094, 1.703)),
+                origin + V((0.051 - i * 0.009, 0.089, 1.693)),
+                origin + V((0.054 - i * 0.011, 0.083, 1.68)),
+            ],
+            list(np.linspace(0.0027, 0.00024, 8)),
+            6,
+            8,
+        )
+
+
+def mouth(origin):
+    # The mandible trails the nod slightly. No extra animation or jaw bone.
+    lag = ("miner", "miner_head", (0, 0, 2.491), (0, 0, 2.628))
+    p.bone("miner_head", density=4.1)
+    p.ball(
+        "throat",
+        origin + V((0.003, 0.100, 1.622)),
+        (0.031, 0.010, 0.021),
+        22,
+        10,
+        rot(Y, 0.09),
+    )
+    for sign in [1, -1]:
+        if sign < 0:
+            p.bone(lag, density=4.1)
+        points = []
+        for t in np.linspace(-1, 1, 21):
+            x = 0.031 * t + (0.007 if sign < 0 else 0.001) * (1 - t * t)
+            z = 1.629 - 0.002 * t + (0.014 if sign > 0 else -0.024) * np.sqrt(max(0, 1 - t * t))
+            points.append(
+                origin
+                + V(
+                    (
+                        x,
+                        0.116 - 0.015 * t * t - (0.008 if sign < 0 else 0) * (1 - t * t),
+                        z,
+                    )
+                )
+            )
+        p.pipe("lip", points, [0.0031 + 0.0008 * sin(i * 0.42) for i in range(21)], 7)
+        for j in range(8):
+            f = (j - 3.5) / 4
+            w = 0.0078 - 0.0013 * abs(f)
+            h = (0.0104 if sign > 0 else 0.0078) - 0.0022 * abs(f) + 0.0011 * sin(j * 6.8 + sign)
+            x = 0.029 * f + (0.006 if sign < 0 else 0.0007) * (1 - f * f)
+            y = 0.114 - 0.0135 * (f * f) - (0.007 if sign < 0 else 0) * (1 - f * f)
+            z = 1.629 - 0.002 * f + sign * ((0.014 if sign > 0 else 0.023) * sqrt(1 - f * f) - h * 0.42)
+            p.box(
+                "ivory",
+                origin + V((x, y, z)),
+                (w, 0.006, h),
+                0.0015,
+                rot(Z, -0.79 * f) @ rot(Y, 0.084 * sin(4 * j) - sign * 0.2 * f),
+            )
