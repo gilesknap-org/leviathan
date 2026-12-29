@@ -381,8 +381,13 @@ func _ride() -> void:
 func _wardens() -> void:
 	_put(Vector3(-1, 9.55, 81) if host else Vector3(1.5, 9.55, 84))
 	await _meet("before the court")
+	_good(_heads().max() < 0.7, "they lie asleep: heads at %s m" % [_heads()])
 	if not host:
 		_put(Vector3(0, 9.6, 74))                # whoever is first: here it is the guest
+	await _ticks_until(func() -> bool: return Story.in_cutscene, 30.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_good(_heads().min() > 1.2 and _level.find_children("Kin*", "Warden", true, false).all(func(w: Warden) -> bool: return w.model.position.y == 0.0), "and are on their feet as the scene begins: heads at %s m" % [_heads()])
 	_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")) and not Story.in_cutscene, 90.0), "both see the meeting through")
 	await _secs(1.0)
 	var gap := _player.global_position.distance_to(_pal().global_position)
@@ -397,6 +402,9 @@ func _wardens() -> void:
 	await _secs(9.0)
 	var near := them.filter(func(w: Warden) -> bool: return w.global_position.distance_to(_player.global_position) < 11.0)
 	_good(near.size() >= 1, "and they come along: %d near" % near.size())
+
+func _heads() -> Array:
+	return _level.find_children("Kin*", "Warden", true, false).map(func(w: Warden) -> float: return snappedf(w.model.bone_position("head").y - w.global_position.y, 0.01))
 
 # ---- the chase ---------------------------------------------------------
 

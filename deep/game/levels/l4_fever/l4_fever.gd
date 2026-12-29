@@ -151,6 +151,9 @@ func _hook(id: StringName, what: Callable) -> void:
 
 # ---- the wardens ---------------------------------------------------------
 
+## How far below its place each of the four is drawn asleep, so that the folded limbs rest on the skin of the floor. Measured there.
+const LIES := {A = 0.02, B = 0.06, C = 0.065, D = 0.05}
+
 func _kin() -> void:
 	var truce: bool = Game.flag(&"warden_truce") == true
 	for id: String in ["A", "B", "C", "D"]:
@@ -166,6 +169,7 @@ func _kin() -> void:
 		elif truce:
 			_tend(w, id)
 		else:
+			w.model.curl_up(LIES[id])
 			# Nobody is hunted here, least of all whoever waits in the court for the other
 			if not Coop.guest:
 				w.set_physics_process(false)
