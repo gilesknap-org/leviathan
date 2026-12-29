@@ -93,3 +93,13 @@ python3 "$T/compare.py" "$S/paired_balance.json" "$S/new_balance.json" "$S/repea
 ```
 
 The trace compares the engine's hits.txt and creature_rigs.json byte for byte. The accompanying body_sizes.json records the raw costume measurements for inspection. Never copy those new mesh measurements over the approved skeleton snapshot.
+
+For another control on Linux, run this before paired.sh clean. Set the CPU number to a core available to the test process. Restrict only the headless balance runs. Keep the renderer on the usual CPU set. This reduces scheduling variation but cannot guarantee deterministic game physics.
+
+```sh
+taskset -c 4 "$T/check.sh" control first
+taskset -c 4 "$T/check.sh" balance pinned
+taskset -c 4 "$T/check.sh" control second
+python3 "$T/compare.py" "$S/first_balance.json" "$S/pinned_balance.json" "$S/second_balance.json"
+cmp "$S/first_balance.json" "$S/pinned_balance.json"
+```
