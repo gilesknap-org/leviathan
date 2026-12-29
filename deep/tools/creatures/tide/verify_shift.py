@@ -4,8 +4,7 @@ import json
 import re
 import struct
 from validate import inspect
-from transfer import re
-import structad
+from transfer import read
 
 game=Path("game")
 m=game/"models/creatures"
