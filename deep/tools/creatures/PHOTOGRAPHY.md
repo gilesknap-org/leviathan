@@ -35,3 +35,11 @@ The modes are `quick` for the first two distances, `studio` for the full set inc
 ```
 
 Each site gives a short filename, three floor coordinates, the camera yaw and the angle to turn the creature away from the camera in degrees. Inspect the six photos for obstructions when choosing new sites.
+
+Use the following to compare the silhouette at the same six-metre sightline with the lamp off and on. Pass `GAME=/path/to/original/game` to the first capture if the shipped asset is imported in a separate checkout. The comparison uses unscaled central crops. The full frames stay with their respective logs.
+
+```sh
+tools/creatures/portrait.sh "$id" "$out" old6 six
+tools/creatures/portrait.sh "$id" "$out" new6 six
+tools/run.sh python python3 tools/creatures/proof.py "$id" "$out" --six
+```

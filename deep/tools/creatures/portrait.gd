@@ -13,7 +13,7 @@ var height: float
 var info: Dictionary
 var creature: String
 var mode: String
-var studio := Node3D.new()
+var studio: Node3D
 var scene: PackedScene
 var rid: RID
 
@@ -59,13 +59,13 @@ func _run() -> void:
 		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
 	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())
-	if mode != "field":
+	if mode not in ["field","six"]:
 		await _studio()
-	if mode in ["all", "bench", "field"]:
+	if mode in ["all", "bench", "field", "six"]:
 		var layout: Dictionary = {"level": "l1_station", "sites": STATION}
 		if args.size() > 3:
 			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
-		await _location(layout.level, layout.sites)
+		await _location(layout.level, layout.sites.slice(0,1) if mode == "six" else layout.sites)
 	actor.queue_free()
 	cam.queue_free()
 	await load("res://tests/tidy.gd").up(self)
@@ -89,6 +89,7 @@ func _save(label: String) -> void:
 	print("SHOT ", label)
 
 func _studio() -> void:
+	studio = Node3D.new()
 	root.add_child(studio)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -197,7 +198,8 @@ func _location(level_id: String, sites: Array) -> void:
 		actor.rotation_degrees.y = 180 + site[4] + site[5]
 		var facing := Basis(Vector3.UP, deg_to_rad(site[4]))
 		var focus := actor.position + Vector3.UP * .52 * height
-		cam.look_at_from_position(actor.position + facing * Vector3(0,1.55,maxf(2.5, height * 1.1)), focus)
+		var range_z := sqrt(36.-pow(1.55-focus.y,2)) if mode == "six" else maxf(2.5, height*1.1)
+		cam.look_at_from_position(actor.position + facing * Vector3(0,1.55,range_z), focus)
 		cam.make_current()
 		if WorldFx.current:
 			WorldFx.current.time = 0.
@@ -211,6 +213,8 @@ func _location(level_id: String, sites: Array) -> void:
 			lamp.visible = on
 			if mode != "bench":
 				await _save(site[0] + ("_lit" if on else "_dark"))
+		if mode == "six":
+			break
 		var group := Node3D.new()
 		root.add_child(group)
 		var count := 5 if height < .85 else 3

@@ -76,10 +76,31 @@ def proof(name, root, sites):
     plate.crop((0,0,plate.width,y+16)).save(root/f"sheet_{name}.jpg", quality=95, subsampling=0)
 
 
+
+def six(name, root):
+    """Identical centre crops of two 4K frames made from six metres."""
+    size = (1280,756)
+    result = Image.new("RGB", (2648,1714), BG)
+    for i, folder in enumerate(("old6","new6")):
+        base = root/name/folder
+        x = 32+i*1304
+        text(result,(x,45),name.upper() + "    /    " + ("ORIGINAL" if not i else "NEW SKIN"),30,GOLD,True)
+        for j, light in enumerate(("dark","lit")):
+            y = 94+j*802
+            text(result,(x,y),"CANTEEN    /    6 M    /    LAMP " + ("OFF" if not j else "ON") + "    /    1:1 CROP",21)
+            with Image.open(base/f"canteen_{light}.jpg") as im:
+                assert im.size == (3840,2160)
+                result.paste(im.crop((1280,702,2560,1458)),(x,y+24))
+    result.save(root/f"canteen_6m_{name}.jpg",quality=96,subsampling=0)
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("id")
     ap.add_argument("root", type=Path)
     ap.add_argument("--sites", nargs=3, default=["canteen","shop","pump"])
+    ap.add_argument("--six", action="store_true")
     args = ap.parse_args()
-    proof(args.id, args.root, args.sites)
+    if args.six:
+        six(args.id, args.root)
+    else:
+        proof(args.id, args.root, args.sites)
