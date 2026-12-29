@@ -40,7 +40,7 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
-	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair"]:
+	if mode in ["all", "field", "quick", "paired", "long", "six", "light", "pair", "contrast"]:
 		await _field()
 	quit()
 
@@ -137,6 +137,8 @@ func _set_camera(dist: float, yaw: int) -> void:
 	var angle := deg_to_rad(12.)
 	cam.fov = 71 if kind=="warden" else 59
 	if dist == 1.:
+		# A metre from the near shell, clear of the protruding head.
+		dist += 1.1 if yaw in [0,180] else (.88 if kind=="warden" else .48)
 		target.y = 1.36
 		cam.fov = 76
 	cam.look_at_from_position(target+Vector3.FORWARD.rotated(Vector3.RIGHT,angle).rotated(Vector3.UP,-deg_to_rad(yaw))*dist,target)
@@ -192,21 +194,16 @@ func _field() -> void:
 	var settings := root.get_node("Settings")
 	settings.put(&"resolution",1.)
 	Quality.set_tier(Quality.tier,self)
-	var lake := ["lake",Vector3(-28,24,96),Vector3.LEFT,.86]
-	var views := [["nave",Vector3(42,3.4,4.4),Vector3.FORWARD,.38],
-		["loft",Vector3(36,11,-32.4),Vector3.RIGHT,-.65],lake]
+	var lake := ["lake",Vector3(-26,23.23546,100),Vector3(-.92387953,0,.38268343),.86]
+	var views := [["nave",Vector3(43,3.389297,3.4),Vector3.FORWARD,.38],
+		["loft",Vector3(33,11.00367,-34.4),Vector3.RIGHT,-.65],lake]
 	if kind=="warden":
-		views = [["terrace",Vector3(-9,17.8,-19.4),Vector3.LEFT,.44],
-			["stair",Vector3(-28.6,23.7,.5),Vector3.BACK,.95],lake]
+		views = [["terrace",Vector3(-9,17.78336,-22.4),Vector3(-1,0,1).normalized(),.44],
+			["stair",Vector3(-29.6,22.8649,-.5),Vector3.BACK.rotated(Vector3.UP,-.39),.95],lake]
 	var aim := 1.22 if kind=="warden" else .87
 	for view in views:
 		var centre: Vector3 = view[1]
 		var dir: Vector3 = view[2]
-		var marks := _mark(centre,dir)
-		centre = marks[0]
-		dir = marks[1]
-		if view[0]=="stair":
-			dir = Vector3.BACK.rotated(Vector3.UP,-.39)
 		print("MARK ",view[0]," ",centre," ",dir)
 		var here := centre-dir*6.0
 		model.global_position = centre
@@ -228,12 +225,18 @@ func _field() -> void:
 					break
 				fx._fade_time = minf(fx._fade_time,.05)
 			fx._share_shadows()
+		if mode=="contrast":
+			await _contrast(view[0],centre,dir,lamp)
+			continue
 		for dist: float in ([6.] if mode=="paired" else [1.,2.5,6.,15.]):
 			if (mode=="pair" and dist not in [6.,15.]) or (mode=="long" and dist!=15.) or (mode=="six" and dist!=6.):
 				continue
 			var focus := centre
+			if dist==1.:
+				# A metre off the near shell, not inside the crown.
+				focus -= dir*(.92 if kind=="warden" else .76)
 			var axis := _axis(view[0],dir,dist)
-			cam.look_at_from_position(focus-axis*dist+Vector3.UP*1.65,focus+Vector3.UP*(1.25 if dist==1. else aim))
+			cam.look_at_from_position(focus-axis*dist+Vector3.UP*1.65,centre+Vector3.UP*(1.25 if dist==1. else aim))
 			for lit in [false,true]:
 				lamp.visible = lit
 				if mode!="paired":
@@ -328,48 +331,44 @@ func _living(item: Node3D) -> void:
 			mesh.set_surface_override_material(i,copies[paint])
 
 
-func _ray(a: Vector3,b: Vector3) -> Dictionary:
-	return root.world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,Layers.WORLD))
-
-# Select a clear line across a flat piece of the actual encounter floor.
-func _mark(start: Vector3,forward: Vector3) -> Array[Vector3]:
-	var best := -INF
-	var answer: Array[Vector3] = [start,forward]
-	for x in range(-4,5):
-		for z in range(-4,5):
-			var p := start+Vector3(x,0,z)
-			var ground := _ray(p+Vector3.UP,p-Vector3.UP)
-			if not ground or ground.normal.y<.90:
-				continue
-			p = ground.position
-			var flat := 0.
-			for angle in 8:
-				var q := p+Vector3.FORWARD.rotated(Vector3.UP,angle*PI/4.)*.94
-				var test := _ray(q+Vector3.UP*.42,q-Vector3.UP*.42)
-				flat += absf(test.position.y-p.y) if test else 1.
-			if flat>1.2:
-				continue
-			for angle in 16:
-				var d := forward.rotated(Vector3.UP,angle*PI/8.)
-				var side := d.cross(Vector3.UP)
-				var score := -flat*15.0-p.distance_to(start)*.3+forward.dot(d)
-				for distance in [6.,15.]:
-					var eye: Vector3 = p-d*distance+1.65*Vector3.UP
-					for delta in [Vector3.UP*.15,Vector3.UP,Vector3.UP*2.45,Vector3.UP+side,Vector3.UP-side]:
-						if _ray(eye,p+delta).is_empty():
-							score += 8. if distance==6. else 3.
-					var foot := _ray(eye,eye-Vector3.UP*2.1)
-					if foot:
-						score += 1.0
-				if score>best:
-					best=score
-					answer=[p,d]
-	return answer
-
 func _axis(place: String, dir: Vector3, distance: float) -> Vector3:
 	if distance==15.:
+		if place=="stair":
+			return Vector3.BACK.rotated(Vector3.UP,.74)
 		if place=="nave":
 			return dir.rotated(Vector3.UP,.32)
 		if place=="loft":
 			return dir.rotated(Vector3.UP,-.38)
 	return dir
+
+# The same camera, fog and animation samples at every quality tier.
+func _contrast(place: String, centre: Vector3, dir: Vector3, lamp: SpotLight3D) -> void:
+	var saved := choice
+	choice = "old"
+	var donor := _load_model()
+	donor.global_transform = model.global_transform
+	donor.hide()
+	var old_player: AnimationPlayer = donor.find_children("*","AnimationPlayer",true,false)[0]
+	old_player.play("idle")
+	old_player.seek(0.,true)
+	old_player.advance(0)
+	old_player.pause()
+	choice = saved
+	lamp.hide()
+	var last := current_scene.process_mode
+	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	for tier in [Quality.LOW, Quality.MEDIUM, Quality.HIGH, Quality.ULTRA]:
+		Quality.set_tier(tier,self)
+		for actor in [donor,model]:
+			for mesh: MeshInstance3D in actor.find_children("*","MeshInstance3D",true,false):
+				var mat := mesh.get_active_material(0) as ShaderMaterial
+				mat.set_shader_parameter(&"detail",float(tier>0))
+		for dist in [6.,15.]:
+			cam.look_at_from_position(centre-_axis(place,dir,dist)*dist+Vector3.UP*1.65,centre+Vector3.UP*.87)
+			for fresh in [false,true]:
+				donor.visible = not fresh
+				model.visible = fresh
+				await _snap("%s_%s_%s_%s" % [place,tier,dist,"new" if fresh else "old"],14)
+	Quality.set_tier(Quality.HIGH,self)
+	current_scene.process_mode = last
+	donor.free()

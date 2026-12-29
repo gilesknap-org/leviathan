@@ -14,12 +14,12 @@ label(33,18,"LATER     /     "+kind.upper()+"     /     SIX METRES",35)
 label(1350,30,"3840 × 2160    /    HIGH    /    NATIVE CROPS",23,"#a4b7b9")
 for row,(place,frame,version) in enumerate([
     ("terrace" if w else "nave","6.0_lit",b),
-    ("stair" if w else "loft","bow_6.0" if w else "listen_6.0",b),
+    ("stair" if w else "loft","bow_6.0" if w else "listen_6.0","w_window" if w else b),
     ("lake","6.0_lit",c),
     ("terrace" if w else "nave","6.0_unlit",b)]):
     for j,item in enumerate([a,version]):
         x,y = 32+1052*j,88+685*row
-        name = "ORIGINAL" if not j else ("PEARL" if w else ("A FIFTH BELOW" if row!=2 else "DUST"))
+        name = "ORIGINAL" if not j else (("WINDOW" if row==1 else "PEARL") if w else ("A FIFTH BELOW" if row!=2 else "DUST"))
         state = ["LAMP ON","BOW" if w else "LISTEN","LAMP ON","LAMP OFF"][row]
         label(x,y,place.upper()+"    /    "+state+"    /    "+name,25,"#ecba79")
         with Image.open(root/item/(place+"_"+frame+".jpg")) as im:

@@ -32,7 +32,12 @@ def finish(piece,w,h):
     else:
         u,v = np.meshgrid(np.linspace(-1,1,w),np.linspace(0,1,h))
         tooth = np.clip(p["albedo"][:,:,0]/100-.55,-.32,.62)
-        shell = np.clip(.12+v*.57+tooth*.28+.14*np.abs(u),0,1)
+        shell = np.clip(.09+v*.55+tooth*.22+.12*np.abs(u),0,1)
+        if mat in ("pearl","filed","lining"):
+            # Soft clouding under the glaze and a single milk-white stress line.
+            pearl = paint.noise(6*u+tooth*.84,3*v+tooth*.14)
+            shell += .047*pearl+.1*np.exp(-((u-.22+.12*np.sin(4*v)+.033*tooth)/.08)**2)
+            shell *= 1-.19*np.exp(-((v-.32)/.19)**2)
         shell -= .18*np.exp(-((u+.15+.07*np.sin(v*5))/.19)**2)*np.sin(np.pi*v)
         if mat=="tendon":
             shell *= .37
@@ -42,13 +47,17 @@ def finish(piece,w,h):
         base += tooth[...,None]*19
         glow = .016*(np.abs(u)**12+.29*(1-v))
         if mat=="bead":
-            base = base*.73+[32,28,17]
+            base = base*.78+[21,17,11]
             glow = .011+.004*tooth
         if mat=="filed":
-            cuts = np.mod(u*12+v*6+tooth*.07,1.)
-            base += (np.where(cuts>.52,54,-62)*paint.ramp(.65,.9,v))[...,None]
+            from PIL import Image
+            def field(i):
+                return np.asarray(Image.fromarray(piece["points"][:,:,i].astype("f")).resize((w,h)))
+            # Alternate exposed layers across a 15 mm pair on just the cut.
+            cuts = np.mod((field(0)+.36*field(1))/.015+tooth*.048,1.)
+            base += (np.where(cuts>.52,54,-62)*paint.ramp(1.043,1.013,field(2)))[...,None]
         p["albedo"] = base*(.55+.45*p["orm"][:,:,:1]/255)
-        p["orm"][:,:,1] = np.clip(123+tooth*31+26*(1-v),97,198)
+        p["orm"][:,:,1] = np.clip(137+tooth*31+26*(1-v),97,198)
         p["living"][:] = [35,19,108]
         p["emit"] = np.power(np.maximum(glow[...,None]*np.array([.08,.48,.92]),.00001),.48)*255
     return p
@@ -119,7 +128,10 @@ def main():
     # The whole old throat, light-bearing fan and under-leaves occlude
     # the teeth until the existing hinges open. Never light the new shell.
     if kind=="warden":
-        faces = faces[~remove[faces].all(axis=1)]
+        assert np.all(bone[faces[13108:14452]]=="neck1")
+        keep = ~remove[faces].all(axis=1)
+        keep[13108:14452] = False
+        faces = faces[keep]
     else:
         import webbing
         old,faces = webbing.rebuild(old,faces,chunks,doc)
@@ -156,7 +168,16 @@ def main():
     write(doc,binary,out/(kind+".glb"))
     template = (out/(kind+"_"+kind+"_albedo.jpg.import")).read_text().split("[params]")[1]
     template = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]'+template
-    for path in [out/(name+"_living.png.import")]+[out/(kind+"_"+name+"_"+k+".jpg.import") for k in (("albedo","normal","orm","emit") if kind=="warden" else ("albedo","normal","orm"))]:
+    maps = ["albedo","normal","orm"]
+    paths = [out/(name+"_living.png.import")]
+    # Leave the old light images (including their import settings) and the
+    # gland texture set untouched. Compress every new or repainted map.
+    if kind=="stalker":
+        paths += [out/(kind+"_"+kind+"_"+k+".jpg.import") for k in maps]
+    else:
+        maps.append("emit")
+    paths += [out/(kind+"_"+name+"_"+k+".jpg.import") for k in maps]
+    for path in paths:
         s = path.read_text() if path.exists() else template
         for k,val in [("compress/mode",2),("compress/high_quality","true"),("compress/normal_map",2),("detect_3d/compress_to",0)]:
             s=re.sub(rf"^{k}=.*$",f"{k}={val}",s,flags=re.M)
