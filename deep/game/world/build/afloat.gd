@@ -367,6 +367,9 @@ func _collect_model(node: MeshInstance3D) -> void:
 	if fresh:
 		it = Item.new()
 		it.node = whole
+		# A part of a figure that code puts together does not stand by itself: it is held where it touches the next
+		if whole == node:
+			it.rule = &"fixed"
 		it.name = String(_top.get_path_to(whole))
 		_models[whole] = it
 	it.parts.append([_geom(node.mesh), node.global_transform])
