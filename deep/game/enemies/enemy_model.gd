@@ -35,6 +35,7 @@ var _doll: Ragdoll
 var _followers: Array[Array] = []
 var _emitters: Array[Array] = []
 var _lit := 0.0
+var _rise: Tween
 
 func setup(owner_body: Enemy) -> void:
 	body = owner_body
@@ -141,6 +142,8 @@ func follow(box: Hitbox, bone: int, offset: Vector3) -> void:
 
 func _place(f: Array) -> void:
 	var at := skeleton.global_transform * skeleton.get_bone_global_pose(f[1])
+	# While it rises only what is drawn is low, see curl_up()
+	at.origin.y -= position.y
 	f[0].global_transform = Transform3D(at.basis.orthonormalized(), at * (f[2] as Vector3))
 
 func disable_hitboxes() -> void:
@@ -198,6 +201,10 @@ func hold(clip: StringName) -> void:
 	_start(clip)
 	_action_left = INF
 
+## The clip that it keeps, if any.
+func held() -> StringName:
+	return _action if _action_left == INF else &""
+
 func release() -> void:
 	did.emit(&"release", [])
 	_action_left = 0.0
@@ -205,11 +212,31 @@ func release() -> void:
 func freeze(on: bool) -> void:
 	did.emit(&"freeze", [on])
 	_frozen = on
+	if not on and position.y < 0.0 and body.alive:
+		stand(0.5)
 	if player:
 		if on:
 			player.pause()
 		else:
 			player.play()
+
+## Asleep in the pose from which it gets up, drawn `below` where it stands: the floor under it is not level. Its hitboxes stay.
+func curl_up(below: float) -> void:
+	if has_clip(&"spawn"):
+		player.play(&"spawn", 0.0, 0.001)
+		player.seek(0.0, true)
+		player.pause()
+		position.y = -below
+
+## Up from there, over so many seconds.
+func stand(seconds := 0.0) -> void:
+	if _rise:
+		_rise.kill()
+	if seconds > 0.0:
+		_rise = create_tween()
+		_rise.tween_property(self, "position:y", 0.0, seconds)
+	else:
+		position.y = 0.0
 
 ## Movement clips, driven every tick with the real ground speed.
 func move(speed: float, delta: float) -> void:

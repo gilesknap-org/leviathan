@@ -23,6 +23,11 @@ func _direct() -> void:
 	tail = 4.0
 	for id_: String in PLACES:
 		_kin[id_] = Game.level.find_child("Kin" + id_, true, false)
+		# They lay asleep until now, and the guest is only told to let them go: it would see them spring up
+		if _kin[id_]:
+			_kin[id_].model.stand()
+			if not _kin[id_].model.held():		# whoever comes in the middle finds them in their bow
+				_kin[id_].model.player.play(&"idle", 0.0)
 	var tully := actor(TULLY, floor_at(HERE.x + 1.2, HERE.z - 0.15, HERE.y), 8.0)
 	var cast := both(floor_at(HERE.x, HERE.z, HERE.y), 0.0, floor_at(HERE.x + 2.2, HERE.z + 0.35, HERE.y), 6.0)
 	_marlow = cast[0]
