@@ -344,6 +344,13 @@ def make(cache, N):
                 pleats = sm(-0.91, -0.23, np.sin(18 * u + 7 * vv + 1.9 * np.cos(14 * vv + 9 * u) + 2 * o))
                 emission *= (0.56 + 0.44 * pleats)[..., None]
                 relief += 0.52 * pleats
+                if "ridge" in c:
+                    peak = sm(0.18, 0.94, interp(c["ridge"]))
+                    base = mix(np.array([74, 21, 14]), base, peak * 0.84 + 0.16)
+                    emission = mix(np.array([69, 15, 1]), np.array([182, 80, 13]), peak)
+                    emission *= (0.94 + 0.09 * o + 0.042 * flutes)[..., None]
+                    relief += 1.31 * peak
+                    r += 0.15 * (1 - peak)
         dy, dx = np.gradient(relief)
         q = np.stack([-dx, dy, np.ones_like(dx)], -1)
         normal = q / np.linalg.norm(q, axis=2, keepdims=True)

@@ -7,14 +7,28 @@ def bladder(at, d, r, seed):
     # Seat the bladder under the original lip. The faint creases continue under the vessels.
     R = align(d)
 
+    # The four open cores carry deep convolutions. The little heart under
+    # the harness keeps its gentler folds and its existing glow.
+    def ridge(t, a):
+        x, y = cos(t) * cos(a + seed), cos(t) * sin(a + seed)
+        channel = sin(7 * y + 2.2 * sin(3.35 * x + seed) + 0.74 * cos(5.8 * x + 4.3 * y))
+        fork = sin(6.6 * x - 3.7 * y + 1.8 * sin(4.7 * y - seed))
+        gap = min(channel, 0.43 + fork + 0.45 * y)
+        return 0.04 + 0.96 * min(1, max(0, (gap + 0.95) / 1.1)) ** 0.79
+
     def pos(t, a):
         w = cos(t)
         fold = 0.032 * sin(5 * a + seed + t * 1.9) + 0.026 * cos(3 * a - t * 3.4) + 0.014 * cos(9 * a + 2.1 * t)
-        return at + R @ V(
-            (w * cos(a), w * sin(a), (0.56 + 0.095 * sin(3 * a + seed + 4 * t) * w + 0.061 * cos(6 * a - 2 * t) * w) * sin(t))
-        ) * r * (0.977 + fold * w)
+        height = (0.56 + 0.095 * sin(3 * a + seed + 4 * t) * w + 0.061 * cos(6 * a - 2 * t) * w) * sin(t)
+        if r > 0.1 and t > 0:
+            height -= 0.265 * (1 - ridge(t, a)) * sin(t) ** 1.38
+        return at + R @ V((w * cos(a), w * sin(a), height)) * r * (0.977 + fold * w)
 
-    p.grid("honey", np.linspace(-1.55, 1.57, 14), np.arange(28) * tau / 28, pos, flip=True)
+    rows = np.r_[[-1.55, -0.95, -0.38], np.linspace(0, 1.57, 11)] if r > 0.1 else np.linspace(-1.55, 1.57, 14)
+    angles = np.arange(28) * tau / 28
+    p.grid("honey", rows, angles, pos, flip=True)
+    if r > 0.1:
+        p.charts[-1]["ridge"] = np.array([[ridge(t, a) for a in np.r_[angles, tau]] for t in rows])
     # Asymmetrical, tapering vessels with a fork nearer the pole.
     for j in range(6):
 
