@@ -2,6 +2,7 @@ extends Node
 # Fixed breathing phase and camera, actual equipped scene, fill and sight alignment.
 
 const ITEMS := [&"rivet_gun", &"breacher", &"spanner"]
+const OTHER := [&"arc_lance", &"grapple", &"injector", &"flare", &"arms"]
 var level: Level
 var view: PlayerView
 var hands: WeaponHands
@@ -10,6 +11,7 @@ var folder: String
 
 func capture(args: PackedStringArray) -> bool:
 	folder = args[0]
+	var extra := args.size() > 1 and args[1] == "extras"
 	var paired := args.size() > 1 and args[1] == "paired"
 	var bench := paired or (args.size() > 1 and args[1] == "bench")
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -38,13 +40,14 @@ func capture(args: PackedStringArray) -> bool:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	print("CAPTURE ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " High ", RenderingServer.get_video_adapter_name())
 	await get_tree().physics_frame
-	for id: StringName in ITEMS:
+	for id: StringName in (OTHER if extra else ITEMS):
 		hands.show_weapon(id, .3)
 		var model: FpModel = hands.models[id]
 		var anim := model.player
 		anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		anim.stop()
-		anim.play(&"idle")
+		var clip := &"use" if id == &"arms" else &"idle"
+		anim.play(clip)
 		anim.seek(.20, true)
 		anim.pause()
 		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -52,6 +55,8 @@ func capture(args: PackedStringArray) -> bool:
 				var m := mesh.get_active_material(i) as BaseMaterial3D
 				print("MATERIAL ", id, " ", mesh.name, " ", m.resource_name, " ", m.albedo_texture.resource_path, " ", m.normal_texture.resource_path, " ", m.get_class(), " ", m.ao_enabled, " ", m.emission, " ", m.emission_energy_multiplier)
 		for held in [false, true]:
+			if extra and held and id != &"arc_lance":
+				continue
 			_pose(model, id, held)
 			print("POSE ", id, " aim held ", held, " fov ", view.camera.fov, " muzzle ", hands.muzzle_position(), " ", hands.transform)
 			for light in [false, true]:
@@ -65,6 +70,8 @@ func capture(args: PackedStringArray) -> bool:
 					_paired(label, model)
 				elif bench:
 					_measure(label)
+					# Bone attachments have now settled at the sampling pose.
+					print("SETTLED ", label, " ", hands.muzzle_position(), " ", view.camera.fov, " ", hands.transform)
 				else:
 					for i in 10:
 						RenderingServer.force_draw(false, 1.0 / 60)
@@ -81,8 +88,11 @@ func _pose(model: FpModel, id: StringName, held: bool) -> void:
 	# WeaponHands._process at rest, with the clock-dependent breath set to zero.
 	# The spanner cannot zoom. Holding aim leaves it in its normal stance.
 	hands.transform = Transform3D.IDENTITY
+	if id in WeaponHands.GESTURES or id == &"arms":
+		view.camera.fov = Settings.vertical_fov()
+		return
 	var weapon := level.player.arsenal.info(id)
-	var aim := held and weapon.kind == WeaponData.Kind.GUN
+	var aim := held and weapon.kind in [WeaponData.Kind.GUN, WeaponData.Kind.BEAM]
 	view.camera.fov = PlayerView.magnified(Settings.vertical_fov(), weapon.zoom if aim else 1.0)
 	if aim and WeaponHands.SIGHTS.has(id):
 		var s: Array = WeaponHands.SIGHTS[id]

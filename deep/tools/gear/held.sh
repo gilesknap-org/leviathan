@@ -2,7 +2,7 @@
 # Run from deep. GAME selects a separate imported project for matched pictures.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-export GAME=${GAME:-"$here/../../game"} SIZE=${SIZE:-3840x2160}
+export GAME=$(realpath "${GAME:-$here/../../game}") SIZE=${SIZE:-3840x2160}
 out="${1:?output folder}/$SIZE"
 mkdir -p "$out"
 while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
