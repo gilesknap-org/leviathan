@@ -30,6 +30,9 @@ func run() -> Array[String]:
 		_told(body, "the Workings")
 	if bodies.size() < 5:
 		bad.append("only %d bodies travel in the Workings" % bodies.size())
+	var biscuit: Biscuit = load("res://people/biscuit/biscuit.tscn").instantiate()
+	level.add_child(biscuit)
+	_told(biscuit._prize, "Biscuit's mouth")
 	level.queue_free()
 	return bad
 

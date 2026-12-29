@@ -135,6 +135,8 @@ def arrival(L, m):
 
 
 def yard(L, m):
+    for name, z, yaw in (("w_fuse", 22.635, 180), ("w_fuse_back", 22.465, 0)):       # on the pipes of the fuse board, for the yard and for the footbridge
+        sign(m, name, 3.4, 2.62, z, yaw, scale=0.8)
     sign(m, "n_fuses", 5.2, 1.45, 22.9, 180, posts=1.45); sign(m, "w_lift", 0, 3.35, 21.2, 180); sign(m, "t_29", -2.6, 1.5, 22.6, 180, posts=1.5)
     k = Mesh()
     for x in (-1.45, 1.45):

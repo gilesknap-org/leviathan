@@ -90,6 +90,10 @@ func play(clip: StringName, restart := false) -> float:
 		_player.seek(0.0)
 	return _player.get_animation(use).length
 
+## The clip that runs now, or none.
+func playing() -> StringName:
+	return StringName(_player.current_animation) if _player and _player.is_playing() else &""
+
 ## Into the present clip at once, for when nobody saw how they got there.
 func settle() -> void:
 	if _player:

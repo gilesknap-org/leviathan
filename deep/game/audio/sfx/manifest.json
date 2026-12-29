@@ -1079,6 +1079,14 @@
   "loudness": -17.9,
   "seconds": 9.0
  },
+ "ore_run": {
+  "variants": 1,
+  "loop": true,
+  "distance": 26,
+  "volume_db": -6,
+  "loudness": -18.1,
+  "seconds": 6.0
+ },
  "boat_engine": {
   "variants": 1,
   "loop": true,

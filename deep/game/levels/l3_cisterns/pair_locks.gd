@@ -137,9 +137,9 @@ func _ready() -> void:
 		_afloat[lock].append(pool)
 		if play.has_node("Pads" + POOLS[lock]):
 			_afloat[lock].append(play.get_node("Pads" + POOLS[lock]))
-		# The sheet over it, which knows neither pool nor name
+		# The sheet over it, which knows neither pool nor name, and may run on a little further than the pool
 		for sheet: Node in get_tree().get_nodes_in_group(&"tidal"):
-			if sheet is MeshInstance3D and Vector2(sheet.position.x - pool.position.x, sheet.position.z - pool.position.z).length() < 0.5:
+			if sheet is MeshInstance3D and Vector2(sheet.position.x - pool.position.x, sheet.position.z - pool.position.z).length() < 2.5:
 				_afloat[lock].append(sheet)
 		_rush[lock] = CisternSound.loop("fall", pool, -80.0, 7.0, &"Sfx")
 	_stage()

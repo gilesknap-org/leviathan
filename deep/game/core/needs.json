@@ -468,6 +468,7 @@
 		"res://models/gear/pickup_grapple.glb",
 		"res://models/gear/pickup_injector.glb",
 		"res://models/people/anselm.glb",
+		"res://people/anselm.tscn",
 		"res://puzzles/audio/engine_loop_1.ogg",
 		"res://puzzles/pictures/post_2_note.webp",
 		"res://puzzles/pictures/yard_level.webp",

@@ -330,6 +330,23 @@
      {"id": "ans_01", "who": "anselm", "wait": 0.6, "text": "Have they gone? The ones with all the legs?", "do": "[whispering, a very large man hiding] Have they gone? The ones with all the legs?"}
     ]
    ],
+   "store": [
+    [
+     {"id": "ans_08", "who": "anselm", "wait": 0.6, "text": "Thank you for knocking. The other things never knock.", "do": "[very soft-spoken, shy, relieved] Thank you for knocking. [short pause] The other things never knock."},
+     {"id": "ans_09", "who": "anselm", "wait": 0.6, "text": "I'm Anselm, one of the drillers. In here I mostly knit."}
+    ]
+   ],
+   "tell": [
+    [
+     {"id": "ans_11", "who": "marlow", "wait": 0.6, "text": "There's hot soup up at the Kettle."},
+     {"id": "ans_12", "who": "anselm", "wait": 0.6, "text": "Olwen's soup? Here, take what I've put by while I finish this row.", "do": "[very soft-spoken, shy, hopeful] Olwen's soup? [short pause] Here, take what I've put by while I finish this row."}
+    ]
+   ],
+   "told": [
+    [
+     {"id": "ans_10", "who": "anselm", "wait": 0.6, "text": "It's a jumper. It was going to be a sock, but nobody came."}
+    ]
+   ],
    "k3": [
     [
      {"id": "ans_02", "who": "anselm", "wait": 0.6, "text": "I'm knitting you a hat. How far down do your ears go?"}

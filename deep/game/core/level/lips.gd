@@ -61,6 +61,7 @@ static func give(model: Node, speaker: StringName) -> Lips:
 func _ready() -> void:
 	set_process(false)
 	Story.line_started.connect(_on_line)
+	Story.line_cut.connect(func() -> void: _track = PackedByteArray())
 
 func _on_line(id: StringName) -> void:
 	if _table.is_empty():
