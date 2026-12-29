@@ -485,13 +485,15 @@ class Level:
         """A prefab from res://world/lights/<kind>.tscn. group "power" stays dark until the flag of that name."""
         self.lights.append(dict(kind=kind, pos=(x, y, z), yaw=yaw, pitch=pitch, group=group, set=set))
 
-    def water(self, x0, z0, x1, z1, y, kind="water", depth=2.0, wade=True, **set):
+    def water(self, x0, z0, x1, z1, y, kind="water", depth=2.0, wade=True, seen=None, **set):
         """Flat water over a rectangle; the rock hides what it does not need, so keep it out of other caves at that height.
-        kind: water, sea, brine, acid, puddle (a cheap film), tidal (rises and falls with the level's tide). wade: slows and wets the player."""
+        kind: water, sea, brine, acid, puddle (a cheap film), tidal (rises and falls with the level's tide). wade: slows and wets the player.
+        seen: (x0, z0, x1, z1) of the sheet, when it runs on into the rock further than one wades."""
         if wade and kind != "sea":
             tidal = {"groups": ["tidal"]} if kind == "tidal" else ({"damage": 14.0} if kind == "acid" else {})
             self.node("HazardVolume" if kind == "acid" else "WaterVolume", ((x0 + x1) / 2, y - (depth / 2 if kind == "acid" else 0), (z0 + z1) / 2),
                 name=f"Pool{len(self.waters)}", size=(x1 - x0, depth, z1 - z0), **tidal)
+        x0, z0, x1, z1 = seen or (x0, z0, x1, z1)
         self.waters.append(dict(lo=(x0, z0), hi=(x1, z1), y=y, kind=kind, depth=depth, set=set))
 
     def decal(self, kind, x, y, z, size=(1.0, 1.0), facing="down", roll=0.0, depth=0.4, **set):
