@@ -33,7 +33,7 @@ else:
         detail(sheet,base/"studio_1_040.jpg",x,146,w,560,1.10,.57)
         text(sheet,(x,743),"6 M    /    FRONT    •    SIDE    •    ABOVE",23,GOLD)
         for row,angle in enumerate(("000","090","top")):
-            detail(sheet,base/f"studio_6_{angle}.jpg",x,772+row*490,w,482,4.45)
+            detail(sheet,base/f"studio_6_{angle}.jpg",x,772+row*490,w,482,6.65)
         text(sheet,(x,2280),"1 M    /    OVERHEAD",23,GOLD)
         detail(sheet,base/"studio_1_top.jpg",x,2308,w,750,1.10)
         for row,(action,frames) in enumerate((("leap",[2,3,5]),("death_a",[2,4,7]))):

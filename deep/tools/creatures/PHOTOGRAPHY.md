@@ -53,3 +53,16 @@ tools/creatures/portrait.sh skitter "$out" plain_lamp lamp
 tools/creatures/portrait.sh skitter "$out" plain case
 CREATURE_LOOK=packing tools/creatures/portrait.sh skitter "$out" packing case
 ```
+
+Use `lamp` with the same locations JSON to photograph the first site at 1, 2.5
+and 6 m, from four angles with the lamp on and off. Use `case` for the standard
+studio frames plus overhead views, cling and leap. `CREATURE_LOOK` accepts
+the name in the creature's looks file.
+
+```sh
+tools/creatures/portrait.sh skitter "$out" new case
+for look in packing half; do
+    CREATURE_LOOK=$look tools/creatures/portrait.sh skitter "$out" "$look" case
+done
+tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" early_shells new packing half
+```

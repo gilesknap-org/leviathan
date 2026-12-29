@@ -65,12 +65,14 @@ def atlas():
             pulse = .42+.34*wave(3*u+1.2*v)+.29*grit
             c = mix((.005,.002,.004),(.043,.017,.016),pulse)
             curl = sm(.400,.535,v+.022*grit)*sm(.99,.83,v)
+            growth = vein(13*v+1.3*wave(3*u)+.09*grit,.19)
+            c = mix(c,(.181,.069,.053),growth*.24)
             c = mix(c,(.55,.208,.184),curl*(.84+.14*grit-.12*nick))
             # Only two fragments of ticket pulp at the forward hinge.
             for a,b in ((.178,.163),(.214,.195)):
                 cut = np.maximum(abs(u-a-.53*(v-b))/.010,abs(v-b)/.017)
                 c = mix(c,(.043,.243,.414),sm(1.08,.78,cut+grit*.34))
-            relief = .20*wave(5*v+2*u)-.13*nick+.35*curl
+            relief = .20*wave(5*v+2*u)-.13*nick+.35*curl+.23*growth
             rough = .76-.215*curl
         c = mix(c,(.048,.005,.009),lining*.64)
         c = mix(c,horn,edge*.55)
@@ -127,39 +129,47 @@ class Skin:
     def packing(self):
         # A 35 mm channel between the two tracks. The right lip trails
         # the left so the leading edges cannot catch on the same tooth.
+        def tread(s,step,u,v):
+            foot = sm(0,.14,u)*sm(1,.9,u)
+            y = .199-.207*step-.261*u+.022*s-.054*v**1.5
+            x = .0175+(.183+.026*step)*v-.026*v*(1-foot)+.015*np.sin(np.pi*u)*v
+            z = .409+.042*step-.009*s-.036*(1-foot)-.054*v**3
+            z += .025*np.sin(v*np.pi)-.014*u+.004*np.sin(v*17+u*7)*v
+            z -= .067*(1-v)**3
+            return s*x,y,z
+
         for s in (-1,1):
             for step in range(2):
-                def tread(u,v):
-                    y = .205-.232*step-.258*u+.022*s
-                    foot = sm(0,.12,u)*sm(1,.9,u)
-                    x = .0175+(.204+.015*step)*v - .011*v*(1-foot)
-                    z = .437+.041*step-.014*s-.046*(1-foot)-.034*v**3
-                    z += .014*np.sin(v*np.pi)-.012*u
-                    return s*x,y,z-.083*(1-v)**3
-                self.shell(tread,[0,.045,.11,.21,.39,.58,.75,.875,.947,1],.064)
-        # A single crushed length of packing lies across the aft groove.
-        rows=[]
-        for u in np.linspace(0,1,19):
-            t = u*TAU*3.4
-            rows.append([(-.190+.379*u, -.200+.012*np.sin(t*.49)+.006*np.cos(a+t),
-                          .461-.028*abs(2*u-1)**3+.011*np.cos(3.2*u)+.005*np.sin(a+t))
-                         for a in np.arange(6)*TAU/6])
-        self.strip(rows,(.47,.59))
+                self.shell(lambda u,v:tread(s,step,u,v),
+                           [0,.045,.11,.21,.39,.58,.75,.875,.947,1],.066)
+        # Two twists of a single cut strand compressed into the back groove.
+        # Sink both broken ends below the lip, including at full extension.
+        for phase in [0.,np.pi]:
+            rows=[]
+            for u in np.linspace(0,1,24):
+                t = u*TAU*3.2+phase
+                x,y,z = tread(1,1,.27+.23*u,.07+.87*u)
+                z += .012-.022*(1-sm(.02,.17,u)*sm(.98,.89,u))
+                rows.append([(x,y+.004*np.cos(t)+.0035*np.cos(a),
+                              z+.002*np.sin(t)+.003*np.sin(a))
+                             for a in np.arange(5)*TAU/5])
+            self.strip(rows,(.48,.58) if phase else (.26,.40))
 
     def half(self):
         for s in (-1,1):
             def wing(u,v):
                 # Half a pitch of offset. Three concave 32 mm bites on each
                 # return, with a fresh lip exposed on the underside.
-                phase = 3*u + .25*s
-                cut = np.sqrt(max(0,1-(2.28*(phase-round(phase)))**2))
+                pitch = .286
+                nearest = min(abs(u - (.5 + pitch*(k+.25*s))) for k in (-1,0,1))
+                cut = np.sqrt(max(0,1-(nearest/.112)**2))
                 tail = np.sin(np.pi*u)**.62
-                x = .020+(.233+.028*tail)*v-.032*cut*v**3
-                y = .227-.547*u-.056*v**2
-                z = .393+.041*np.sin(np.pi*v)+.081*v**3+.013*s
-                z += .045*tail-.072*(1.-tail)-.070*v**3*cut
+                x = .019+(.207+.055*tail)*v-.032*cut*v**3
+                y = .228-.539*u-.075*v**2+.014*np.sin(v*6.)
+                z = .392+.033*np.sin(np.pi*v)+.085*v**3+.013*s
+                z += .046*tail-.078*(1.-tail)-.077*v**3*cut-.018*cut*v
                 return s*x,y,z-.083*(1-v)**3
-            self.shell(wing,np.linspace(0,1,31),.032)
+            self.shell(wing,np.linspace(0,1,43),.030)
 
     def to_mesh(self):
         v,f = np.asarray(self.vertices,np.float32),np.asarray(self.faces,np.int32)

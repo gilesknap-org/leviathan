@@ -21,7 +21,7 @@ def read(path):
     return json.loads(raw[20:20+n]), raw[28+n:]
 
 
-def replace(path, reference):
+def replace(path, reference, extra_images=()):
     original, source = read(reference)
     model, data = read(path)
     assert not model.get("animations")
@@ -29,7 +29,7 @@ def replace(path, reference):
     for material in model["materials"]:
         assert "normalTexture" in material and "occlusionTexture" in material, material["name"]
         assert "metallicRoughnessTexture" in material["pbrMetallicRoughness"]
-    assert sorted(i["name"] for i in model["images"]) == sorted(i["name"] for i in original["images"])
+    assert sorted(i["name"] for i in model["images"]) == sorted([i["name"] for i in original["images"]] + list(extra_images))
     assert [n["name"] for n in original["nodes"]] == [n["name"] for n in model["nodes"]]
     assert original["skins"][0]["joints"] == model["skins"][0]["joints"]
     for old, new in zip(original["nodes"], model["nodes"]):
