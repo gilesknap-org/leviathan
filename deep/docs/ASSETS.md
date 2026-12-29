@@ -75,8 +75,32 @@ target and retain the existing colour and UV1 flow on cool targets. The shader s
 ```
 
 Use the resident path relative to the Level. For waves use the zone path followed by `/wave/<wave>/<ordinal>`.
-Both numbers start at 1. Count just this kind after co-op scaling. The host sends the chosen name. Missing names and legacy
+Both numbers start at 1. Count just this kind after co-op scaling.
+A final `/*` matches a numbered arrival in that exact group. For instance `Play/FightArcade/wave/1/*` and
+`Play/FightParade/extra/skitter/*` cover scaled waves and repeated boss calls. Exact entries take priority.
+A release after a miner dies retains its own choice. The host sends the chosen name. Missing names and legacy
 survivor records give the plain model. A standalone cutscene can call `EnemyModel.Looks.actor(&"host", "1")` for a dressed scene.
 For example `head__hair__crop` leaves with `head`. Split a sleeve guard at `arm_hook`. Use ordinary bone weights for a hidden left arm.
 Where practical bake an entire outfit down to the existing pieces. Costumes never supply the measurements in
 `enemies/body_sizes.json`. The reference and rig fixtures come from running `tests/creature_reference.gd` on the approved base meshes.
+
+### Skitter shells
+
+Start with an imported project. Keep the original file for the animated fit measurements.
+Run in `deep` with Blender 4.5, Godot 4.7 and a fresh scratch directory.
+
+```sh
+export CREATURE_CACHE="$HOME/.cache/lev-scratch/skitter-build"
+mkdir -p "$CREATURE_CACHE"
+export SKITTER_REFERENCE="$CREATURE_CACHE/original.glb"
+git show 6e9fbf4b:deep/game/models/creatures/skitter.glb > "$SKITTER_REFERENCE"
+tools/creatures/make_skin.sh skitter "$SKITTER_REFERENCE" turn
+tools/creatures/make_cases.sh
+```
+
+After a shell-only change, keep the cache and pass one or more look names to
+`make_cases.sh`. The atlas is always rebuilt as a unit. The four base maps and
+tissue mask are shared. Each donor references those images and three shared 1K
+maps for the new shell material. Donors have their own skin and two surfaces.
+Only the temporary fit copies contain animation. Omit `SKITTER_REFERENCE` to
+skip that measurement during work on a shell.

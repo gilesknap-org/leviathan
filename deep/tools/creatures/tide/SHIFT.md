@@ -94,7 +94,7 @@ For the contact sheet choose two captured ticks in each encounter. These are the
 tools/run.sh python python3 "$T/fights.py" "$D/fights" "$D/fights.jpg" 48 124 48 94
 SHEETS="$D" tools/run.sh blender tools/creatures/verify.py host turn
 tools/run.sh check
-tools/run.sh test creature_looks creature_rigs creature_weight creature_skins creature_wounds ground_pose smoke lost_enemy lost_target skitter_wall tells backs ambush spit tokens_released hunting quiet_hunted rules coop encounter_reload shut_doors allies far_side pad sleepers whom encounter_doors dead_checkpoint
+tools/run.sh test creature_looks creature_rigs creature_weight creature_skins miner_skins creature_wounds ground_pose smoke lost_enemy lost_target skitter_wall tells backs ambush spit tokens_released hunting quiet_hunted rules coop encounter_reload shut_doors allies far_side pad sleepers whom encounter_doors dead_checkpoint
 tools/run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
 taskset -c 4 "$T/check.sh" balance shift
 ```

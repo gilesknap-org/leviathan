@@ -1,0 +1,20 @@
+{
+	"fixed": {
+		"l1_station": {
+			"Play/TunnelFight/wave/2/*": "packing",
+			"Play/PumpFight/wave/1/*": "packing",
+			"Play/PumpFight/wave/2/*": "packing",
+			"Play/PumpFight/wave/3/*": "packing",
+			"Play/PumpFight/wave/4/*": "packing"
+		},
+		"heights": {
+			"Play/FightArcade/wave/1/*": "half",
+			"Play/FightArcade/wave/2/*": "half",
+			"Play/FightParade/extra/skitter/*": "half"
+		}
+	},
+	"looks": [
+		{"name":"packing", "weight":0, "model":"skitter_packing"},
+		{"name":"half", "weight":0, "model":"skitter_half"}
+	]
+}

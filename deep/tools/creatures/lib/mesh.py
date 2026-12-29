@@ -1,6 +1,7 @@
 """From sculpted Parts to a game mesh: high-poly objects, decimation, UV charts, baking."""
 import heapq
 import math
+import os
 import numpy as np
 import bpy
 from . import look
@@ -142,6 +143,8 @@ def sculpt(part, detail=None, fibre=None, masks=None, crumbs=0.02):
     extra = masks(o, n, W, cav) if masks else {}
     for k in MASKS:
         put(me, k, cav if k == "cav" else np.broadcast_to(np.asarray(extra.get(k, 0.0), np.float32), len(v)))
+    for k in extra.keys() - set(MASKS):
+        put(me, k, extra[k])
     for m in part.mats:
         put(me, "w_" + m, W[m])
     ob["mats"] = ",".join(part.mats)
@@ -221,20 +224,26 @@ def charts(me, size):
             else:
                 edge[k] = f
 
-    def grow(seeds, axes):
-        lab = np.full(len(t), -1)
-        best = np.full(len(t), 1e9)
+    def grow(seeds, axes, update=None):
+        # While finding seeds on a large atlas, flood only the region a new
+        # seed wins. The relaxation passes below still rebuild every chart.
+        if update is None:
+            lab = np.full(len(t), -1)
+            best = np.full(len(t), 1e9)
+            start = 0
+        else:
+            lab, best, start = update
         heap = []
-        for i, s in enumerate(seeds):
+        for i, s in enumerate(seeds[start:], start):
             best[s] = 0
             heapq.heappush(heap, (0.0, int(s), i))
         while heap:
             d, f, i = heapq.heappop(heap)
-            if lab[f] >= 0:
+            if lab[f] >= start or d > best[f]:
                 continue
             lab[f] = i
             for g in nb[f]:
-                if lab[g] < 0:
+                if lab[g] < start:
                     k = float(n[g] @ axes[i])
                     if k < 0.25:
                         continue
@@ -253,12 +262,13 @@ def charts(me, size):
         f = int(np.argmax(bad))
         if bad[f] < limit or len(seeds) > 400:
             break
+        update = (lab, best, len(seeds)) if len(t) > 13000 else None
         # Add several far-apart seeds each time.
         for f in np.argsort(-bad)[:: max(1, len(bad) // 12)][:4]:
             if bad[f] >= limit:
                 seeds.append(int(f))
                 axes.append(n[f])
-        lab, best = grow(seeds, axes)
+        lab, best = grow(seeds, axes, update)
     for _ in range(3):
         ns, na = [], []
         for i in range(len(seeds)):
@@ -374,11 +384,24 @@ def join(obs, name):
 
 # Baking -----------------------------------------------------------------------
 
-def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, only=None, samples=6, retry=True):
+def bake_device(sc):
+    sc.cycles.device = "CPU"
+    if os.environ.get("CREATURE_CUDA") == "1":
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "CUDA"
+        prefs.refresh_devices()
+        for device in prefs.devices:
+            device.use = device.type == "CUDA"
+            if device.use:
+                print("Bake on", device.name, flush=True)
+                sc.cycles.device = "GPU"
+
+
+def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, only=None, samples=None, retry=True):
     """Bake normal, albedo, ORM and emission. Returns {channel: numpy image}."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    bake_device(sc)
     sc.cycles.use_denoising = False
     sc.render.bake.use_selected_to_active = True
     sc.render.bake.cage_extrusion = extrude
@@ -405,7 +428,9 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
         im.generated_color = (0.5, 0.5, 1, 1) if ch == "normal" else (0, 0, 0, 1)
         tex.image = im
         look.use(hi_mat, "preview" if ch == "normal" else ch)
-        sc.cycles.samples = samples
+        # The data and pigment passes contain no stochastic lighting.
+        # One evaluation suffices on CPU workers. AO has its own sample count.
+        sc.cycles.samples = samples or (1 if sc.cycles.device == "CPU" else 6)
         def shot(ext):
             sc.render.bake.cage_extrusion, sc.render.bake.max_ray_distance = ext, ext * 4
             bpy.ops.object.bake(type="NORMAL" if ch == "normal" else "EMIT", use_clear=False)
@@ -434,6 +459,7 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
 def bake_ao(low, others, size, distance=0.3, samples=48):
     """Soft occlusion of the assembled model, into low's UVs."""
     sc = bpy.context.scene
+    bake_device(sc)
     sc.world = sc.world or bpy.data.worlds.new("w")
     sc.world.light_settings.distance = distance
     sc.render.bake.use_selected_to_active = False

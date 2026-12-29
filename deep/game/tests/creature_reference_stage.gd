@@ -19,7 +19,9 @@ func run() -> void:
 		var except: Array = m.info.get("plates", {}).keys() + m.info.get("plates", {}).values() + m.info.get("meshes", {}).get("sacs", []) + [m.info.get("sac_mesh", "")]
 		var head := RigHitboxes.bone_for(m, &"head")
 		var keep := head if m.info.get("head_bone", "head") in m.info.get("weak_bones", []) else -1
-		if m.info.height >= RigHitboxes.SMALL:
+		# The skitter has separate small hitboxes. Keep the original outline
+		# for the forced physical-bone test as well.
+		if m.info.height >= RigHitboxes.SMALL or id == "skitter":
 			for piece in BodyMap._measure(sk, except, keep):
 				outline.append(_part(sk, piece))
 		for mesh: String in except:

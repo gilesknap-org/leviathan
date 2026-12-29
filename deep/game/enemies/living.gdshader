@@ -70,6 +70,11 @@ void fragment() {
 		float amber = smoothstep(0.002, 0.085, EMISSION.r - EMISSION.b) * (1.0 - step(EMISSION.r, EMISSION.g));
 		if (mapped) {
 			mask = texture(living, UV).rgb;
+			// A grazing ray traverses more wall on a luminous fluid sac.
+			// Leave the reflected highlight and the suspended shadows intact.
+			// Amber light has its own core below.
+			float edge = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+			EMISSION *= 1.0 - 0.84 * edge * edge * mask.r * mask.g * (1.0 - amber) * close;
 		} else {
 			// In the old bakes dark chitin and bright muscle share a roughness
 			// range. Use the undyed pigment, keeping the miner's tapes neutral.

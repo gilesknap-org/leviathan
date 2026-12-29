@@ -2,7 +2,8 @@
 import numpy as np
 from lib import noise as nz
 from lib.sdf import Part, vec, rot, unit, frame
-from lib.anatomy import hook, segment, talon, eyes, chitin_relief
+from lib.anatomy import hook, talon, eyes, chitin_relief
+from lib import shell
 
 LEG = dict(femur=.30, tibia=.27, tarsus=.25)
 
@@ -13,14 +14,38 @@ def widen(v):
     return v * np.stack([k, k * 0 + 1, k * 0 + 1], 1)
 
 
-def body():
-    p = Part("body", .0022, ["flesh", "chitin", "bone", "amber", "eye", "gum"])
+def bladder():
+    # Keep the flexible sac on a separate projection cage. Rays from its
+    # underside must never hit a hard leaf or a finger from the other side.
+    p = Part("bladder", .00225, ["amber"])
     p.xf = widen
-    # Belly sac, slung low and swollen to one side.
-    p.ball((.004, -.225, .240), (.150, .205, .118), rot(9), k=.02, mat="amber")
-    p.ball((.055, -.15, .212), (.105, .12, .09), k=.05, mat="amber")
-    p.ball((-.062, -.28, .222), (.095, .11, .092), k=.045, mat="amber")
-    p.ball((.02, -.385, .285), (.066, .075, .058), k=.05, mat="amber")
+    p.ball((.004,-.233,.241),(.151,.214,.123),rot(-6),k=.018,mat="amber")
+    p.ball((.047,-.163,.215),(.107,.13,.090),k=.047,mat="amber")
+    p.ball((-.047,-.287,.229),(.103,.119,.101),k=.046,mat="amber")
+    return p
+
+
+def sac_masks(o,n,w,cav):
+    x,y,z = o.T
+    # Transmitted light collects at each visible pole and dies away in
+    # the thick hem at the attachments. Three curled shadows hang in it.
+    rim = nz.smooth(.195,.313,z)*1.1 + nz.smooth(.180,.127,z)*.98
+    rim += nz.smooth(-.13,-.03,y)*.52
+    brood = np.zeros(len(o),np.float32)
+    for u,v,h,k,tilt,bend in ((x-.021,z-.216,.069,.041,-.53,nz.smooth(-.27,-.391,y)),
+                             (x+.096,z-.240,.030,.021,.9,nz.smooth(-.27,-.391,y)),
+                             (y+.224,z-.211,.059,.036,.55,nz.smooth(.095,.151,np.abs(x)))):
+        a = (u*np.cos(tilt)+v*np.sin(tilt))/h
+        b = (-u*np.sin(tilt)+v*np.cos(tilt))/k
+        arc = np.exp(-((np.hypot(a,b)-.70)/.28)**2)*nz.smooth(.56,-.35,a+b*.34)
+        dot = np.exp(-((a+.36)/.48)**2-((b-.32)/.52)**2)
+        brood = np.maximum(brood,bend*(.75*arc+.65*dot))
+    return dict(glow=np.ones(len(o),np.float32), rim=np.clip(rim,0,1),brood=np.clip(brood,0,1))
+
+
+def body():
+    p = Part("body", .00185, ["flesh", "chitin", "bone", "amber", "eye", "gum"])
+    p.xf = widen
     # Raw thorax.
     p.ball((0, .10, .262), (.112, .19, .078), rot(-4), k=.05, mat="flesh")
     p.ball((0, -.03, .30), (.10, .13, .07), k=.05, mat="flesh")
@@ -75,22 +100,72 @@ def body():
     for x, y, z, r in ((-.094, .075, .345, .030), (-.112, .030, .325, .022), (-.080, .025, .360, .017), (.104, -.03, .338, .019)):
         p.ball((x, y, z), r * 1.25, k=.008, mat="chitin")
         p.ball((x * 1.06, y, z + r * .35), r, k=.004, mat="amber", sharp=4)
-    # Back hooks: two uneven rows, plus a broken one.
-    for x, y, z, l, r, sd in ((.052, .135, .358, .125, .0165, 1), (-.052, .125, .360, .105, .0155, -1), (.05, .035, .372, .15, .0175, 1),
-                              (-.05, .03, .374, .165, .0185, -1), (.042, -.115, .388, .115, .015, 1), (-.044, -.125, .388, .135, .016, -1),
-                              (.03, -.215, .396, .080, .012, 1), (-.034, -.23, .394, .10, .0125, -1), (.012, -.32, .376, .065, .010, 1)):
-        b = vec(x, y, z)
-        hook(p, b, b + vec(sd * l * .33, -l * .78, l * .62), vec(sd * l * .04, l * .10, l * .20), r, k=.009)
-    # Side thorns on the shield rim.
+    # The back slides under the rim of a pipe. The polished groove runs
+    # down the centre, with a high, swept lip either side of it. The
+    # blade ends are free of the plate underneath, casting a deep shadow.
+    for i,(y,z,w,l,rake) in enumerate(((.172,.316,.142,.151,-12),
+                                       (.049,.335,.177,.171,-17),
+                                       (-.109,.342,.174,.154,-13),
+                                       (-.246,.326,.148,.122,4))):
+        def edge(q):
+            x,y,z = q.T
+            aft = -.86 + .43*np.abs(x)**1.4 + .095*np.cos(8*x)
+            return np.maximum.reduce((aft-y,y-.57,.085-z+.22*y))
+        p.shell((0,y,z),(w,l,.097),rot(rake,0,(-1)**i*4),.007,edge,
+                lip=.003,k=.003,mat="chitin",sharp=4)
+        for s in (-1,1):
+            # Lateral aprons end in a hooked corner above the planted legs.
+            v = np.array([(s*w*.67,y+.055,z+.039),(s*w*.90,y-.008,z+.029),
+                          (s*w*1.12,y-.072,z+.015),(s*w*1.20,y-.123,z-.023)])
+            p.tube(v,[.029,.044,.032,.004],n=14,flat=((0,0,1),.43),
+                   k=.006,mat="chitin")
+            p.tube(v+np.array([[0,0,0],[s*.031,0,.007],[s*.021,0,.004],[0,0,0]]),
+                   [.007,.011,.007,.002],n=12,mat="bone",k=.003)
+    for s in (-1,1):
+        high = .555 if s>0 else .493
+        path = [(s*.029,.205,.353),(s*.041,.130,.409),(s*.054,.040,high-.098),
+                (s*.080,-.069,high-.028),(s*.127,-.165 if s>0 else -.133,high)]
+        p.tube(path,[.021,.052,.065,.030,.002],n=20,flat=((1,0,0),.41),k=.009,mat="chitin")
+        p.tube(np.array(path)+[[0,0,0],[0,0,.030],[0,0,.041],[0,0,.030],[0,0,0]],
+               [.005,.012,.011,.007,.0015],n=18,k=.004,mat="bone")
+        # The flat cheek of each vane is split from its neighbour by the
+        # worn central channel. Outboard, a pale folded edge curls under it.
+        p.tube([(s*.060,.096,.371),(s*.082,.038,.421),(s*.119,-.049,high-.078),
+                (s*.143,-.136,high-.045)], [.024,.040,.031,.002],
+               n=16,flat=((1,0,0),.48),mat="chitin",k=.007)
+    # A short second vane supports the main one, followed by a bare run
+    # of quiet plate. The snapped stub on the left has a worn buff end.
+    for s in (-1,1):
+        b = vec(s*.047,-.118,.414)
+        hook(p,b,b+vec(s*.053,-.129,.060 if s>0 else .043),
+             vec(s*.011,.023,.026),.022,k=.008)
+    # Deep carina between the two fans of adductor muscle. Paired armour
+    # ridges run down onto the cheeks. Counter-sunk vents behind each ridge.
+    p.cut("tube", [(0, -.015, .388), (0, .085, .396), (0, .22, .362), (0, .319, .319)],
+          [.006, .007, .005, .003], k=.003, mat="chitin", n=15)
     for s in (-1, 1):
-        for y, l in ((.215, .05), (.12, .062), (.02, .055)):
-            b = vec(s * .145, y, .288)
-            hook(p, b, b + vec(s * l * .8, -l * .55, l * .05), vec(s * l * .1, l * .16, l * .05), l * .19, k=.007)
+        for i in range(3):
+            y = .202 - .075*i
+            p.tube([(s*.031, y+.027, .360+.009*i), (s*.084, y, .346+.009*i),
+                    (s*.122, y-.031, .327+.005*i), (s*.145, y-.07, .291)],
+                   [.004, .013, .012, .002], k=.008, mat="chitin", n=14)
+            p.cut("ball", (s*.118, y-.046, .319+.005*i), (.017,.009,.008), rot(-22, s*35, -s*27),
+                  k=.003, mat="flesh")
+        p.tube([(s*.018, .238, .344), (s*.035, .309, .331), (s*.063, .339, .319),
+                (s*.093,.316,.301), (s*.113,.27,.272)], [.008,.017,.014,.011,.004],
+               k=.009, mat="chitin", n=18)
+        # The branchial arches carry the weight of the sac.
+        for i in range(2):
+            y = -.132-.101*i
+            r = .152 - .008*(i-1)**2
+            p.tube([(s*.119,y+.035,.339), (s*r,y,.277), (s*r,y-.025,.230),
+                    (s*(r-.036),y-.057,.166), (s*.035,y-.082,.137)],
+                   [.016,.012,.010,.007,.0015], k=.006, mat="flesh", n=18)
     # Eyes: uneven beads under the hood.
     sp = []
     for s in (-1, 1):
-        for x, y, z, r in ((.052, .350, .302, .0125), (.073, .330, .302, .0092), (.033, .364, .306, .0078), (.064, .347, .281, .0075),
-                           (.084, .314, .290, .0062), (.045, .362, .287, .0055)):
+        for x, y, z, r in ((.052, .356, .302, .0155), (.081, .339, .297, .0098), (.026, .367, .308, .0073), (.064, .347, .281, .0075),
+                           (.084, .314, .290, .0062), (.041, .366, .281, .0052)):
             j = s * .0015
             sp.append(((s * x + j, y + j, z + j * 2), r * (1.1 if s > 0 else .95), (s * (.35 + x * 5), 1, .35)))
     eyes(p, sp)
@@ -102,15 +177,29 @@ def body():
 
 def body_masks(o, n, w, cav):
     y, z = o[:, 1], o[:, 2]
-    deep = nz.smooth(-.02, -.16, y) * nz.smooth(.34, .20, z)
-    glow = w["amber"] * (.25 + .75 * nz.smooth(.33, .20, z)) + w["eye"] * .9
+    # A dark limbus protects each light organ. Leave a brighter ring around
+    # the slit facing forwards beneath the brow.
+    facing = n[:, 1] * .87 + .42 * n[:, 0] * np.sign(o[:, 0]) + n[:, 2] * .25
+    pupil = np.exp(-((np.abs(n[:, 0])-.42)/.145)**2 - ((n[:, 2]-.25)/.47)**2)
+    eye = nz.smooth(.18, .63, facing) * (1. - .94 * pupil)
+    glow = w["amber"] * (.25 + .75 * nz.smooth(.33, .20, z)) + w["eye"] * (.055 + eye)
     blood = w["bone"] * .25 + w["gum"] * .15 + .75 * nz.smooth(.27, .36, y) * nz.smooth(.30, .22, z) * (1 - w["eye"])
-    return dict(glow=np.clip(glow, 0, 1), blood=blood, grime=deep * 0)
+    a = np.abs(o[:, 0])
+    growth = y - .055 * np.cos(16 * a) + .09 * (z - .32)
+    fan = np.exp(-(np.sin(39 * growth) / .27)**2) * nz.smooth(.27, .35, z)
+    edge = nz.smooth(.12, .166, a) * nz.smooth(.39,.32,z)
+    # A worn chevron runs off the lip of the head shield and two more
+    # marks follow the ridge above each eye. Keep the centre dark.
+    groove = y-.255+.52*a
+    arch = np.exp(-((groove-.025)/.024)**2)*nz.smooth(.303,.353,z)
+    rail = np.exp(-((a-.064-.15*(.21-y))/.021)**2)*nz.smooth(.4,.51,z)
+    return dict(glow=np.clip(glow,0,1),blood=blood*.62,band=.57*fan+edge*.75,
+                scuff=np.clip(arch+.89*rail,0,1))
 
 
 def mandible():
     """Right half of the snout: outer armour, wet inside, two ranks of teeth. Hinge at the origin."""
-    p = Part("jaw", .0014, ["chitin", "gum", "bone", "flesh"])
+    p = Part("jaw", .00105, ["chitin", "gum", "bone", "flesh"])
     c = [(.006, -.012, .004), (.034, .045, .004), (.036, .105, -.004), (.018, .158, -.016), (-.010, .205, -.028)]
     p.ball((.006, .0, .002), (.026, .03, .034), k=.01, mat="flesh")
     p.tube(c, [.031, .040, .036, .023, .006], n=20, flat=((1, 0, 0), .62), k=.008, mat="chitin", bump=(.0025, .03, 4))
@@ -125,6 +214,12 @@ def mandible():
             l = l0 * f * (1.25 if (i + row) % 3 == 1 else .85)
             b = q + vec(-.007, 0, dz * f)
             hook(p, b, b + vec(-l * .92, l * .22, -dz * .30), vec(-l * .05, -l * .20, 0), l * .17, root=None, k=.003, n=9)
+    # Two enamel ribs grow through the shell. Flute the cheek between them.
+    for side in (-1, 1):
+        pts = [(x+.014, y, z + side*h) for (x,y,z),h in zip(c[1:], (.026,.024,.014,.002))]
+        p.tube(pts, [.003,.006,.004,.001], k=.003, n=14, mat="bone")
+    p.cut("tube", [(x+.027,y,z+.006) for x,y,z in c[1:4]], [.002,.004,.0015],
+          mat="chitin", k=.002, n=12)
     # Fang.
     hook(p, (-.002, .180, -.022), (-.046, .222, -.034), (.012, .012, -.002), .0095, k=.004)
     for t, l in ((.3, .026), (.52, .03), (.72, .02)):
@@ -135,7 +230,7 @@ def mandible():
 
 
 def jaw_masks(o, n, w, cav):
-    return dict(blood=.32 * w["bone"] + .3 * w["gum"] + .22 * nz.smooth(.05, .19, o[:, 1]))
+    return dict(blood=.05 * w["bone"] + .44 * w["gum"] + .13 * nz.smooth(.13, .03, o[:, 1]))
 
 
 def coxa():
@@ -146,29 +241,52 @@ def coxa():
 
 
 def femur():
-    return segment(Part("femur", .0016), LEG["femur"], .029, .040, .025, bow=.024, crest=4, spike=.034, seed=1)
+    return shell.joint("femur", LEG["femur"], .028, .051, .024, .024, 1, .039, 3)
 
 
 def tibia():
-    return segment(Part("tibia", .0016), LEG["tibia"], .028, .030, .019, bow=.016, crest=3, spike=.028, seed=5, knee=1.4)
+    return shell.joint("tibia", LEG["tibia"], .023, .024, .014, .016, 5, .022, 1)
 
 
 def tarsus():
-    return talon(Part("tarsus", .0014), LEG["tarsus"], .0225, .020, seed=3)
+    return talon(Part("tarsus", .0012), LEG["tarsus"], .016, .021, serr=2, sleeve=.54, seed=3)
 
 
 def arm_upper():
-    return segment(Part("arm1", .0016), .17, .027, .037, .027, bow=.014, crest=2, spike=.026, seed=8)
+    return shell.joint("arm1", .17, .028, .047, .026, .014, 8, .042, 2)
 
 
 def arm_fore():
-    return segment(Part("arm2", .0016), .20, .027, .037, .026, bow=.018, crest=3, spike=.040, seed=13)
-
-
-def arm_scythe():
-    p = Part("arm3", .0014)
-    talon(p, .27, .027, .062, serr=5, seed=9)
+    p = shell.joint("arm2", .20, .025, .041, .024, .018, 13, .045, 2)
+    # A backward-facing spur on each raised sickle gives the folding limb
+    # a counterweight. The buff knife edge stops short of the worn tip.
+    p.tube([(.034,0,.171),(.062,0,.139),(.084,0,.073),(.100,0,.022),
+            (.094,0,-.021)], [.020,.038,.033,.021,.0025],n=19,
+           flat=((0,1,0),.62),k=.005,mat="chitin")
+    p.tube([(.055,0,.166),(.093,0,.135),(.110,0,.076),(.114,0,.034),(.095,0,-.020)],
+           [.006,.015,.016,.011,.0025],n=17,flat=((0,1,0),.81),k=.004,mat="bone")
     return p
 
 
-relief = chitin_relief
+def arm_scythe():
+    return shell.blade("arm3", .27, .029, .062, 9)
+
+
+def relief(p, n, w, size=1.):
+    x, y, z = p.T
+    phase = y - .055*np.cos(16*x) + .09*(z-.32) + .009*nz.noise(p,.083,11)
+    rib = np.exp(-(np.sin(39 * phase) / .28)**2)
+    return (.55 * chitin_relief(p, n, w, size) + w["chitin"] * nz.smooth(.278, .34, z)
+            * (.0022 * rib + .00018*np.sin(phase*705)*nz.smooth(.045,.142,np.abs(x))))
+
+
+
+def armour_masks(o,n,w,cav):
+    m = shell.leg_masks(o,n,w,cav)
+    x,y,z = o.T
+    u = z/z.max()
+    # Wear follows the sweeping upper face, broken at the flexible end.
+    dorsal = nz.smooth(.01,.047,x) * nz.smooth(.91,.5,u)
+    outside = nz.smooth(.15,.83,n[:,0]+np.abs(n[:,1])*.50)
+    m["scuff"] = np.clip(dorsal*(.33+.69*outside),0,1)
+    return m

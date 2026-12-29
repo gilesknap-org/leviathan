@@ -27,6 +27,10 @@ The induction's posters (`deep/game/levels/induction/signs.webp`) are original, 
 
 The scanned surfaces and models (`scan_*`, all CC0 1.0 from Poly Haven) are listed in [ASSETS.md](ASSETS.md).
 
+## Host (`deep/game/models/creatures/host.glb`)
+
+The miner's body, hands and skull use [Blender Studio Human Base Meshes 1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip), CC0 1.0. Clothing, tools, parasite, sculpting, textures and animation are made by script in `deep/tools/creatures`.
+
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.

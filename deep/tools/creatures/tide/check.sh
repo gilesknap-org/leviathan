@@ -25,7 +25,7 @@ case ${1:-all} in
         tools/run.sh check
         tools/run.sh headless --script "$PWD/$t/reference.gd" -- "$CREATURE_CACHE/reference.json" donor
         tools/run.sh headless --script "$PWD/$t/reference.gd" -- "$CREATURE_CACHE/reference.json" check
-        tools/run.sh test smoke creature_skins creature_looks creature_rigs creature_weight creature_wounds ground_pose lost_enemy lost_target skitter_wall tells backs ambush spit tokens_released hunting quiet_hunted rules coop encounter_reload shut_doors allies far_side pad sleepers whom encounter_doors dead_checkpoint
+        tools/run.sh test smoke creature_skins miner_skins creature_looks creature_rigs creature_weight creature_wounds ground_pose lost_enemy lost_target skitter_wall tells backs ambush spit tokens_released hunting quiet_hunted rules coop encounter_reload shut_doors allies far_side pad sleepers whom encounter_doors dead_checkpoint
         tools/run.sh headless --fixed-fps 60 --script res://levels/heights/test/strays.gd -- skitter host
         tools/run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_bodies.gd rooms=all delay=40 loss=2
         "$t/check.sh" trace

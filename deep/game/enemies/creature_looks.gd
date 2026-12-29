@@ -48,7 +48,15 @@ static func label(id: StringName, index: int) -> String:
 static func choose(id: StringName, level: StringName, key: String) -> int:
 	var looks := rows(id)
 	var fixed: Dictionary = _fixed[id].get(String(level), {})
-	return named(id, str(fixed[key])) if fixed.has(key) else pick(looks, level, key)
+	if fixed.has(key):
+		return named(id, str(fixed[key]))
+	# A final star covers all numbered arrivals in that wave or boss call.
+	# A release ends in /release and must never inherit its host's choice.
+	if key.get_file().is_valid_int():
+		var group := key.get_base_dir() + "/*"
+		if fixed.has(group):
+			return named(id, str(fixed[group]))
+	return pick(looks, level, key)
 
 static func select(model: EnemyModel) -> Dictionary:
 	var body := model.body
