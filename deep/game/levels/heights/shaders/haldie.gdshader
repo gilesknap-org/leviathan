@@ -2,7 +2,7 @@ shader_type spatial;
 #include "res://world/shaders/age.gdshaderinc"
 
 // On the moving pieces UV holds roughness/metal, UV2 holds edge exposure/openness.
-// Paint and oil move with the pressings. Only the drum takes these two impacts.
+// Paint and oil move with the pressings. Casting indices match haldie_parts.gd.
 instance uniform float casting = 0.0;
 instance uniform float damage = 0.0;
 varying vec3 point;
@@ -28,7 +28,12 @@ void vertex() {
 		dent(VERTEX, NORMAL, charred, vec3(0.91,1.46,-0.36), 0.29, step(0.8, damage));
 		dent(VERTEX, NORMAL, charred, vec3(-0.67,1.38,0.7), 0.36, damage);
 	} else if (damage > 0.0 && casting == 1.0) {
-		charred = (1.0 - smoothstep(0.05,0.38,distance(point,vec3(-0.195,0.19,-0.06)))) * (0.28 + 0.72*damage);
+		// The outboard mounting bends. The tracking joint and the pupil stay independent.
+		float bend = max(0.0, damage - 0.4) * 0.32;
+		VERTEX.y -= (VERTEX.x + 0.32) * bend;
+		NORMAL.x += NORMAL.y * bend;
+		NORMAL = normalize(NORMAL);
+		charred = (1.0 - smoothstep(0.05,0.38,distance(point,vec3(-0.195,0.19,-0.06)))) * (0.19 + 0.81*damage);
 	} else if (damage > 0.0 && casting == 2.0) {
 		dent(VERTEX, NORMAL, charred, vec3(-0.43,0.02,-0.9), 0.21, damage);
 	} else if (damage > 0.0 && casting == 3.0) {
