@@ -60,6 +60,9 @@ func run() -> void:
 		return
 	actor.process_mode = Node.PROCESS_MODE_INHERIT
 	actor.set_physics_process(false)
+	# Short takes skip the wake, so the sleeping player has no clip to resume.
+	if actor.model.player.assigned_animation.is_empty():
+		actor.model.player.assigned_animation = &"idle"
 	actor.model.freeze(false)
 	actor.show()
 	level.find_child("Shell", true, false).hide()
