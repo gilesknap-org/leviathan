@@ -95,19 +95,24 @@ def main(a, b):
     doc, data = load(a)
     old = skins(doc, data)
     new = skins(*load(b))
+    worst = 0.0
     for clip in doc["animations"]:
         diff = []
         samples = []
         for t, mat in poses(doc, data, clip):
             samples.append((t, mat))
             diff.append(np.stack([extent(y, mat) - extent(x, mat) for x, y in zip(old, new)]))
-        delta = np.rint(1000 * np.array(diff)).astype(int)
+        diff = np.array(diff)
+        worst = max(worst, np.abs(diff).max())
+        delta = np.rint(1000 * diff).astype(int)
         for axis, largest in enumerate(abs(delta[:, 0]).max(0)):
             if largest > 80:
                 idx = abs(delta[:, 0, axis]).argmax()
                 t, mat = samples[idx]
                 print(axis, delta[idx, 0, axis], round(float(t), 2), extent(old[0], mat, axis), extent(new[0], mat, axis))
         print(clip["name"], len(diff), "keys; body mm", abs(delta[:, 0]).max(0), "sacs mm", abs(delta[:, 1:]).max(), flush=True)
+    if worst > 0.08:
+        raise SystemExit(f"Posed mesh bounds moved {worst * 1000:.1f} mm, exceeding the 80 mm limit")
 
 
 if __name__ == "__main__":
