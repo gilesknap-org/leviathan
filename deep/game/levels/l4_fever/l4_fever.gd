@@ -169,7 +169,9 @@ func _kin() -> void:
 		elif truce:
 			_tend(w, id)
 		else:
-			w.model.curl_up(LIES[id])
+			# For a guest who comes back it may be up already
+			if w.model._frozen:
+				w.model.curl_up(LIES[id])
 			# Nobody is hunted here, least of all whoever waits in the court for the other
 			if not Coop.guest:
 				w.set_physics_process(false)

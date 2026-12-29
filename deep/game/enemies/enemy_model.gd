@@ -142,6 +142,8 @@ func follow(box: Hitbox, bone: int, offset: Vector3) -> void:
 
 func _place(f: Array) -> void:
 	var at := skeleton.global_transform * skeleton.get_bone_global_pose(f[1])
+	# While it rises only what is drawn is low, see curl_up()
+	at.origin.y -= position.y
 	f[0].global_transform = Transform3D(at.basis.orthonormalized(), at * (f[2] as Vector3))
 
 func disable_hitboxes() -> void:
@@ -198,6 +200,10 @@ func hold(clip: StringName) -> void:
 	did.emit(&"hold", [clip])
 	_start(clip)
 	_action_left = INF
+
+## The clip that it keeps, if any.
+func held() -> StringName:
+	return _action if _action_left == INF else &""
 
 func release() -> void:
 	did.emit(&"release", [])

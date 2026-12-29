@@ -129,6 +129,11 @@ func _announce(id: int) -> void:
 		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 		if e.model._spin:
 			_on_did(&"spin", [e.model._spin.rate], id)
+		# A scene has some up and in a pose of its own that still count as asleep
+		if e.dormant and not e._lying and not e.model._frozen:
+			_on_did(&"freeze", [false], id)
+		if e.model.held() and not e._lying:
+			_on_did(&"hold", [e.model.held()], id)
 
 func greet() -> void:
 	for id: int in _foes:

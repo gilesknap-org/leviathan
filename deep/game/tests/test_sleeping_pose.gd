@@ -17,6 +17,16 @@ func run() -> Array[String]:
 		check(w.model.position.y >= last and w.model.position.y - last < 0.02, "it jumps as it gets up: %.3f to %.3f" % [last, w.model.position.y])
 		last = w.model.position.y
 	check(last == 0.0 and not w.model._frozen, "it does not come up to where it stands: %.3f" % last)
+	# What can be hit is not low while what is seen of it comes up
+	w = _kin("C")
+	w.wake()
+	var low := 0.0
+	for i in 12:
+		await get_tree().physics_frame
+		w.model.move(0.0, 1.0 / 60.0)            # nobody thinks for them in the court
+		low = maxf(low, w.model._followers.map(func(f: Array) -> float:
+			return absf(f[0].global_position.y + w.model.position.y - (w.model.skeleton.global_transform * w.model.skeleton.get_bone_global_pose(f[1]) * (f[2] as Vector3)).y)).max())
+	check(low < 0.02, "its hitboxes are %.3f m from where it can be hit" % low)
 	await close()
 	await open(FEVER, {}, "", kept)
 	_court("after a load")

@@ -1,9 +1,11 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games go through what the Fever asks of two (deep/docs/COOP_STORY.md, section 14): the nerve, the two nodes, the ride, the
 # wardens, the chase, and what blows on its own.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, waiter, slow, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, waiter, slow, back, early, held, siege, rings, garden, canal, ride, wardens, shot, midway, chase, winds, joined by +
 
 var _port := 0
+## Scenes are left to run.
+var _watching := false
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -402,6 +404,67 @@ func _wardens() -> void:
 	await _secs(9.0)
 	var near := them.filter(func(w: Warden) -> bool: return w.global_position.distance_to(_player.global_position) < 11.0)
 	_good(near.size() >= 1, "and they come along: %d near" % near.size())
+
+## A shot from afar wakes two of them. A guest who comes back finds those up and the others lying.
+func _shot() -> void:
+	_put(Vector3(-13, 25.1, 126) if host else Vector3(-11, 25.1, 126))
+	await _go_and_come(func() -> void:
+		for id: String in ["A", "B"]:
+			var w := _find("Kin" + id) as Warden
+			w.take_hit(Hit.make(1.0, &"rivet", null, w.global_position + Vector3.UP * 0.4, Vector3.FORWARD)))
+	await _secs(2.0)
+	for id: String in ["A", "B", "C", "D"]:
+		var w := _find("Kin" + id) as Warden
+		_good((w.model.position.y == 0.0) == (id in ["A", "B"]) and w.model._frozen == (id in ["C", "D"]), "%s %s: %.3f m" % [id, "is up" if id in ["A", "B"] else "lies asleep", w.model.position.y])
+	await _meet("seen them")
+
+## The guest comes back while they bow, and sees them bow, and walk afterwards.
+func _midway() -> void:
+	_watching = true
+	_put(Vector3(-13, 25.1, 126) if host else Vector3(-11, 25.1, 126))
+	await _meet("midway")
+	var bowed := folder.path_join("bowed")
+	var a := _find("KinA") as Warden
+	if host:
+		await _until(func() -> bool: return Coop.link.other == 0, 20.0)
+		_put(Vector3(0, 9.6, 74))
+		_good(await _until(func() -> bool: return Story.in_cutscene and a.model.held() == &"bow", 60.0), "the nearest bows")
+		FileAccess.open(bowed, FileAccess.WRITE).store_8(1)
+	else:
+		await _secs(0.5)
+		Coop.leave()
+		await _until(func() -> bool: return FileAccess.file_exists(bowed), 90.0)
+		_good(await _join(_port), "the guest is let in again")
+	_good(await _until(func() -> bool: return _both() and Game.level_id == &"l4_fever" and Coop.tale.begun(), 90.0), "both are there again")
+	_level = Game.level
+	a = _find("KinA")
+	_good(not Game.flag(&"warden_truce"), "it is still going on")
+	_good(await _until(func() -> bool: return a.model.held() == &"bow" and a.model.player.assigned_animation == &"bow", 3.0), "it bows here too")
+	_watching = false
+	_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")) and not Story.in_cutscene, 90.0), "it ends")
+	_take_over()
+	_hands(false)
+	_put(Vector3(-1.5, 9.6, 50) if host else Vector3(1.5, 9.6, 48))
+	var walked := {}
+	await _ticks_until(func() -> bool:
+		for id: String in ["A", "B"]:
+			if (_find("Kin" + id) as Warden).model.player.current_animation in ["walk", "run"]:
+				walked[id] = true
+		return false, 9.0)
+	_good(walked.size() == 2, "both walk on legs that move: %s" % [walked.keys()])
+	for id: String in ["A", "B", "C", "D"]:
+		var w := _find("Kin" + id) as Warden
+		var off: float = w.model._followers.map(func(b: Array) -> float: return Vector2(b[0].global_position.x - w.global_position.x, b[0].global_position.z - w.global_position.z).length()).max()
+		_good(not w.model.held() and not w.model._frozen and off < 2.0, "%s is out of its bow, and its hitboxes are with it: %.1f m" % [id, off])
+
+func _skip_scenes() -> void:
+	var held := false
+	while is_inside_tree():
+		var want := Story.in_cutscene and not _watching
+		if held != want:
+			held = want
+			_press_key(KEY_E, held)
+		await get_tree().process_frame
 
 func _heads() -> Array:
 	return _level.find_children("Kin*", "Warden", true, false).map(func(w: Warden) -> float: return snappedf(w.model.bone_position("head").y - w.global_position.y, 0.01))
