@@ -1,0 +1,185 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+
+uniform sampler2D base_map : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D glowing : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform vec3 radiance : source_color = vec3(0.0);
+uniform vec3 pbr = vec3(1.0, 1.0, 0.0);
+uniform float energy = 1.0;
+uniform float normal_depth = 1.0;
+uniform bool ichor = false;
+uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
+uniform bool mapped = false;
+uniform bool workwear = false;
+uniform float detail = 1.0;
+uniform float pulse_amount = 0.12;
+uniform int count = 0;
+uniform vec4 centres[12];
+uniform sampler2D wounds : filter_linear_mipmap, repeat_disable;
+uniform vec4 across[12];
+uniform vec4 down_axis[12];
+uniform float born[12];
+uniform float clock;
+varying vec3 posed;
+
+void vertex() {
+	posed = VERTEX;
+}
+
+void fragment() {
+	vec3 pigment = texture(base_map, UV).rgb;
+	vec3 base = pigment * tint.rgb;
+	if (workwear && !mapped) {
+		// The old overall and both reflective strips share an atlas. Dye the
+		// fabric without turning the silver tape brown under a warm lamp.
+		float neutral = 1.0 - smoothstep(0.035, 0.18, abs(pigment.r - pigment.b));
+		base = mix(base, pigment, neutral * smoothstep(0.08, 0.34, pigment.g));
+	}
+	vec3 packed = texture(orm, UV).rgb;
+	vec3 bump = texture(normal_map, UV).rgb;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
+	NORMAL_MAP = bump;
+	NORMAL_MAP_DEPTH = normal_depth;
+	AO = mix(1.0, packed.r, pbr.x);
+	ROUGHNESS = packed.g * pbr.y;
+	METALLIC = packed.b * pbr.z;
+	EMISSION = texture(glowing, UV).rgb * radiance * energy;
+	ALBEDO = base;
+
+	// No extra screen-space pass. Warm transmitted light on flesh, a tight
+	// specular layer on fluid and a much broader highlight on shell and fabric.
+	float close = detail * (1.0 - smoothstep(8.0, 18.0, length(VERTEX)));
+	BACKLIGHT = vec3(0.0);
+	CLEARCOAT = 0.0;
+	CLEARCOAT_ROUGHNESS = 0.16;
+	SPECULAR = 0.5;
+	if (close > 0.0) {
+		vec3 mask;
+		float amber = smoothstep(0.002, 0.085, EMISSION.r - EMISSION.b) * (1.0 - step(EMISSION.r, EMISSION.g));
+		if (mapped) {
+			mask = texture(living, UV).rgb;
+		} else {
+			// In the old bakes dark chitin and bright muscle share a roughness
+			// range. Use the undyed pigment, keeping the miner's tapes neutral.
+			float red = smoothstep(0.04, 0.115, pigment.r - max(pigment.b, pigment.g * 1.4));
+			float pale = smoothstep(0.17, 0.37, min(pigment.r, pigment.g));
+			float fabric = workwear ? smoothstep(0.49, 0.63, ROUGHNESS) : 0.0;
+			float tissue = red * smoothstep(0.055, 0.145, pigment.r);
+			float fold = 1.0 - smoothstep(0.52, 0.94, AO);
+			float fresh = 1.0 - smoothstep(0.17, 0.36, ROUGHNESS);
+			float damp = fresh * mix(0.08, 1.0, fold) * (1.0 - fabric);
+			mask = vec3(tissue * (1.0 - fabric), damp, mix(0.5 * pale, 1.0, fabric));
+		}
+		float dielectric = (1.0 - METALLIC) * close;
+		float skin = mask.r * dielectric;
+		float wetness = mask.g * dielectric;
+		float solid = (1.0 - mask.r) * dielectric;
+		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
+		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
+		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
+
+		// Two crossing yarns, alternating which one catches the light. Remove
+		// the pattern at grazing angles and before it can alias at distance.
+		vec2 yarn = UV * 338.0;
+		vec2 footprint = fwidth(yarn);
+		if (cloth > 0.01) {
+			vec2 weave = sin(yarn * 6.283185) * (1.0 - smoothstep(vec2(0.20), vec2(0.46), footprint));
+			float top = 0.5 + 0.5 * sin((yarn.x + yarn.y) * 3.141593);
+			NORMAL_MAP.xy += weave * vec2(top, 1.0 - top) * cloth * 0.135;
+			ALBEDO *= 1.0 + 0.16 * cloth * mix(weave.y, weave.x, top);
+		}
+		float red = smoothstep(0.015, 0.095, base.r - max(base.g, base.b) * 1.55);
+		float value = dot(ALBEDO, vec3(0.29, 0.56, 0.15));
+		ALBEDO = mix(ALBEDO, vec3(value * 0.90, value * 0.84, value * 0.75), red * (1.0 - amber) * (0.37 * skin + 0.21 * shell + 0.14 * cloth));
+		// Broader scatter on flesh, tight wax on plate, no glossy top layer on canvas.
+		ROUGHNESS = mix(ROUGHNESS, 0.49 + 0.21 * packed.g, skin);
+		ROUGHNESS = mix(ROUGHNESS, 0.16 + 0.35 * packed.g, shell);
+		ROUGHNESS = mix(ROUGHNESS, 0.43 + 0.39 * packed.g, bone);
+		ROUGHNESS = mix(ROUGHNESS, 0.94 + 0.06 * packed.g, cloth);
+		ROUGHNESS = mix(ROUGHNESS, 0.20, wetness);
+		SPECULAR = 0.50 - 0.47 * cloth - 0.24 * bone - 0.23 * skin + 0.055 * shell;
+		BACKLIGHT = ALBEDO * (ichor ? vec3(0.36, 0.73, 0.80) : vec3(0.71, 0.45, 0.30)) * skin;
+		CLEARCOAT = wetness * (1.0 - cloth) * 0.68;
+		CLEARCOAT_ROUGHNESS = 0.12;
+		// Let light from below the membrane spread into the veins without
+		// changing the footprint or the cool, travelling UV2 pulse.
+		if (amber > 0.0) {
+			vec3 diffuse_glow = textureLod(glowing, UV, 3.2).rgb * radiance * energy;
+			float core = smoothstep(0.12, 0.86, abs(dot(NORMAL, VIEW)));
+			float warm = amber * close;
+			EMISSION = mix(EMISSION, mix(EMISSION, diffuse_glow, 0.54) * (0.34 + 1.25 * core), warm);
+			ALBEDO *= 1.0 - warm * (0.60 - 0.28 * core);
+			SPECULAR *= 1.0 - warm * 0.51;
+			ROUGHNESS = mix(ROUGHNESS, 0.44, warm);
+		}
+		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
+		if (count > 0) {
+			// The basis is in posed mesh space. Reject distant marks before
+			// fetching either projection axis or the shared linear atlas.
+			vec3 dx = dFdx(posed);
+			vec3 dy = dFdy(posed);
+			float cut = 0.0;
+			float lip = 0.0;
+			float wet = 0.0;
+			float thread = 0.0;
+			float soot = 0.0;
+			float charred = 0.0;
+			float singe = 0.0;
+			float embers = 0.0;
+			for (int i = 0; i < count; i++) {
+				vec3 offset = posed - centres[i].xyz;
+				float d2 = dot(offset, offset);
+				if (d2 > centres[i].w) { continue; }
+				vec4 u = across[i];
+				vec4 v = down_axis[i];
+				float row = v.w;
+				vec2 p = vec2(dot(offset, u.xyz), dot(offset, v.xyz));
+				if (row == 0.0) { p.y -= 0.18; }
+				if (max(abs(p.x), abs(p.y)) > 0.49) { continue; }
+				if (row == 1.0 && shell + bone > 0.53) { row = 4.0; }
+				vec2 scale = vec2(0.25, 0.2);
+				vec2 xy = (p + 0.5 + vec2(u.w, row)) * scale;
+				vec2 gx = vec2(dot(dx, u.xyz), dot(dx, v.xyz)) * scale;
+				vec2 gy = vec2(dot(dy, u.xyz), dot(dy, v.xyz)) * scale;
+				vec3 ink = textureGrad(wounds, xy, gx, gy).rgb;
+				ink *= (1.0 - smoothstep(0.77, 1.0, d2 / centres[i].w)) * close;
+				float age = max(0.0, clock - born[i]);
+				if (row == 3.0) {
+					charred = max(charred, ink.r);
+					singe = max(singe, ink.g);
+					embers = max(embers, ink.b * (1.0 - smoothstep(0.0, 0.14, age)));
+				} else {
+					cut = max(cut, ink.r);
+					lip = max(lip, ink.g);
+					float fluid = row == 2.0 ? 0.0 : ink.b;
+					thread = max(thread, fluid);
+					wet = max(wet, max(fluid, ink.r * 0.62) * max(0.0, 1.0 - age));
+					if (row == 2.0) { soot = max(soot, ink.b); }
+				}
+			}
+			vec3 blood = ichor ? vec3(0.092, 0.116, 0.092) : vec3(0.116, 0.006, 0.003);
+			vec3 fibre = mix(vec3(0.40, 0.31, 0.17), vec3(0.41, 0.30, 0.16) + base * 0.20, cloth);
+			vec3 torn = mix(fibre, blood * 1.34, skin);
+			ALBEDO = mix(ALBEDO, vec3(0.010, 0.007, 0.005), soot);
+			ALBEDO = mix(ALBEDO, blood * (0.5 + wet * 0.4), thread);
+			ALBEDO = mix(ALBEDO, torn, lip * 0.96);
+			ALBEDO = mix(ALBEDO, vec3(0.003, 0.0012, 0.0008) + blood * wet * 0.045, cut);
+			ALBEDO = mix(ALBEDO, vec3(0.094, 0.030, 0.009), singe);
+			ALBEDO = mix(ALBEDO, vec3(0.005, 0.004, 0.003), charred);
+			float wear = max(max(lip, cut), max(thread, soot));
+			float scorch = max(singe, charred);
+			float broken = max(wear, scorch);
+			ROUGHNESS = mix(mix(ROUGHNESS, 0.82 - wet * 0.67, wear), 0.98, scorch);
+			METALLIC *= 1.0 - broken;
+			SPECULAR = mix(SPECULAR, 0.07, max(scorch, lip));
+			CLEARCOAT = mix(CLEARCOAT, 0.68 * wet * (1.0 - scorch), broken);
+			BACKLIGHT *= 1.0 - broken;
+			EMISSION += vec3(1.42, 0.16, 0.007) * embers;
+		}
+	}
+}

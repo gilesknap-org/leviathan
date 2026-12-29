@@ -24,6 +24,7 @@ var _ids := {}
 var _foes := {}
 var _tracks := {}
 var _speeds := {}
+var _watched := {}
 ## Host: the last word about each, and how often it has been said.
 var _said := {}
 var _same := {}
@@ -66,6 +67,7 @@ func enter(level: Level) -> void:
 	_foes.clear()
 	_tracks.clear()
 	_speeds.clear()
+	_watched.clear()
 	_new.clear()
 	_fresh.clear()
 	_said.clear()
@@ -126,7 +128,8 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health, e.model.look_name(), e.model.wounds.snapshot() if e.model.wounds else [])
+		_watched.erase(id)
 		if e.model._spin:
 			_on_did(&"spin", [e.model._spin.rate], id)
 		# A scene has some up and in a pose of its own that still count as asleep
@@ -159,6 +162,7 @@ func _on_gone(id: int) -> void:
 	if is_instance_valid(e) and not e.is_queued_for_deletion():
 		return
 	_foes.erase(id)
+	_watched.erase(id)
 	if Coop.together() and Coop.host:
 		_gone.rpc_id(Coop.link.other, Coop.tale.epoch, id)
 
@@ -212,6 +216,12 @@ func _send() -> void:
 		var e := foe(id) as Enemy
 		if not e:
 			continue
+		# Send changes only. Do not pack extra flags into the float carrying health.
+		var target := e.senses.target
+		var watching := Coop.number(target) if target is Player else -1
+		if watching != _watched.get(id, -1):
+			_watched[id] = watching
+			_on_did(&"watch", [watching], id)
 		var turn := e.global_basis.get_rotation_quaternion()
 		if turn.w < 0.0:
 			turn = -turn
@@ -253,7 +263,7 @@ func _stray(e: Variant) -> void:
 		e.queue_free()
 
 @rpc("authority", "call_remote", "reliable")
-func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float) -> void:
+func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float, look: String, wounds: Array) -> void:
 	if not Coop.tale.here(at) or _foes.has(id):
 		return
 	var e := CoopWorld.node_at(path) as Enemy if path else null
@@ -264,9 +274,12 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 		_making = true
 		e = ShowWarden.new() if kind == SHOWN else (load(scene) as PackedScene).instantiate()
 		e.dormant = dormant
+		e.model.look = EnemyModel.Looks.named(e.id, look)
 		Game.level.add_child(e)
 		_making = false
 		_quieten(e)
+	else:
+		e.model.receive_look(look)
 	e.global_transform = place
 	e.reset_physics_interpolation()
 	e.max_health = max_health
@@ -275,6 +288,8 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 		_wake(e)
 		e.model.release()
 		e.model.freeze(false)
+	for mark: Array in wounds:
+		e.model.wounds.add_mark(mark[0], mark[1])
 	for part: StringName in lost:
 		e.lost[part] = true
 		e.model.detach(part, Vector3.UP)
@@ -361,10 +376,18 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 	if not e or not Coop.tale.here(at):
 		return
 	match what:
+		&"wound":
+			e.model.wounds.add_mark(args)
+		&"watch":
+			var players := Coop.players()
+			e.model.watching = players[args[0]] if args[0] >= 0 and args[0] < players.size() else null
 		&"flinch", &"jolt", &"die":
 			var hit := Hit.make(args[0], args[1], null, args[2], args[3], args[4])
+			hit.part = args[5]
+			hit.weak = args[6]
 			if what == &"die":
 				_end(e)
+				e.model.remote_limp = args.size() > 7 and args[7]
 			e.model.call(what, hit)
 		&"play", &"play_attack", &"hold", &"release", &"freeze", &"tell", &"detach", &"restore", &"sink", &"spin":
 			if what == &"detach":

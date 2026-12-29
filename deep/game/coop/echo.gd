@@ -3,7 +3,7 @@ class_name CoopEcho extends Node
 # sound with a place and every burst, the guest those of its own shots. Many small things, sent
 # together; losing one does no harm, except for sounds, which warn of attacks and always arrive.
 
-const KINDS: Array[StringName] = [&"burst", &"decal", &"flash", &"tracer", &"gibs", &"shake", &"rumble_at"]
+const KINDS: Array[StringName] = [&"burst", &"drop", &"decal", &"flash", &"tracer", &"gibs", &"shake", &"rumble_at"]
 ## In the player's head, but news to both.
 const FLAT: Array[StringName] = [&"encounter_clear"]
 const ROOM := 900
@@ -29,7 +29,7 @@ func _open() -> bool:
 	return Coop.active and hold == 0 and not Coop.telling and Coop.together() and not Story.in_cutscene and (Coop.host or mine > 0)
 
 func _on_made(what: StringName, args: Array) -> void:
-	if _open() and _shows.size() < 60 and not (bloodless and what in [&"burst", &"decal"]):
+	if _open() and _shows.size() < 60 and not (bloodless and what in [&"burst", &"drop", &"decal"]):
 		_shows.append([what, args])
 
 func _on_played(sound: StringName, at: Variant, volume_db: float, pitch: float, carry: float) -> void:
@@ -73,6 +73,7 @@ func _seen(at: int, shows: Array) -> void:
 static func _fits(what: StringName, args: Array) -> bool:
 	var wants: Array = {
 		&"burst": [TYPE_STRING_NAME, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_FLOAT],
+		&"drop": [TYPE_STRING_NAME, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_FLOAT],
 		&"decal": [TYPE_STRING_NAME, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_FLOAT, TYPE_COLOR],
 		&"flash": [TYPE_VECTOR3, TYPE_COLOR, TYPE_FLOAT, TYPE_FLOAT, TYPE_FLOAT],
 		&"tracer": [TYPE_VECTOR3, TYPE_VECTOR3, TYPE_COLOR, TYPE_FLOAT, TYPE_FLOAT],
@@ -89,6 +90,8 @@ static func _fits(what: StringName, args: Array) -> bool:
 			return false
 	if what == &"burst":
 		return ParticleKit.KINDS.has(args[0]) and args[3] <= 6.0
+	if what == &"drop":
+		return args[0] in [&"blood", &"ichor"] and args[4] <= 0.18 and args[1].distance_squared_to(args[2]) <= 10.25 and args[3].is_normalized()
 	if what == &"decal":
 		return args[0] in [&"blood", &"ichor", &"acid", &"scorch", &"hole_metal", &"hole_stone"] and args[3] <= 12.0
 	return true

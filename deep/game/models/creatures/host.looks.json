@@ -1,0 +1,49 @@
+{
+	"fixed": {
+		"l1_station": {
+			"Play/CommonFight/wave/2/1": "1", "Play/CommonFight/wave/2/2": "4",
+			"Play/ShopFight/wave/2/1": "2", "Play/ShopFight/wave/2/2": "5",
+			"Play/HubAmbush/wave/2/1": "8", "Play/HubAmbush/wave/2/2": "1",
+			"Play/TunnelFight/wave/1/1": "7", "Play/TunnelFight/wave/1/2": "3",
+			"Play/PumpFight/wave/2/1": "3", "Play/PumpFight/wave/3/1": "2",
+			"Play/PumpFight/wave/4/1": "4", "Play/PumpFight/wave/4/2": "7"
+		},
+		"l2_workings": {
+			"Play/FightStore/Host0": "1", "Play/FightTerrace/Host0": "4", "Play/FightTimber1/Host0": "6",
+			"Play/FightPit/wave/2/1": "5", "Play/FightPit/wave/2/2": "8", "Play/FightPit/wave/2/3": "4",
+			"Play/FightTerrace/wave/2/1": "5", "Play/FightTerrace/wave/2/2": "8",
+			"Play/FightCut/wave/2/1": "5", "Play/FightCut/wave/2/2": "2",
+			"Play/FightStoreHall/wave/2/1": "6", "Play/FightStoreHall/wave/2/2": "4", "Play/FightStoreHall/wave/2/3": "1",
+			"Play/FightPump/wave/1/1": "3", "Play/FightPump/wave/1/2": "7", "Play/FightPump/wave/1/3": "2",
+			"Play/FightYard1/wave/2/1": "8", "Play/FightYard1/wave/2/2": "1", "Play/FightYard1/wave/2/3": "4",
+			"Play/FightYard2/wave/1/1": "5", "Play/FightYard2/wave/1/2": "6", "Play/FightYard2/wave/1/3": "3"
+		},
+		"heights": {
+			"Play/FightDinner/Host0": "10",
+			"Play/FightArcade/wave/2/1": "9", "Play/FightArcade/wave/2/2": "2"
+		}
+	},
+	"looks": [
+		{"name":"plain", "weight":2},
+		{"name":"1", "size":0.985, "tints":{"host_body":"ddba98"},
+		 "parts":{"fit":"full","head":"oval","hair":"grey_crop","upper":"zip","cuffs":"knit","boots":"laces","sewn":"wallet","growth":"I"}},
+		{"name":"2", "tints":{"host_body":"9ab2d4"},
+		 "parts":{"fit":"straight","head":"square","hair":"curls","upper":"zip","cuffs":"knit","boots":"laces","sewn":"pocket","growth":"II"}},
+		{"name":"3", "size":1.01, "tints":{"host_body":"92c6ad"},
+		 "parts":{"fit":"broad","head":"long","hair":"bare","upper":"bib","cuffs":"sealed","boots":"rubber","sewn":"knee","growth":"III"}},
+		{"name":"4", "tints":{"host_body":"ffc88c"},
+		 "parts":{"fit":"straight","head":"round","hair":"silver_waves","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"II"}},
+		{"name":"5", "size":1.015, "tints":{"host_body":"b8c5d6"},
+		 "parts":{"fit":"broad","head":"oval","hair":"curls","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"I"}},
+		{"name":"6", "tints":{"host_body":"eeac94"},
+		 "parts":{"fit":"full","head":"square","hair":"crop","upper":"zip","cuffs":"knit","boots":"laces","sewn":"knee","growth":"III"}},
+		{"name":"7", "tints":{"host_body":"aaa9a2"},
+		 "parts":{"fit":"broad","head":"round","hair":"waves","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"keeper","growth":"I"}},
+		{"name":"8", "size":0.99, "tints":{"host_body":"c6c3bd"},
+		 "parts":{"fit":"straight","head":"long","hair":"crop","upper":"bib","cuffs":"knit","boots":"laces","sewn":"keeper","growth":"III"}},
+		{"name":"9", "tints":{"host_body":"94cada"},
+		 "parts":{"fit":"full","head":"long","hair":"curls","upper":"zip","cuffs":"knit","boots":"laces","sewn":"pocket","growth":"I"}},
+		{"name":"10", "size":1.01, "tints":{"host_body":"c99c82"},
+		 "parts":{"fit":"broad","head":"square","hair":"bare","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"guard","growth":"II"}}
+	]
+}

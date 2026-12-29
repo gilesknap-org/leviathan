@@ -5,7 +5,12 @@ const TEX := "res://core/fx/tex/%s.png"
 # n count, life seconds, v speed range, spread degrees, g gravity, s size range (m), grow end scale,
 # lead seconds already run when it is first drawn (a hit must show in its own frame, and hit-stop would hold it back),
 # tex, tint start>end, add additive, stretch aligns quads to velocity, drag, box spawn half extents
+const CONTACT := [&"needles", &"pale_needles", &"lint", &"flakes"]
 const KINDS := {
+	needles = {n = 9, life = 0.26, v = [2.2, 5.8], spread = 26, g = -13, s = [0.012, 0.027], energy = 1.0, grow = 0.33, tex = "dot", a = "631315", b = "30070660", stretch = 4.2, lead = 0.026},
+	pale_needles = {n = 9, life = 0.26, v = [2.2, 5.8], spread = 26, g = -13, s = [0.012, 0.027], energy = 1.0, grow = 0.33, tex = "dot", a = "ccb692", b = "80776060", stretch = 4.2, lead = 0.026},
+	lint = {n = 5, life = 0.32, v = [0.55, 1.65], spread = 66, g = -0.45, s = [0.095, 0.18], grow = 1.37, tex = "smoke_0", a = "e9cc9eea", energy = 1.0, soft = 0.055, b = "8a705300", drag = 2.1, lead = 0.04},
+	flakes = {shard = true, n = 7, life = 0.32, v = [1.5, 3.7], spread = 62, g = -14.0, s = [0.016, 0.034], energy = 1.45, grow = 0.47, tex = "dot", a = "e7cbaa", b = "926c48c0", stretch = 1.8, lead = 0.035},
 	sparks = {n = 14, life = 0.45, v = [3.0, 9.0], spread = 55, g = -14, s = [0.02, 0.035], grow = 0.2, tex = "spark", a = "ffe2a0", b = "ff5a10", add = true, stretch = 7.0, energy = 5.0},
 	sparks_big = {n = 60, life = 0.9, v = [4.0, 16.0], spread = 80, g = -14, s = [0.025, 0.05], grow = 0.2, tex = "spark", a = "fff0c0", b = "ff4a08", add = true, stretch = 7.0, energy = 7.0},
 	dust = {n = 7, life = 0.9, v = [0.4, 1.8], spread = 45, g = -0.6, s = [0.18, 0.4], grow = 2.4, tex = "smoke_0", a = "8f8a8250", b = "8f8a8200", drag = 2.0},
@@ -86,7 +91,7 @@ static func _process(k: Dictionary) -> ParticleProcessMaterial:
 	m.color_ramp = ramp_tex
 	return m
 
-static func _mesh(k: Dictionary) -> QuadMesh:
+static func _mesh(k: Dictionary) -> Mesh:
 	var q := QuadMesh.new()
 	q.size = Vector2(1, k.get("stretch", 1.0))
 	var m := StandardMaterial3D.new()
@@ -107,6 +112,19 @@ static func _mesh(k: Dictionary) -> QuadMesh:
 		m.metallic_specular = 0.1
 	if k.tex.begins_with("smoke"):
 		m.proximity_fade_enabled = true
-		m.proximity_fade_distance = 0.4
+		m.proximity_fade_distance = k.get("soft", 0.4)
+	if k.get("shard"):
+		# An angular flake with a broken point.
+		m.albedo_texture = null
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+			Vector3(-0.45, 0.8, 0), Vector3(0.5, 0.11, 0), Vector3(0.17, -0.94, 0), Vector3(-0.29, -0.38, 0)])
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+		var shard := ArrayMesh.new()
+		shard.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		shard.surface_set_material(0, m)
+		return shard
 	q.material = m
 	return q
