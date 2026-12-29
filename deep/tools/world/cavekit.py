@@ -648,9 +648,9 @@ class Level:
         """Navigation link for a drop or a jump. enemies=False: only the player takes it."""
         self.links.append(dict(a=a, b=b, both=both, kind=kind, enemies=enemies))
 
-    def view(self, name, eye, target, fov=63):
-        """A camera for `build.sh views`, and for the frame-time bench."""
-        self.views.append(dict(name=name, eye=eye, target=target, fov=fov))
+    def view(self, name, eye, target, fov=63, far=None):
+        """A camera for `build.sh views`, and for the frame-time bench. far: how far it sees in the bench, if not as far as the player does there."""
+        self.views.append(dict(name=name, eye=eye, target=target, fov=fov, **(dict(far=far) if far else {})))
 
     def look(self, preset, lo, hi, fade=1.5):
         """Inside this box the environment eases to another preset of res://world/environments/looks.gd."""

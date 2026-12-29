@@ -12,7 +12,7 @@ S = np.array(STAGE)
 
 
 def build(L):
-    v = lambda name, eye, to, fov=70: L.view(name, tuple(float(c) for c in eye), tuple(float(c) for c in to), fov); w = H.WOUND
+    v = lambda name, eye, to, fov=70, far=None: L.view(name, tuple(float(c) for c in eye), tuple(float(c) for c in to), fov, far); w = H.WOUND
     # arriving
     v("01_skin", (-1.6, 25.75, 74), (0.8, 26, 61)); v("02_first_sight", (0, 25.7, 47), (0, 21, 0), 74); v("03_lookout_rail", (0.4, 25.7, 43), (6, 14, 0), 74); v("04_balcony_back", (2.5, 25.7, 43.5), (-1, 26, 56))
     # east
@@ -32,6 +32,6 @@ def build(L):
     # out
     v("80_roof_tunnel", (0, 45, -38.5), (5, 48.4, -55)); v("81_garden", (14.6, 51.65, -71), (22, 53, -90), 78); v("82_garden_back", (10.6, 51.8, -92), (24, 53, -74), 78); v("83_hall", (-15.6, 59.65, -117.4), (-32, 72, -132), 80); v("84_hall_up", (-29, 80, -128), (-46, 86, -130), 80); v("85_bell", (-67.4, 86.65, -132), (-86, 92, -133), 80); v("86_arches", (-69.6, 111.65, -159), (-62, 120, -182), 80); v("87_arches_high", bore(118, 11.4, 120.6), bore(176, 12.6, 121.6), 80); v("88_blowhole", (HOLE[0] + 1, 127, HOLE[1] + 1), (HOLE[0], 165, HOLE[1]), 80)
     v("90_topside", (-78, 169.4, -174), (-140, 158, -176), 78); v("91_topside_back", (-101, 161.6, -171), (-66, 168, -174), 78); v("92_rope", (-104, 159.6, -172), (-112, 156, -175), 74)
-    # the ending, as the camera sees it
+    # the ending, as the camera sees it: a cutscene's sees 4000 m
     q = lambda *p: S + np.array(p, float)
-    v("95_nellie", q(34, 5.5, 26), q(-60, 9, 2), 40); v("96_faces", q(-6.2, 3.9, 6.8), q(0.2, 1.5, 3.3), 42); v("97_over_shoulders", q(3.6, 3.0, 5.4), q(-300, 26, -70), 44); v("98_two", q(-4.9, 3.2, 0.9), q(-1.0, 1.7, 3.1), 38); v("99_empty_sea", q(15, 7.5, 13), q(-300, 12, -20), 46)
+    v("95_nellie", q(34, 5.5, 26), q(-60, 9, 2), 40, 4000); v("96_faces", q(-6.2, 3.9, 6.8), q(0.2, 1.5, 3.3), 42, 4000); v("97_over_shoulders", q(3.6, 3.0, 5.4), q(-300, 26, -70), 44, 4000); v("98_two", q(-4.9, 3.2, 0.9), q(-1.0, 1.7, 3.1), 38, 4000); v("99_empty_sea", q(15, 7.5, 13), q(-300, 12, -20), 46, 4000)
