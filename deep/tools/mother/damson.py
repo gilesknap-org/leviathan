@@ -359,7 +359,7 @@ def throat():
             )
     for i, (y, z) in enumerate([(1.72, 4.05), (1.70, 4.80), (1.86, 5.36)]):
         p.bone("gul" + str(i + 1))
-        center = V((0, y + 0.055, z))
+        center = V((0, y + 0.083, z))
         p.ball("crop", center, (0.281 - 0.025 * i, 0.243, 0.352 - i * 0.023), 20, 13)
         for s, _ in sides:
             spine(
@@ -623,19 +623,24 @@ def trunk():
         (0, 0.67, 2.48),
         (0, 0.16, 2.528),
         (0, -0.53, 2.322),
-        (0, -1.53, 2.05),
-        (0, -2.74, 1.742),
-        (0, -3.86, 1.22),
+        (0, -1.56, 2.09),
+        (0, -2.78, 1.778),
+        (0, -3.924, 1.31),
         (0, -4.68, 0.91),
         (0, -5.16, 0.76),
     ]
-    radii = [0.65, 1.069, 1.163, 1.493, 1.364, 0.76, 0.33, 0.014]
+    radii = [0.65, 1.069, 1.163, 1.511, 1.416, 0.862, 0.399, 0.014]
 
     def row(t, a):
         c = V(spline(list(map(V, axes)), t))
         r = spline(radii, t)
         x = r * sin(a)
-        z = r * cos(a)
+        # Distend the lower wall between hoops. The rear lobe continues
+        # below the armoured back, nearly to the level of the anchor.
+        down = max(0, -cos(a))
+        load = spline([0, 0, 0.03, 0.305, 0.119, 0.073, 0.035, 0], t)
+        z = r * cos(a) - load * (0.27 + 0.73 * down**0.66)
+        x *= 1 + 0.24 * down * load
         return c + V((x, 0, z)) * (1 + 0.022 * cos(6 * a + 21 * t) + 0.031 * sin(24 * t + 2 * a))
 
     def weight(i):
@@ -651,9 +656,11 @@ def trunk():
 
     for i in range(7):
         p.bone(weight(i))
-        p.grid("womb", np.linspace(i / 7, (i + 1) / 7, 8), arc(26), row)
+        p.grid("womb", np.linspace(i / 7, (i + 1) / 7, 7), arc(26), row, wear=lambda t, a: t)
 
         def saddle(t, a, i=i):
+            if i > 1:
+                a *= 0.762 + 0.085 * sin(3 * t + i) + 0.042 * cos(6 * a - t)
             c = row(min(1, (i + t) / 7), a)
             return (
                 c
@@ -663,17 +670,18 @@ def trunk():
 
         p.grid(
             "plate" if i % 3 else "ridge",
-            np.linspace(-0.05 if i else 0, 1.03, 9),
-            np.linspace(-1.42, 1.42, 26),
+            np.linspace(-0.05 if i else 0, 1.03, 7),
+            np.linspace(-1.42, 1.42, 24),
             saddle,
             False,
             wear=lambda t, a: 0.08 + 0.75 * t**6,
         )
-        p.pipe("edge", [saddle(1.02, a) for a in np.linspace(-1.42, 1.42, 22)], 0.039, 7)
+        p.pipe("edge", [saddle(1.02, a) for a in np.linspace(-1.42, 1.42, 19)], 0.039, 6)
         if i < 6:
             for s, _ in sides:
-                v = [row((i + 0.42 + u * 0.46) / 7, s * (0.69 + 2.14 * u)) for u in np.linspace(0, 1, 6)]
-                spine("ridge", v, [0.135, 0.146, 0.134, 0.111, 0.071, 0.009], 10, 12, 0.72, Y, 0.13)
+                if i < 2:
+                    v = [row((i + 0.42 + u * 0.46) / 7, s * (0.69 + 2.14 * u)) for u in np.linspace(0, 1, 6)]
+                    spine("ridge", v, [0.135, 0.146, 0.134, 0.111, 0.071, 0.009], 10, 12, 0.72, Y, 0.13)
                 for j in range(2):
                     base = row((i + 0.61) / 7, s * (1.03 + 0.37 * j))
                     outward = V((s * 0.93, -0.33, 0.56 - 0.43 * j)).normalized()
@@ -717,30 +725,48 @@ def trunk():
                 Z,
                 0.1,
             )
-    p.bone("belly2")
-    for s, _ in sides:
-        spine(
-            "ridge",
-            [(s * 0.83, -2.712, 0.93), (s * 0.632, -3.109, 0.504), (s * 0.294, -3.392, 0.311), (s * 0.133, -3.691, 0.459)],
-            [0.121, 0.098, 0.078, 0.035],
-            9,
-            9,
-            0.92,
-            Y,
-            0.19,
-        )
+    # Seven half hoops. A few have snapped and pulled loose of the skin.
+    for i, t in enumerate([0.296, 0.369, 0.441, 0.509, 0.57, 0.635, 0.716]):
+        p.bone(weight(int(t * 7)))
+        for sign, _ in sides:
+            broken = (sign, i) in [(-1, 2), (1, 4), (-1, 6)]
+            length = 1.26 if broken else 2.09 + 0.176 * sin(i * 3.71 + sign)
+
+            def rib(u, t=t, sign=sign, i=i, length=length, broken=broken):
+                a = sign * (0.754 + u * length)
+                z = t + u * (0.048 + 0.018 * sin(i + sign)) + u**2 * 0.041 * (i / 6) + 0.005 * sin(6 * u + i)
+                return row(z, a) + V((sin(a), 0, cos(a))) * (0.024 + (0.149 * u**4 if broken else 0.03 * sin(u * pi)))
+
+            widths = [0.138, 0.132, 0.106, 0.089, 0.092 if broken else 0.062, 0.012]
+            spine("obsidian", [rib(u) for u in np.linspace(0, 1, 7)], widths, 9, 13, 1.14, Y, 0.21)
+            if i in (1, 2, 3, 4, 5):
+                pts = [row(t - 0.014 + 0.017 * sin(6 * u + i), sign * (1.021 + 1.34 * u)) for u in np.linspace(0, 1, 11)]
+                p.pipe("clot", pts, list(np.linspace(0.034, 0.004, 11)), 5)
+
+    # A second wall rides the existing breathing bone. Its soft shapes slip
+    # past the ends of the fixed ribs during the birth pulses.
     p.bone("womb")
-    p.ball("gut", (0, -1.76, 1.064), (0.786, 1.414, 0.68), 20, 12)
+
+    def ampulla(t, a):
+        r = cos(t) * (1 + 0.064 * sin(7 * a + 4 * t) + 0.037 * cos(11 * a - 8 * t))
+        return V((1.506 * r * sin(a), -1.76 + 1.566 * r * cos(a), 1.208 + 0.994 * sin(t)))
+
+    p.grid("brood", np.linspace(-pi / 2 + 0.001, pi / 2 - 0.001, 16), arc(32), ampulla)
     p.bone("anchor")
-    for s, _ in sides:
+    for sign, _ in sides:
         for i in range(4):
-            c = V((s * (0.49 + i * 0.092), -1.59 - i * 0.643, 0.988))
+            c = V((sign * (0.64 + i * 0.082), -0.87 - i * 0.579, 0.69))
             spine(
-                "moss",
-                [c, c + V((s * 0.27, 0.18, -0.74)), c + V((s * 0.57, 0.03, -0.936)), c + V((s * 0.79, -0.417, -1.05))],
+                "black",
+                [
+                    c,
+                    c + V((sign * 0.31, 0.18, -0.47)),
+                    c + V((sign * 0.56, 0.031, -0.644)),
+                    c + V((sign * 0.74, -0.412, -0.745)),
+                ],
                 [0.182, 0.149, 0.104, 0.005],
-                9,
-                10,
+                8,
+                8,
                 0.56,
                 Z,
             )
@@ -812,7 +838,7 @@ def jaws():
         r = 0.335 - 0.183 * depth + 0.023 * cos(5 * a + 3 * depth) + 0.017 * sin(8 * a - 5 * depth)
         return O + H @ V((sin(a) * r, 0.54 - 0.453 * depth + 0.047 * cos(4 * a) + 0.027 * cos(9 * a - depth), cos(a) * r))
 
-    p.grid("pulp", np.linspace(-0.12, 1, 10), arc(38), lambda t, a: lip(a, t))
+    p.grid("gullet", np.linspace(-0.12, 1, 10), arc(38), lambda t, a: lip(a, t))
     p.pipe(
         "gum",
         [lip(a, 0.074) for a in arc(47)],

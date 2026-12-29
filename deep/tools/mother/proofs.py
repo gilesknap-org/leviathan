@@ -105,7 +105,7 @@ if mode in ("round", "all", "first"):
         1080,
         790,
     )
-if mode == "all":
+if mode in ("all", "slings"):
     rows = [
         ("studio_10.0_45", "Neutral"),
         ("ring_6.0_1", "Front"),
@@ -126,7 +126,7 @@ if mode == "all":
     pairs("sheet_brood", rows, "The six hooks and the four cradles", 862, 641, 2, True)
     pairs(
         "bags_brood",
-        [(f"loss_{i}_{a}", f"{i:04b}    /    " + ("Near" if a == 32 else "Far")) for i in range(16) for a in [32, 212]],
+        [(f"loss_{i}_{a}", f"{i:04b}    /    " + ("+32°" if a == 32 else "−32°")) for i in range(16) for a in [32, -32]],
         "All sixteen losses",
         534,
         470,

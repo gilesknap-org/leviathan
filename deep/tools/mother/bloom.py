@@ -15,6 +15,7 @@ palette = {
     "palate": ("642031", 0.485),
     "needle": ("e5c299", 0.35),
     "flex": ("851529", 0.23),
+    "gullet": ("8c2424", 0.22),
     "pulp": ("731c29", 0.24),
     "veil": ("bb5d3b", 0.32),
     "film": ("793033", 0.37),
@@ -40,7 +41,8 @@ palette = {
     "gut": ("793140", 0.29),
     "silk": ("b58170", 0.42),
     "yolk": ("a44821", 0.28),
-    "womb": ("93524c", 0.38),
+    "womb": ("a54824", 0.34),
+    "brood": ("893629", 0.36),
     "clot": ("642338", 0.3),
     "gum": ("9c494c", 0.28),
     "crop": ("b25e45", 0.34),
@@ -108,7 +110,7 @@ def coat(cache, N):
         if m == "needle":
             base = mix(np.array([68, 20, 23]), base, sm(0.05, 0.41, t + s * 0.139))
             relief *= 0.27
-        if m in ("pulp", "film", "flex"):
+        if m in ("pulp", "film", "flex", "gullet"):
             fold = sm(0.45, 0.94, np.sin(38 * t + 2.6 * np.sin(11 * u) + s * 1.13 + f * 1.14))
             base = mix(base, [59, 11, 26], fold * 0.5)
             base *= (0.79 + 0.4 * g + 0.39 * f + 0.53 * s)[..., None]
@@ -119,6 +121,9 @@ def coat(cache, N):
                 base *= (1.12 - 0.64 * valley)[..., None]
                 relief -= 0.7 * valley
                 r += 0.04 * valley
+            if m == "gullet":
+                light = sm(0.11, 0.55, t + s * 0.21) * (1 - 0.6 * fold)
+                emit = mix(np.array([29, 6, 1]), [112, 43, 10], light)
             if m == "film":
                 vessels = sm(0.89, 0.99, np.cos(17 * u + 3 * np.sin(7 * t + u * 5) + 2 * f + 1.8 * s))
                 base = mix(base, [75, 17, 23], vessels)
@@ -126,12 +131,12 @@ def coat(cache, N):
         if m == "veil":
             vessels = sm(0.75, 0.99, np.cos(19 * u + 2 * np.sin(8 * t + u * 6) + 2.6 * s + 0.52 * f))
             rim = sm(0.7, 0.965, t)
-            emit = mix(np.array([89, 26, 2]), [139, 63, 12], sm(-0.26, 0.37, f * 0.5 + s + 0.21 * a))
+            emit = mix(np.array([99, 31, 2]), [149, 68, 12], sm(-0.26, 0.37, f * 0.5 + s + 0.21 * a))
             emit *= (1 - 0.46 * vessels - 0.42 * rim)[..., None]
             base = mix(base, [81, 23, 15], vessels)
             relief += 0.39 * vessels + 0.35 * f + 0.1 * g
         if m == "resin":
-            emit[:] = [125, 55, 9]
+            emit[:] = [150, 66, 9]
         if m in ("plate", "ridge", "edge", "black", "horn", "tip", "spur", "scale", "obsidian"):
             flakes = sm(0.13, 0.33, s + 0.71 * f + 0.3 * g - 0.17 * b)
             ridges = sm(0.68, 0.99, np.sin(90 * u + 2.25 * np.sin(t * 7) + 2.4 * s) + 0.76 * f)
@@ -154,10 +159,35 @@ def coat(cache, N):
             relief += 0.4 * cord + 0.08 * b
             if m == "crop":
                 corona = sm(0.67, 0.96, np.cos(26 * u + 6 * np.sin(t * 6) + s))
-                emit = mix(np.array([105, 42, 8]), [42, 6, 0], corona + 0.14 * a + 0.23 * s)
+                emit = mix(np.array([127, 55, 10]), [56, 11, 1], corona + 0.14 * a + 0.23 * s)
                 r -= 0.07
             relief += 0.25 * g + 0.36 * f
             base *= (0.81 + 0.43 * f + 0.6 * s)[..., None]
+        if m in ("womb", "brood"):
+            mantle = m == "womb"
+            angle = 2 * np.pi * u
+            long = E if mantle else 0.433 + 0.19 * np.cos(angle)
+            high = np.cos(angle) if mantle else -np.cos(t * np.pi)
+            wave = high + 0.16 * np.sin(21 * long + np.sin(angle) * 3) + 0.09 * s
+            # Off-centre curve of one long shadow with a softer reflected edge.
+            coil = np.sqrt(((long - 0.545) * 5.52) ** 2 + ((wave + 0.24) * 1.42) ** 2)
+            shade = (1 - sm(0.13, 0.51, np.abs(coil - 0.71))) * sm(-0.34, 0.2, wave + np.sin(angle) * 0.32)
+            shade += 0.77 * (1 - sm(0.24, 0.67, np.hypot((long - 0.655) * 6.8, (wave + 0.33) * 2.62)))
+            thick = sm(-0.27, 0.38, s + f * 0.36 + 0.198 * np.cos(high * 14 + long * 35 + 2 * s))
+            vein = sm(0.894, 0.997, np.cos(61 * long + 1.73 * np.sin(angle * 6 + 17 * long) + 2.33 * s + f))
+            vein *= sm(-0.33, 0.38, high + 0.68 + 0.30 * np.cos(19 * long))
+            # The fine branches fade into the amber between the dark hoops.
+            trail = 9.3 * angle + 1.63 * np.sin(51 * long + angle) + 14 * long + 1.9 * s
+            roots = sm(0.96, 1.0, np.sin(trail)) * sm(-0.18, 0.32, s + 0.28 * np.cos(long * 61 - angle))
+            vein = np.maximum(vein, roots)
+            thick = np.clip(thick + 0.42 * np.sin(2.2 * trail + f) * s, 0, 1)
+            transmission = np.clip(1 - 0.34 * shade - 0.62 * vein - 0.25 * thick + 0.81 * s + 0.47 * f, 0.084, 1.26)
+            if mantle:
+                transmission *= sm(0.211, 0.326, long) * (1 - sm(0.735, 0.942, long))
+            emit = mix(np.array([59, 19, 3]), [103, 46, 9], 1 - thick) * transmission[..., None]
+            base = mix(base, [59, 12, 18], np.clip(0.58 * shade + 0.65 * vein, 0, 1))
+            relief += 0.39 * vein + 0.33 * thick
+            r -= 0.085 * (1 - thick)
         if m == "hide":
             stain = sm(0.08, 0.54, s + f * 0.8 + g * 0.3)
             base = mix(base, [104, 71, 68], 0.68 * stain)

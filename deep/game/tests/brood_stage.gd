@@ -71,8 +71,15 @@ func run() -> void:
 			await get_tree().process_frame
 		level.hud.hide()
 	camera.make_current()
+	if mode == "targets":
+		await _targets()
+		return
+	if mode == "slings":
+		await _slings()
+		return
 	if mode == "bench":
 		await _bench()
+		await _studio()
 		return
 	if mode == "live":
 		await _live()
@@ -92,6 +99,8 @@ func run() -> void:
 		_camera(CASE, 9.6, 9, 3.52)
 		await _pair(pose[2])
 	await _studies()
+	if mode == "combined":
+		await _targets()
 	if mode in ["all", "survey"]:
 		await _survey()
 		await _studio()
@@ -136,7 +145,13 @@ func _pair_meshes(sk: Skeleton3D, fighting: bool) -> void:
 		m.skeleton = m.get_path_to(sk)
 		if fighting:
 			for i in m.mesh.get_surface_count():
-				m.set_surface_override_material(i, EnemyModel.LivingMaterial.from_paint(m.get_active_material(i), actor.blood == &"ichor"))
+				var paint := m.get_active_material(i) as BaseMaterial3D
+				var skin := EnemyModel.LivingMaterial.from_paint(paint, actor.blood == &"ichor")
+				m.set_surface_override_material(i, skin)
+				# Both costumes must flare and cool together during the live take.
+				if paint.emission_enabled:
+					actor.model._emitters.append([skin, paint.emission_energy_multiplier])
+				actor.model.wounds.surfaces.append(skin)
 		pieces.append([m, n])
 	old.free()
 	_switch(true)
@@ -202,14 +217,18 @@ func _survey() -> void:
 			eye.y = 1.82 if location == "Perch8" else 18.86
 			camera.look_at_from_position(eye, base + Vector3.UP * 3.0)
 			await _pair(location)
+	await _slings()
+
+func _slings() -> void:
+	lamp.show()
 	for loss in 16:
 		_pose(1, loss)
-		for yaw in [32, 212]:
+		for yaw in [32, -32]:
 			_camera(CASE, 8.7, yaw, 2.72)
 			await _pair("loss_%d_%d" % [loss, yaw])
 	_pose(3, 15, &"stagger", 1.3)
 	_camera(CASE, 8.5, 32)
-	camera.look_at_from_position(CASE + Vector3(5.1, 8.28, 4.4), CASE + Vector3.UP * 1.82)
+	camera.look_at_from_position(CASE + Vector3(3.7, 5.46, 3.92), CASE + Vector3.UP * 1.46)
 	await _pair("high")
 
 func _live() -> void:
@@ -281,6 +300,19 @@ func _studio() -> void:
 	Build.part(self, Build.block(Vector3(20, 0.1, 20), 0.01), Build.paint("414b51", 0.05, 0.78)).position = Vector3(0, 99.95, 0)
 	var at := Vector3(0, 100, 0)
 	_pose(1)
+	if mode == "bench":
+		# An eight-metre subject still fills the screen at the near marks.
+		for distance: float in [10.0, 25.0, 40.0, 60.0, 100.0, 180.0]:
+			_camera(at, distance, 45, 3.4, 0)
+			await get_tree().process_frame
+			for current: bool in [false, true]:
+				_switch(current)
+				_draw(5)
+				var count := RenderingServer.viewport_get_render_info(viewport,
+					RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+					RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+				print("LOD ", distance, " rebuilt ", current, " ", count)
+		return
 	for d: float in [1.0, 2.5, 6.0, 10.0, 15.0, 25.0]:
 		for yaw: int in [0, 45, 90, 180]:
 			_camera(at, d, yaw, 1.82 if d<3 else 3.4, 0)
@@ -318,3 +350,62 @@ func _studies() -> void:
 		lamp.hide()
 		await _pair(label + "_off")
 		lamp.show()
+
+# Render an ID pass on the same skeleton. The flat colours identify visible
+# skin by its principal bind, so the leg in front of a sac still conceals it.
+func _colour_binds(m: MeshInstance3D) -> void:
+	var palette: Array[Color] = []
+	for i in m.skin.get_bind_count():
+		var bind := String(m.skin.get_bind_name(i))
+		var colour := Color.BLACK
+		if bind in ["belly", "belly2", "womb"]:
+			colour = Color.MAGENTA
+		elif bind.begins_with("sac_"):
+			colour = Color.BLUE
+		elif bind.begins_with("neck") or bind.begins_with("gul"):
+			colour = Color.CYAN
+		elif bind in ["body", "body_2", "host"] or bind.begins_with("arm"):
+			colour = Color.YELLOW
+		elif bind == "head" or bind.begins_with("ja") or bind.begins_with("crown"):
+			colour = Color.GREEN
+		palette.append(colour)
+	var out := ArrayMesh.new()
+	for j in m.mesh.get_surface_count():
+		var arrays := m.mesh.surface_get_arrays(j)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var rgb := PackedColorArray()
+		rgb.resize(arrays[Mesh.ARRAY_VERTEX].size())
+		var stride := bones.size() / rgb.size()
+		for i in rgb.size():
+			var top := stride * i
+			for k in range(top + 1, stride * (i + 1)):
+				if weights[k] > weights[top]:
+					top = k
+			rgb[i] = palette[bones[top]]
+		arrays[Mesh.ARRAY_COLOR] = rgb
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.vertex_color_use_as_albedo = true
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = paint
+	m.mesh = out
+
+func _targets() -> void:
+	lamp.show()
+	for prefix: String in ["lit", "id"]:
+		if prefix == "id":
+			actor.reparent(self)
+			level.hide()
+			camera.environment = Environment.new()
+			camera.environment.background_mode = Environment.BG_COLOR
+			camera.environment.background_color = Color.BLACK
+			for pair in pieces:
+				for m: MeshInstance3D in pair:
+					_colour_binds(m)
+		for setting: Array in [[0, &"idle", 1.0], [14, &"idle", 1.0], [55, &"idle", 1.0], [90, &"idle", 1.0], [148, &"idle", 1.0], [0, &"roar", 1.12], [0, &"stagger", 1.12], [0, &"spit", 1.28]]:
+			var clip: StringName = setting[1]
+			_pose(1, 15 if clip == &"stagger" else 0, clip, setting[2])
+			_camera(CASE, 15.0, setting[0], 3.2)
+			await _pair("%s_%s_%s" % [prefix, clip, setting[0]])
