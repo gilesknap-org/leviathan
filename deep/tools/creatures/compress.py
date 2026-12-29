@@ -9,7 +9,7 @@ for name in sys.argv[1:]:
         if not f.name.endswith((".jpg.import", "_living.png.import")):
             continue
         s = f.read_text()
-        if "generator_parameters" not in s and not f.name.endswith("_living.png.import"):
+        if name != "case_shared" and "generator_parameters" not in s and not f.name.endswith("_living.png.import"):
             continue
         for key, val in {"mipmaps/generate": "true", "compress/mode": 2, "compress/high_quality": "true",
                          "compress/normal_map": 2, "detect_3d/compress_to": 0}.items():

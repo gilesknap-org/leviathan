@@ -17,7 +17,7 @@ for cid in sys.argv[1:]:
     print(cid, "tris", sum(model["accessors"][p["indices"]]["count"]//3 for p in primitives),
           "draw surfaces", len(primitives), "GLB", path.stat().st_size, "bytes")
     total = 0
-    files = [path.parent / (cid + "_" + im["name"] + ".jpg") for im in model["images"]]
+    files = [path.parent / im.get("uri", cid + "_" + im["name"] + ".jpg") for im in model["images"]]
     for mat in model["materials"]:
         mask = path.parent / (mat["name"] + "_living.png")
         if mask.exists():

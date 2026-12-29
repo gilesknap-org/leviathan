@@ -65,7 +65,10 @@ these from colour, metal and roughness. Leave glass, cutouts and special shaders
 ```
 
 Use the resident path relative to the Level. For waves use the zone path followed by `/wave/<wave>/<ordinal>`.
-Both numbers start at 1. Count just this kind after co-op scaling. The host sends the chosen name. Missing names and legacy
+Both numbers start at 1. Count just this kind after co-op scaling.
+A final `/*` matches a numbered arrival in that exact group. For instance `Play/FightArcade/wave/1/*` and
+`Play/FightParade/extra/skitter/*` cover scaled waves and repeated boss calls. Exact entries take priority.
+A release after a miner dies retains its own choice. The host sends the chosen name. Missing names and legacy
 survivor records give the plain model. A standalone cutscene can call `EnemyModel.Looks.actor(&"host", "1")` for a dressed scene.
 For example `head__hair__crop` leaves with `head`. Split a sleeve guard at `arm_hook`. Use ordinary bone weights for a hidden left arm.
 Where practical bake an entire outfit down to the existing pieces. Costumes never supply the measurements in
