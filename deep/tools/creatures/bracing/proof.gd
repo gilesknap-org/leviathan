@@ -197,7 +197,7 @@ func _field() -> void:
 	var settings := root.get_node("Settings")
 	settings.put(&"resolution",1.)
 	Quality.set_tier(Quality.HIGH,self)
-	for view in [["yard",Vector3(0,0,27),Vector3.FORWARD,0.0],["timber",Vector3(-50.0,0,38.2),Vector3.BACK,.40],["store",Vector3(-65,0,36),Vector3.LEFT,.82]]:
+	for view in [["yard",Vector3(0,0,27),Vector3.FORWARD,0.0],["timber",Vector3(-50.0,0,35.1),Vector3.BACK,.40],["store",Vector3(-65,0,36),Vector3.LEFT,.82]]:
 		var centre: Vector3 = view[1]
 		var dir: Vector3 = view[2]
 		var here := centre-dir*6.0
