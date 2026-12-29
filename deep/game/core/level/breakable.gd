@@ -16,7 +16,7 @@ var _shaken := 0.0
 func _ready() -> void:
 	add_to_group(&"persistent")
 	add_to_group(&"scenery")
-	collision_layer = Layers.WORLD
+	collision_layer = Layers.WORLD | Layers.FRAGILE
 	collision_mask = 0
 	set_meta(&"surface", StringName(surface))
 	if find_children("*", "CollisionShape3D", true, false).is_empty():

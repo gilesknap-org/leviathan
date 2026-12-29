@@ -124,11 +124,13 @@ func mouth() -> Vector3:
 func _dying(hit: Hit) -> void:
 	# The sac goes up a beat later: long enough to see it coming.
 	var part := hit.part
+	# By then whoever did it may be gone.
+	var by_player := is_instance_valid(hit.source) and hit.source is Player
 	await get_tree().create_timer(0.12 if hit.weak else 0.5, false).timeout
 	if not is_inside_tree() or (part == &"head" and randf() < 0.4):
 		return
 	var at := model.bone_position("sac")
-	Fx.explosion(at, 3.4, 42.0 * (Tuning.value(&"enemy_damage") if not hit.source is Player else 1.0), hit.source if is_instance_valid(hit.source) else null, &"blast", true)
+	Fx.explosion(at, 3.4, 42.0 * (Tuning.value(&"enemy_damage") if not by_player else 1.0), hit.source if is_instance_valid(hit.source) else null, &"blast", true)
 	AcidPool.spill(get_parent(), at, 2.2, 7.0)
 	Fx.gibs(at, Vector3.UP, 8, false, 6.0)
 	model.skin_mesh(model.info.sac_mesh).hide()

@@ -13,7 +13,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group(&"persistent")
 	add_to_group(&"scenery")
-	collision_layer = Layers.WORLD
+	collision_layer = Layers.WORLD | Layers.FRAGILE
 	collision_mask = 0
 	set_meta(&"surface", &"flesh")
 	var shape := CollisionShape3D.new()
