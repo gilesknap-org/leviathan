@@ -1,131 +1,231 @@
 """One fictional operator. Work on the original CC0 head in human.py coordinates before fitting."""
-from works import *
+
+from works import V, X, Y, Z, bpy, np, p, pi, rot, sin
 
 
-def head(cache,limit=22000):
-    data=np.load(cache/'base/body.npz')
-    v=data['v'].astype('f')*[-1.07,-1.07,1.07]+[0,-.045,.030]
-    f=data['q']
-    f=f[np.min(v[f,2],axis=1)>1.521]
-    ix,inv=np.unique(f,return_inverse=True)
-    v=v[ix]
-    x,y,z=v.T
-    face=np.abs(x)
-    def zone(a,b,c,r,t,h):
-        return np.exp(-((face-a)/r)**2-((y-b)/t)**2-((z-c)/h)**2)
+def head(cache, limit=22000):
+    data = np.load(cache / "base/body.npz")
+    v = data["v"].astype("f") * [-1.07, -1.07, 1.07] + [0, -0.045, 0.030]
+    f = data["q"]
+    f = f[np.min(v[f, 2], axis=1) > 1.521]
+    ix, inv = np.unique(f, return_inverse=True)
+    v = v[ix]
+    x, y, z = v.T
+    face = np.abs(x)
+
+    def zone(a, b, c, r, t, h):
+        return np.exp(-(((face - a) / r) ** 2) - ((y - b) / t) ** 2 - ((z - c) / h) ** 2)
+
     # A blunt bridge, a square jaw, one eyebrow raised, a long day under the eyes.
-    x*=1+.092*zone(.045,.048,1.624,.052,.09,.045)
-    x+=.003*zone(0,.129,1.679,.018,.021,.023)
-    y+=.0036*zone(.038,.096,1.702,.026,.028,.006)
-    y-=.0042*zone(.061,.073,1.66,.023,.042,.023)
-    y+=.0051*zone(.036,.093,1.736,.032,.03,.01)
-    y+=.004*zone(0,.098,1.604,.03,.03,.015)
-    y-=.0027*np.exp(-((face-.022-(1.677-z)*.415)/.0036)**2-((z-1.656)/.026)**2-((y-.098)/.045)**2)
-    z+=.004*(x>0)*zone(.043,.093,1.739,.027,.04,.02)
-    z-=.003*zone(.033,.102,1.636,.014,.02,.008)
+    x *= 1 + 0.092 * zone(0.045, 0.048, 1.624, 0.052, 0.09, 0.045)
+    x += 0.003 * zone(0, 0.129, 1.679, 0.018, 0.021, 0.023)
+    y += 0.0036 * zone(0.038, 0.096, 1.702, 0.026, 0.028, 0.006)
+    y -= 0.0042 * zone(0.061, 0.073, 1.66, 0.023, 0.042, 0.023)
+    y += 0.0051 * zone(0.036, 0.093, 1.736, 0.032, 0.03, 0.01)
+    y += 0.004 * zone(0, 0.098, 1.604, 0.03, 0.03, 0.015)
+    y -= 0.0027 * np.exp(
+        -(((face - 0.022 - (1.677 - z) * 0.415) / 0.0036) ** 2) - ((z - 1.656) / 0.026) ** 2 - ((y - 0.098) / 0.045) ** 2
+    )
+    z += 0.004 * (x > 0) * zone(0.043, 0.093, 1.739, 0.027, 0.04, 0.02)
+    z -= 0.003 * zone(0.033, 0.102, 1.636, 0.014, 0.02, 0.008)
     # Hooded lids and the shallow tear trough of an older man.
-    z-=.00255*zone(.035,.095,1.72,.019,.012,.006)
-    y+=.00145*zone(.035,.095,1.72,.019,.012,.006)
-    y-=.0025*zone(.039,.09,1.695,.022,.016,.003)
+    z -= 0.00255 * zone(0.035, 0.095, 1.72, 0.019, 0.012, 0.006)
+    y += 0.00145 * zone(0.035, 0.095, 1.72, 0.019, 0.012, 0.006)
+    y -= 0.0025 * zone(0.039, 0.09, 1.695, 0.022, 0.016, 0.003)
     # End his neck within the open collar. Leave the coat carrying both shoulders.
-    v[:,0]*=1-.48*np.clip((1.581-z)/.055,0,1)
-    v[:,1]*=1-.24*np.clip((1.58-z)/.04,0,1)
+    v[:, 0] *= 1 - 0.48 * np.clip((1.581 - z) / 0.055, 0, 1)
+    v[:, 1] *= 1 - 0.24 * np.clip((1.58 - z) / 0.04, 0, 1)
     # Quadric reduction keeps the curvature at the lids and lips.
-    m=bpy.data.meshes.new('Dunmore')
-    m.from_pydata(v.tolist(),[],inv.reshape(-1,4).tolist())
+    m = bpy.data.meshes.new("Dunmore")
+    m.from_pydata(v.tolist(), [], inv.reshape(-1, 4).tolist())
     m.update()
-    ob=bpy.data.objects.new('Miner',m)
+    ob = bpy.data.objects.new("Miner", m)
     bpy.context.collection.objects.link(ob)
-    red=ob.modifiers.new('Portrait','DECIMATE')
-    red.ratio=limit/(len(f)*2)
+    red = ob.modifiers.new("Portrait", "DECIMATE")
+    red.ratio = limit / (len(f) * 2)
     bpy.context.view_layer.update()
-    obj=ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    low=obj.to_mesh()
+    obj = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    low = obj.to_mesh()
     low.calc_loop_triangles()
-    a=np.array([q.co[:] for q in low.vertices])
-    t=np.array([q.vertices[:] for q in low.loop_triangles])
-    print('Head bounds',v.min(0),v.max(0),len(t))
+    a = np.array([q.co[:] for q in low.vertices])
+    t = np.array([q.vertices[:] for q in low.loop_triangles])
+    print("Head bounds", v.min(0), v.max(0), len(t))
     # Duplicate the cylindrical seam along the nape under the hard hat.
-    u=np.arctan2(a[:,0],a[:,1])/(2*pi)+.5
-    tex=np.column_stack((u,(a[:,2]-1.502)/.36))
-    inds=np.where(np.ptp(u[t],axis=1)>.5)[0]
-    extra,inv=np.unique(t[inds],return_inverse=True)
-    tex=np.vstack([tex,np.column_stack([u[extra]+(u[extra]<.5),tex[extra,1]])])
-    t[inds]=inv.reshape(-1,3)+len(a)
-    a=np.vstack([a,a[extra]])
-    indices=np.arange(len(a))+len(p.points)
-    origin=V((0,.053,.992))
-    p.points.extend((a+np.array(origin)).tolist())
+    u = np.arctan2(a[:, 0], a[:, 1]) / (2 * pi) + 0.5
+    tex = np.column_stack((u, (a[:, 2] - 1.502) / 0.36))
+    inds = np.where(np.ptp(u[t], axis=1) > 0.5)[0]
+    extra, inv = np.unique(t[inds], return_inverse=True)
+    tex = np.vstack([tex, np.column_stack([u[extra] + (u[extra] < 0.5), tex[extra, 1]])])
+    t[inds] = inv.reshape(-1, 3) + len(a)
+    a = np.vstack([a, a[extra]])
+    indices = np.arange(len(a)) + len(p.points)
+    origin = V((0, 0.053, 0.992))
+    p.points.extend((a + np.array(origin)).tolist())
     p.faces.extend(indices[t].tolist())
-    p.charts.append(dict(mat='face',skin=('miner','miner_head',(0,0,2.535),(0,0,2.601)),part='body',grid=indices,tri=t,tex=tex,local=a))
-    p.bone('miner_head',density=4)
-    for s in [-1,1]:
-        eye=origin+V((s*.0353,.0855,1.714))
-        p.ball('white',eye,(.0128,)*3,20,11)
-        for c,r,d in [('limbal',.0066,.0115),('iris',.0056,.01199),('soot',.0027,.0129)]:
-            p.ball(c,eye+V((.00038,d,-.0023)),(r,.0008,r),16,6)
-        p.ball('catch',eye+V((.00225,.0137,.0003)),(.0011,.00045,.0011),9,5)
-        p.hose('leather',[(.083*s,.085,2.762),(.091*s,.083,2.721),(.092*s,.044,2.679)],.008,8,9)
-        p.rod('ink',(.076*s,.047,2.698),(.103*s,.047,2.698),.045,14)
-        p.rod('steel',(.101*s,.047,2.698),(.113*s,.047,2.698),.031,12)
-    p.bone('miner_head',density=2.4)
-    for s in [-1,1]:
-        p.hose('ochre',[(s*.052,-.046,2.778),(s*.053,.018,2.834),(s*.046,.085,2.832),(s*.037,.145,2.787)],.006,9,14)
-        p.rod('blue',(s*.104,.044,2.703),(s*.114,.044,2.703),.021,14)
-        p.nut((s*.114,.044,2.703),X*s,.009,'silver')
-        p.hose('rubber',[(s*.113,.047,2.7),(s*.113,.037,2.74),(s*.106,.012,2.773),(s*.083,.015,2.792)],.005,7,10)
-    at=V((0,.046,2.745))
-    R=rot(X,.074)@rot(Y,-.039)
-    p.lathe('yellow',[(-.002,.101),(.032,.101,.24),(.07,.09),(.088,.071),(.101,.045),(.104,0)],at,26,scales=(1,1.2,1),turn=R)
-    p.lathe('ochre',[(-.004,.094),(-.004,.122,.7),(.003,.124,1),(.009,.098)],at,30,scales=(1,1.21,1),turn=R)
-    p.lathe('leather',[(.009,.102),(.031,.102)],at,26,scales=(1,1.204,1),turn=R)
-    p.hose('ochre',[(0,-.067,2.776),(0,-.017,2.841),(0,.053,2.858),(0,.118,2.837),(0,.158,2.79)],.011,9,14)
-    for sign in [-1,1]:
-        p.nut((sign*.055,.146,2.78),Y,.007,'brass',10)
-    at=V((0,.17,2.792))
-    p.rod('ink',at-Y*.027,at+Y*.021,.031,16)
-    p.lathe('silver',[(.018,.031),(.025,.03),(.025,.022)],at,20,Y)
-    p.lathe('lamp',[(.022,.021),(.028,.015),(.029,0)],at,26,Y)
-    p.lathe('steel',[(.021,.03),(.028,.029),(.028,.021)],at,24,Y)
-    for sign in [-1,1]:
-        p.lathe('brass',[(0,.05),(.004,.05),(.005,.043)],(.101*sign,.047,2.698),20,X*sign)
+    p.charts.append(
+        {
+            "mat": "face",
+            "skin": ("miner", "miner_head", (0, 0, 2.535), (0, 0, 2.601)),
+            "part": "body",
+            "grid": indices,
+            "tri": t,
+            "tex": tex,
+            "local": a,
+        }
+    )
+    p.bone("miner_head", density=4)
+    # Sparse grey tips on a clipped moustache. Place each root on the high resolution lip.
+    rng = np.random.default_rng(2907)
+    lip = v[(abs(v[:, 0]) < 0.052) & (v[:, 1] > 0.079) & (v[:, 2] > 1.621) & (v[:, 2] < 1.665)]
+    for sign in [-1, 1]:
+        for i in range(91):
+            x = (i + 0.18 * rng.random()) * 0.000407 + 0.0018
+            z = 1.651 - 0.009 * (x / 0.038) ** 2 + rng.uniform(-0.003, 0.003)
+            patch = lip[(abs(lip[:, 0] - x * sign) < 0.0015) & (abs(lip[:, 2] - z) < 0.0014)]
+            if len(patch) == 0:
+                continue
+            root = origin + V((x * sign, max(patch[:, 1]), z))
+            d = V((sign * rng.uniform(0.002, 0.006), 0.001, -rng.uniform(0.005, 0.011)))
+            p.pipe(
+                "brow" if rng.random() < 0.76 else "salt",
+                [root - Y * 0.0004, root + d * 0.44 + Y * 0.0015, root + d],
+                [0.00051, 0.00049, 0.00013],
+                4,
+            )
+    for s in [-1, 1]:
+        eye = origin + V((s * 0.0353, 0.0855, 1.714))
+        p.ball("white", eye, (0.0128,) * 3, 20, 11)
+        for c, r, d in [("limbal", 0.0066, 0.0115), ("iris", 0.0056, 0.01199), ("soot", 0.0027, 0.0129)]:
+            p.ball(c, eye + V((0.00038, d, -0.0023)), (r, 0.0008, r), 16, 6)
+        p.ball("catch", eye + V((0.00225, 0.0137, 0.0003)), (0.0011, 0.00045, 0.0011), 9, 5)
+        p.hose("leather", [(0.083 * s, 0.085, 2.762), (0.091 * s, 0.083, 2.721), (0.092 * s, 0.044, 2.679)], 0.008, 8, 9)
+        p.rod("ink", (0.076 * s, 0.047, 2.698), (0.103 * s, 0.047, 2.698), 0.045, 14)
+        p.rod("steel", (0.101 * s, 0.047, 2.698), (0.113 * s, 0.047, 2.698), 0.031, 12)
+    p.bone("miner_head", density=2.4)
+    for s in [-1, 1]:
+        p.hose(
+            "ochre",
+            [(s * 0.052, -0.046, 2.778), (s * 0.053, 0.018, 2.834), (s * 0.046, 0.085, 2.832), (s * 0.037, 0.145, 2.787)],
+            0.006,
+            9,
+            14,
+        )
+        p.rod("blue", (s * 0.104, 0.044, 2.703), (s * 0.114, 0.044, 2.703), 0.021, 14)
+        p.nut((s * 0.114, 0.044, 2.703), X * s, 0.009, "silver")
+        p.hose(
+            "rubber",
+            [(s * 0.113, 0.047, 2.7), (s * 0.113, 0.037, 2.74), (s * 0.106, 0.012, 2.773), (s * 0.083, 0.015, 2.792)],
+            0.005,
+            7,
+            10,
+        )
+    at = V((0, 0.046, 2.745))
+    R = rot(X, 0.074) @ rot(Y, -0.039)
+    p.lathe(
+        "yellow",
+        [(-0.002, 0.101), (0.032, 0.101, 0.24), (0.07, 0.09), (0.088, 0.071), (0.101, 0.045), (0.104, 0)],
+        at,
+        26,
+        scales=(1, 1.2, 1),
+        turn=R,
+    )
+    p.lathe(
+        "ochre",
+        [(-0.004, 0.094), (-0.004, 0.122, 0.7), (0.003, 0.124, 1), (0.009, 0.098)],
+        at,
+        30,
+        scales=(1, 1.21, 1),
+        turn=R,
+    )
+    p.lathe("leather", [(0.009, 0.102), (0.031, 0.102)], at, 26, scales=(1, 1.204, 1), turn=R)
+    p.hose(
+        "ochre", [(0, -0.067, 2.776), (0, -0.017, 2.841), (0, 0.053, 2.858), (0, 0.118, 2.837), (0, 0.158, 2.79)], 0.011, 9, 14
+    )
+    for sign in [-1, 1]:
+        p.nut((sign * 0.055, 0.146, 2.78), Y, 0.007, "brass", 10)
+    at = V((0, 0.17, 2.792))
+    p.rod("ink", at - Y * 0.027, at + Y * 0.021, 0.031, 28)
+    p.lathe("silver", [(0.018, 0.031), (0.025, 0.03), (0.025, 0.022)], at, 20, Y)
+    p.lathe("lamp", [(0.022, 0.021), (0.028, 0.015), (0.029, 0)], at, 26, Y)
+    p.lathe("steel", [(0.021, 0.03), (0.028, 0.029), (0.028, 0.021)], at, 24, Y)
+    for sign in [-1, 1]:
+        p.lathe("brass", [(0, 0.05), (0.004, 0.05), (0.005, 0.043)], (0.101 * sign, 0.047, 2.698), 20, X * sign)
 
 
 def pilot():
-    p.bone('miner',density=2.7)
-    p.lathe('canvas',[(2.006,.134),(2.22,.158),(2.275,.146),(2.35,.18),(2.44,.205),(2.486,.19),(2.515,.142),(2.543,.078)],
-            (0,-.021,0),22,scales=(1,.755,1),warp=lambda q:q+Y*(.021*sin(q.z*6-.88)+.007*sin(q.x*39+q.z*72)))
-    p.lathe('navy',[(2.478,.105),(2.522,.111),(2.549,.109,.5),(2.558,.097),(2.555,.066)],(0,.017,0),22)
-    for z in [2.486,2.543]:
-        p.lathe('leather',[(z-.004,.111),(z,.113),(z+.004,.11)],(0,.017,0),22)
-    p.box('patch',(.018,.136,2.515),(.091,.019,.053),.007,rot(Y,.077))
-    p.rod('brass',(-.009,.146,2.515),(-.009,.151,2.515),.011,12)
-    def seam(pos,step):
+    p.bone("miner", density=2.7)
+    p.lathe(
+        "canvas",
+        [
+            (2.006, 0.134),
+            (2.22, 0.158),
+            (2.275, 0.146),
+            (2.35, 0.18),
+            (2.44, 0.205),
+            (2.486, 0.19),
+            (2.515, 0.142),
+            (2.543, 0.078),
+        ],
+        (0, -0.021, 0),
+        22,
+        scales=(1, 0.755, 1),
+        warp=lambda q: q + Y * (0.021 * sin(q.z * 6 - 0.88) + 0.007 * sin(q.x * 39 + q.z * 72)),
+    )
+    p.lathe("navy", [(2.478, 0.105), (2.522, 0.111), (2.549, 0.109, 0.5), (2.558, 0.097), (2.555, 0.066)], (0, 0.017, 0), 22)
+    for z in [2.486, 2.543]:
+        p.lathe("leather", [(z - 0.004, 0.111), (z, 0.113), (z + 0.004, 0.11)], (0, 0.017, 0), 22)
+    p.box("patch", (0.018, 0.136, 2.515), (0.091, 0.019, 0.053), 0.007, rot(Y, 0.077))
+    p.rod("brass", (-0.009, 0.146, 2.515), (-0.009, 0.151, 2.515), 0.011, 12)
+
+    def seam(pos, step):
         for i in range(5):
-            a=V(pos)+step*i
-            p.pipe('thread',[a,a+V((.004,.001,-.002)),a+V((.009,0,-.004))],.0014,5)
-    seam((.039,.146,2.536),-Z*.009)
-    for s in [-1,1]:
-        p.pipe('thread',[(-.016,.146,2.515+s*.004),(-.009,.153,2.515+s*.002),(-.002,.146,2.515+s*.004)],.0011,5)
-        p.box('leather',(s*.1,.104,2.467),(.065,.028,.091),.01,rot(Y,s*.183))
-        p.nut((s*.105,.122,2.476),Y,.009,'brass')
-    for s in [-1,1]:
-        p.hose('canvas',[(s*.15,-.031,2.458),(s*.218,.028,2.412),(s*.267,.127,2.279),(s*.303,.24,2.245)],
-            [.081,.082,.076,.073,.066,.067,.059,.063,.055,.061,.051,.046],12,12)
-        p.hose('navy',[(s*.265,.128,2.288),(s*.285,.185,2.262),(s*.291,.209,2.252)],.065,12,4)
-        p.ball('leather',(s*.304,.292,2.248),(.059,.071,.044),13,7)
+            a = V(pos) + step * i
+            p.pipe("thread", [a, a + V((0.004, 0.001, -0.002)), a + V((0.009, 0, -0.004))], 0.0014, 5)
+
+    seam((0.039, 0.146, 2.536), -Z * 0.009)
+    for s in [-1, 1]:
+        p.pipe(
+            "thread",
+            [(-0.016, 0.146, 2.515 + s * 0.004), (-0.009, 0.153, 2.515 + s * 0.002), (-0.002, 0.146, 2.515 + s * 0.004)],
+            0.0011,
+            5,
+        )
+        p.box("leather", (s * 0.1, 0.104, 2.467), (0.065, 0.028, 0.091), 0.01, rot(Y, s * 0.183))
+        p.nut((s * 0.105, 0.122, 2.476), Y, 0.009, "brass")
+    for s in [-1, 1]:
+        p.hose(
+            "canvas",
+            [(s * 0.15, -0.031, 2.458), (s * 0.218, 0.028, 2.412), (s * 0.267, 0.127, 2.279), (s * 0.303, 0.24, 2.245)],
+            [0.081, 0.082, 0.076, 0.073, 0.066, 0.067, 0.059, 0.063, 0.055, 0.061, 0.051, 0.046],
+            12,
+            12,
+        )
+        p.hose("navy", [(s * 0.265, 0.128, 2.288), (s * 0.285, 0.185, 2.262), (s * 0.291, 0.209, 2.252)], 0.065, 12, 4)
+        p.ball("leather", (s * 0.304, 0.292, 2.248), (0.059, 0.071, 0.044), 13, 7)
         for j in range(4):
-            x=s*(.269+j*.023)
-            p.hose('leather',[(x,.314,2.255),(x,.351,2.242),(x,.363,2.201),(x,.344,2.182)],.012,7,7)
-        p.hose('leather',[(s*.269,.269,2.259),(s*.244,.31,2.244),(s*.253,.334,2.223)],.016,7,6)
-        seam((s*.302,.342,2.266),X*.008)
-        p.hose('leather',[(s*.117,-.101,2.403),(s*.131,-.022,2.524),(s*.12,.087,2.485),(s*.104,.127,2.397),(s*.085,.117,2.184)],.027,8,12)
-        p.box('brass',(s*.094,.147,2.35),(.064,.015,.062),.005)
-        p.box('ink',(s*.094,.155,2.35),(.045,.012,.043),.004)
-        p.box('yellow',(s*.109,.149,2.419),(.046,.009,.025),.004)
-        p.rod('steel',(s*.294,.278,2.041),(s*.302,.338,2.231),.016,8)
+            x = s * (0.269 + j * 0.023)
+            p.hose("leather", [(x, 0.314, 2.255), (x, 0.351, 2.242), (x, 0.363, 2.201), (x, 0.344, 2.182)], 0.012, 7, 7)
+        p.hose("leather", [(s * 0.269, 0.269, 2.259), (s * 0.244, 0.31, 2.244), (s * 0.253, 0.334, 2.223)], 0.016, 7, 6)
+        seam((s * 0.302, 0.342, 2.266), X * 0.008)
+        p.hose(
+            "leather",
+            [
+                (s * 0.117, -0.101, 2.403),
+                (s * 0.131, -0.022, 2.524),
+                (s * 0.12, 0.087, 2.485),
+                (s * 0.104, 0.127, 2.397),
+                (s * 0.085, 0.117, 2.184),
+            ],
+            0.027,
+            8,
+            12,
+        )
+        p.box("brass", (s * 0.094, 0.147, 2.35), (0.064, 0.015, 0.062), 0.005)
+        p.box("ink", (s * 0.094, 0.155, 2.35), (0.045, 0.012, 0.043), 0.004)
+        p.box("yellow", (s * 0.109, 0.149, 2.419), (0.046, 0.009, 0.025), 0.004)
+        p.rod("steel", (s * 0.294, 0.278, 2.041), (s * 0.302, 0.338, 2.231), 0.016, 8)
     # The same amber spot that showed through his breast in the old suit.
-    p.rod('steel',(0,.112,2.343),(0,.17,2.343),.074,22)
-    p.lathe('honey',[(0,.059),(.018,.052),(.024,.016),(.024,0)],(0,.17,2.343),21,Y)
-    p.box('ink',(0,.127,2.322),(.018,.011,.321),.004)
-    p.box('brass',(0,.136,2.455),(.018,.008,.039),.003)
+    p.rod("steel", (0, 0.112, 2.343), (0, 0.17, 2.343), 0.074, 22)
+    p.lathe("honey", [(0, 0.059), (0.018, 0.052), (0.024, 0.016), (0.024, 0)], (0, 0.17, 2.343), 21, Y)
+    p.box("ink", (0, 0.127, 2.322), (0.018, 0.011, 0.321), 0.004)
+    p.box("brass", (0, 0.136, 2.455), (0.018, 0.008, 0.039), 0.003)
