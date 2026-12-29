@@ -4,7 +4,7 @@ class_name Anselm extends Node3D
 
 const QUIET := &"l2_store_quiet"
 const SAVED := &"saved_anselm"
-## For two only: he has opened. The host opens, and the guest learns it from this, even one who comes in later.
+## He has opened. Of two the host opens, and the guest learns it from this, even one who comes in later.
 const OPENED := &"l2_anselm_open"
 
 ## The boarded mouth, from here.
@@ -44,7 +44,7 @@ func _ready() -> void:
 	_ask_him()
 	Game.flag_changed.connect(_on_flag)
 	# Told, but still on his crate: a guest who comes in then sees him there until the host says otherwise
-	if Coop.active and (Game.flag(OPENED) or Game.flag(SAVED)):
+	if Game.flag(OPENED) or Coop.active and Game.flag(SAVED):
 		_down = true
 		_sign.hide()
 		return
@@ -104,8 +104,7 @@ func _open() -> void:
 	var said: Array = Story.script_data.get("chatter", {}).get("anselm", {}).get("found", [[]])
 	for entry: Dictionary in said[0]:
 		await Story.say_line(entry)
-	if Coop.active:
-		Game.set_flag(OPENED)
+	Game.set_flag(OPENED)
 	_fall()
 
 func _on_flag(id: StringName, value: Variant) -> void:
@@ -126,6 +125,8 @@ func _fall() -> void:
 
 ## His things come with his answer, or at once when that is cut short.
 func _tell(player: Player) -> void:
+	if Game.flag(SAVED):
+		return                         # both have pressed at once
 	Game.set_flag(SAVED)
 	_figure.stage = &"told"
 	var chat := Chat.start(_figure, player, People.conversations(&"anselm", &"tell")[0])
@@ -134,14 +135,14 @@ func _tell(player: Player) -> void:
 	for gift: Array in [[&"amber", 3], [&"injector", 1], [&"shells", 8], [&"rivets", 24]]:
 		var side := Vector3(randf_range(-0.9, 0.9), 0.8, -1.4 - randf() * 0.5)
 		Pickup.drop(owner, to_global(side), gift[0], gift[1])
-	Sfx.play(&"pickup_amber", player.global_position)
+	Sfx.play(&"pickup_amber", _figure.talk_point.global_position)      # whoever told him may have left the game
 	_leaving = true
 
 func _process(delta: float) -> void:
 	var chat := Chat.current if Chat.busy() and Chat.current.partner == _figure else null
 	_figure.gaze = null
 	if chat or _figure.speaking():
-		var who: Player = chat.player if chat else Coop.nearest(_figure.global_position)
+		var who: Player = chat.player if chat and is_instance_valid(chat.player) else Coop.nearest(_figure.global_position)
 		_figure.gaze = who.eye_position() + Vector3.UP * 0.7      # a look is reckoned from standing eyes; he sits, bent over his knitting
 	if Coop.guest:
 		return                         # what can be pressed comes from the host

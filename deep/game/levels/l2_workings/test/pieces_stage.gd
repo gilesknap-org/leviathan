@@ -186,6 +186,14 @@ func _friends() -> void:
 	_say(Chat.busy() and man.body.playing() == &"work" and man.gaze != null and not anselm._ask.enabled, "he looks up and knits on")
 	await _said()
 	_say(heard == [&"ans_08", &"ans_09"], "he says who he is: %s" % [heard])
+	# A save between the two presses
+	Game.level_states["l2_workings"] = level.save_state()
+	await _open()
+	anselm = level.get_node("Play/Anselm") as Anselm
+	man = anselm._figure
+	player.place(Transform3D(turned, front))
+	await _frames(20)
+	_say(anselm._planks.is_empty() and not anselm._knock.is_inside_tree() and not anselm._sign.visible, "after loading, his boards are still down")
 	_say(anselm._ask.enabled and not man.talk_point.enabled and player.interact.target == anselm._ask, "the second press is to " + anselm._ask.prompt(player))
 	var given := []                # as they come: some lie at one's feet and are taken at once
 	var count := func(n: Node) -> void:

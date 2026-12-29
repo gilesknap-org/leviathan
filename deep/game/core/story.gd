@@ -3,6 +3,8 @@ extends Node
 # The words are in res://core/script.json; voices in res://audio/voice/<id>.ogg.
 
 signal line_started(id: StringName)
+## Broken off in the middle: whoever listened has walked away, or a fight began.
+signal line_cut
 ## Tully has just given a clue, which can be heard again from now on.
 signal clue_given
 signal cutscene_started(id: StringName)
@@ -211,6 +213,8 @@ func stop() -> void:
 	_player.abort()
 
 func hush() -> void:
+	if _speaking:
+		line_cut.emit()
 	_token += 1
 	_speaking = false
 	_voice.stop()

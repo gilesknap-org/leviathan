@@ -1,7 +1,7 @@
 extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
 # with little blood left, a cab with somebody else at its levers from outside, a scene that waits for both, the last fight begun a second
-# time, and coming in anew when the other is far down.
+# time, and coming in anew when the other is far down. By themselves, after `knock`: cut, and quits.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+fallen+foreman+ask+rejoin+midride
 
 var port := 0
@@ -313,6 +313,92 @@ func _ask() -> void:
 	_good(not man.in_the_way(), "body and all")
 	if is_instance_valid(man._wall):
 		man._wall.free()
+
+func _before_him(man: Anselm) -> Vector3:
+	var to := man._ask.use_point()
+	_put(Vector3(to.x + (0.48 if host else -0.48), 0.3, to.z - 1.6))
+	return to
+
+## Broken off for one is broken off for both, voice and mouth; and told by both at once he gives his things once.
+func _cut() -> void:
+	var man := _find("Anselm") as Anselm
+	var talk := man._figure.talk_point
+	var heard: Array[StringName] = []
+	Story.line_started.connect(func(id: StringName) -> void: heard.append(id))
+	var to := _before_him(man)
+	await _secs(1.0)
+	for turn: String in ["a fight", "walking off"]:
+		heard.clear()
+		await _meet("before " + turn)
+		if host:
+			talk.use(_player)
+		_good(await _ticks_until(func() -> bool: return man._figure.speaking() or Chat.busy() and Chat.current.speaking(), 5.0), "he speaks")
+		await _secs(0.5)
+		if host and turn == "a fight":
+			Game.enter_combat(self)
+			await _secs(0.2)
+			Game.leave_combat(self)
+		elif host:
+			_put(Vector3(to.x, 0.3, to.z - 9.0))
+		await _secs(0.8)
+		var lips := man._figure.find_child("Lips", true, false) as Lips
+		_good(not Story._voice.playing and not man._figure.speaking() and lips and lips._track.is_empty() and lips._was[0] < 0.1, "%s silences him for both, and his mouth is shut" % turn)
+		await _secs(1.5)
+		_before_him(man)
+		await _secs(0.5)
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 15.0), "then he can be told")
+	var given := _count_drops()
+	heard.clear()
+	if host:
+		# In the very moment in which the guest's press comes in
+		man._ask.used.connect(func(who: Player) -> void:
+			if who != _player:
+				man._ask.use(_player))
+	await _meet("both before him")
+	if not host:
+		Coop.people.use(man._ask)
+	_good(await _ticks_until(func() -> bool: return given[0] >= 4, 20.0), "he gives his things")
+	await _secs(3.0)
+	_good(given[0] == 4 and heard == ([&"ans_11", &"ans_12"] as Array[StringName]), "once, though both told him: %d, %s" % [given[0], heard])
+
+## As they come: some lie at one's feet and are taken at once.
+func _count_drops() -> Array:
+	var given := [0]
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Pickup and n.dropped:
+			given[0] += 1)
+	return given
+
+## The guest tells him, and leaves the game while Marlow is still speaking.
+func _quits() -> void:
+	var man := _find("Anselm") as Anselm
+	_before_him(man)
+	if host:
+		Game.set_flag(&"chat_anselm_store", 1)
+	_good(await _ticks_until(func() -> bool: return man._ask.enabled, 8.0), "he can be told")
+	var given := _count_drops()
+	await _secs(0.5)
+	await _meet("before him")
+	if not host:
+		Coop.people.use(man._ask)
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(Anselm.SAVED)), 6.0), "the guest tells him")
+	if host:
+		_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+		await _secs(1.5)
+		_good(given[0] == 4 and man._leaving, "he gives his things all the same: %d" % given[0])
+		_put(man.to_global(Vector3(0, 0.1, -9.0)))
+		_good(await _ticks_until(func() -> bool:
+			_look(man.to_global(Vector3(0, 1.0, -14.0)))
+			return not man._figure.visible, 8.0), "and goes")
+		_good(await _until(_both, 90.0), "the guest is back")
+		return
+	Coop.leave()
+	await get_tree().create_timer(12.0).timeout
+	_good(await _join(port), "the guest is let in again")
+	_good(await _until(_both, 90.0), "and is in the level")
+	_take_over()
+	_hands(false)
+	await _secs(1.5)
 
 # ---- a fall ------------------------------------------------------------
 
