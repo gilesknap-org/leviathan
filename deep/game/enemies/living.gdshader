@@ -27,7 +27,14 @@ void vertex() {
 	posed = VERTEX;
 }
 
+#ifdef MINER_LAMP
+#include "res://people/lamp.gdshaderinc"
+#endif
+
 void fragment() {
+#ifdef MINER_LAMP
+	float lamp_mask = 0.0;
+#endif
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
 	if (garment_dye) {
@@ -75,13 +82,17 @@ void fragment() {
 			float film = 1.0 - smoothstep(0.21, 0.44, ROUGHNESS);
 			mask = vec3(red * (1.0 - fabric), film, mix(0.5 * pale, 1.0, fabric));
 		}
-		float dielectric = (1.0 - METALLIC) * close;
-		float skin = mask.r * dielectric;
-		float wetness = mask.g * dielectric;
-		float solid = (1.0 - mask.r) * dielectric;
+		float tissue = (1.0 - METALLIC) * close;
+		float skin = mask.r * tissue;
+		float wetness = mask.g * tissue;
+		float solid = (1.0 - mask.r) * tissue;
 		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
+#ifdef MINER_LAMP
+		// Exclude the waxed jacket and preserve the existing emissive map.
+		lamp_mask = max(skin, workwear ? 0.0 : shell);
+#endif
 		// Redirect highlights along the weave. Fade out before a thread becomes
 		// smaller than a screen pixel, including at grazing incidence.
 		if (cloth > 0.01) {
@@ -145,4 +156,10 @@ void fragment() {
 		CLEARCOAT = mix(CLEARCOAT, 0.54 * wet, max(damage, heat));
 		BACKLIGHT *= 1.0 - heat;
 	}
+#ifdef MINER_LAMP
+	// Same lamp and soft shoulder as the human cast. Zero direction leaves
+	// this pixel outside the beam test in the shared lighting function.
+	to_lamp = step(0.3, lamp_mask) * normalize(vec3(0.16, -0.14, -0.05) - VERTEX);
+	dielectric = 0.04;
+#endif
 }

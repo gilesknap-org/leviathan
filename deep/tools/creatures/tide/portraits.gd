@@ -61,6 +61,13 @@ func run() -> void:
 	for i in 10:
 		await get_tree().physics_frame
 	print("CAMERA ",get_tree().root.size," scale ",get_tree().root.scaling_3d_scale)
+	if args[2]=="beam":
+		await near_lamp()
+		lamp.visible=false
+		await fight(level,Vector3(2,0,-31.42),["7","4","3","8"],"close")
+		level.queue_free()
+		await get_tree().process_frame
+		return
 	if args[2]=="bench":
 		await bench(false)
 		await bench(true)
@@ -200,7 +207,7 @@ func fight(level: Level, mark: Vector3, crew: Array, place: String) -> void:
 			Input.action_press(&"fire")
 		if t in [58,87,115,163,191,214]:
 			Input.action_release(&"fire")
-		if t in [8,48,68,94,124,142,179,206,218]:
+		if t in [8,48,68,94,124,142,179,206,218] or (place=="close" and t in range(96,140,2)):
 			print("ENGAGE ",place," frame ",t," left ",player.arsenal.loaded()," first ",actors[0].global_position," clip ",actors[0].model.player.current_animation)
 			shot("%s_%03d"%[place,t],5)
 	gpu.sort()
@@ -209,3 +216,29 @@ func fight(level: Level, mark: Vector3, crew: Array, place: String) -> void:
 		if is_instance_valid(e):
 			e.free()
 	actors.clear()
+
+# Compare the same posed worker through the original and portrait lighting paths.
+func near_lamp() -> void:
+	var actor:=make_actor("8")
+	var spot:=centre_point+Vector3.UP*1.60+direction*.11
+	var original: Shader=load("res://enemies/living.gdshader")
+	var fitted: Shader=actor.model.wounds.surfaces[0].shader
+	camera.fov=65
+	for distance in [.65,1.,2.5]:
+		camera.look_at_from_position(spot+direction*distance,spot)
+		# The spot sits to the right and below the eye. Put the nearest
+		# shoulder and the working eye in its centre, as in the fight.
+		camera.translate_object_local(Vector3(-.20,.16,0))
+		lamp.light_energy=5.5
+		for frame in 12:
+			await get_tree().process_frame
+		for index in [0,1]:
+			for mat: ShaderMaterial in actor.model.wounds.surfaces:
+				var params:={}
+				for param in original.get_shader_uniform_list():
+					params[param.name]=mat.get_shader_parameter(param.name)
+				mat.shader=fitted if index else original
+				for key in params:
+					mat.set_shader_parameter(key,params[key])
+			shot("lamp_%s_%s"%[distance,index],32)
+	actor.free()

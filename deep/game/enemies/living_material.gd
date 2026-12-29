@@ -3,15 +3,26 @@ extends RefCounted
 # wound update covers every surface sharing that atlas, including detachable parts.
 const SKIN := preload("res://enemies/living.gdshader")
 
+# Keep the engine's lighting path for other creatures. Compile the same
+# wound and material code with the cast lamp include once for the miner.
+static var _miner: Shader
+
+static func _miner_shader() -> Shader:
+	if not _miner:
+		_miner = Shader.new()
+		_miner.code = "#define MINER_LAMP\n" + SKIN.code
+	return _miner
+
 static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = SKIN
+	var miner := paint.resource_name in ["host_body", "host_parasite"]
+	mat.shader = _miner_shader() if miner else SKIN
 	mat.resource_name = paint.resource_name
 	var mask := "%s%s_living.png" % [EnemyModel.DIR, paint.resource_name]
 	if ResourceLoader.exists(mask):
 		mat.set_shader_parameter(&"living", load(mask))
 		mat.set_shader_parameter(&"mapped", true)
-	mat.set_shader_parameter(&"garment_dye", paint.resource_name in ["host_body", "host_parasite"])
+	mat.set_shader_parameter(&"garment_dye", miner)
 	mat.set_shader_parameter(&"workwear", paint.resource_name == "host_body")
 	mat.set_shader_parameter(&"detail", float(Settings.values.quality > 0))
 	mat.set_shader_parameter(&"base_map", paint.albedo_texture)
