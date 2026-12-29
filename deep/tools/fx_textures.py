@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the effect textures in game/core/fx/tex. Original work, no inputs."""
 import pathlib
+import powder
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -46,12 +47,10 @@ x, y, r, a = grid(n)
 for i in range(2):
     m = noise(n, 3, 6)
     save(f"smoke_{i}", np.dstack([0.7 + 0.3 * noise(n, 4)] * 3), step(1.0, 0.25, r + (m - 0.5) * 0.9) * step(0.2, 0.75, m) * step(1, 0.8, r))
-# Muzzle star: uneven petals and a hot core.
-petals = sum(np.exp(-((np.angle(np.exp(1j * (a - c)))) / w) ** 2) * l for c, w, l in
-             [(0.3, 0.16, 1.0), (1.9, 0.12, 0.85), (2.9, 0.2, 0.7), (-0.9, 0.14, 0.95), (-2.1, 0.16, 0.8), (1.1, 0.09, 0.5)])
-star = step(1, 0, r / (0.22 + 0.75 * petals)) * (0.7 + 0.3 * noise(n, 8))
-core = step(0.45, 0, r)
-save("flash", np.dstack([np.ones_like(r), 0.72 + 0.28 * core, 0.35 + 0.65 * core]), np.clip(star + core, 0, 1))
+# Separate seed for muzzle gas and the metal strike. Keep the original
+# noise draw so the splats below are byte-for-byte reproducible.
+powder.bake()
+noise(n, 8)
 
 
 def splat(seed_drops, spread, dark, bright, name, body=0.34):
@@ -78,9 +77,6 @@ acid = np.asarray(Image.open(OUT / "acid.png"), float) / 255
 Image.fromarray((acid[..., :3] * acid[..., 3:] * 255).astype("u1")).save(OUT / "acid_glow.png", optimize=True)
 m = noise(n, 6, 5)
 hole = step(0.16, 0.10, r + (m - 0.5) * 0.05)
-halo = step(0.42, 0.14, r + (m - 0.5) * 0.35)
-rim = np.exp(-((r - 0.17) / 0.03) ** 2)
-save("hole_metal", np.dstack([0.05 + rim * 0.75] * 3), np.clip(hole + rim * 0.9 + halo * 0.35, 0, 1))
 m = noise(n, 10, 4)
 chip = step(0.62, 0.3, r + (m - 0.5) * 0.7)
 save("hole_stone", np.dstack([(1 - hole) * (0.30 + 0.35 * m)] * 3), np.clip(chip * 0.85 + hole, 0, 1))

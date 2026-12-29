@@ -22,6 +22,7 @@ func _init() -> void:
 	add_child(_shape)
 	add_child(mesh)
 	body_entered.connect(_on_touch)
+	sleeping_state_changed.connect(_lie_flat)
 
 func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material, radius: float, life: float, size := 1.0) -> void:
 	mesh.mesh = mesh_
@@ -32,7 +33,7 @@ func throw(from: Transform3D, velocity: Vector3, mesh_: Mesh, material: Material
 	linear_velocity = velocity
 	angular_velocity = Vector3(randf_range(-14, 14), randf_range(-14, 14), randf_range(-14, 14))
 	_size = size
-	mesh.scale = Vector3.ONE * size
+	mesh.transform = Transform3D.IDENTITY.scaled(Vector3.ONE * size)
 	freeze = false
 	sleeping = false
 	show()
@@ -61,3 +62,20 @@ func _on_touch(_body: Node) -> void:
 		Sfx.play(sound, global_position, -8.0)
 	if wet and _hits == 1:
 		Fx.decal(&"blood", global_position, Vector3.UP, randf_range(0.25, 0.6))
+
+# Leave the same sphere in charge of the flight, bounces and sounds.
+# Once it sleeps, lay only the picture on its side against the ground.
+func _lie_flat() -> void:
+	if sound != &"casing" or not sleeping or not visible:
+		return
+	var at := global_position
+	var ray := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 0.05, Layers.WORLD)
+	var floor_hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if floor_hit.is_empty():
+		return
+	var up: Vector3 = floor_hit.normal
+	var along := global_basis.y.slide(up)
+	if along.length_squared() < 0.001:
+		along = global_basis.x.slide(up)
+	var radius := mesh.mesh.get_aabb().size.x * 0.5
+	mesh.global_transform = Transform3D(Basis.looking_at(-up, along.normalized()), floor_hit.position + up * radius)

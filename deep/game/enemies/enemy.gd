@@ -851,7 +851,9 @@ func _bleed(hit: Hit) -> void:
 		if id == &"host" and hit.part in [&"body", &"leg_l", &"leg_r", &"arm_r"]:
 			finish = &"lint"
 		elif id in [&"skitter", &"spitter", &"warden", &"stalker"] or hit.part in [&"armour", &"arm_l"]:
-			finish = &"flakes"
+			finish = StringName("flake_" + String(id))
+			if not ParticleKit.SHELL.has(finish):
+				finish = &"flakes"
 	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9, finish)
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
