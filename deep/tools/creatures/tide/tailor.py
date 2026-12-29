@@ -182,6 +182,9 @@ def finish(kind,source,out,stage):
     doc,data = read(source)
     data = bytearray(data)
     updated = {}
+    if kind=="host":
+        import finishes
+        finishes.convert(doc,data,updated)
     for m in doc["meshes"]:
         name = m["name"]
         p, = m["primitives"]
@@ -206,11 +209,17 @@ def finish(kind,source,out,stage):
         view = doc["bufferViews"][key]
         offset = view["byteOffset"]
         image = Image.open(io.BytesIO(data[offset:offset+view["byteLength"]]))
-        pixels = np.array(image)
+        pixels = updated.get(key)
+        if pixels is None:
+            pixels = np.array(image)
+            if kind=="host":
+                finishes.glaze(pixels,"host_body")
         mask = t
         for ij,xyz in chart(v,uv,mask,image.width):
             c = pixels[ij].astype('f')
             action(c,*xyz,stage)
+            if kind=="host":
+                (finishes.copper if name=="head" else finishes.uniform)(c,*xyz)
             pixels[ij] = np.clip(c+.5,0,255).astype('uint8')
         buf = io.BytesIO()
         Image.fromarray(pixels).save(buf,format="JPEG",quality=95,subsampling=0)

@@ -41,7 +41,7 @@ func _run() -> void:
 	print("PROOF ",kind," ",root.size," ",root.scaling_3d_scale," ",Quality.tier," ",RenderingServer.get_video_adapter_name())
 	if mode in ["all", "studio", "quick", "lod"]:
 		await _studio()
-	if mode in ["all", "field", "bench"]:
+	if mode in ["all", "field", "bench", "quick"]:
 		await _field()
 	quit()
 
@@ -192,6 +192,8 @@ func _field() -> void:
 	settings.put(&"resolution",1.)
 	Quality.set_tier(Quality.HIGH,self)
 	for view in [["yard",Vector3(0,0,33),Vector3.FORWARD],["haul",Vector3(30,0,16),Vector3(1,0,-.3).normalized()],["store",Vector3(-62,0,36),Vector3.LEFT]]:
+		if mode=="quick" and view[0]!="yard":
+			continue
 		var here: Vector3 = view[1]
 		var dir: Vector3 = view[2]
 		var centre := here+dir*3.0
@@ -218,9 +220,29 @@ func _field() -> void:
 			lamp.visible = lit
 			if mode != "bench":
 				await _snap(view[0]+("_lit" if lit else "_unlit"),30)
+		if mode!="quick":
+			for m in pack:
+				m.visible = true
+			await _bench(view[0])
+	# Compare the two riders at the same place in the yard under the same lamp.
+	var donor := OS.get_environment("CREATURE_CACHE").path_join(kind+".glb")
+	if mode in ["quick","all"] and FileAccess.file_exists(donor):
 		for m in pack:
-			m.visible = true
-		await _bench(view[0])
+			m.visible = false
+		var at := Vector3(0,0,27)
+		var eye := Vector3(0,1.65,33)
+		cam.look_at_from_position(eye,at+Vector3.UP*(1.0 if human else .3))
+		model.global_position = at
+		model.look_at(Vector3(0,0,33))
+		model.rotate_y(.48)
+		await _snap("six_new",36)
+		trial = donor
+		var old := _load_model()
+		player = old.find_children("*","AnimationPlayer",true,false)[0]
+		_pose("idle",0.0)
+		old.global_transform = model.global_transform
+		model.visible = false
+		await _snap("six_old",36)
 
 # Count the model alone, excluding shadow passes, with the game's own LOD threshold.
 func _lod() -> void:

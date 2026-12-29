@@ -145,8 +145,16 @@ def finish(kind, rig, atlases):
     chunks = {}
     mats = {}
     for at,obj,v,t,u,weight,j in geometry(atlases):
+        if kind=="host":
+            import rider
+            rider.shape(obj,v,weight)
+            if at=="host_parasite":
+                u = u.copy()
+                u[:,:,1] = u[:,:,1]*(1-rider.BORDER/4096)+rider.BORDER/4096
         w = {weight:np.ones(len(v))} if isinstance(weight,str) else weight(v)
         chunks.setdefault(obj,[]).append((v,t,u,w,at))
+    if kind=="host":
+        rider.attach(chunks)
     objects = {}
     for name,cs in chunks.items():
         offsets = np.cumsum([0]+[len(c[0]) for c in cs])

@@ -20,12 +20,20 @@ def shapes(path):
         return np.frombuffer(data, dtype, count=a["count"]*n, offset=off).reshape((-1,3))
 
     out = {}
+    verts,faces = [],[]
+    offset = 0
     for node in d["nodes"]:
         if "mesh" in node:
             p, = d["meshes"][node["mesh"]]["primitives"]
             xyz = array(p["attributes"]["POSITION"])
             tris = array(p["indices"])
+            verts.append(xyz)
+            faces.append(tris.astype(np.int32)+offset)
+            offset += len(xyz)
             out[node["name"]] = (xyz,BVHTree.FromPolygons(xyz.tolist(), tris.tolist(), all_triangles=True))
+    if len(verts)>1:
+        v = np.vstack(verts)
+        out["assembly"] = (v,BVHTree.FromPolygons(v.tolist(),np.vstack(faces).tolist(),all_triangles=True))
     return out
 
 
