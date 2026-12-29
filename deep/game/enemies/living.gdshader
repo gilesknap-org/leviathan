@@ -14,6 +14,7 @@ uniform bool ichor = false;
 uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
 uniform bool mapped = false;
 uniform bool workwear = false;
+uniform bool garment_dye = false;
 uniform float detail = 1.0;
 uniform float pulse_amount = 0.12;
 uniform int count = 0;
@@ -29,6 +30,9 @@ void vertex() {
 void fragment() {
 	vec3 pigment = texture(base_map, UV).rgb;
 	vec3 base = pigment * tint.rgb;
+	if (garment_dye) {
+		base *= COLOR.rgb;
+	}
 	if (workwear && !mapped) {
 		// The old overall and both reflective strips share an atlas. Dye the
 		// fabric without turning the silver tape brown under a warm lamp.
@@ -78,9 +82,12 @@ void fragment() {
 		// Redirect highlights along the weave. Fade out before a thread becomes
 		// smaller than a screen pixel, including at grazing incidence.
 		if (cloth > 0.01) {
-			vec2 thread = UV * 570.0;
+			vec2 thread = UV * (workwear ? 3000.0 : 570.0);
 			vec2 resolve = 1.0 - smoothstep(vec2(0.15), vec2(0.46), fwidth(thread));
 			vec2 weave = sin(thread * 6.283185) * resolve;
+			if (workwear) {
+				weave *= 0.62 * (1.0 - smoothstep(0.85, 2.1, length(VERTEX)));
+			}
 			NORMAL_MAP.xy += weave * cloth * 0.048;
 			ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
 		}
