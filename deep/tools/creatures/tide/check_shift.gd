@@ -64,6 +64,13 @@ func _run() -> void:
 			var expected: String = "host.glb" if choice=="plain" else ("miner_"+choice+".glb")
 			if not dressed.mesh.resource_path.get_slice("::",0).ends_with(expected):
 				errors+=1
+		# Detached pieces must be recognised by the wound reset even when
+		# the close lamp variant has its own compiled shader.
+		for paint: ShaderMaterial in model.wounds.surfaces:
+			if not EnemyModel.LivingMaterial.owns_shader(paint.shader):
+				errors+=1
+			if paint.resource_name=="host_body" and not paint.get_shader_parameter(&"twill"):
+				errors+=1
 		if not model.part_node(&"weak") or not model.part_node(&"head"):
 			errors+=1
 		for part: StringName in [&"arm_r", &"head"]:

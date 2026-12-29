@@ -100,3 +100,50 @@ taskset -c 4 "$T/check.sh" balance shift
 ```
 
 For the original bot control use the donor procedure in README.md. Pin both runs to the same available core. A clean rebuild from the first four through all ten uses the same original skeleton template.
+
+## Close light and the three riders
+
+On art/b-late use the same preparation as above. The plain step writes a fresh
+set of shell charts and masks. The ten outfits use them without embedding
+additional textures. The warp, weft and alternating thread crossings of the
+twill tile are shared. Its relief fades by 2.1 m. The same player lamp include
+used in the cast portraits is compiled only for the miner. Keep the shader
+identity check on the detached material path when changing it.
+
+From deep/ use the cache and data variables above, plus a folder for the
+original ten. The comparison reads the original triangles directly. It covers
+the vertices adjoining lit pixels and tests their positions, UVs, joint IDs
+and weights. The amber map itself is unchanged.
+
+```sh
+T=tools/creatures/tide
+M=game/models/creatures
+mkdir -p "$CREATURE_CACHE/amber"
+for id in {1..10}; do
+    git show "942a6896:deep/$M/miner_$id.glb" > "$CREATURE_CACHE/amber/miner_$id.glb"
+done
+"$T/shift.sh" prepare
+"$T/shift.sh" base
+python3 "$T/twill.py"
+"$T/shift.sh" wardrobe {1..10}
+"$T/shift.sh" install {1..10}
+tools/run.sh import
+tools/run.sh python python3 "$T/verify_amber.py"
+tools/run.sh python python3 "$T/verify_shift.py"
+tools/run.sh headless --script "$PWD/$T/check_shift.gd" -- plain {1..10}
+tools/run.sh blender "$T/pressure.py"
+"$T/canteen.sh" "$CREATURE_CACHE/row" {1..10}
+tools/run.sh python python3 "$T/roster.py" "$CREATURE_CACHE/row" "$CREATURE_CACHE/backs.jpg" back {1..10}
+"$T/canteen.sh" "$CREATURE_CACHE/beam" beam
+```
+
+The three profiles use the same saved key as the clothes. The brood has
+four non-luminous lobes outside the amber, with the distal leg turned out.
+The moult has short dorsal hooks and a spent outer membrane. The fold has a
+long ridge and one inward-curled leg. Both sockets stay seated. The fitted
+surfaces and the attachment of the entire colony to the head are unchanged.
+
+In a beam capture the suffix 0 means standard creature lighting and 1 means
+the shared cast lamp. Both use the new surfaces. A live encounter follows
+the static views, with extra captures near frame 124. Live enemy positions
+vary slightly from run to run.

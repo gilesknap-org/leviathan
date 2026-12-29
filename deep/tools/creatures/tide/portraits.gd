@@ -241,4 +241,11 @@ func near_lamp() -> void:
 				for key in params:
 					mat.set_shader_parameter(key,params[key])
 			shot("lamp_%s_%s"%[distance,index],32)
+	for distance in [.68,1.,2.5]:
+		var chest:=centre_point+Vector3.UP*1.31+direction*.135
+		camera.look_at_from_position(chest+direction*distance,chest)
+		camera.translate_object_local(Vector3(-.088,.085,0))
+		for f in 10:
+			await get_tree().process_frame
+		shot("chest_%s"%distance,24)
 	actor.free()

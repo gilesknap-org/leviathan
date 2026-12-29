@@ -13,6 +13,9 @@ static func _miner_shader() -> Shader:
 		_miner.code = "#define MINER_LAMP\n" + SKIN.code
 	return _miner
 
+static func owns_shader(shader: Shader) -> bool:
+	return shader == SKIN or (_miner != null and shader == _miner)
+
 static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	var miner := paint.resource_name in ["host_body", "host_parasite"]
@@ -23,6 +26,8 @@ static func from_paint(paint: BaseMaterial3D, ichor: bool) -> ShaderMaterial:
 		mat.set_shader_parameter(&"living", load(mask))
 		mat.set_shader_parameter(&"mapped", true)
 	mat.set_shader_parameter(&"garment_dye", miner)
+	if paint.resource_name == "host_body":
+		mat.set_shader_parameter(&"twill", load("res://models/creatures/miner_twill.png"))
 	mat.set_shader_parameter(&"workwear", paint.resource_name == "host_body")
 	mat.set_shader_parameter(&"detail", float(Settings.values.quality > 0))
 	mat.set_shader_parameter(&"base_map", paint.albedo_texture)

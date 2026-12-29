@@ -453,7 +453,7 @@ func _append_scrap(centred: ArrayMesh, cover: MeshInstance3D, middle: Vector3, b
 		arrays[Mesh.ARRAY_VERTEX] = points
 		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var material := cover.get_active_material(s)
-		if material is ShaderMaterial and material.shader == LivingMaterial.SKIN:
+		if material is ShaderMaterial and LivingMaterial.owns_shader(material.shader):
 			# Scrap has a new origin and is no longer skinned.
 			material = material.duplicate()
 			material.set_shader_parameter(&"count", 0)

@@ -11,6 +11,7 @@ uniform vec3 pbr = vec3(1.0, 1.0, 0.0);
 uniform float energy = 1.0;
 uniform float normal_depth = 1.0;
 uniform bool ichor = false;
+uniform sampler2D twill : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D living : hint_default_black, filter_linear_mipmap_anisotropic;
 uniform bool mapped = false;
 uniform bool workwear = false;
@@ -90,20 +91,30 @@ void fragment() {
 		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
 		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
 #ifdef MINER_LAMP
-		// Exclude the waxed jacket and preserve the existing emissive map.
-		lamp_mask = max(skin, workwear ? 0.0 : shell);
+		// The bindings share a narrow chart at the right of the cloth map.
+		// Carry the shoulder across both faces and the rolled edges. Limit
+		// metal only in the nearest view, leaving glints at ordinary range.
+		float trim = workwear ? max(mask.b, step(0.9648, UV.x)) : shell;
+		float brass = 1.0 - smoothstep(1.0, 1.45, length(VERTEX));
+		lamp_mask = max(skin, trim * mix(1.0, brass, METALLIC));
 #endif
-		// Redirect highlights along the weave. Fade out before a thread becomes
-		// smaller than a screen pixel, including at grazing incidence.
+		// The miners share one small tile. Mip filtering resolves the
+		// yarns before the near fade removes the residual diagonal beat.
 		if (cloth > 0.01) {
-			vec2 thread = UV * (workwear ? 3000.0 : 570.0);
-			vec2 resolve = 1.0 - smoothstep(vec2(0.15), vec2(0.46), fwidth(thread));
-			vec2 weave = sin(thread * 6.283185) * resolve;
 			if (workwear) {
-				weave *= 0.62 * (1.0 - smoothstep(0.85, 2.1, length(VERTEX)));
+				float weave = cloth * (1.0 - smoothstep(0.93, 2.1, length(VERTEX)));
+				if (weave > 0.0) {
+					vec3 yarn = texture(twill, UV * 84.0).rgb - 0.5;
+					NORMAL_MAP.xy += yarn.xy * weave * 0.62;
+					ALBEDO *= 1.0 + yarn.z * weave * 1.28;
+				}
+			} else {
+				vec2 thread = UV * 570.0;
+				vec2 resolve = 1.0 - smoothstep(vec2(0.15), vec2(0.46), fwidth(thread));
+				vec2 weave = sin(thread * 6.283185) * resolve;
+				NORMAL_MAP.xy += weave * cloth * 0.048;
+				ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
 			}
-			NORMAL_MAP.xy += weave * cloth * 0.048;
-			ALBEDO *= 1.0 + 0.038 * cloth * (weave.x + weave.y);
 		}
 		ROUGHNESS = mix(ROUGHNESS, 0.62 + 0.32 * packed.g, cloth);
 		ROUGHNESS = mix(ROUGHNESS, 0.32 + 0.4 * packed.g, bone);
