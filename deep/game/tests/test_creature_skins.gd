@@ -8,6 +8,17 @@ func run() -> Array[String]:
 		var model := e.model
 		var sk := model.skeleton
 		var errors: Array[String] = []
+		var surfaces := 0
+		for node: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+			if not node.skin:
+				continue
+			for slot in node.mesh.get_surface_count():
+				surfaces += 1
+				var mat := node.get_active_material(slot) as ShaderMaterial
+				if id == "skitter" and (not mat or not mat.get_shader_parameter(&"mapped") or not mat.get_shader_parameter(&"living")):
+					errors.append("missing tissue mask on " + node.name)
+		if surfaces != (1 if id == "skitter" else 3):
+			errors.append("draw surface count")
 		for key: String in model.info:
 			var spec: Variant = model.info[key]
 			if spec is Dictionary and "length" in spec:

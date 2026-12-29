@@ -428,7 +428,9 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
         im.generated_color = (0.5, 0.5, 1, 1) if ch == "normal" else (0, 0, 0, 1)
         tex.image = im
         look.use(hi_mat, "preview" if ch == "normal" else ch)
-        sc.cycles.samples = 6
+        # The data and pigment passes contain no stochastic lighting.
+        # One evaluation suffices on CPU workers. AO has its own sample count.
+        sc.cycles.samples = 1 if sc.cycles.device == "CPU" else 6
         def shot(ext):
             sc.render.bake.cage_extrusion, sc.render.bake.max_ray_distance = ext, ext * 4
             bpy.ops.object.bake(type="NORMAL" if ch == "normal" else "EMIT", use_clear=False)
