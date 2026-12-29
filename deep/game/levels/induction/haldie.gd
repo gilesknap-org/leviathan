@@ -20,14 +20,9 @@ var _drill: Node3D
 var _arms: Array[Node3D] = []
 var _clock := 0.0
 var _joy := 0.0
-static var _pieces := {}
+static var _parts := preload("res://levels/heights/haldie_parts.gd").new()
 
 func _ready() -> void:
-	if _pieces.is_empty():
-		var source: Node = (load("res://levels/induction/haldie.scn") as PackedScene).instantiate()
-		for m: MeshInstance3D in source.get_children():
-			_pieces[String(m.name)] = [m.mesh, m.position]
-		source.free()
 	var p: Array = POSES[pose]
 	_torso = _part("body", self, Vector3(0, HIPS, 0))
 	_torso.rotation_degrees = p[4]
@@ -51,16 +46,7 @@ func _ready() -> void:
 	set_process(runs)
 
 func _part(id: String, to: Node3D, at: Vector3) -> Node3D:
-	var joint := Node3D.new()
-	joint.position = at
-	to.add_child(joint)
-	if _pieces.has(id):
-		var m := MeshInstance3D.new()
-		m.mesh = _pieces[id][0]
-		m.position = _pieces[id][1]
-		m.visibility_range_end = 60.0
-		joint.add_child(m)
-	return joint
+	return _parts.part("h_" + id, to, at, 60.0)
 
 ## Both arms up, and round and round.
 func cheer() -> void:
