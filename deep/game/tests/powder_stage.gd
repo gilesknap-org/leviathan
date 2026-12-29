@@ -15,6 +15,7 @@ var center := Vector3(0, 1.55, 12)
 var panel: StaticBody3D
 var _start_us := 0
 var _nodes_us := 0
+var _benchmark := false
 
 func _begin_frame() -> void:
 	_start_us = Time.get_ticks_usec()
@@ -24,10 +25,17 @@ func _process(_delta: float) -> void:
 		_track_lens()
 	if _start_us:
 		_nodes_us = Time.get_ticks_usec() - _start_us
+	# Draw each moving frame, skipping the slow copy to the virtual display.
+	# At 4K that copy can leave the GPU at its idle clock even throughout a fight.
+	if _benchmark:
+		RenderingServer.force_draw(false, 1.0 / 60.0)
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
+	_benchmark = "cost" in args
+	if _benchmark:
+		RenderingServer.render_loop_enabled = false
 	last = "last" in args
 	detail = last or "detail" in args
 	DirAccess.make_dir_recursive_absolute(out)
