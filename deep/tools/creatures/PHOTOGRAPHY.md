@@ -54,19 +54,6 @@ tools/creatures/portrait.sh skitter "$out" plain case
 CREATURE_LOOK=packing tools/creatures/portrait.sh skitter "$out" packing case
 ```
 
-Use `lamp` with the same locations JSON to photograph the first site at 1, 2.5
-and 6 m, from four angles with the lamp on and off. Use `case` for the standard
-studio frames plus overhead views, cling and leap. `CREATURE_LOOK` accepts
-the name in the creature's looks file.
-
-```sh
-tools/creatures/portrait.sh skitter "$out" new case
-for look in packing half; do
-    CREATURE_LOOK=$look tools/creatures/portrait.sh skitter "$out" "$look" case
-done
-tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" early_shells new packing half
-```
-
 On sloping terrain an optional seventh site value, `true`, places the actor on
 the first world surface found from 1.8 m above to 3 m below the stated point.
 The actual coordinates are printed in the capture log. The actor in this setup
@@ -75,6 +62,12 @@ uses the chosen clip pose. Use the live motion strips to judge foot placement.
 After capturing the canteen with `lamp` into `new_lamp`, `packing_lamp` and
 `half_lamp`, run `tools/run.sh python timeout 600 python3 tools/creatures/case_sheet.py "$out" working`
 for a three-column contact sheet at 1 and 6 m.
+
+On a shared NVIDIA workstation, set `CREATURE_QUIET_GPU=1` for `bench` and
+`wave`. This asks nvidia-smi about other Godot or Blender processes before and
+after each sample. It waits up to 90 seconds before warming up. Discard a take
+if either line prints true. These two observations can miss a short overlap.
+This option is off by default.
 
 ### LATER · Mixed skitter wave
 

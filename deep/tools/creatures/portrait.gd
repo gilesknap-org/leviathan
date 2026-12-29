@@ -193,7 +193,33 @@ func _studio() -> void:
 	studio.queue_free()
 	await process_frame
 
+# Optional for shared NVIDIA workstations. A second render started during
+# sampling invalidates the take. Never stop or change the other job.
+func _busy() -> bool:
+	if not OS.has_environment("CREATURE_QUIET_GPU"):
+		return false
+	var answer := []
+	if OS.execute("nvidia-smi", ["pmon", "-c", "1"], answer) != 0:
+		push_error("Cannot check GPU render activity")
+		quit(1)
+		return false
+	for line in str(answer[0]).split("\n"):
+		var fields := line.strip_edges().split(" ", false)
+		if fields.size() >= 10 and fields[9] in ["godot", "blender"] and int(fields[1]) != OS.get_process_id():
+			return true
+	return false
+
+func _quiet() -> void:
+	if not OS.has_environment("CREATURE_QUIET_GPU"):
+		return
+	var start := Time.get_ticks_msec()
+	while _busy() and Time.get_ticks_msec() - start < 90000:
+		OS.delay_msec(1400)
+	print("Other GPU renders before ", _busy(), " wait ms ", Time.get_ticks_msec() - start)
+
 func _measure(label: String, field: bool) -> void:
+	if field and mode == "bench":
+		_quiet()
 	await process_frame
 	for i in (85 if field else 12):
 		RenderingServer.force_draw(false, .011)
@@ -202,6 +228,8 @@ func _measure(label: String, field: bool) -> void:
 		RenderingServer.force_draw(false, .011)
 		times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 	times.sort()
+	if field and mode == "bench" and OS.has_environment("CREATURE_QUIET_GPU"):
+		print("Other GPU renders after ", _busy())
 	print("BENCH %s gpu %.3f ms | %d prim | %d draws | texture %.2f MiB | video %.2f MiB" %
 		[label, times[times.size()/2], RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
@@ -346,6 +374,7 @@ func _wave(facing: Basis) -> void:
 		await physics_frame
 	await _save("wave")
 	RenderingServer.render_loop_enabled = false
+	_quiet()
 	var times: Array[float] = []
 	for i in 300:
 		await physics_frame
@@ -355,6 +384,8 @@ func _wave(facing: Basis) -> void:
 		if i >= 60:
 			times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 	times.sort()
+	if OS.has_environment("CREATURE_QUIET_GPU"):
+		print("Other GPU renders after ", _busy())
 	print("WAVE 10 median %.3f p95 %.3f max %.3f ms | %d draws | texture %.2f MiB | video %.2f MiB" %
 		[times[120],times[228],times.back(),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
