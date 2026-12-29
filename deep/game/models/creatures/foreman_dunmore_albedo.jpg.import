@@ -2,29 +2,30 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbkqaug0vypg1"
-path="res://.godot/imported/foreman_foreman_normal.jpg-e44d0fa063de9a90eb40d5fb2e43df64.ctex"
+uid="uid://bia66vhq1xwdb"
+path.bptc="res://.godot/imported/foreman_dunmore_albedo.jpg-992d3b319fb3dc95b5581f3d0689ef1f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "4de3c6b9169996b186aafd542c4a5cae"
+"md5": "a682785dea44ada63269d6e5ba4d158c"
 }
 
 [deps]
 
-source_file="res://models/creatures/foreman_foreman_normal.jpg"
-dest_files=["res://.godot/imported/foreman_foreman_normal.jpg-e44d0fa063de9a90eb40d5fb2e43df64.ctex"]
+source_file="res://models/creatures/foreman_dunmore_albedo.jpg"
+dest_files=["res://.godot/imported/foreman_dunmore_albedo.jpg-992d3b319fb3dc95b5581f3d0689ef1f.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

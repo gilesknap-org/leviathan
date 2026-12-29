@@ -38,6 +38,10 @@ The scanned surfaces and models (`scan_*`, all CC0 1.0 from Poly Haven) are list
   (CC0 1.0, https://github.com/makehumancommunity/makehuman), kept as `base/human.npz`.
 - **Marlow, Moss**, their suits, helmets, bottles and stencil lettering: original, modelled and painted by script (`deep/tools/people/diver.py`) on the same MakeHuman body and skeleton. No face is modelled.
 
+## Foreman Dunmore (`deep/game/models/creatures/foreman.glb`)
+
+The head and neck use Dan Ulrich’s realistic male body from Blender Studio’s [Human Base Meshes 1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/) (CC0). The fictional face, clothing, cutting gear and textures are built by script in `deep/tools/foreman`.
+
 ## Setpieces (`deep/game/models/setpieces`)
 
 Boat, island, Eye, heart, bore, creature, rib arches and tissue pieces are original, with no third-party meshes or textures (`deep/tools/setpieces`).
