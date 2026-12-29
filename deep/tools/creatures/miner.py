@@ -87,6 +87,13 @@ def dress(p):
                 p.ball(a,(.006,.006,.007),mat="metal",k=.002)
                 p.tube([a,(.128*s,y+.012,z+.007),(.128*s-k*.024,y+.021,z-.012)],
                        [.0037,.0035,.0037],n=7,mat="leather",k=.003)
+    def cut(q):
+        # The stores worker carries his weight just above the belt. Warp the
+        # clothing and fittings together, stopping at the arm and crotch.
+        x,y,z = q.T
+        full = np.exp(-((z-1.149)/.154)**2)*sm(.282,.19,np.abs(x))
+        return np.stack([x*(1+.095*full),y+.020*sm(-.058,.110,y)*full,z],1)
+    p.xf = cut
     return p
 
 
@@ -108,7 +115,13 @@ def masks(o):
     # Coal stays in the hem. The right knee is polished by kneeling.
     knee = np.exp(-((z-.507)/.086)**2 - ((x-.111)/.058)**2)*sm(.02,.084,y)
     yoke = sm(1.390,1.402,z+.12*np.abs(x))*sm(.320,.243,np.abs(x))
-    return dict(thread=thread, edge=seam, zipteeth=zipline*(.5+.5*np.cos(z*951)),
+    # The fold of the stack of slips has rubbed a pale rectangle into
+    # the chest wallet. Leave a line of waxed thread along the side seam.
+    wallet = np.maximum(np.abs(x-.099)-.041,np.abs(z-1.302+.1*x)-.033)
+    stack = sm(.011,-.002,wallet)*sm(.045,.108,y)
+    edge = np.exp(-((wallet-.008)/.0023)**2)*sm(.048,.105,y)
+    thread += edge*(.5+.5*np.cos(986*(x+z)))
+    return dict(chit=stack, thread=thread, edge=seam, zipteeth=zipline*(.5+.5*np.cos(z*951)),
                 yoke=yoke, wear=knee, bias=x+y-vary(z), warp=z+.14*y+.11*x)
 
 
@@ -124,17 +137,21 @@ def twill(g):
 
 def drill(g,p,f,a):
     faded = g.noise(p,.18,4,seed=4)
-    c = g.mix(faded,(.265,.053,.014),(.614,.184,.043))
-    c = g.mix(g.attr("yoke"),c,(.024,.046,.060))
+    c = g.mix(faded,(.107,.040,.014),(.414,.207,.082))
+    c = g.mix(g.attr("yoke"),c,(.038,.029,.022))
     c = g.mix(a["cav"].step(.5,.75)*.25,c,(.62,.26,.082))
     c,d = look._dirt(g,p,a,c,.78)
+    polished = g.attr("chit")
+    c = g.mix(polished*.71,c,(.516,.318,.148))
     c = g.mix(g.attr("thread")*.87,c,(.62,.44,.22))
+    grain = twill(g)
+    c = g.tint(c,.83+.31*grain)
     h = .00026*twill(g) + .0005*g.noise(p,.007,3)
-    return c, .83+.1*d, 0., None, h
+    return c, .80+.12*d-.16*polished, 0., None, h
 
 
 def canvas(g,p,f,a):
-    c,m = look._dirt(g,p,a,g.mix(g.noise(p,.12,3),(.009,.022,.033),(.052,.084,.098)),.72)
+    c,m = look._dirt(g,p,a,g.mix(g.noise(p,.12,3),(.016,.011,.009),(.090,.062,.042)),.72)
     c = g.mix(g.attr("thread")*.8,c,(.44,.32,.19))
     return c,.81+.11*m,0.,None,.00031*twill(g)+.00035*g.noise(p,.006,3)
 
@@ -172,5 +189,16 @@ def blind(g,p,f,a):
     return c,.123,0.,None,.00005*g.noise(p,.0013,2)
 
 
+def silver(g,p,f,a):
+    c,r,m,e,h = look.hair(g,p,f,a)
+    strand = g.noise(f,.0024,3,seed=69)
+    return g.mix(strand.step(.37,.67),c,(.218,.203,.174)),.63,0.,None,h*.60
+
+
+def mouth(g,p,f,a):
+    c,r,m,e,h = look.gum(g,p,f,a)
+    return g.mix(g.attr("throat"),c,(.012,.001,.002)),r,m,e,h
+
+
 def install():
-    look.LOOKS.update(cloth=drill, navy=canvas, metal=steel, rubber=rubber, skin=skin, eyeball=blind)
+    look.LOOKS.update(cloth=drill, navy=canvas, metal=steel, rubber=rubber, skin=skin, eyeball=blind, hair=silver, gum=mouth)

@@ -245,6 +245,12 @@ def head():
     p = Part("head", .00128, MATS_B)
     U.face(p, "skin", 19, peel)
     p.paint(lambda x: sm(.0, .012, (1.536 - x[:, 2]) + .010 * nz.fbm(x, .03, 3, seed=5)), "flesh")
+    # A sag at the corners of the mouth. Carve the space behind the
+    # upper lip so the inner cheek cannot plug the open mouth in frontal view.
+    p.cut("ball",(0,.102,1.615),(.030,.033,.018),rot(19,0,0),mat="gum",k=.003,sharp=3)
+    for s in (-1,1):
+        p.tube([(s*.028,.096,1.626),(s*.025,.093,1.611),(s*.018,.089,1.602),
+                (s*.006,.091,1.600)], [.003,.003,.004,.004],n=13,mat="skin",k=.003)
     # Lip pulled up by one mandible. Keep the tips clear of the lower
     # lip even when the jaw bone closes during the run.
     p.tube([(-.027,.096,1.633),(-.017,.103,1.636),(-.002,.108,1.637),
@@ -357,7 +363,9 @@ def head_masks(o, n, w, cav):
     pupil = np.exp(-((n[:,0]-.28)/.16)**2-((n[:,2]-.16)/.51)**2)
     sheen = sm(.17,.68,n[:,1]+n[:,0]*.35+n[:,2]*.22)
     glow = w["amber"] + w["eye"]*(.085+sheen*(1-.90*pupil))
-    return dict(band=band, socket=eye, brow=brow, lip=lip,
+    throat = sm(.108,.084,Y)*sm(.032,.020,np.abs(X))*sm(.026,.015,np.abs(Z-1.617))
+    brow = np.maximum(brow,.65*sm(.045,.084,Y)*np.exp(-((Z-1.736-0.18*(X+.027))/.004)**2-((X+.038)/.019)**4))
+    return dict(band=band, throat=throat, socket=.91*eye, brow=brow, lip=lip,
                 iris=sm(.0067,.0051,left_eye),pupil=sm(.0038,.0022,left_eye),
                 blood=.87*b * (1 - w["eye"]) * (1 - .6 * w["chitin"]) * (1 - w["tooth"] * .96), glow=glow, grime=np.maximum(w["skin"] * dirt + .05 * w["shellhat"] + .1, dark),
                 flush=flush * keep, stubble=np.clip(1.45*stubble * keep,0,1))
@@ -474,7 +482,15 @@ def limb_relief(p, n, w):
 
 
 def head_relief(p, n, w):
+    x,y,z = p.T
     d = chitin_relief(p, n, w, .5)
+    # Drooping nasolabial fold and two creases sweeping out of the
+    # uninjured eye. Leave the nose and upper lid as clean planes.
+    line = x+.023+(1.66-z)*.49
+    cheek = (.0019*np.exp(-((line+.005)/.006)**2)-.0017*np.exp(-(line/.0028)**2))
+    d += cheek*w["skin"]*sm(.061,.084,y)*np.exp(-((z-1.645)/.032)**2)
+    for k in (.16,.38):
+        d -= .0014*w["skin"]*np.exp(-((x+.055)/.018)**2-((z-1.707-k*(x+.045))/.00165)**2)*sm(.021,.063,y)
     return d + head_relief_plain(p, n, w) + w["shellhat"] * nz.fbm(p, .03, 3, seed=2) * .0008
 
 
