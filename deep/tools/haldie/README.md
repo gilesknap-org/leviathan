@@ -30,7 +30,7 @@ for task in comparison live induction bench; do
     if [ "$task" = comparison ]; then folder=final; fi
     tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/haldie_film.gd -- "$scratch/$folder" "$task"
 done
-tools/run.sh python python3 tools/haldie/sheets.py "$scratch" "$scratch/plates" 4 6 8 10
+tools/run.sh python python3 tools/haldie/sheets.py "$scratch" "$scratch/plates" 4 5 7 9
 ```
 
 The last four arguments select zero-based frames from the live take. Choose them after checking the log for the jump and attacks. A shorter shoot accepts `round`, `survey` or `studio`. The bench alternates old, new, new, old with 94 warm-up frames per block, then reports 71 viewport GPU samples. Both generations stay resident throughout. Those totals include level and camera resources.

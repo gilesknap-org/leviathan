@@ -51,15 +51,16 @@ def distance():
 
 def full():
     poses = [('Walk','walk',2),('Run','run',5),('Slap','attack_a',3),('Bounce','attack_b',3),
-             ('Throw','throw',3),('Charge','charge',6),('Hit','hit',4),('Death','death_a',7)]
+             ('Throw','throw',5),('Charge','charge',6),('Hit','hit',4),('Death','death_a',7)]
     studies = [
         ('Front','violet_6.0',2030), ('Three-quarter','quarter',2030),
         ('Profile','side',1990), ('Hatch shut','shut',1960),
-        ('Hatch open','engine',1500), ('Face','violet_2.0',2160),
+        ('Hatch open','engine',1500), ('Face','deck_3_2.5_0_1',2030),
         ('Cutting lands','bit',2010), ('I   /   Parade','state_1',1950),
         ('II   /   Broken mount','state_2',1950), ('III   /   Last turn','state_3',1950)]
     studies += [(label,clip+'_'+str(f),2160) for label,clip,f in poses]
-    studies += [('Induction','induction_2.5',2020),('Sunset','sun_6.0',2050)]
+    studies += [('Induction','induction_2.5',2020),('Sunset','sun_6.0',2050),
+                ('Float','live_200',1620),('Jump down','live_250',1980)]
     shots = sorted((root/'live').glob('live_*_new.jpg'))
     for i in map(int,sys.argv[3:7]):
         key = shots[i].stem[:-4]
