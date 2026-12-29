@@ -436,7 +436,15 @@ func _details(light: String, place: Vector3, angle: float) -> void:
 					e.damaged.emit(hit)
 				# A second player can see the forward fan that the target
 				# itself hides from a shooter looking down the shot axis.
-				camera.look_at_from_position(target + view.rotated(Vector3.UP, -0.65) * distance, target)
+				var offset := -0.65 if light == "studio" else 0.42
+				var side := view.rotated(Vector3.UP, offset)
+				while absf(offset) > 0.01:
+					var wall := PhysicsRayQueryParameters3D.create(target, target + side * (distance + 0.25), Layers.WORLD)
+					if not e.get_world_3d().direct_space_state.intersect_ray(wall):
+						break
+					offset = move_toward(offset, 0.0, 0.065)
+					side = view.rotated(Vector3.UP, offset)
+				camera.look_at_from_position(target + side * distance, target)
 				camera.reset_physics_interpolation()
 				e._bleed(hit)
 				print("IMPACT ", label, " ", Fx._particles.keys())
