@@ -43,3 +43,13 @@ tools/creatures/portrait.sh "$id" "$out" old6 six
 tools/creatures/portrait.sh "$id" "$out" new6 six
 tools/run.sh python python3 tools/creatures/proof.py "$id" "$out" --six
 ```
+
+## Small creature comparison
+
+Use `lamp` for matched on and off plates at 1, 2.5 and 6 m from the first location. The eye is lowered for the 1 m shot so the lens can get close to the shell. Use `case` for studio views with the 1 m and 6 m overheads, cling and leap. The `CREATURE_LOOK` environment variable supplies the exact name from the creature's catalogue. Each log records material names, mask use and the selected look. Omit the variable to show the plain GLB.
+
+```sh
+tools/creatures/portrait.sh skitter "$out" plain_lamp lamp
+tools/creatures/portrait.sh skitter "$out" plain case
+CREATURE_LOOK=packing tools/creatures/portrait.sh skitter "$out" packing case
+```

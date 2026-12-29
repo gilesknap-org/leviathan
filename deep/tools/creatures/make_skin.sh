@@ -37,4 +37,7 @@ case $id in
 esac
 while pgrep -x StationNine.x86 >/dev/null; do sleep 15; done
 time CREATURE_CUDA=1 "$run" blender "$here/living.py" "$id"
+if [[ $id == skitter ]]; then
+    time "$run" blender "$here/skitter_finish.py"
+fi
 time "$here/import_skin.sh" "$@"

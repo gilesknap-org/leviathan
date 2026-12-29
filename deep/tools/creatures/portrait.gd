@@ -1,6 +1,6 @@
 extends SceneTree
 # SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync \
-#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|sheet|quick|bench|studio|field] [locations.json]
+#   --script "$PWD/tools/creatures/portrait.gd" -- skitter /absolute/output [all|sheet|quick|bench|studio|field|lamp|case] [locations.json]
 # Each location is [name, floor x, y, z, camera yaw, facing offset]. Camera looks down -Z at yaw zero.
 
 const STATION := [["canteen", 4.8, 0, -37.5, 0, -25], ["shop", 31.8, 0, -27.6, 90, 40],
@@ -60,13 +60,13 @@ func _run() -> void:
 		print("PART ", sk.get_bone_name(part.bone), " ", part.parent, " ", part.box)
 	for m: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
 		print("MESH ", m.name, " ", m.mesh.get_surface_count(), " ", m.get_aabb())
-	if mode not in ["field","six"]:
+	if mode not in ["field","six","lamp"]:
 		await _studio()
-	if mode in ["all", "sheet", "bench", "field", "six"]:
+	if mode in ["all", "sheet", "bench", "field", "six", "lamp"]:
 		var layout: Dictionary = {"level": "l1_station", "sites": STATION}
 		if args.size() > 3:
 			layout = JSON.parse_string(FileAccess.get_file_as_string(args[3]))
-		await _location(layout.level, layout.sites.slice(0,1) if mode == "six" else layout.sites)
+		await _location(layout.level, layout.sites.slice(0,1) if mode in ["six", "lamp"] else layout.sites)
 	actor.queue_free()
 	cam.queue_free()
 	await load("res://tests/tidy.gd").up(self)
@@ -76,7 +76,17 @@ func _run() -> void:
 # Keep the same framing, unscaled base look and exact clip sample on both
 # builds. Full Enemy instances and motion modifiers are covered by creature_film.
 func _subject() -> Node3D:
-	var subject := scene.instantiate() as Node3D
+	var subject: Node3D
+	var look := OS.get_environment("CREATURE_LOOK")
+	if look:
+		var looks: Script = load("res://enemies/creature_looks.gd")
+		if looks.named(creature, look) < 0:
+			push_error("Unknown creature look " + look)
+			quit(1)
+		subject = looks.actor(creature, look)
+		print("LOOK ", look)
+	else:
+		subject = scene.instantiate() as Node3D
 	var path := "res://enemies/living_material.gd"
 	if not ResourceLoader.exists(path):
 		return subject
@@ -157,8 +167,15 @@ func _studio() -> void:
 				await _measure("lod_" + tag, false)
 			if mode != "bench" and dist not in [10.,25.]:
 				await _save("studio_%s_%03d" % [tag, yaw])
-	if mode in ["all", "sheet", "studio"]:
-		for clip: String in ["walk", "run", "attack_a", "hit", "death_a"]:
+		if dist in [1., 6.] and (mode == "case" or (mode == "all" and creature == "skitter")):
+			actor.rotation_degrees.y = 180
+			cam.look_at_from_position(focus + Vector3.UP * dist, focus, Vector3.FORWARD)
+			await _save("studio_%s_top" % tag)
+	if mode in ["all", "sheet", "studio", "case"]:
+		var clips := ["walk", "run", "attack_a", "hit", "death_a"]
+		if mode == "case" or (mode == "all" and creature == "skitter"):
+			clips.append_array(["cling", "leap"])
+		for clip: String in clips:
 			if not player.has_animation(clip):
 				push_warning("Missing " + clip)
 				continue
@@ -230,6 +247,20 @@ func _location(level_id: String, sites: Array) -> void:
 		for i in 75:
 			await process_frame
 		level.process_mode = Node.PROCESS_MODE_DISABLED
+		if mode == "lamp":
+			for d: float in [1., 2.5, 6.]:
+				var lift := minf(d*.62, 1.55-.52*height)
+				var above := facing * Vector3(0, lift, sqrt(d*d - lift*lift))
+				cam.look_at_from_position(focus + above, focus)
+				var query := PhysicsRayQueryParameters3D.create(cam.position, cam.position - cam.basis.z * near, Layers.WORLD)
+				var obstruction := cam.get_world_3d().direct_space_state.intersect_ray(query)
+				lamp.light_energy = 5.5 * (lerpf(.22, 1., cam.position.distance_to(obstruction.position)/near) if obstruction else 1.)
+				for turn: int in [0, 40, 90, 180]:
+					actor.rotation_degrees.y = 180 + site[4] + turn
+					for on in [false, true]:
+						lamp.visible = on
+						await _save("lamp_%s_%03d_%d" % [str(d), turn, int(on)])
+			break
 		var wall := PhysicsRayQueryParameters3D.create(cam.position, cam.position - cam.basis.z * near, Layers.WORLD)
 		var hit := cam.get_world_3d().direct_space_state.intersect_ray(wall)
 		lamp.light_energy = 5.5 * (lerpf(.22, 1., cam.position.distance_to(hit.position)/near) if hit else 1.)
