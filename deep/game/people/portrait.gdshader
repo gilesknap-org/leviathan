@@ -9,6 +9,7 @@ uniform float rough = 1.0;
 uniform sampler2D anatomy : filter_linear_mipmap, repeat_disable;
 uniform vec3 iris = vec3(0.09, 0.07, 0.034);
 uniform bool mapped = false;
+uniform float upper_lid = -0.18;
 uniform bool hands = false;
 uniform bool still = false;
 
@@ -42,7 +43,7 @@ void fragment() {
 		if (detail.b > 0.90 && !still) {
 			vec2 ball = (detail.rg - 0.5) / 0.48;
 			float up = NORMAL.y;
-			float lid = 1.0 - smoothstep(-0.18, 0.25, up)*0.84;
+			float lid = 1.0 - smoothstep(upper_lid, upper_lid + 0.43, up)*0.84;
 			float water = smoothstep(-0.38,-0.30, up) * (1.0-smoothstep(-0.30,-0.24, up));
 			vec3 reflected = reflect(-VIEW, NORMAL);
 			float glint = 1.0 - smoothstep(0.032, 0.117, length(reflected.xy-vec2(-0.295,0.19)));

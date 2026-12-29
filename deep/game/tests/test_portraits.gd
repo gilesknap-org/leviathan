@@ -31,6 +31,13 @@ func run() -> Array[String]:
 		lips._over()
 		if face.get_blend_shape_value(blink) > 0.01:
 			bad.append(who + " startle was overridden")
+		face.set_blend_shape_value(eye, 0.0)
+		var previous := Story.in_cutscene
+		Story.in_cutscene = true
+		lips._over()
+		Story.in_cutscene = previous
+		if face.get_blend_shape_value(blink) > 0.001:
+			bad.append(who + " resting lids changed a cutscene")
 		var motion := model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SurvivorBody.model_path(who).get_basename() + ".json"))
 		for key in info:

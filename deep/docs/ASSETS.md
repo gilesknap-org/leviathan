@@ -138,3 +138,14 @@ Use `line` for speech or `cost` with the originals for the interleaved group and
 SIZE=3840x2160 tools/run.sh render --fixed-fps 60 --disable-vsync --script res://tests/people_survey.gd -- "$out" kettle "$originals" cost > "$out.log"
 tools/run.sh python python3 tools/people/cast_times.py "$out.log"
 ```
+
+For an acting comparison, run the same `game/tests/people_acting.gd` from both projects. It seeds the room
+at 180 and writes one record per actor per tick, including the pre-roll before the first animation update.
+The optional `track` flag stops only the test's dummy audio playback so that the original recorded lip data
+advances on the simulation clock. The ordinary game follows the audio device. For example, use separate
+output folders for the original and revised captures, then compare the traces.
+
+```sh
+SIZE=3840x2160 GAME="$project" tools/run.sh render --fixed-fps 30 --disable-vsync --script "$PWD/game/tests/people_acting.gd" -- "$out/poses" id=cs_kettle level=kettle quality=2 resolution=1 moss=1 track at=2.2,3.0,7.6,8.65,11.3,12.5,19.0,21.8 out="$out/f"
+tools/run.sh python python3 tools/people/acting.py "$before/poses" "$after/poses"
+```

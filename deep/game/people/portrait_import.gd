@@ -98,6 +98,8 @@ func _paint(who: String, part: String, base: StandardMaterial3D) -> ShaderMateri
 	if part == "head":
 		paint.set_shader_parameter(&"anatomy", load("res://models/people/%s_detail.png" % who))
 		paint.set_shader_parameter(&"iris", IRIS[who])
+		if who in ["olwen", "kit"]:
+			paint.set_shader_parameter(&"upper_lid", 0.06)
 		paint.set_shader_parameter(&"mapped", true)
 	if part == "hands":
 		paint.set_shader_parameter(&"hands", true)
