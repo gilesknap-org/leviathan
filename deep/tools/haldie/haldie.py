@@ -82,11 +82,12 @@ def barrel():
                    wear=lambda q,t:.58 if q[0]==.004 else .04)
         for i in range(2):
             stripe(iris,-.228,.228,.717+.044*i,.022,lambda t:.011*cos(t*48))
-        stripe(orange,-.131,.131,.782,.009,lambda t:sqrt(max(0,.131**2-t*t)))
+        p.grid(orange,[.001,.127],[i*pi/28 for i in range(29)],
+               lambda r,t:polar(s*1.42+r*cos(t),.789+r*sin(t),.981),False,True)
         for i in range(9):
             a = pi*(i+.5)/9
             p.grid(orange,[.15,.192+(i%2)*.015],[-.06,.06],
-                   lambda r,b:polar(s*1.42+r*cos(a+b),.778+r*sin(a+b),.98),False)
+                   lambda r,b:polar(s*1.42+r*cos(a+b),.778+r*sin(a+b),.98),False,True)
         # Rosy cheek discs with inset porcelain freckles.
         a = s*.817
         rot = rotate(-a)
@@ -208,8 +209,14 @@ def engine():
                n=56,axis=Z)
     core.ball(hot,(0,0,.143),(.326,.34,.085),48,16)
     # Insulated bridge and winding clamps. Keep the live disk clear.
-    core.plate(iron,(0,-.351,.189),(.58,.154,.043),.053,.012)
-    core.plate(void,(0,-.351,.208),(.43,.116,.028),.043,.008)
+    core.plate(iron,(0,-.351,.189),(.612,.163,.043),.053,.012)
+    core.plate(void,(0,-.351,.208),(.435,.126,.028),.043,.008)
+    # Yellow flash stamped on the bakelite between the clips.
+    core.grid(butter,[(.019,.052),(-.025,-.003),(.022,.002),(-.018,-.053)],
+              [-.012,.012],lambda q,x:V((q[0]+x,q[1]-.35,.225)),False)
+    for s in (-1,1):
+        for j in range(2):
+            core.plate(cream,(s*(.059+j*.036),-.35,.225),(.019,.006,.007),.002,.001,corners=1)
     for a in circle(20):
         if sin(a) > -.63:
             core.plate(iron,(.371*cos(a),.371*sin(a),.151),(.032,.056,.035),.01,.004,rotate(a,Z),1)
@@ -226,9 +233,9 @@ def engine():
         for side in (-1,1):
             # Each spring curls inwards, then opens back out at its free end.
             core.grid(gold if s<0 else brass,[-.034,.034],
-                      [(.026,.273),(.047,.29),(.047,.327),(.032,.35),(.054,.37),
-                       (.062,.364),(.043,.35),(.057,.33),(.057,.284),(.028,.261),(.026,.273)],
-                      lambda x,q:V((s*.19+x,-.35+side*q[0],q[1])),False,side<0)
+                      [(.026,.273),(.052,.29),(.052,.327),(.036,.35),(.063,.37),
+                       (.074,.364),(.05,.35),(.064,.33),(.064,.284),(.028,.261),(.026,.273)],
+                      lambda x,q:V((s*.19+x,-.35+side*q[0],q[1])),False,side>0)
         rivet(core,(s*.19,-.35,.282),Z,.017,steel)
     fan.lathe(iron,[(.208,.273),(.223,.307),(.241,.309),(.25,.294),(.25,.278),(.239,.269),(.208,.273)],n=48,axis=Z)
     for a in circle(5):
@@ -247,7 +254,7 @@ def bit():
     p.lathe(silver,[(-.052,.963),(-.048,.972),(-.03,.972),(-.027,.963)],n=80)
     def rad(u):
         return .86*(1-u)**.8+.02
-    p.lathe(iron,[(u*1.75,rad(u)*.806) for u in [i/24 for i in range(25)]],n=42)
+    p.lathe(paint("876555",.4,.66),[(u*1.75,rad(u)*.806) for u in [i/24 for i in range(25)]],n=42)
     # Three swept cutting lands, double-ground with the leading face worn bright.
     for a in circle(3):
         def point(row,u):
@@ -325,7 +332,15 @@ def glove():
     for x in (-.119,0,.119):
         p.pipe(seam,[(x*(1-y*.29),-.19-.24*y,.214*sqrt(1-(x/.32)**2-((.146-.24*y)/.31)**2)) for y in [i/7 for i in range(8)]],
                [.003,.013,.015,.016,.016,.015,.012,.003],8)
-    p.pipe(seam,[(.314*cos(a),-.336+.303*sin(a),-.027) for a in circle(36)],.01,7,True)
+    # Raised welt and inset palm reinforcement. Three short hand stitches at the thumb.
+    p.pipe(seam,[(.309*cos(a),-.336+.298*sin(a),-.047) for a in circle(44)],.012,8,True)
+    def stitch(a):
+        x,y = .227*cos(a),.212*sin(a)
+        return (x,-.336+y,-.209*sqrt(1-(x/.317)**2-(y/.304)**2))
+    p.pipe(seam,[stitch(a) for a in circle(48)],.0065,6,True)
+    for i in range(3):
+        a = .27+i*.16
+        p.pipe(paint('967660',.74),[stitch(a-.05),stitch(a+.05)],.009,6)
     return p
 
 
@@ -339,6 +354,8 @@ def boot():
     p.lathe(cream,[(-.098,0),(-.098,.93),(-.074,1),(-.009,1),(.008,.982),(.011,.89)],
             (0,0,-.156),36,scale=(.349,1,.514))
     p.lathe(rubber,[(-.117,0),(-.116,.899),(-.102,.963),(-.083,.976),(-.077,.91)],(0,0,-.156),36,scale=(.349,1,.514))
+    p.lathe(wine,[(-.042,.999),(-.035,1.006),(-.022,1.006),(-.018,.991)],
+            (0,0,-.156),36,scale=(.349,1,.514))
     for i in range(5):
         z = i*.154-.45
         w = .274*sqrt(1-((z+.156)/.47)**2)
