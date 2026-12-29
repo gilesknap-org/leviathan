@@ -91,7 +91,7 @@ func _take() -> void:
 	print("VIEW ", get_tree().root.size, " scale ", get_tree().root.scaling_3d_scale, " ", RenderingServer.get_video_adapter_name())
 	if kind == "marks":
 		await _marks()
-	elif kind == "bench":
+	elif kind in ["bench", "bench_wounds"]:
 		await _bench()
 	else:
 		var e := _make(kind)
@@ -228,6 +228,15 @@ func _bench() -> void:
 	for i in 10:
 		var e := _make(["host", "skitter", "spitter", "stalker", "warden"][i % 5])
 		e.position = Vector3((i % 5 - 2) * 1.9 + (i / 5) * 0.6, 0, i / 5 * 2)
+		if kind == "bench_wounds":
+			# Fill the ring before timing. Exercise every material without
+			# changing movement, health, aggro or the number of living actors.
+			for slot in 12:
+				var box := e.model.hitboxes[slot % e.model.hitboxes.size()]
+				var at := box.global_position + Vector3.RIGHT * (slot - 6) * 0.012
+				var mark := Hit.make(2, &"fire" if slot % 4 == 0 else &"rivet", null, at, Vector3.BACK)
+				mark.part = box.part
+				e.damaged.emit(mark)
 		crowd.append(e)
 		var start := Probe.new()
 		var end := Probe.new()
@@ -271,6 +280,13 @@ func _bench() -> void:
 	var fitter: Variant = crowd[0].model.get("_ground")
 	if fitter:
 		print("SOLVE weight ", fitter._share, " interval left ", fitter._next, " step ", fitter._tick)
+	if kind == "bench_wounds":
+		var count := 0
+		for e in crowd:
+			var wounds: Variant = e.model.get("wounds")
+			if wounds and wounds.surfaces:
+				count += int(wounds.surfaces[0].get_shader_parameter(&"count"))
+		print("TEN active wound slots ", count)
 	await _shot("ten")
 
 # The light in three fights from the first chapter. Keep the camera and its actual
