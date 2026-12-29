@@ -24,7 +24,7 @@ The checker compares all animation arrays and inverse binds, tests weights and n
 
 ## Matched pictures and timing
 
-Set OUT to a fresh private LATER directory. In a scratch checkout, import the original models under a separate path, removing their copied resource IDs first. On split machines, transfer the imported comparison resources and scenes from the importing checkout before rendering. The unlit pairs use a paused level and update material detail with every quality change. The timing pass alternates two actors at 6 m between original, replacement, replacement and original after warmup. Both are resident in memory.
+Set OUT to a fresh private LATER directory. In a scratch checkout, import the original models under a separate path, removing their copied resource IDs first. On split machines, transfer the imported comparison resources and scenes from the importing checkout before rendering. The unlit pairs let the level settle for eight frames after a swap and update material detail with every quality change. The timing pass alternates two actors at 6 m between original, replacement, replacement and original after warmup. Both are resident in memory.
 
 ```sh
 mkdir "$CREATURE_CACHE/listening_donor"
@@ -45,6 +45,8 @@ capture_listening_scene fifth t_fifth all stalker
 capture_listening_scene old w_orig all warden
 capture_listening_scene pearl w_final all warden
 capture_listening_scene window w_window all warden
+capture_listening_scene pearl edge_pearl edge warden
+capture_listening_scene window edge_window edge warden
 for scene in court garden; do
     capture_listening_scene old "old_$scene" "$scene" warden
     capture_listening_scene pearl "new_$scene" "$scene" warden
@@ -60,7 +62,10 @@ tools/run.sh python python3 "$T/six.py" "$OUT" stalker t_orig t_fifth t_final si
 tools/run.sh python python3 "$T/six.py" "$OUT" warden w_orig w_final w_final six_warden.jpg
 tools/run.sh python python3 "$T/interval.py" "$OUT" t_final t_fifth interval_final.jpg
 tools/run.sh python python3 "$T/shade.py" "$OUT"
+tools/run.sh python python3 "$T/close.py" "$OUT"
 unlink game/listening_donor
 ```
 
 Distances use the floor mark at the root, except the metre close-ups which allow for the protruding shell. The stair and choir cameras move around obstructions at 15 m. The proof script holds poses under the living shader in a loaded level. The player's spotlight settings match the gameplay lamp. The spot checks do not simulate a complete combat encounter.
+
+The shield uses an emission chart just for the new plates. Its branching vessels share the donor's turquoise hue and linear root, edge and vessel light levels. Both the existing pulse pass and fixed rear light stay in place. Nacre is simulated by shallow stepped normals, shifts in reflected light across a partly polished glaze and local colour. The paired bands are in physical units on the filed lower plate. The extra six-metre sheet turns the two looks through the same four angles on the rib stair.

@@ -1,4 +1,4 @@
-"""Rebuild non-emissive surfaces without resampling luminous tissue or flow coordinates."""
+"""Rebuild the shell without resampling the original gland, listening light or pulse."""
 import os,sys,pickle,re
 import numpy as np
 from pathlib import Path
@@ -11,6 +11,29 @@ out = Path("game/models/creatures")
 kind = sys.argv[1]
 name = kind+"_shell"
 raw = paint.bake
+
+
+def polish(piece,p,w,h):
+    """Wet only the exposed roll. Keep the dark field between the fibres."""
+    u,v = np.meshgrid(np.linspace(0,1,w,dtype="f"),np.linspace(0,1,h,dtype="f"))
+    width,length = piece["size"]
+    q = piece["points"]
+    phase = q[0,0] @ [29,13,21]
+    bow = u+.012*np.sin(v*6+phase)+.006*np.sin(v*15+phase*2)
+    hair = paint.noise(bow*width*237+phase,v*length*11)
+    bundle = paint.noise(bow*width*101+phase,v*length*5)
+    chip = paint.ramp(1.55,2.26,paint.noise(u*width*39,v*length*52+phase)+.24*hair)
+    roll = np.exp(-((u-(.937 if piece["finish"]=="brow" else .51))/.066)**2)
+    wax = roll*paint.ramp(.045,.18,v)*paint.ramp(.98,.80,v)*paint.ramp(-1.4,.51,bundle+.55)
+    p["albedo"] *= np.clip(.96+.13*hair+.18*bundle,.47,1.48)[...,None]
+    p["albedo"] += chip[...,None]*[66,48,28]
+    dy,dx = np.gradient(.16*hair+.19*bundle-.39*chip)
+    n = p["normal"]/127.5-1
+    n[:,:,0] = .54*n[:,:,0]-dx
+    n[:,:,1] = .54*n[:,:,1]+dy
+    p["normal"] = 127.5*(1+n/np.linalg.norm(n,axis=2,keepdims=True))
+    p["orm"][:,:,1] = np.clip(156+13*hair+12*bundle-78*wax+32*chip,88,215)
+    p["living"][:,:,1] = 9+86*wax
 
 
 def finish(piece,w,h):
@@ -29,37 +52,11 @@ def finish(piece,w,h):
         else:
             base *= [.48,.46,.58]
         p["orm"][:,:,1] = np.clip(p["orm"][:,:,1],116,231)
+        if mat in ("plate","brow") and piece["size"][1]>.44:
+            polish(piece,p,w,h)
     else:
-        u,v = np.meshgrid(np.linspace(-1,1,w),np.linspace(0,1,h))
-        tooth = np.clip(p["albedo"][:,:,0]/100-.55,-.32,.62)
-        shell = np.clip(.09+v*.55+tooth*.22+.12*np.abs(u),0,1)
-        if mat in ("pearl","filed","lining"):
-            # Soft clouding under the glaze and a single milk-white stress line.
-            pearl = paint.noise(6*u+tooth*.84,3*v+tooth*.14)
-            shell += .047*pearl+.1*np.exp(-((u-.22+.12*np.sin(4*v)+.033*tooth)/.08)**2)
-            shell *= 1-.19*np.exp(-((v-.32)/.19)**2)
-        shell -= .18*np.exp(-((u+.15+.07*np.sin(v*5))/.19)**2)*np.sin(np.pi*v)
-        if mat=="tendon":
-            shell *= .37
-        if mat=="lining":
-            shell *= .54
-        base = paint.mix(np.array([50,48,59]),[223,210,186],shell)
-        base += tooth[...,None]*19
-        glow = .016*(np.abs(u)**12+.29*(1-v))
-        if mat=="bead":
-            base = base*.78+[21,17,11]
-            glow = .011+.004*tooth
-        if mat=="filed":
-            from PIL import Image
-            def field(i):
-                return np.asarray(Image.fromarray(piece["points"][:,:,i].astype("f")).resize((w,h)))
-            # Alternate exposed layers across a 15 mm pair on just the cut.
-            cuts = np.mod((field(0)+.36*field(1))/.015+tooth*.048,1.)
-            base += (np.where(cuts>.52,54,-62)*paint.ramp(1.043,1.013,field(2)))[...,None]
-        p["albedo"] = base*(.55+.45*p["orm"][:,:,:1]/255)
-        p["orm"][:,:,1] = np.clip(137+tooth*31+26*(1-v),97,198)
-        p["living"][:] = [35,19,108]
-        p["emit"] = np.power(np.maximum(glow[...,None]*np.array([.08,.48,.92]),.00001),.48)*255
+        import nacre
+        nacre.coat(piece,p,w,h)
     return p
 
 

@@ -1,6 +1,6 @@
 """A vaulted pearl shield. Broad load faces and furled lips on the existing six bones."""
 from lofts import *
-from surface import normal
+from surface import normal, patches
 
 fan = "vault"
 
@@ -24,6 +24,9 @@ def scute(base,d,n,length,width,bone,curl,seed,s=1,group=fan,cut=False):
         # One swept side bears most of the weight, the opposite edge is worn low.
         sweep = (.043 if length>.5 else .017)*np.cos(seed*3.8)*u**2
         bite += (.046*np.sin(seed+2.7*v)-(.039 if seed%3 else .007)*np.exp(-((v+.42)/.22)**2))*u**5*min(1,length/.64)
+        # Recess an occasional split in both faces and the rolled bead.
+        nick = (.022 if length>.80 else .012)*np.exp(-((u-.69-.12*np.sin(seed))/.041)**2)
+        w -= nick*np.maximum(0,v*(-1 if seed%2 else 1))**5
         xyz = base+forward*(up+bite)[...,None]+face*outward[...,None]+cross*(v*w+sweep)[...,None]+N*(crown+depth)[...,None]
         if cut:
             floor = 1.016+.016*(xyz[...,0]-.52)
@@ -33,9 +36,11 @@ def scute(base,d,n,length,width,bone,curl,seed,s=1,group=fan,cut=False):
     q = point(u,v)
     surface(q,"filed" if cut else "pearl",bone,group,1.12,False,s<0)
     surface(point(u,v,-.021*(1-.65*u)*(1-.74*v*v)),"lining",bone,group,.75,False,s>0)
+    for chart in patches[-2:]:
+        chart.update(seed=seed,old=length>.79)
     t = np.linspace(0,1,18)
     for e in [-1,1]:
-        ridge(point(t,t*0+e),[.009,.016,.012,.009,.005],"bead",bone,group,face*guide,16,8)
+        ridge(point(t,t*0+e),[.009,.016,.012,.009,.005],"bead",bone,group,face*guide,22,8,grain=.15)
     ridge(point(t*0+1,t*2-1),[.006,.009,.006],"bead",bone,group,face*guide,8,7)
 
 
@@ -71,7 +76,7 @@ def sculpt():
                 p = np.array([x*s,y,0])
                 out = np.array([s*np.sin(a),np.cos(a),0.])
                 ridge([p+.043*out+.33*r*Z,p+.094*out+.245*r*Z,p+.113*out+.11*r*Z,p+.127*out+.043*r*Z],
-                      [(.036,.026),(.064,.042),(.063,.028),(.023,.009)],"bead",bone+side,fan,np.cross(out,Z),15,14)
+                      [(.036,.026),(.064,.042),(.063,.028),(.023,.009)],"shoe",bone+side,fan,np.cross(out,Z),18,22,keel=.24,grain=.06,density=1.6)
         # The brow folds back into the mask, clear of both rows of light.
         for path,radii,mat,bone,up in [
             ([(.015,1.042,1.642),(.111,1.192,1.504),(.128,1.228,1.316),(.074,1.224,1.099),(.012,1.179,.931)],
@@ -81,7 +86,7 @@ def sculpt():
             ([(.546,-.286,.925),(.552,-.337,.848),(.535,-.447,.731),(.464,-.66,.538),(.417,-.753,.459)],
                 [.012,.033,.034,.021,.009],"tendon","shin"+side,X),
             ([(.56,.20,.887),(.526,.327,.768),(.523,.44,.637),(.52,.54,.397)],
-                [(.024,.016),(.076,.033),(.063,.041),(.035,.017)],"pearl","foreleg"+side,X),
+                [(.024,.016),(.076,.033),(.063,.041),(.035,.017)],"shoe","foreleg"+side,X),
             ([(.31,.417,1.489),(.543,.382,1.345),(.641,.235,1.09),(.638,.156,.939)],
                 [.032,.061,.037,.008],"tendon","upleg"+side,X),
             ([(.275,-.6,1.433),(.468,-.549,1.312),(.579,-.35,1.047),(.55,-.25,.903)],
