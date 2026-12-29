@@ -21,6 +21,30 @@
 		"heights": {
 			"Play/FightDinner/Host0": "10",
 			"Play/FightArcade/wave/2/1": "9", "Play/FightArcade/wave/2/2": "2"
+		},
+		"topside": {
+			"Play/RigFight/Host0": "storm5",
+			"Play/RigFight/wave/1/1": "storm10",
+			"Play/RigFight/wave/1/2": "storm3",
+			"Play/RigFight/wave/2/1": "storm8",
+			"Play/RigFight/wave/2/2": "storm4",
+			"Play/RigFight/wave/3/1": "storm2"
+		},
+		"l5_engine": {
+			"Play/FightSeparator/wave/1/1": "stamp5",
+			"Play/FightSeparator/wave/1/2": "stamp4",
+			"Play/FightSeparator/wave/1/3": "stamp8",
+			"Play/FightSeparator/wave/1/4": "stamp3",
+			"Play/FightSeparator/wave/1/5": "stamp2",
+			"Play/FightSeparator/wave/2/1": "stamp6",
+			"Play/FightSeparator/wave/2/2": "stamp1",
+			"Play/FightSeparatorBack/wave/1/1": "stamp8",
+			"Play/FightSeparatorBack/wave/1/2": "stamp4",
+			"Play/FightSeparatorBack/wave/1/3": "stamp5",
+			"Play/FightSeparatorBack/wave/1/4": "stamp2",
+			"Play/FightSeparatorBack/wave/2/1": "stamp6",
+			"Play/FightSeparatorBack/wave/2/2": "stamp3",
+			"Play/FightSeparatorBack/wave/2/3": "stamp10"
 		}
 	},
 	"looks": [
@@ -44,6 +68,34 @@
 		{"name":"9","tints":{"host_body":"f7fbfc"},
 		 "parts":{"fit":"full","head":"long","hair":"curls","upper":"zip","cuffs":"knit","boots":"laces","sewn":"pocket","growth":"I","rider":"brood"},"model":"miner_9","inherit_materials":true},
 		{"name":"10","size":1.01,"tints":{"host_body":"fbf8f6"},
-		 "parts":{"fit":"broad","head":"square","hair":"bare","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"guard","growth":"II","rider":"fold"},"model":"miner_10","inherit_materials":true}
+		 "parts":{"fit":"broad","head":"square","hair":"bare","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"guard","growth":"II","rider":"fold"},"model":"miner_10","inherit_materials":true},
+		{"name":"stamp1","size":0.985,"tints":{"host_body":"fcfaf7"},
+		 "parts":{"fit":"full","head":"oval","hair":"grey_crop","upper":"zip","cuffs":"knit","boots":"laces","sewn":"wallet","growth":"I","rider":"moult","cut":"1","trade":"stamp"},"model":"miner_stamp1","inherit_materials":true,"weight":0},
+		{"name":"stamp10","size":1.01,"tints":{"host_body":"fbf8f6"},
+		 "parts":{"fit":"broad","head":"square","hair":"bare","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"guard","growth":"II","rider":"fold","cut":"10","trade":"stamp"},"model":"miner_stamp10","inherit_materials":true,"weight":0},
+		{"name":"stamp2","tints":{"host_body":"f7f9fc"},
+		 "parts":{"fit":"straight","head":"square","hair":"curls","upper":"zip","cuffs":"knit","boots":"laces","sewn":"pocket","growth":"II","rider":"fold","cut":"2","trade":"stamp"},"model":"miner_stamp2","inherit_materials":true,"weight":0},
+		{"name":"stamp3","size":1.01,"tints":{"host_body":"f7fbf9"},
+		 "parts":{"fit":"broad","head":"long","hair":"bare","upper":"bib","cuffs":"sealed","boots":"rubber","sewn":"knee","growth":"III","rider":"brood","cut":"3","trade":"stamp"},"model":"miner_stamp3","inherit_materials":true,"weight":0},
+		{"name":"stamp4","tints":{"host_body":"fffbf6"},
+		 "parts":{"fit":"straight","head":"round","hair":"silver_waves","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"II","rider":"moult","cut":"4","trade":"stamp"},"model":"miner_stamp4","inherit_materials":true,"weight":0},
+		{"name":"stamp5","size":1.015,"tints":{"host_body":"fafbfc"},
+		 "parts":{"fit":"broad","head":"oval","hair":"curls","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"I","rider":"brood","cut":"5","trade":"stamp"},"model":"miner_stamp5","inherit_materials":true,"weight":0},
+		{"name":"stamp6","tints":{"host_body":"fef9f7"},
+		 "parts":{"fit":"full","head":"square","hair":"crop","upper":"zip","cuffs":"knit","boots":"laces","sewn":"knee","growth":"III","rider":"fold","cut":"6","trade":"stamp"},"model":"miner_stamp6","inherit_materials":true,"weight":0},
+		{"name":"stamp8","size":0.99,"tints":{"host_body":"fbfbfa"},
+		 "parts":{"fit":"straight","head":"long","hair":"crop","upper":"bib","cuffs":"knit","boots":"laces","sewn":"keeper","growth":"III","rider":"fold","cut":"8","trade":"stamp"},"model":"miner_stamp8","inherit_materials":true,"weight":0},
+		{"name":"storm10","size":1.01,"tints":{"host_body":"fbf8f6"},
+		 "parts":{"fit":"broad","head":"square","hair":"bare","upper":"oilskin","cuffs":"sealed","boots":"rubber","sewn":"guard","growth":"II","rider":"fold","cut":"10","trade":"storm"},"model":"miner_storm10","inherit_materials":true,"weight":0},
+		{"name":"storm2","tints":{"host_body":"f7f9fc"},
+		 "parts":{"fit":"straight","head":"square","hair":"curls","upper":"zip","cuffs":"knit","boots":"laces","sewn":"pocket","growth":"II","rider":"fold","cut":"2","trade":"storm"},"model":"miner_storm2","inherit_materials":true,"weight":0},
+		{"name":"storm3","size":1.01,"tints":{"host_body":"f7fbf9"},
+		 "parts":{"fit":"broad","head":"long","hair":"bare","upper":"bib","cuffs":"sealed","boots":"rubber","sewn":"knee","growth":"III","rider":"brood","cut":"3","trade":"storm"},"model":"miner_storm3","inherit_materials":true,"weight":0},
+		{"name":"storm4","tints":{"host_body":"fffbf6"},
+		 "parts":{"fit":"straight","head":"round","hair":"silver_waves","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"II","rider":"moult","cut":"4","trade":"storm"},"model":"miner_storm4","inherit_materials":true,"weight":0},
+		{"name":"storm5","size":1.015,"tints":{"host_body":"fafbfc"},
+		 "parts":{"fit":"broad","head":"oval","hair":"curls","upper":"bib","cuffs":"knit","boots":"laces","sewn":"guard","growth":"I","rider":"brood","cut":"5","trade":"storm"},"model":"miner_storm5","inherit_materials":true,"weight":0},
+		{"name":"storm8","size":0.99,"tints":{"host_body":"fbfbfa"},
+		 "parts":{"fit":"straight","head":"long","hair":"crop","upper":"bib","cuffs":"knit","boots":"laces","sewn":"keeper","growth":"III","rider":"fold","cut":"8","trade":"storm"},"model":"miner_storm8","inherit_materials":true,"weight":0}
 	]
 }

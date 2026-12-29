@@ -480,6 +480,7 @@ def roots(kit,stage):
 def dress(kit,number):
     look=next(x for x in json.loads((cache/"host.looks.json").read_text())["looks"] if x["name"]==number)
     row=look["parts"]
+    number=row.get("cut",number)
     head(kit,row,people[number],number)
     fit(kit,row,people[number],number)
     return row

@@ -33,6 +33,7 @@ void vertex() {
 
 #ifdef MINER_LAMP
 #include "res://people/lamp.gdshaderinc"
+uniform sampler2D mineral_tile : repeat_enable, filter_linear_mipmap_anisotropic;
 #endif
 
 void fragment() {
@@ -115,6 +116,10 @@ void fragment() {
 	CLEARCOAT = 0.0;
 	CLEARCOAT_ROUGHNESS = 0.16;
 	SPECULAR = 0.5;
+	float skin = 0.0;
+	float bone = 0.0;
+	float cloth = 0.0;
+	float shell = 0.0;
 	if (close > 0.0) {
 		vec3 mask;
 		float amber = smoothstep(0.002, 0.085, EMISSION.r - EMISSION.b) * (1.0 - step(EMISSION.r, EMISSION.g));
@@ -142,12 +147,12 @@ void fragment() {
 			mask = vec3(muscle * (1.0 - fabric), damp, mix(0.5 * pale, 1.0, fabric));
 		}
 		float tissue = (1.0 - METALLIC) * close;
-		float skin = mask.r * tissue;
+		skin = mask.r * tissue;
 		float wetness = mask.g * tissue;
 		float solid = (1.0 - mask.r) * tissue;
-		float bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
-		float cloth = smoothstep(0.55, 0.95, mask.b) * solid;
-		float shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
+		bone = (1.0 - abs(mask.b * 2.0 - 1.0)) * solid;
+		cloth = smoothstep(0.55, 0.95, mask.b) * solid;
+		shell = solid * (1.0 - smoothstep(0.0, 0.5, mask.b));
 #ifdef MINER_LAMP
 		// Only pale webbing and skin need the shared glare curve.
 		// Cloth and cuticle receive the full direct light.
@@ -213,69 +218,124 @@ void fragment() {
 			ROUGHNESS = mix(ROUGHNESS, 0.44, warm);
 		}
 		EMISSION *= 1.0 + pulse_amount * close * (0.5 + 0.5 * sin(TIME * 5.3));
-		if (count > 0) {
-			// The basis is in posed mesh space. Reject distant marks before
-			// fetching either projection axis or the shared linear atlas.
-			vec3 dx = dFdx(posed);
-			vec3 dy = dFdy(posed);
-			float cut = 0.0;
-			float lip = 0.0;
-			float wet = 0.0;
-			float thread = 0.0;
-			float soot = 0.0;
-			float charred = 0.0;
-			float singe = 0.0;
-			float embers = 0.0;
-			for (int i = 0; i < count; i++) {
-				vec3 offset = posed - centres[i].xyz;
-				float d2 = dot(offset, offset);
-				if (d2 > centres[i].w) { continue; }
-				vec4 u = across[i];
-				vec4 v = down_axis[i];
-				float row = v.w;
-				vec2 p = vec2(dot(offset, u.xyz), dot(offset, v.xyz));
-				if (row == 0.0) { p.y -= 0.18; }
-				if (max(abs(p.x), abs(p.y)) > 0.49) { continue; }
-				if (row == 1.0 && shell + bone > 0.53) { row = 4.0; }
-				vec2 scale = vec2(0.25, 0.2);
-				vec2 xy = (p + 0.5 + vec2(u.w, row)) * scale;
-				vec2 gx = vec2(dot(dx, u.xyz), dot(dx, v.xyz)) * scale;
-				vec2 gy = vec2(dot(dy, u.xyz), dot(dy, v.xyz)) * scale;
-				vec3 ink = textureGrad(wounds, xy, gx, gy).rgb;
-				ink *= (1.0 - smoothstep(0.77, 1.0, d2 / centres[i].w)) * close;
-				float age = max(0.0, clock - born[i]);
-				if (row == 3.0) {
-					charred = max(charred, ink.r);
-					singe = max(singe, ink.g);
-					embers = max(embers, ink.b * (1.0 - smoothstep(0.0, 0.14, age)));
-				} else {
-					cut = max(cut, ink.r);
-					lip = max(lip, ink.g);
-					float fluid = row == 2.0 ? 0.0 : ink.b;
-					thread = max(thread, fluid);
-					wet = max(wet, max(fluid, ink.r * 0.62) * max(0.0, 1.0 - age));
-					if (row == 2.0) { soot = max(soot, ink.b); }
-				}
-			}
-			vec3 blood = ichor ? vec3(0.092, 0.116, 0.092) : vec3(0.116, 0.006, 0.003);
-			vec3 fibre = mix(vec3(0.40, 0.31, 0.17), vec3(0.41, 0.30, 0.16) + base * 0.20, cloth);
-			vec3 torn = mix(fibre, blood * 1.34, skin);
-			ALBEDO = mix(ALBEDO, vec3(0.010, 0.007, 0.005), soot);
-			ALBEDO = mix(ALBEDO, blood * (0.5 + wet * 0.4), thread);
-			ALBEDO = mix(ALBEDO, torn, lip * 0.96);
-			ALBEDO = mix(ALBEDO, vec3(0.003, 0.0012, 0.0008) + blood * wet * 0.045, cut);
-			ALBEDO = mix(ALBEDO, vec3(0.094, 0.030, 0.009), singe);
-			ALBEDO = mix(ALBEDO, vec3(0.005, 0.004, 0.003), charred);
-			float wear = max(max(lip, cut), max(thread, soot));
-			float scorch = max(singe, charred);
-			float broken = max(wear, scorch);
-			ROUGHNESS = mix(mix(ROUGHNESS, 0.82 - wet * 0.67, wear), 0.98, scorch);
-			METALLIC *= 1.0 - broken;
-			SPECULAR = mix(SPECULAR, 0.07, max(scorch, lip));
-			CLEARCOAT = mix(CLEARCOAT, 0.68 * wet * (1.0 - scorch), broken);
-			BACKLIGHT *= 1.0 - broken;
-			EMISSION += vec3(1.42, 0.16, 0.007) * embers;
+	}
+
+#ifdef MINER_LAMP
+	// Only the two exposed trades have secondary UVs. Their components
+	// carry the dose and a downward grain independent of the atlas seams.
+	if (max(UV2.x, UV2.y) > 0.001 && dot(EMISSION, vec3(1.0)) < 0.01) {
+		vec3 sample_ore = texture(mineral_tile, UV * 5.0).rgb;
+		bool sea = UV2.y < 0.0;
+		float deposit = max(UV2.x, UV2.y);
+		float flakes = sample_ore.b;
+		float fold = 1.0 - smoothstep(0.39, 0.91, packed.r);
+		float coat;
+		if (sea) {
+			// One stretched sample follows the cloth down from the buckle.
+			// A second, much finer scale breaks the tide line into grains.
+			vec2 trail = vec2(-UV2.y * 13.5 + 0.063 * flakes, dot(UV, vec2(2.6, 3.24)));
+			float runnel = texture(mineral_tile, trail).b;
+			vec3 grain = texture(mineral_tile, UV * 26.0).rgb;
+			float grit = grain.b - 0.61;
+			float brine = deposit + 0.49 * (flakes - 0.63) + 0.17 * (runnel - 0.63);
+			brine += fold * 0.09 + grit * 0.38;
+			float damp = smoothstep(0.1, 0.51, deposit);
+			float rim = 1.0 - smoothstep(0.02, 0.2, abs(brine - 0.4));
+			float iron = smoothstep(0.36, 0.70, 1.0 - runnel) * 0.41 * damp;
+			float crystal = smoothstep(0.88, 0.99, grain.b) * smoothstep(0.65, 0.87, flakes);
+			coat = smoothstep(0.30, 0.93, brine) * (0.77 + 0.22 * grain.b);
+			coat *= smoothstep(0.03, 0.4, deposit);
+			vec3 salt = mix(vec3(0.225, 0.202, 0.143), vec3(0.12, 0.062, 0.021), iron);
+			vec3 canvas = ALBEDO * (1.0 - 0.27 * damp - 0.34 * rim);
+			ALBEDO = mix(canvas, salt * (0.58 + 0.46 * flakes + 0.48 * grit), coat);
+			NORMAL_MAP.xy += ((sample_ore.rg - 0.5) * 0.27 + (grain.rg - 0.5) * 0.69) * coat;
+			ROUGHNESS = mix(mix(ROUGHNESS, 0.45, damp), 0.78 - 0.65 * crystal, coat);
+			METALLIC *= 1.0 - coat;
+			CLEARCOAT = mix(max(CLEARCOAT, 0.17 * rim * damp), 0.49 * crystal, coat);
+			CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, 0.12, crystal);
+		} else {
+			// The crushed cuticle holds a bright edge, the miner's suit
+			// retains its own dye and weave under a layer of grey dust.
+			float lip = smoothstep(0.63, 0.94, deposit);
+			float hard = workwear ? 0.0 : lip;
+			float dust = smoothstep(0.03, 0.75, deposit) * (0.29 + 0.22 * flakes + 0.37 * fold);
+			float metal = smoothstep(0.34, 0.76, flakes + 0.41 * deposit);
+			coat = mix(dust, metal, hard);
+			float shade = dot(ALBEDO, vec3(0.3, 0.53, 0.17));
+			vec3 powder = vec3(0.127, 0.135, 0.14) * (0.52 + 0.51 * flakes) + shade * 0.55;
+			vec3 ore = vec3(0.39, 0.38, 0.35) * (0.21 + 1.11 * flakes);
+			ALBEDO = mix(ALBEDO, mix(powder, ore, hard), coat);
+			NORMAL_MAP.xy += (sample_ore.rg - 0.5) * 0.29 * hard;
+			ROUGHNESS = mix(ROUGHNESS, mix(0.83, 0.49 - 0.24 * flakes, hard), coat);
+			METALLIC = mix(METALLIC, 0.46 * hard, coat);
+			CLEARCOAT = mix(CLEARCOAT, 0.28 * hard, coat);
 		}
+		BACKLIGHT *= 1.0 - coat;
+		lamp_mask = max(lamp_mask, coat);
+	}
+#endif
+	if (count > 0 && close > 0.0) {
+		// The basis is in posed mesh space. Reject distant marks before
+		// fetching either projection axis or the shared linear atlas.
+		vec3 dx = dFdx(posed);
+		vec3 dy = dFdy(posed);
+		float cut = 0.0;
+		float lip = 0.0;
+		float wet = 0.0;
+		float thread = 0.0;
+		float soot = 0.0;
+		float charred = 0.0;
+		float singe = 0.0;
+		float embers = 0.0;
+		for (int i = 0; i < count; i++) {
+			vec3 offset = posed - centres[i].xyz;
+			float d2 = dot(offset, offset);
+			if (d2 > centres[i].w) { continue; }
+			vec4 u = across[i];
+			vec4 v = down_axis[i];
+			float row = v.w;
+			vec2 p = vec2(dot(offset, u.xyz), dot(offset, v.xyz));
+			if (row == 0.0) { p.y -= 0.18; }
+			if (max(abs(p.x), abs(p.y)) > 0.49) { continue; }
+			if (row == 1.0 && shell + bone > 0.53) { row = 4.0; }
+			vec2 scale = vec2(0.25, 0.2);
+			vec2 xy = (p + 0.5 + vec2(u.w, row)) * scale;
+			vec2 gx = vec2(dot(dx, u.xyz), dot(dx, v.xyz)) * scale;
+			vec2 gy = vec2(dot(dy, u.xyz), dot(dy, v.xyz)) * scale;
+			vec3 ink = textureGrad(wounds, xy, gx, gy).rgb;
+			ink *= (1.0 - smoothstep(0.77, 1.0, d2 / centres[i].w)) * close;
+			float age = max(0.0, clock - born[i]);
+			if (row == 3.0) {
+				charred = max(charred, ink.r);
+				singe = max(singe, ink.g);
+				embers = max(embers, ink.b * (1.0 - smoothstep(0.0, 0.14, age)));
+			} else {
+				cut = max(cut, ink.r);
+				lip = max(lip, ink.g);
+				float fluid = row == 2.0 ? 0.0 : ink.b;
+				thread = max(thread, fluid);
+				wet = max(wet, max(fluid, ink.r * 0.62) * max(0.0, 1.0 - age));
+				if (row == 2.0) { soot = max(soot, ink.b); }
+			}
+		}
+		vec3 blood = ichor ? vec3(0.092, 0.116, 0.092) : vec3(0.116, 0.006, 0.003);
+		vec3 fibre = mix(vec3(0.40, 0.31, 0.17), vec3(0.41, 0.30, 0.16) + base * 0.20, cloth);
+		vec3 torn = mix(fibre, blood * 1.34, skin);
+		ALBEDO = mix(ALBEDO, vec3(0.010, 0.007, 0.005), soot);
+		ALBEDO = mix(ALBEDO, blood * (0.5 + wet * 0.4), thread);
+		ALBEDO = mix(ALBEDO, torn, lip * 0.96);
+		ALBEDO = mix(ALBEDO, vec3(0.003, 0.0012, 0.0008) + blood * wet * 0.045, cut);
+		ALBEDO = mix(ALBEDO, vec3(0.094, 0.030, 0.009), singe);
+		ALBEDO = mix(ALBEDO, vec3(0.005, 0.004, 0.003), charred);
+		float wear = max(max(lip, cut), max(thread, soot));
+		float scorch = max(singe, charred);
+		float broken = max(wear, scorch);
+		ROUGHNESS = mix(mix(ROUGHNESS, 0.82 - wet * 0.67, wear), 0.98, scorch);
+		METALLIC *= 1.0 - broken;
+		SPECULAR = mix(SPECULAR, 0.07, max(scorch, lip));
+		CLEARCOAT = mix(CLEARCOAT, 0.68 * wet * (1.0 - scorch), broken);
+		BACKLIGHT *= 1.0 - broken;
+		EMISSION += vec3(1.42, 0.16, 0.007) * embers;
 	}
 #ifdef MINER_LAMP
 	// Same lamp and soft shoulder as the human cast. Zero direction leaves

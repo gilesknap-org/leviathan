@@ -183,6 +183,9 @@ class Kit:
         shifts=np.cumsum([0]+[len(a["v"]) for a in pieces])
         t=np.vstack([a["t"]+k for a,k in zip(pieces,shifts)])
         retain=np.concatenate([a.get("retain",np.ones(len(a["v"]))) for a in pieces])
+        deposits=None
+        if "mineral" in pieces[0]:
+            deposits=np.vstack([a["mineral"] for a in pieces])
         # Give end caps an independent non-degenerate chart inside their swatch.
         q=uv[t]
         ab,ac=q[:,1]-q[:,0],q[:,2]-q[:,0]
@@ -192,6 +195,8 @@ class Kit:
             t[flat]=np.arange(len(v),len(v)+len(ind)).reshape(-1,3)
             v,w,c=[np.vstack([d,d[ind]]) for d in (v,w,c)]
             retain=np.r_[retain,retain[ind]]
+            if deposits is not None:
+                deposits=np.vstack([deposits,deposits[ind]])
             extra=uv[ind].copy().reshape(-1,3,2)
             extra[:]=extra.mean(axis=1,keepdims=True)+np.array([[0,0],[.00008,0],[0,.00008]])
             uv=np.vstack([uv,extra.reshape(-1,2)])
@@ -211,9 +216,13 @@ class Kit:
         to_gltf=lambda a: (a[:,[0,2,1]]*[1,1,-1]).astype("<f4")
         assert len(v)<65536
         rgb=np.clip(c,0,1)**2.2
-        return dict(POSITION=to_gltf(v),NORMAL=to_gltf(normals),TEXCOORD_0=uv.astype("<f4"),
+        result=dict(POSITION=to_gltf(v),NORMAL=to_gltf(normals),TEXCOORD_0=uv.astype("<f4"),
                     WEIGHTS_0=w.astype("<f4"),JOINTS_0=j.astype("u1"),indices=t.astype("<u2"),
                     COLOR_0=np.round(np.column_stack([rgb,retain])*255).astype("u1"))
+
+        if deposits is not None:
+            result["TEXCOORD_1"]=deposits.astype("<f4")
+        return result
 
     def save(self,path,variant):
         doc,old=read(cache/"blank.glb")
@@ -226,6 +235,10 @@ class Kit:
             values=self.gather(mesh["name"])
             total+=len(values["indices"])
             for k,d in values.items():
+                if k=="TEXCOORD_1":
+                    p["attributes"][k]=len(access)
+                    access.append(dict(bufferView=len(views),componentType=5126,type="VEC2"))
+                    views.append(dict(buffer=0,target=34962))
                 if k=="COLOR_0":
                     p["attributes"][k]=len(access)
                     access.append(dict(bufferView=len(views),componentType=5121,type="VEC4",normalized=True))
@@ -298,5 +311,8 @@ if __name__=="__main__":
         if number!="plain" and row.get("rider"):
             from colony import alter
             alter(kit,row["rider"])
+            if row.get("trade"):
+                from late import wear
+                wear(kit,row["trade"])
         path=cache/("host.glb" if number=="plain" else "miner_%s.glb"%number)
         kit.save(path,number!="plain")
