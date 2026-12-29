@@ -141,6 +141,7 @@ func _photo(who: String, model: Node3D, front: Vector3) -> void:
 				await get_tree().process_frame
 				camera.make_current()
 			var file := "%s_%d_%d.jpg" % [who, distance, int(on)]
+			var previous_pose: Array[Transform3D] = []
 			for before in ([true, false] if originals else [false]):
 				_switch(slots, before)
 				if lips and originals:
@@ -150,6 +151,15 @@ func _photo(who: String, model: Node3D, front: Vector3) -> void:
 						lips._over()
 				for i in 12:
 					RenderingServer.force_draw(false, 1.0 / 60)
+				if originals:
+					# Catch movement between exposures, including the robot's
+					# telescoping neck and the divers' separate helmet bones.
+					for bone in sk.get_bone_count():
+						var pose := sk.get_bone_global_pose(bone)
+						if before:
+							previous_pose.append(pose)
+						elif not pose.is_equal_approx(previous_pose[bone]):
+							push_error("Pose moved between exposures in " + file + " on " + sk.get_bone_name(bone))
 				var target := folder.path_join("before") if before else folder
 				get_viewport().get_texture().get_image().save_jpg(target.path_join(file), 0.97)
 
@@ -165,13 +175,18 @@ func _compare(figure: Node3D, who: String, old: String) -> Array[Array]:
 			if mesh.mesh.surface_get_material(j) is ShaderMaterial:
 				var original := source.mesh.surface_get_material(j)
 				assert(original is StandardMaterial3D)
-				slots.append([mesh, j, original])
+				slots.append([mesh, j, original, source.cast_shadow, mesh.cast_shadow, source.mesh, mesh.mesh])
 	prior.free()
 	return slots
 
 func _switch(slots: Array, before: bool) -> void:
 	for row in slots:
-		row[0].set_surface_override_material(row[1], row[2] if before else null)
+		if row[0].name.ends_with("_helmet") or row[0].name.ends_with("_visor"):
+			row[0].mesh = row[5] if before else row[6]
+		else:
+			row[0].set_surface_override_material(row[1], row[2] if before else null)
+		if row[3] != row[4]:
+			row[0].cast_shadow = row[3] if before else row[4]
 
 # Measure material cost in interleaved blocks on exactly the same frozen scene.
 # Pass a directory of the original Godot imports, <who>.scn, as the last argument.
@@ -210,8 +225,9 @@ func _cost(old: String) -> void:
 			_switch(slots, before)
 			for i in 8:
 				RenderingServer.force_draw(false, 1.0 / 60)
-			if block == 1:
-				get_viewport().get_texture().get_image().save_jpg(folder.path_join(close + ".jpg"), 0.94)
+			if block < 2:
+				var target := folder.path_join("before") if before else folder
+				get_viewport().get_texture().get_image().save_jpg(target.path_join(close + ".jpg"), 0.94)
 			var gpu := PackedFloat32Array()
 			var cpu := PackedFloat32Array()
 			for i in 18:
