@@ -395,8 +395,10 @@ func _ends(m: Mold) -> void:
 		var face := Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * size.x * 0.5, 0, -size.z * 0.5))
 		var mouth := s * (MIDDLE + size.z * 0.5)
 		var half := size.z * 0.5
+		var solids := m._solids.size()
 		for part: Vector2 in [Vector2(-half, mouth - YardBore.WIDE * 0.5), Vector2(mouth + YardBore.WIDE * 0.5, half)]:
 			Shell.wall(m, face * Transform3D(Basis.IDENTITY, Vector3((part.x + part.y) * 0.5, 0, 0)), part.y - part.x, size.y, "~paint_teal", "~paint_cream", "steel_dark", 2.2, 3.0)
+		m._solids.resize(solids)
 		m.grime = 0.1
 		m.block("~paint_cream", Vector3(YardBore.WIDE, size.y - YardBore.HIGH, Shell.THICK), face * Transform3D(Basis.IDENTITY, Vector3(mouth, (size.y + YardBore.HIGH) * 0.5, -Shell.THICK * 0.5)), 0.0)
 		m.block("steel_dark", Vector3(YardBore.WIDE, 0.09, 0.06), face * Transform3D(Basis.IDENTITY, Vector3(mouth, size.y - 0.045, 0)), 0.012)
@@ -405,7 +407,7 @@ func _ends(m: Mold) -> void:
 func _roof(m: Mold) -> void:
 	# Timber frames across, big enough to have been a ship.
 	m.grime = 0.3
-	for z: float in [-2.4, -7.2, -12.0, -15.7]:
+	for z: float in [-2.4, -6.4, -10.4, -14.4]:
 		for s: float in [-1.0, 1.0]:
 			m.block("wood_dark", Vector3(0.34, 6.4, 0.34), Vector3(s * 11.75, 3.2, z), 0.03, true, &"wood")
 			m.tube("wood_dark", [Vector3(s * 11.7, 4.2, z), Vector3(s * 8.6, 6.6, z)], 0.13, 6)
@@ -428,13 +430,15 @@ func _track(m: Mold) -> void:
 	for branch: String in ["M", "L"]:
 		for s: float in [-0.42, 0.42]:
 			var line := []
-			var u := first if branch == "M" else 0.0
-			while u <= (last if branch == "M" else 3.01):
+			var start := first if branch == "M" else 0.0
+			var end := last if branch == "M" else 3.0
+			var steps := ceili((end - start) / 0.06)
+			for i in steps + 1:
+				var u := lerpf(start, end, float(i) / steps)
 				var a := on_rails(u - 0.02, branch)
 				var b := on_rails(u + 0.02, branch)
 				var across := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
 				line.append((a + b) * 0.5 + across * s + Vector3(0, 0.135, 0))
-				u += 0.06
 			m.tube("steel", line, 0.032, 6)
 	_stops(m)
 	for id: String in ["PointsWest", "PointsEast"]:
@@ -466,24 +470,27 @@ func _track(m: Mold) -> void:
 		a.drum("brass", 0.07, 0.1, Vector3(0, -0.02, 0), 14)
 		a.build(arrow, "Mesh")
 
-## Why the engine goes no further: at the gate two wheel stops clamped over the rails, and on the closed road a baulk chained across them.
+## Why the engine goes no further. At the gate a beam lies across the line in two posts beside the rails, to be lifted out for a train, with
+## wheel stops clamped to the rails under it. On the closed road stands a buffer for good.
 func _stops(m: Mold) -> void:
-	var p := on_rails(-1.78, "M")
+	for u: float in [-1.78, 5.78]:
+		var p := on_rails(u, "M")
+		var beside := 0.72 if u < 0.0 else 0.5
+		m.block("wood_dark", Vector3(0.24, 0.3, 1.6), p + Vector3(0, 0.75, 0), 0.03, true)
+		for s: float in [-beside, beside]:
+			m.block("steel_dark", Vector3(0.12, 0.8, 0.12), p + Vector3(0, 0.42, s), 0.015)
+			m.tube("steel_dark", [p + Vector3(0, 0.75, s), p + Vector3(signf(u) * 0.55, 0.05, s)], 0.04, 8)
+	var gate := on_rails(-1.78, "M")
+	for s: float in [-0.72, 0.72]:
+		# The irons it lies in
+		for x: float in [-0.13, 0.13]:
+			m.block("cable_red", Vector3(0.025, 0.36, 0.13), gate + Vector3(x, 0.77, s), 0.006)
+		m.block("cable_red", Vector3(0.285, 0.025, 0.13), gate + Vector3(0, 0.59, s), 0.006)
 	for s: float in [-0.42, 0.42]:
-		m.plate("cable_red", PackedVector2Array([Vector2(-0.3, 0.0), Vector2(0.16, 0.0), Vector2(0.1, 0.24), Vector2(0.02, 0.27)]), 0.11, Transform3D(Basis(Vector3.UP, PI), p + Vector3(0, 0.13, s + 0.055)), 0.01)
+		m.plate("cable_red", PackedVector2Array([Vector2(-0.3, 0.0), Vector2(0.16, 0.0), Vector2(0.1, 0.24), Vector2(0.02, 0.27)]), 0.11, Transform3D(Basis(Vector3.UP, PI), gate + Vector3(0, 0.13, s + 0.055)), 0.01)
 		for z: float in [-0.09, 0.09]:
-			m.block("steel_dark", Vector3(0.4, 0.13, 0.04), p + Vector3(0.05, 0.12, s + z), 0.006)
-	m.tube("steel_dark", [p + Vector3(-0.02, 0.2, -0.78), p + Vector3(-0.02, 0.2, 0.78)], 0.03, 10)
-	m.solid_box(Vector3(0.5, 0.36, 1.2), p + Vector3(0, 0.2, 0))
-	p = on_rails(5.78, "M")
-	m.block("wood_dark", Vector3(0.28, 0.28, 1.9), Mold.turned(p + Vector3(0, 0.3, 0), 4), 0.035)
-	m.solid_box(Vector3(0.3, 0.4, 1.9), p + Vector3(0, 0.22, 0))
-	for s: float in [-0.42, 0.42]:
-		for k in 9:
-			# A chain round it and the rail
-			var a := TAU * k / 9.0
-			var link := Transform3D(Basis(Vector3.BACK, a) * Basis(Vector3.UP, PI * 0.5 * (k % 2)), p + Vector3(cos(a) * 0.2, 0.27 + sin(a) * 0.2, s))
-			m.hoop("steel", 0.045, 0.011, link * Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3(0.7, 1.0, 1.5)), Vector3.ZERO), 10, 5)
+			m.block("steel_dark", Vector3(0.4, 0.13, 0.04), gate + Vector3(0.05, 0.12, s + z), 0.006)
+	m.tube("steel_dark", [gate + Vector3(-0.02, 0.2, -0.78), gate + Vector3(-0.02, 0.2, 0.78)], 0.03, 10)
 
 ## Five handles on a raised frame with the whole yard in front of them.
 func _frame() -> void:

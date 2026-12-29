@@ -1,6 +1,7 @@
 extends Node
 # The bores behind the Switchyard's end walls (puzzles/switchyard/yard_bore.gd), in the Workings as they are put together: nobody gets
-# into them, nothing of the level hangs in them, and they come near no other room.
+# into them, nothing of the level hangs in them, and they come near no other room. The ground is whole in both mouths, and what is solid in
+# the yard is what was solid before there were bores (yard_solids.txt: middle and size of each box, for one and for two).
 
 var bad: Array[String] = []
 
@@ -13,8 +14,52 @@ func run() -> Array[String]:
 	for bore: YardBore in [YardBore.to_west(yard), YardBore.to_east(yard)]:
 		_shut(yard, bore)
 		_clear(level, yard, bore)
+		_whole_ground(yard, bore)
 	level.queue_free()
+	var solid := PackedStringArray()
+	for two: bool in [false, true]:
+		solid.append_array(await _solids(two))
+	var was := FileAccess.get_file_as_string("res://tests/yard_solids.txt").strip_edges().split("\n")
+	for line in was:
+		if line not in solid:
+			bad.append("no longer solid: " + line)
+	for line in solid:
+		if line not in was:
+			bad.append("solid now: " + line)
+	if solid.size() != was.size():
+		bad.append("%d solid shapes instead of %d" % [solid.size(), was.size()])
 	return bad
+
+func _solids(two: bool) -> PackedStringArray:
+	SwitchyardPuzzle.for_two = two
+	var yard: SwitchyardPuzzle = load("res://puzzles/switchyard/switchyard.tscn").instantiate()
+	add_child(yard)
+	await get_tree().physics_frame
+	var out := PackedStringArray()
+	for s: CollisionShape3D in yard.find_children("*", "CollisionShape3D", true, false):
+		var size := (s.shape as BoxShape3D).size
+		var box := yard.global_transform.affine_inverse() * s.global_transform * AABB(size * -0.5, size)
+		out.append("%s, layer %d: %.2v, %.2v" % ["two" if two else "one", (s.get_parent() as CollisionObject3D).collision_layer, box.get_center(), box.size])
+	yard.queue_free()
+	SwitchyardPuzzle.for_two = false
+	out.sort()
+	return out
+
+## Looking down through the gate from where somebody crouches, one sees ground wherever one looks.
+func _whole_ground(yard: SwitchyardPuzzle, bore: YardBore) -> void:
+	var ground := []
+	for part: String in ["Shell", "Ballast", "Bore%s/Bore" % bore.title.capitalize()]:
+		for m: MeshInstance3D in yard.get_node(part).find_children("*", "MeshInstance3D", true, false):
+			ground.append([(yard.global_transform.affine_inverse() * m.global_transform).affine_inverse(), m.mesh.generate_triangle_mesh()])
+	for beside: float in [-1.0, 0.0, 1.0]:
+		var eye := Vector3(bore.dir * 11.6, PlayerMotor.EYE_CROUCHED, SwitchyardPuzzle.MIDDLE + beside)
+		for i in 30:
+			for k in 27:
+				var to := Vector3(bore.dir * (11.75 + 0.04 * i), 0, SwitchyardPuzzle.MIDDLE - 1.27 + 2.54 * k / 26.0)
+				var past := to + (to - eye).normalized() * 0.4
+				if not ground.any(func(g: Array) -> bool: return not (g[1] as TriangleMesh).intersect_segment(g[0] * eye, g[0] * past).is_empty()):
+					bad.append("one sees through the ground of the bore %s at %s" % [bore.title, to])
+					return
 
 ## The wall is as solid in the mouth as beside it.
 func _shut(yard: SwitchyardPuzzle, bore: YardBore) -> void:

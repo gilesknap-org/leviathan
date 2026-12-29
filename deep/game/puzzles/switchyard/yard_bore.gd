@@ -180,7 +180,8 @@ func _rock(m: Mold) -> void:
 	var rings := ceili((long - FROM) / STEP)
 	const ROUND := 26
 	var walls := []
-	var floors := []
+	# The ground goes on under the wall, to the yard's own
+	var floors := [_ground(0.01)]
 	for i in rings + 1:
 		var s := FROM + STEP * i
 		var row := []
@@ -200,14 +201,18 @@ func _rock(m: Mold) -> void:
 			var out := (at(s, signf(off), 0.0) - at(s)) * (1.0 if y < SPRING else 0.6) + Vector3.UP * (0.0 if y < SPRING else 0.8)
 			row.append(p + out * 0.42 * n if j != 0 and j != ROUND else p + out * 0.42 * n + Vector3.DOWN * 0.15)
 		walls.append(row)
-		var ground := []
-		for k in 13:
-			var off := lerpf(-HALF - 0.45, HALF + 0.45, k / 12.0)
-			var p := at(s, off, 0.0)
-			ground.append(p + Vector3.UP * (0.05 * _noise.get_noise_3dv(p * 3.0) + 0.05 * smoothstep(1.3, 0.8, absf(off)) + 0.2 * smoothstep(1.2, 1.9, absf(off))))
-		floors.append(ground)
+		floors.append(_ground(s))
 	_skin(m, walls, func(s: float, _k: float) -> Vector3: return at(s, 0.0, 1.4), 0.0)
 	_skin(m, floors, func(s: float, k: float) -> Vector3: return at(s, 0.0, 9.0), 1.0)
+
+func _ground(s: float) -> Array:
+	var row := []
+	for k in 13:
+		var off := lerpf(-HALF - 0.45, HALF + 0.45, k / 12.0)
+		var p := at(s, off, 0.0)
+		# Never lower than the foot of the wall
+		row.append(p + Vector3.UP * maxf(0.05 * _noise.get_noise_3dv(p * 3.0) + 0.05 * smoothstep(1.3, 0.8, absf(off)) + 0.2 * smoothstep(1.2, 1.9, absf(off)), 0.01))
+	return row
 
 ## A sheet of rock through a grid of points, seen from where `eye` says. `foot` 1 for floors. It grows darker inwards.
 func _skin(m: Mold, grid: Array, eye: Callable, foot: float) -> void:
